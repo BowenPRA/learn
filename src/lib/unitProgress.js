@@ -67,7 +67,9 @@ async function learnWho() {
   return who
 }
 
-const send = (key, part, patch) => supabase.rpc('learn_unit_save', {
+// async, so it hands back a real Promise: supabase's request builder is only a thenable
+// (it has .then and no .catch), and sendAll's .catch on it threw on every save.
+const send = async (key, part, patch) => supabase.rpc('learn_unit_save', {
   p_unit: key, p_part: part, p_class: UNITS.find((u) => unitKey(u) === key)?.classKey || null,
   p_score: patch.score == null ? null : clamp01(patch.score),
   p_finished: !!patch.finished, p_bonus: false,
