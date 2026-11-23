@@ -4,13 +4,13 @@
 // many). A cell opens the essay in the reader (/unit/#/writing/class/<class>/<essay>),
 // where the teacher can change the mark, leave a note, and go to the next student's best
 // piece; a name opens that student's writing over time. Writing done on paper and typed up
-// by staff gets its own "On paper" column, marked by the teacher only. Read-only here.
+// by staff gets its own "On paper" column, marked out of 100 (essays.js paperScore). Read-only here.
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, MessageSquare, PenLine } from 'lucide-react'
 import { SectionHead } from './ui.jsx'
 import { PAPER_TASK, bestOf, classEssays, markShown, needsALook, shownEssays } from '../lib/essays.js'
 import { UNITS, unitKey } from '../data/units.js'
-import { markTone } from '../../unit/app/writing/look.js'
+import { markTone, paperTone } from '../../unit/app/writing/look.js'
 
 const TEXT = {
   title: ['Writing', 'Bài viết'],
@@ -18,7 +18,7 @@ const TEXT = {
   student: ['Student', 'Học viên'],
   task: ['Timed writing', 'Bài viết có giờ'],
   paper: ['On paper', 'Trên giấy'],
-  paperHint: ['Written on paper; your mark only', 'Viết trên giấy; chỉ điểm của bạn'],
+  paperHint: ['Written on paper; marked out of 100', 'Viết trên giấy; chấm trên 100'],
   average: ['Class average', 'Trung bình lớp'],
   none: ['Nobody has handed in writing for this unit yet.', 'Chưa có học viên nào nộp bài viết cho bài này.'],
   inOrder: ['Read them in order', 'Đọc lần lượt'],
@@ -94,7 +94,7 @@ export default function ClassWriting({ classKey, students, lang }) {
                     <thead>
                       <tr className="bg-pra-paper text-xs font-extrabold uppercase tracking-wide text-pra-ink-soft">
                         <th scope="col" className="px-4 py-2">{t('student')}</th>
-                        {tasks.map(([tid, title]) => <th key={tid} scope="col" className="px-2 py-2 text-center normal-case tracking-normal">{title}<span className="block font-bold opacity-70">/ 12</span></th>)}
+                        {tasks.map(([tid, title]) => <th key={tid} scope="col" className="px-2 py-2 text-center normal-case tracking-normal">{title}<span className="block font-bold opacity-70">/ {tid === PAPER_TASK ? 100 : 12}</span></th>)}
                       </tr>
                     </thead>
                     <tbody>
@@ -108,12 +108,13 @@ export default function ClassWriting({ classKey, students, lang }) {
                             if (!e) return <td key={tid} className="px-2 py-2 text-center text-pra-ink-soft">–</td>
                             const mark = markShown(e)
                             const paper = tid === PAPER_TASK
+                            const tone = paper ? paperTone(mark) : markTone(mark)
                             const n = tries(s.id, tid)
                             return (
                               <td key={tid} className="px-2 py-2 text-center">
                                 <a href={readerHref(classKey, e.id)} title={paper ? `${e.prompt?.title} · ${t('paperHint')}` : e.prompt?.title}
                                   className="inline-flex min-w-[3.25rem] items-center justify-center gap-1 rounded-lg border-b-[3px] px-2 py-1 text-sm font-black tabular-nums text-white hover:brightness-105"
-                                  style={{ background: markTone(mark).face, borderColor: markTone(mark).edge }}>
+                                  style={{ background: tone.face, borderColor: tone.edge }}>
                                   {mark ?? (e.status === 'marked' || paper ? '–' : '…')}
                                   {e.teacherScore != null && !paper && <span className="text-[10px] font-black opacity-80">T</span>}
                                   {needsALook(e) && <AlertTriangle className="h-3.5 w-3.5" strokeWidth={3} aria-label={t('look')} />}

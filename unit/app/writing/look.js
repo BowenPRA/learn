@@ -15,6 +15,9 @@ export function markTone(mark) {
   return { face: '#f43f5e', edge: '#be123c' }
 }
 
+/** The colour of a mark out of 100 (writing on paper): the same bands as out of 12. */
+export const paperTone = (total) => markTone(total == null ? null : (total * 12) / 100)
+
 export const fmtDate = (iso) => {
   if (!iso) return ''
   const d = new Date(iso)

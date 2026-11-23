@@ -1,14 +1,56 @@
 // A piece of timed writing done on paper, for the teacher's reader (ClassReader): what was
-// asked, the date, the photos of the sheet, the plan box and the typed-up text, every
-// mistake kept. The AI does not mark it; the teacher's mark and note are in the side panel.
-// The rows and photos are added by staff (supabase/learn-paper-writing.sql).
+// asked, the date, the mark out of 100 part by part with the sentences to fix, the typed-up
+// text (every mistake kept), the plan box and the photos of the sheet. The AI does not mark
+// it; the rows, marks and photos are added by staff (supabase/learn-paper-writing.sql,
+// essays.js paperScore).
 import { useEffect, useState } from 'react'
 import { ImageOff, Loader2, MessageSquare } from 'lucide-react'
-import { paperPhotoUrls } from '../../../src/lib/essays.js'
+import { paperPhotoUrls, paperScore } from '../../../src/lib/essays.js'
 import { measure } from '../../../supabase/functions/learn-grade-essay/marking.js'
-import { fmtDate, markTone } from './look.js'
+import { fmtDate, paperTone } from './look.js'
 
 const SIDES = ['Front', 'Back']
+
+// The paper rubric, out of 100 (essays.js paperScore).
+const PARTS = [
+  ['plan', 'Plan', 5],
+  ['prompt', 'Answers the prompt', 20],
+  ['paragraphs', 'Paragraphs', 20],
+  ['sentences', 'Complete sentences', 35],
+  ['grammar', 'Grammar, spelling, punctuation', 20],
+]
+
+function Breakdown({ score, card, head }) {
+  return (
+    <section className={card}>
+      <p className={head}>The mark, part by part</p>
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        {PARTS.filter(([k]) => score[k] != null).map(([k, label, max]) => (
+          <li key={k} className="flex gap-4 px-6 py-3 sm:px-8">
+            <span className="w-16 shrink-0 text-lg font-black tabular-nums text-slate-800 dark:text-white">{score[k]}<span className="text-sm text-slate-400">/{max}</span></span>
+            <div className="min-w-0">
+              <p className="text-[15px] font-black text-slate-700 dark:text-slate-200">{label}</p>
+              {score.notes?.[k] && <p className="text-[14px] font-medium leading-relaxed text-slate-600 dark:text-slate-300">{score.notes[k]}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {score.problems?.length > 0 && (
+        <>
+          <p className={`${head} border-t`}>Sentences to fix · {score.complete} of {score.sentenceCount} complete</p>
+          <ol className="divide-y divide-slate-100 dark:divide-slate-800">
+            {score.problems.map((x, i) => (
+              <li key={i} className="flex gap-3 px-6 py-3 text-[15px] sm:px-8">
+                <span className="mt-0.5 text-xs font-black text-rose-500">{i + 1}</span>
+                <p className="min-w-0"><span className="font-black text-rose-600 dark:text-rose-400">{x.kind}</span> <span className="font-medium text-slate-700 dark:text-slate-200">{x.quote}</span></p>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </section>
+  )
+}
 
 function Photos({ essay }) {
   const [urls, setUrls] = useState(null)
@@ -37,8 +79,9 @@ function Photos({ essay }) {
 export default function PaperEssay({ essay }) {
   const p = essay.prompt || {}
   const paper = essay.flags?.paper || {}
-  const mark = essay.teacherScore ?? null
-  const tone = markTone(mark)
+  const score = paperScore(essay)
+  const mark = score?.total ?? null
+  const tone = paperTone(mark)
   const { wordCount, paragraphs } = measure(essay.body || '', p)
   const plan = essay.plan && typeof essay.plan === 'object' ? ['p1', 'p2', 'p3'].map((k) => essay.plan[k] || '') : []
   const card = 'overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900'
@@ -49,7 +92,7 @@ export default function PaperEssay({ essay }) {
         <div className="flex flex-wrap items-center gap-5 p-6 sm:p-7">
           <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-3xl border-b-[5px] text-white" style={{ background: tone.face, borderColor: tone.edge }}>
             <span className="text-4xl font-black tabular-nums leading-none">{mark ?? '–'}</span>
-            <span className="text-xs font-black uppercase tracking-widest text-white/80">/ 12</span>
+            <span className="text-xs font-black uppercase tracking-widest text-white/80">/ 100</span>
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">On paper · {fmtDate(essay.submittedAt || essay.startedAt)}</p>
@@ -59,10 +102,10 @@ export default function PaperEssay({ essay }) {
               <span>{paragraphs} {paragraphs === 1 ? 'paragraph' : 'paragraphs'}</span>
               {essay.minutesAllowed && <span>{essay.minutesAllowed} min, by hand</span>}
             </p>
-            <p className="mt-1 text-xs font-bold text-slate-400">{mark == null ? 'Not marked yet. The AI does not mark writing on paper.' : "Your mark. The AI does not mark writing on paper."}</p>
+            <p className="mt-1 text-xs font-bold text-slate-400">{mark == null ? 'Not marked yet. The AI does not mark writing on paper.' : `Out of 100 on the paper rubric${score.by ? `, by ${score.by}` : ''}.`}</p>
           </div>
         </div>
-        {paper.note && <p className="border-t border-slate-200 px-6 py-3 text-[14px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300">{paper.note}</p>}
+        {[paper.note, score?.notes?.overall].filter(Boolean).map((n) => <p key={n} className="border-t border-slate-200 px-6 py-3 text-[14px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300">{n}</p>)}
       </section>
 
       {essay.teacherNote && (
@@ -73,6 +116,8 @@ export default function PaperEssay({ essay }) {
           <p className="whitespace-pre-wrap text-[16px] font-semibold leading-relaxed text-amber-900 dark:text-amber-100">{essay.teacherNote}</p>
         </section>
       )}
+
+      {score && <Breakdown score={score} card={card} head={head} />}
 
       <section className={card}>
         <p className={head}>What the student wrote · typed from the photos, every mistake kept</p>

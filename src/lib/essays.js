@@ -31,13 +31,18 @@ export const markOf = (e) => (e?.teacherScore ?? e?.score ?? null)
 
 // Writing done on paper (supabase/learn-paper-writing.sql): a row added by staff with this
 // task id, the transcript as its body and photos of the sheet in a private bucket. The AI
-// does not mark it, so only the teacher's mark counts. Staff see it; students do not yet.
+// does not mark it. Its mark is out of 100, set in the SQL editor in flags.paper.score:
+//   { total, plan /5, prompt /20, paragraphs /20, sentences /35, grammar /20,
+//     complete, sentenceCount, notes: { overall, plan, prompt, … }, problems: [{ kind, quote }], by }
+// Complete sentences is 35 × the share of the student's sentences that are complete, so
+// writing more does not cost marks. Staff see it; students do not yet.
 export const PAPER_TASK = 'paper'
 export const PAPER_BUCKET = 'learn-essay-photos'
 export const isPaper = (e) => e?.taskId === PAPER_TASK
+export const paperScore = (e) => (isPaper(e) ? e.flags?.paper?.score || null : null)
 
-/** The mark a grid or list shows: the teacher's on paper; on screen the mark once a real one is in. */
-export const markShown = (e) => (isPaper(e) ? e.teacherScore ?? null : e?.status === 'marked' && !e.report?.notMarked ? markOf(e) : null)
+/** The mark a grid or list shows: out of 100 on paper; on screen out of 12, once a real mark is in. */
+export const markShown = (e) => (isPaper(e) ? paperScore(e)?.total ?? null : e?.status === 'marked' && !e.report?.notMarked ? markOf(e) : null)
 
 /** Links to the photos of a paper piece, in its order (front, then back). Links last an hour. */
 export async function paperPhotoUrls(e) {
@@ -266,6 +271,22 @@ const demoPage = (side) => `data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#fbfaf5"/>${Array.from({ length: 26 }, (_, i) => `<line x1="40" x2="560" y1="${110 + i * 26}" y2="${110 + i * 26}" stroke="#c9d6e3"/>`).join('')}<line x1="70" x2="70" y1="60" y2="780" stroke="#e8b4b4"/><text x="300" y="60" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#64748b">Demo photo: the ${side} of the sheet</text></svg>`,
 )}`
 
+function demoPaperScore(i) {
+  const complete = 6 - (i % 3)
+  const parts = { plan: i % 4 ? 5 : 2, prompt: 15, paragraphs: 17, sentences: Math.round((35 * complete) / 8), grammar: i % 3 ? 15 : 10 }
+  return {
+    ...parts, total: Object.values(parts).reduce((a, b) => a + b, 0), complete, sentenceCount: 8, by: 'Mr. Bowen',
+    notes: {
+      plan: i % 4 ? 'Notes for all three paragraphs.' : 'Notes for one paragraph only.',
+      prompt: 'All three jobs done; some specific detail (the hot oil, her sister).',
+      paragraphs: 'Three paragraphs on new lines, each with a topic sentence; the middle one has no closing sentence.',
+      sentences: `${complete} of 8 complete.`,
+      grammar: 'Some mistakes, no pattern.',
+    },
+    problems: [{ kind: 'Comma splice', quote: 'The oil was too hot, it jumped on my hand.' }, { kind: 'Fragment', quote: 'But everyone ate it all.' }].slice(0, 8 - complete),
+  }
+}
+
 function demoPaperEssay(st, i, classKey) {
   const at = daysAgo(2, 11)
   const body = PAPER_STOCK.map((para, n) => SLIPS[(i + n) % SLIPS.length](para)).join('\n\n')
@@ -274,9 +295,9 @@ function demoPaperEssay(st, i, classKey) {
     prompt: { id: 'u1w3', title: 'My first time', task: 'Write about the first time you did something new.', type: 'narrative', paragraphs: 3 },
     status: 'submitted', body, plan: { p1: 'cooking dinner, nervous', p2: 'rice, vegetables, hot oil', p3: 'salty, now every Sunday' },
     minutesAllowed: 35, secondsUsed: null, wordCount: words(body).length,
-    flags: { paper: { photos: [demoPage('front'), demoPage('back')], nameOnSheet: st.name } },
+    flags: { paper: { photos: [demoPage('front'), demoPage('back')], nameOnSheet: st.name, ...(i % 6 === 4 ? {} : { score: demoPaperScore(i) }) } },
     report: null, score: null, revision: null,
-    teacherScore: i % 4 === 0 ? 7 : null, teacherNote: '', teacherBy: i % 4 === 0 ? 'Mr. Bowen' : '', teacherAt: i % 4 === 0 ? at : null,
+    teacherScore: null, teacherNote: '', teacherBy: '', teacherAt: null,
     startedAt: at, submittedAt: at, markedAt: null, error: '',
   }
 }

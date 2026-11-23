@@ -298,8 +298,12 @@ with one.
   `flags.paper = { photos, nameOnSheet, note }`. The photos go in the private
   `learn-essay-photos` bucket, a folder per essay id, readable by the class's staff only
   (`../supabase/learn-paper-writing.sql`). The class page gives it an "On paper" column;
-  the reader shows `app/writing/PaperEssay.jsx` (text, plan, photos) and the teacher's mark
-  is the only one. Students are not shown it (`myEssays` leaves it out).
+  the reader shows `app/writing/PaperEssay.jsx` (text, plan, photos). Its mark is out of
+  100, set in the SQL editor in `flags.paper.score` (plan 5, answers the prompt 20,
+  paragraphs 20, complete sentences 35 = 35 × the share of the student's sentences that are
+  complete, so writing more costs nothing; grammar, spelling and punctuation 20 in bands),
+  with a note per part and the sentences to fix; the reader shows it part by part. Students
+  are not shown it (`myEssays` leaves it out).
 
 A unit's `writing` in its `data.js`:
 
