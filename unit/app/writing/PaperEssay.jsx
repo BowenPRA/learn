@@ -3,10 +3,12 @@
 // asked, the date, the mark out of 100 part by part with the sentences to fix, the typed-up
 // text (every mistake kept), the plan box and the photos of the sheet. The AI does not mark
 // it; the rows, marks and photos are added by staff (supabase/learn-paper-writing.sql,
-// essays.js paperScore).
+// essays.js paperScore). When the teacher has set mistakes to fix (essays.js fixesOf), the
+// student gets the way into Fix your writing (FixWriting.jsx) under the mark, and the
+// teacher sees their answers.
 import { useEffect, useState } from 'react'
-import { ArrowRight, ImageOff, Loader2, MessageSquare, PenLine } from 'lucide-react'
-import { paperPhotoUrls, paperScore } from '../../../src/lib/essays.js'
+import { ArrowRight, Check, ImageOff, Loader2, MessageSquare, PenLine, Wrench, X } from 'lucide-react'
+import { fixesOf, paperPhotoUrls, paperScore } from '../../../src/lib/essays.js'
 import { measure } from '../../../supabase/functions/learn-grade-essay/marking.js'
 import { fmtDate, paperTone } from './look.js'
 
@@ -36,10 +38,74 @@ export function PaperCard({ e, onOpen, unitLabel = '' }) {
         <span className="flex items-center gap-1 truncate text-sm font-semibold text-slate-500">
           <PenLine className="h-3.5 w-3.5 shrink-0" />{unitLabel ? `Unit ${unitLabel} · ` : ''}On paper · {fmtDate(e.submittedAt || e.startedAt)}{mark == null ? ' · not marked yet' : ''}
         </span>
+        <FixState e={e} />
       </span>
       {e.teacherNote && <MessageSquare className="h-5 w-5 shrink-0 text-amber-500" strokeWidth={2.5} aria-label="Note from your teacher" />}
       <ArrowRight className="h-5 w-5 shrink-0 text-slate-300" />
     </button>
+  )
+}
+
+/** Where Fix your writing stands, on a card: "Fix your writing · 3 of 8" or "Fixed". */
+function FixState({ e }) {
+  const fx = fixesOf(e)
+  if (!fx.total) return null
+  return fx.done
+    ? <span className="mt-0.5 flex items-center gap-1 text-sm font-black text-emerald-600 dark:text-emerald-400"><Check className="h-4 w-4" strokeWidth={3} />Fix your writing · done</span>
+    : <span className="mt-0.5 flex items-center gap-1 text-sm font-black text-orange-600 dark:text-orange-400"><Wrench className="h-3.5 w-3.5" strokeWidth={3} />Fix your writing · {fx.count} of {fx.total}</span>
+}
+
+/** For the student, under the mark: the way into Fix your writing (/unit/#/writing/<id>/fix). */
+function FixLink({ essay }) {
+  const fx = fixesOf(essay)
+  if (!fx.total) return null
+  return (
+    <a href={`#/writing/${essay.id}/fix`}
+      className="flex items-center gap-4 rounded-[1.5rem] border-b-[5px] px-5 py-4 text-white transition hover:brightness-105 active:translate-y-0.5 active:border-b-2"
+      style={{ background: fx.done ? '#58cc02' : '#ff9600', borderColor: fx.done ? '#3e7500' : '#cc7800' }}>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-black/15">{fx.done ? <Check className="h-6 w-6" strokeWidth={3} /> : <Wrench className="h-6 w-6" strokeWidth={2.5} />}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xl font-black leading-tight">Fix your writing · {fx.count} of {fx.total}</span>
+        <span className="block text-sm font-bold text-white/90">{fx.done ? 'All done. Open it to see your fixed sentences.' : `Your teacher picked ${fx.total} mistakes for you to fix. Fix them all to finish this piece.`}</span>
+      </span>
+      <ArrowRight className="h-6 w-6 shrink-0" strokeWidth={3} />
+    </a>
+  )
+}
+
+/** For the teacher: each item, the student's own words, their answer, and how it went. */
+function FixAnswers({ essay, card, head }) {
+  const fx = fixesOf(essay)
+  if (!fx.total) return null
+  return (
+    <section className={card}>
+      <p className={head}>Fix your writing · {fx.count} of {fx.total} done{fx.count > fx.fixed ? ` · ${fx.count - fx.fixed} after Show me` : ''}</p>
+      <ol className="divide-y divide-slate-100 dark:divide-slate-800">
+        {fx.items.map((it, i) => {
+          const a = fx.answers[it.id]
+          const write = it.kind === 'write'
+          return (
+            <li key={it.id} className="flex gap-3 px-6 py-3 text-[15px] sm:px-8">
+              <span className="mt-0.5 text-xs font-black text-orange-500">{i + 1}</span>
+              <div className="min-w-0 flex-1 space-y-1">
+                <p><span className="font-black text-orange-600 dark:text-orange-400">{it.label}</span> <span className="font-medium italic text-slate-500 dark:text-slate-400">{write ? it.ask : it.original}</span></p>
+                {!a ? <p className="font-bold text-slate-400">Not started.</p> : (
+                  <p className="flex gap-2">
+                    {a.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" strokeWidth={3} aria-label="Done" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" strokeWidth={3} aria-label="Not yet right" />}
+                    <span className="min-w-0">
+                      <span className="whitespace-pre-wrap font-semibold text-slate-800 dark:text-slate-100">{a.text}</span>
+                      <span className="block text-xs font-bold text-slate-400">
+                        {write ? `${a.text ? a.text.trim().split(/\s+/).length : 0} words${a.ok ? '' : `, ${it.minWords} needed`}` : `${a.tries || 0} ${a.tries === 1 ? 'try' : 'tries'}${a.shown ? ', after Show me' : ''}${a.ok ? '' : ', not right yet'}`}
+                      </span>
+                    </span>
+                  </p>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }
 
@@ -131,6 +197,8 @@ export default function PaperEssay({ essay, studentView = false }) {
         {[studentView ? '' : paper.note, score?.notes?.overall].filter(Boolean).map((n) => <p key={n} className="border-t border-slate-200 px-6 py-3 text-[14px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300">{n}</p>)}
       </section>
 
+      {studentView && <FixLink essay={essay} />}
+
       {essay.teacherNote && (
         <section className="rounded-[1.5rem] border-2 border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
           <p className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
@@ -141,6 +209,8 @@ export default function PaperEssay({ essay, studentView = false }) {
       )}
 
       {score && <Breakdown score={score} card={card} head={head} />}
+
+      {!studentView && <FixAnswers essay={essay} card={card} head={head} />}
 
       <section className={card}>
         <p className={head}>{studentView ? 'What you wrote · typed from your sheet, every mistake kept' : 'What the student wrote · typed from the photos, every mistake kept'}</p>

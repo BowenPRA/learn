@@ -1,10 +1,11 @@
 // The My Writing card on the student home page: the latest mark and which way it went,
-// how many pieces are marked, writing left unfinished, and the way into My Writing
+// how many pieces are marked, writing left unfinished (a piece on paper with mistakes
+// left to fix counts: Fix your writing), and the way into My Writing
 // (/unit/#/writing). Shown when one of the student's units has timed writing. English
 // only, like the English track it belongs to.
 import { useEffect, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus, PenLine } from 'lucide-react'
-import { essayStats, myEssays, shownEssays, unfinished } from '../lib/essays.js'
+import { essayStats, fixesLeft, myEssays, shownEssays, unfinished } from '../lib/essays.js'
 
 const LOOK = { face: '#7C5CFF', edge: '#4B2FCF' }
 
@@ -16,7 +17,7 @@ export default function WritingCard() {
     return () => { alive = false }
   }, [])
   const stats = essayStats(list || [])
-  const open = (list || []).filter(unfinished).length
+  const open = (list || []).filter((e) => unfinished(e) || fixesLeft(e)).length
   const notes = (list || []).filter((e) => e.teacherNote).length
   const href = `${import.meta.env.BASE_URL}unit/${window.location.search}#/writing`
   const Arrow = stats.change > 0 ? ArrowUpRight : stats.change < 0 ? ArrowDownRight : Minus

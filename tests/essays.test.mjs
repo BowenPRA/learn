@@ -196,3 +196,37 @@ test('photos of writing on paper: staff of the class add them; they and the stud
   await fails(add(staff('bowen@pra.edu.vn'), `${online}/x.jpg`), /row-level security|policy/)
   await fails(add(staff('bowen@pra.edu.vn'), `${crypto.randomUUID()}/x.jpg`), /row-level security|policy/)
 })
+
+test('fix your writing: only the student saves their answers, only on a paper piece with items, never the mark', async () => {
+  const sql = read('../supabase/learn-essay-fixes.sql')
+  await db.exec(sql)
+  await db.exec(sql)
+  const fixes = { items: [{ id: 'f1', label: 'Comma splice', given: 'It rained, we stayed in.', a: 'It rained', b: 'we stayed in' }] }
+  const score = { total: 70, sentences: 20 }
+  const paper = async (flags) => {
+    const id = crypto.randomUUID()
+    await db.query(`insert into learn_essays (id, student_id, class_key, unit_key, task_id, prompt_id, prompt, status, body, minutes_allowed, flags, submitted_at)
+      values ($1, $2, $3, 'UPPER_ENG/U01', 'paper', 'u1w3', '{"title":"My first time"}', 'submitted', 'It rained, we stayed in.', 35, $4, now())`, [id, ids.ana, CLASS, JSON.stringify(flags)])
+    return id
+  }
+  const withItems = await paper({ paper: { score, fixes } })
+  const withoutItems = await paper({ paper: { score } })
+  const progress = JSON.stringify({ answers: { f1: { text: 'It rained. We stayed in.', ok: true, tries: 1, fix: 'stop', shown: false } }, fixed: 1, done: 1, total: 1 })
+  const fix = (claims, id, p = progress) => as(claims, (q) => q(`select * from learn_essay_fix($1, $2)`, [id, p]))
+
+  const [saved] = await fix(student('ana'), withItems)
+  assert.equal(saved.revision.answers.f1.ok, true)
+  assert.deepEqual(saved.flags.paper.score, score)
+  assert.equal(saved.status, 'submitted')
+  await fails(fix(student('binh'), withItems), /nothing to fix/)
+  await fails(fix(staff('bowen@pra.edu.vn'), withItems), /Only the student/)
+  await fails(fix(student('ana'), withoutItems), /nothing to fix/)
+  await fails(fix(student('ana'), ids.e1), /nothing to fix/)
+  await fails(fix(student('ana'), withItems, JSON.stringify({ answers: { f1: { text: 'x'.repeat(41000) } } })), /too long/)
+  await fails(fix(student('ana'), withItems, '[]'), /Nothing to save/)
+  // The class teacher reads the answers; the online essay's own revision is untouched.
+  const [seen] = await as(staff('bowen@pra.edu.vn'), (q) => q(`select revision from learn_essays where id = $1`, [withItems]))
+  assert.equal(seen.revision.fixed, 1)
+  const [online] = (await db.query(`select revision from learn_essays where id = $1`, [ids.e1])).rows
+  assert.equal(online.revision.revisedText, 'Fixed.')
+})

@@ -307,6 +307,25 @@ with one.
   unit's Timed writing task (`PaperCard`, `PaperEssay` with `studentView`, which leaves out
   staff-only notes), and the photos of their own sheet. It never counts as unfinished writing
   (`unfinished` in `essays.js`) and gives no XP.
+- **Fix your writing** (23 November 2026, `docs/FIX-YOUR-WRITING-PLAN.md`): whoever marks a
+  paper piece also picks its key mistakes, 5 to 8 of them, and sets them in the SQL editor in
+  `flags.paper.fixes = { items, setBy, setAt }`. An item is a Fix it your way item
+  (`app/tasks/rewrite.js`) plus `original` (the student's own words) and `para`; `given` is
+  their sentence with every other mistake already corrected. `{ kind: 'write', ask, minWords }`
+  asks for a part they did not write. Setting items makes the task required (Bowen: "it is
+  mandatory if I make it mandatory"): until every item is done the piece shows under Not
+  finished in My Writing and counts on the home card (`fixesLeft`). There is no XP, and the
+  mark out of 100 does not change. The student opens it from under the mark
+  (`PaperEssay` with `studentView`), from its card (`PaperCard`) or from Not finished:
+  `app/writing/FixWriting.jsx` at `/unit/#/writing/<id>/fix`, one item at a time, checked by
+  `checkRewrite` (no AI). After three wrong tries, Show me gives one right sentence, which they
+  then type. A write item is done once it reaches its word count. Answers are saved after
+  every check, in the piece's `revision` column (unused on paper pieces), and only through
+  `learn_essay_fix` (`../supabase/learn-essay-fixes.sql`): the student whose piece it is, on a
+  paper piece that has items. Teachers see every answer, the tries and Show me in the reader;
+  the class page puts a tick on the On paper cell once all are done. Before loading items, run
+  each list through `checkRewriteItems`: every `model` and `also` must pass, and every `given`
+  must fail. The demo student's paper piece has one item of each kind.
 
 A unit's `writing` in its `data.js`:
 

@@ -2,11 +2,12 @@
 // for each unit's writing task (essays.js shownEssays; the others are kept, not shown).
 // The marks over time, the mistakes that keep coming back, writing still waiting
 // (a draft, or handed in and not marked), and each essay with its report and any note
-// from the teacher (/unit/#/writing/<id>). Reads src/lib/essays.js; never writes.
+// from the teacher (/unit/#/writing/<id>). A piece on paper with mistakes left to fix
+// (Fix your writing) is not finished either. Reads src/lib/essays.js; never writes.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronLeft, Clock, FileText, Loader2, MessageSquare, Minus, Moon, PenLine, Sun, Trophy } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronLeft, Clock, FileText, Loader2, MessageSquare, Minus, Moon, PenLine, Sun, Trophy, Wrench } from 'lucide-react'
 import useDarkMode from '../../src/hooks/useDarkMode.js'
-import { essayStats, isPaper, markOf, markedOldestFirst, mistakeKinds, myEssays, shownEssays, unfinished } from '../../../src/lib/essays.js'
+import { essayStats, fixesLeft, fixesOf, isPaper, markOf, markedOldestFirst, mistakeKinds, myEssays, shownEssays, unfinished } from '../../../src/lib/essays.js'
 import { UNITS, unitHref, unitKey } from '../../../src/data/units.js'
 import Pip from '../../../src/components/Pip.jsx'
 import EssayReport from './EssayReport.jsx'
@@ -116,6 +117,7 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
   // The mistakes that keep coming back count every marked piece, practice paragraphs too.
   const kinds = useMemo(() => mistakeKinds(markedOldestFirst(list || [], true).slice(-5)).slice(0, 5), [list])
   const waiting = teacher ? [] : (list || []).filter(unfinished)
+  const fixing = teacher ? [] : (list || []).filter(fixesLeft)
   const done = (list || []).filter((e) => e.status === 'marked')
   const onPaper = (list || []).filter(isPaper)
   const one = id ? (all || []).find((e) => e.id === id) : null
@@ -200,10 +202,23 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
               </section>
             )}
 
-            {waiting.length > 0 && (
+            {(waiting.length > 0 || fixing.length > 0) && (
               <section>
                 <h2 className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">Not finished</h2>
                 <div className="space-y-2">
+                  {fixing.map((e) => {
+                    const fx = fixesOf(e)
+                    return (
+                      <a key={e.id} href={`#/writing/${e.id}/fix`} className="flex items-center gap-4 rounded-2xl border-2 border-b-4 border-orange-200 bg-orange-50 px-4 py-3 dark:border-orange-900 dark:bg-orange-950/30">
+                        <Wrench className="h-6 w-6 shrink-0 text-orange-600" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-black text-slate-800 dark:text-white">Fix your writing · {e.prompt?.title}</span>
+                          <span className="text-sm font-semibold text-orange-800 dark:text-orange-300">{`On paper · ${fx.count} of ${fx.total} fixed`}</span>
+                        </span>
+                        <ArrowRight className="h-5 w-5 text-orange-500" />
+                      </a>
+                    )
+                  })}
                   {waiting.map((e) => {
                     const u = unitOf(e)
                     return (

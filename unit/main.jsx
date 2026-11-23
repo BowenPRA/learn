@@ -31,6 +31,7 @@ import Workbook from './app/Workbook.jsx'
 const WritingTask = lazy(() => import('./app/writing/WritingTask.jsx'))
 const MyWriting = lazy(() => import('./app/writing/MyWriting.jsx'))
 const ClassReader = lazy(() => import('./app/writing/ClassReader.jsx'))
+const FixWriting = lazy(() => import('./app/writing/FixWriting.jsx'))
 
 const DATA = import.meta.glob('./src/data/*/*/data.js')
 const SETS = import.meta.glob('./content/*/*/*.js')
@@ -243,6 +244,13 @@ function WritingRoute() {
   return <MyWriting id={id} onOpen={(eid) => navigate(eid ? `/writing/${eid}` : '/writing')} onBack={() => (id ? navigate('/writing') : home())} />
 }
 
+/** Fix your writing on a marked piece on paper; back to where it was opened from, or to the piece. */
+function FixRoute() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  return <FixWriting id={id} onBack={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/writing/${id}`))} />
+}
+
 /** A teacher reading a class's writing: one essay, or one student's writing over time. */
 function ClassWritingRoute() {
   const { classKey, id, studentId } = useParams()
@@ -268,6 +276,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/arcade" element={<SignedIn><Suspense fallback={<Spinner />}><ArcadeRoute /></Suspense></SignedIn>} />
         <Route path="/writing" element={<SignedIn><Suspense fallback={<Spinner />}><WritingRoute /></Suspense></SignedIn>} />
         <Route path="/writing/:id" element={<SignedIn><Suspense fallback={<Spinner />}><WritingRoute /></Suspense></SignedIn>} />
+        <Route path="/writing/:id/fix" element={<SignedIn><Suspense fallback={<Spinner />}><FixRoute /></Suspense></SignedIn>} />
         <Route path="/writing/class/:classKey/student/:studentId" element={<SignedIn><Suspense fallback={<Spinner />}><ClassWritingRoute /></Suspense></SignedIn>} />
         <Route path="/writing/class/:classKey/:id" element={<SignedIn><Suspense fallback={<Spinner />}><ClassWritingRoute /></Suspense></SignedIn>} />
         <Route path="/:track" element={<SignedIn><CourseRoute /></SignedIn>} />

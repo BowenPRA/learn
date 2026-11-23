@@ -4,11 +4,12 @@
 // many). A cell opens the essay in the reader (/unit/#/writing/class/<class>/<essay>),
 // where the teacher can change the mark, leave a note, and go to the next student's best
 // piece; a name opens that student's writing over time. Writing done on paper and typed up
-// by staff gets its own "On paper" column, marked out of 100 (essays.js paperScore). Read-only here.
+// by staff gets its own "On paper" column, marked out of 100 (essays.js paperScore), with a
+// tick once the student has done every mistake set to fix (essays.js fixesOf). Read-only here.
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, MessageSquare, PenLine } from 'lucide-react'
+import { AlertTriangle, Check, MessageSquare, PenLine } from 'lucide-react'
 import { SectionHead } from './ui.jsx'
-import { PAPER_TASK, bestOf, classEssays, markShown, needsALook, shownEssays } from '../lib/essays.js'
+import { PAPER_TASK, bestOf, classEssays, fixesOf, markShown, needsALook, shownEssays } from '../lib/essays.js'
 import { UNITS, unitKey } from '../data/units.js'
 import { markTone, paperTone } from '../../unit/app/writing/look.js'
 
@@ -19,6 +20,7 @@ const TEXT = {
   task: ['Timed writing', 'Bài viết có giờ'],
   paper: ['On paper', 'Trên giấy'],
   paperHint: ['Written on paper; marked out of 100', 'Viết trên giấy; chấm trên 100'],
+  fixed: ['Every mistake set to fix is done', 'Đã sửa hết các lỗi được giao'],
   average: ['Class average', 'Trung bình lớp'],
   none: ['Nobody has handed in writing for this unit yet.', 'Chưa có học viên nào nộp bài viết cho bài này.'],
   inOrder: ['Read them in order', 'Đọc lần lượt'],
@@ -119,6 +121,7 @@ export default function ClassWriting({ classKey, students, lang }) {
                                   {e.teacherScore != null && !paper && <span className="text-[10px] font-black opacity-80">T</span>}
                                   {needsALook(e) && <AlertTriangle className="h-3.5 w-3.5" strokeWidth={3} aria-label={t('look')} />}
                                   {e.teacherNote && <MessageSquare className="h-3.5 w-3.5" strokeWidth={3} aria-label={t('noted')} />}
+                                  {paper && fixesOf(e).done && <Check className="h-3.5 w-3.5" strokeWidth={4} aria-label={t('fixed')} />}
                                 </a>
                                 {n > 1 && <span className="ml-1 text-xs font-bold text-pra-ink-soft">×{n}</span>}
                               </td>

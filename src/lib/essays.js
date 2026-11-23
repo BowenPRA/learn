@@ -108,6 +108,9 @@ function demoSeed() {
 function demoList() {
   let list = readDemo()
   if (!list) { list = [...demoSeed(), demoPaperEssay({ id: 'mine', name: 'You' }, 2, 'english:Upper Secondary')]; writeDemo(list) }
+  // A demo kept from before Fix your writing gets its items.
+  const paper = list.find((e) => e.id === 'demo-paper-mine')
+  if (paper?.flags?.paper?.score && !paper.flags.paper.fixes) { paper.flags.paper.fixes = DEMO_FIXES; writeDemo(list) }
   return list
 }
 
@@ -249,6 +252,50 @@ export async function saveRevision(id, revision) {
   return fromRow(data)
 }
 
+/* ---- fix your writing (on paper) ---------------------------------------- */
+
+// The teacher picks the key mistakes in a marked paper piece and sets them in the SQL editor,
+// as the mark is (supabase/learn-essay-fixes.sql): flags.paper.fixes = { items, setBy, setAt }.
+// An item is a Fix it your way item (unit/app/tasks/rewrite.js) plus `original`, the
+// student's own words, and `para`; or { id, kind: 'write', label, ask, minWords } for a part
+// the student did not write. Setting items makes the task required: a piece with items left
+// shows as not finished until every one is done. It never changes the mark.
+// The student's answers are kept in `revision` (unit/app/writing/FixWriting.jsx):
+//   { answers: { [itemId]: { text, ok, tries, fix, shown } }, fixed, done, total, at }
+
+/**
+ * Where a paper piece's fixes stand: { items, answers, count, fixed, total, done }.
+ *   count  items done (a right answer typed, or a write item long enough)
+ *   fixed  of those, the ones done without "Show me"
+ *   done   true once every item is done (false when there are none)
+ */
+export function fixesOf(e) {
+  const items = isPaper(e) ? (e.flags?.paper?.fixes?.items || []).filter((it) => it?.id) : []
+  const answers = (items.length && e.revision?.answers) || {}
+  const ok = items.filter((it) => answers[it.id]?.ok)
+  return { items, answers, count: ok.length, fixed: ok.filter((it) => !answers[it.id].shown).length, total: items.length, done: items.length > 0 && ok.length === items.length }
+}
+
+/** A paper piece with items to fix that are not all done yet. */
+export const fixesLeft = (e) => { const f = fixesOf(e); return f.total > 0 && !f.done }
+
+/** Save the student's answers on their paper piece `essay` (`answers`, as in fixesOf); the counts are added here. Returns the essay. */
+export async function saveFixes(essay, answers) {
+  const f = fixesOf({ ...essay, revision: { answers } })
+  const progress = { answers, fixed: f.fixed, done: f.count, total: f.total, at: new Date().toISOString() }
+  if (DEMO) {
+    const list = demoList()
+    const i = list.findIndex((x) => x.id === essay.id)
+    if (i < 0) throw new Error('No such essay.')
+    list[i] = { ...list[i], revision: progress }
+    writeDemo(list)
+    return list[i]
+  }
+  const { data, error } = await supabase.rpc('learn_essay_fix', { p_id: essay.id, p_progress: progress })
+  if (error) throw Object.assign(new Error(/nothing to fix|Only the student/.test(error.message || '') ? error.message : 'Your answer could not be saved. Check your connection and try again.'), { cause: error })
+  return fromRow(data)
+}
+
 /* ---- for staff ---------------------------------------------------------- */
 
 // A made-up class's writing for the demo: two Unit 1 prompts, built from a few stock
@@ -294,6 +341,28 @@ function demoPaperScore(i) {
   }
 }
 
+// Fix your writing, for the demo: one of each kind of item, from the made-up transcript above.
+const DEMO_FIXES = {
+  setBy: 'Mr. Bowen', setAt: '2026-11-23',
+  items: [
+    { id: 'd1', label: 'Comma splice', para: 2, original: 'The oil was too hot, it jumped on my hand.', given: 'The oil was too hot, it jumped on my hand.',
+      a: 'The oil was too hot', b: 'it jumped on my hand', fanboys: ['so'], weak: ['and'], subs: [{ w: 'because', dep: 'a' }],
+      model: 'The oil was too hot, so it jumped on my hand.', also: 'The oil was too hot. It jumped on my hand.' },
+    { id: 'd2', kind: 'exact', label: 'Past tense', para: 1, original: 'I was nervous because i never cook before.', given: 'I was nervous because I never cook before.',
+      right: 'I was nervous because I had never cooked before.', accept: ['I was nervous because I never cooked before.'],
+      hint: 'This happened before that night. Change "cook" to the past.', note: 'Tell a past story in the past tense: "never cook" becomes "had never cooked".' },
+    { id: 'd3', kind: 'write', label: 'Finish your essay', para: 3, minWords: 30,
+      ask: 'Your last paragraph is very short. Write it again with more: what do you cook now, and who eats it? Write 3 to 5 complete sentences.' },
+  ],
+}
+// A made-up class's answers: every item done, one started, or none.
+const DEMO_FIX_ANSWERS = [
+  { d1: { text: 'The oil was too hot, so it jumped on my hand.', ok: true, tries: 1, fix: 'fanboys' },
+    d2: { text: 'I was nervous because I never cooked before.', ok: true, tries: 3, shown: true },
+    d3: { text: 'Now I cook rice and soup every Sunday. My parents and my sister eat it. Sometimes my grandmother comes too. She says my soup is better now. I am proud of my cooking.', ok: true, tries: 1 } },
+  { d1: { text: 'The oil was too hot it jumped on my hand.', ok: false, tries: 2 } },
+]
+
 function demoPaperEssay(st, i, classKey) {
   const at = daysAgo(2, 11)
   const body = PAPER_STOCK.map((para, n) => SLIPS[(i + n) % SLIPS.length](para)).join('\n\n')
@@ -302,7 +371,7 @@ function demoPaperEssay(st, i, classKey) {
     prompt: { id: 'u1w3', title: 'My first time', task: 'Write about the first time you did something new.', type: 'narrative', paragraphs: 3 },
     status: 'submitted', body, plan: { p1: 'cooking dinner, nervous', p2: 'rice, vegetables, hot oil', p3: 'salty, now every Sunday' },
     minutesAllowed: 35, secondsUsed: null, wordCount: words(body).length,
-    flags: { paper: { photos: [demoPage('front'), demoPage('back')], nameOnSheet: st.name, ...(i % 6 === 4 ? {} : { score: demoPaperScore(i) }) } },
+    flags: { paper: { photos: [demoPage('front'), demoPage('back')], nameOnSheet: st.name, ...(i % 6 === 4 ? {} : { score: demoPaperScore(i), fixes: DEMO_FIXES }) } },
     report: null, score: null, revision: null,
     teacherScore: null, teacherNote: '', teacherBy: '', teacherAt: null,
     startedAt: at, submittedAt: at, markedAt: null, error: '',
@@ -310,7 +379,7 @@ function demoPaperEssay(st, i, classKey) {
 }
 
 function demoClassEssays(classKey, students) {
-  try { const kept = JSON.parse(localStorage.getItem(DEMO_CLASS_KEY) || 'null'); if (kept?.classKey === classKey) return kept.list } catch { /* make it again */ }
+  try { const kept = JSON.parse(localStorage.getItem(DEMO_CLASS_KEY) || 'null'); if (kept?.classKey === classKey && kept.v === 2) return kept.list } catch { /* make it again */ }
   const list = []
   students.forEach((st, i) => {
     if (st.id === 'demo-s-A') return
@@ -329,9 +398,13 @@ function demoClassEssays(classKey, students) {
         teacherScore: null, teacherNote: '', teacherBy: '', teacherAt: null, startedAt: at, submittedAt: at, markedAt: at, error: '',
       })
     })
-    if (i % 2 === 0) list.push(demoPaperEssay(st, i, classKey))
+    if (i % 2 === 0) {
+      const paper = demoPaperEssay(st, i, classKey)
+      const answers = paper.flags.paper.fixes ? DEMO_FIX_ANSWERS[(i / 2) % 3] : null
+      list.push(answers ? { ...paper, revision: { answers } } : paper)
+    }
   })
-  try { localStorage.setItem(DEMO_CLASS_KEY, JSON.stringify({ classKey, list })) } catch { /* private window */ }
+  try { localStorage.setItem(DEMO_CLASS_KEY, JSON.stringify({ classKey, list, v: 2 })) } catch { /* private window */ }
   return list
 }
 
