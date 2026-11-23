@@ -10,6 +10,7 @@ import 'katex/dist/katex.min.css';
 import TopBar from '../components/TopBar';
 import useLang from '../hooks/useLang';
 import { tr } from '../utils/lang';
+import { lastOf, sittingOf, blobOf, mergeResult } from '../utils/quizSave';
 
 // --- MATH & TEXT RENDERING UTILITIES ---
 
@@ -26,7 +27,7 @@ const SafeMath = ({ math, block = false, className = "" }) => {
           strict: false,
           output: 'html'
         });
-      } catch (err) {
+      } catch {
         containerRef.current.textContent = math;
         containerRef.current.className = "text-rose-500 font-mono text-sm px-1";
       }
@@ -416,6 +417,10 @@ const passageParagraphs = (text) =>
 
 // --- MAIN ASSESSMENT COMPONENT ---
 
+const tryWrong = (lang, n) => tr(lang,
+  n === 1 ? 'Try the one I got wrong' : `Try the ${n} I got wrong`, null,
+  n === 1 ? 'Refaire celle que j’ai ratée' : `Refaire les ${n} que j’ai ratées`);
+
 export default function Assessment(props) {
   const { onComplete, onQuit } = props;
   // A screen that is not the unit quiz (the English reading task) names itself:
@@ -456,10 +461,26 @@ export default function Assessment(props) {
     }
   }
 
+  // The unit quiz saves as it goes (Bowen, 23 November 2026: "if they get kicked out or
+  // dc they can easily continue … easier to reattempt … focusing on the things they
+  // missed"). The host hands `savedData` and `onProgress`; a screen without them (the
+  // English reading task) works as before.
+  //   blob = { v: 1, sitting?: { kind: 'all' | 'fix', ids, answers, idx, timeLeft },
+  //            last?: { right: [ids], wrong: [ids] } }
+  // The sitting is saved a moment after every answer and every 15 seconds, so a reload
+  // carries on with the answers and the time left (the clock waits while they are away).
+  // The score is saved the moment the quiz is handed in. "Try the 3 I got wrong" runs only
+  // those, with the same time a question; one put right counts in full, like the lesson.
+  const saving = typeof props.onProgress === 'function';
+  const allIds = extractedQuestions.map((q) => q.id);
+  const [lastRes, setLastRes] = useState(() => (saving ? lastOf(props.savedData, allIds) : null));
+  const [sitting] = useState(() => (saving ? sittingOf(props.savedData, allIds) : null));
+  const [round, setRound] = useState(null);   // { kind, ids } while testing and on the results
   const [phase, setPhase] = useState('setup');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState(extractedTimeLimit);
+  const perQuestion = extractedTimeLimit && extractedQuestions.length ? extractedTimeLimit / extractedQuestions.length : 0;
   // EN/VN, or EN/VN/FR on Year 7 (`langs` from the host); an English-only
   // track (`bilingual: false` in the task registry) gets no toggle.
   const { lang, toggleLang } = useLang({ langs: props.langs, bilingual: props.bilingual });
@@ -497,6 +518,30 @@ export default function Assessment(props) {
     return undefined;
   }, [phase, timeLeft, extractedTimeLimit]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Save the sitting a moment after it changes, every 15 seconds of the clock, and at once
+  // when the page is hidden.
+  const saveSitting = useRef(null);
+  useEffect(() => {
+    saveSitting.current = () => {
+      if (!saving || phase !== 'testing' || !round) return;
+      props.onProgress(null, blobOf(lastRes, { kind: round.kind, ids: round.ids, answers, idx: currentIdx, timeLeft }));
+    };
+  });
+  const clockTick = Math.floor(timeLeft / 15);
+  useEffect(() => {
+    if (!saving || phase !== 'testing') return undefined;
+    const id = setTimeout(() => saveSitting.current?.(), 600);
+    return () => clearTimeout(id);
+  }, [saving, phase, round, answers, currentIdx, clockTick]);
+  useEffect(() => {
+    if (!saving) return undefined;
+    const now = () => saveSitting.current?.();
+    const hide = () => { if (document.visibilityState === 'hidden') now(); };
+    window.addEventListener('pagehide', now);
+    document.addEventListener('visibilitychange', hide);
+    return () => { window.removeEventListener('pagehide', now); document.removeEventListener('visibilitychange', hide); };
+  }, [saving]);
+
   if (!extractedQuestions || extractedQuestions.length === 0) {
     return (
       <div className="h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-500 font-sans">
@@ -514,8 +559,13 @@ export default function Assessment(props) {
     );
   }
 
-  const totalQuestions = extractedQuestions.length;
-  const currentQ = extractedQuestions[currentIdx];
+  // The questions of the go in hand: all of them, or only the ones a fix go is putting right.
+  const allTotal = extractedQuestions.length;
+  const qs = round ? extractedQuestions.filter((q) => round.ids.includes(q.id)) : extractedQuestions;
+  const totalQuestions = qs.length;
+  // The results' score is out of the whole quiz when it saves (a fix go adds to the last one).
+  const scoreTotal = saving ? allTotal : totalQuestions;
+  const currentQ = qs[currentIdx] || qs[0];
   const currentPassage = currentQ ? extractedPassages.find(p => p.id === currentQ.passageId) : null;
 
   const hasGraphic = !!currentQ.inlineSvg || !!currentQ.image || !!currentQ.imageUrl;
@@ -546,7 +596,7 @@ export default function Assessment(props) {
 
   const calculateScore = () => {
     let correctCount = 0;
-    const results = extractedQuestions.map(q => {
+    const results = qs.map(q => {
       const userAns = answers[q.id];
       let isCorrect = false;
 
@@ -593,21 +643,50 @@ export default function Assessment(props) {
 
   // Declared with `function` so the timer effect above can call it — see there.
   function submitAssessment() {
-    setScoreData(calculateScore());
+    const scored = calculateScore();
+    if (saving) {
+      // The score is saved now, before the results are even read: closing the tab on the
+      // results screen loses nothing. A fix go adds what it put right to what was right.
+      const kind = round?.kind || 'all';
+      const correct = scored.results.filter((r) => r.isCorrect).map((r) => r.id);
+      const last = mergeResult(kind, lastRes, allIds, qs.map((q) => q.id), correct);
+      setLastRes(last);
+      setScoreData({ ...scored, correctCount: last.right.length, roundCorrect: scored.correctCount });
+      props.onProgress(Math.round((last.right.length / allTotal) * 20), blobOf(last, null), { finished: true });
+    } else {
+      setScoreData(scored);
+    }
     setPhase('review');
     window.scrollTo(0, 0);
   }
 
   const finishAndExit = () => {
+    // The unit quiz saved its score when it was handed in.
+    if (saving) { if (typeof onQuit === 'function') onQuit(); return; }
     const scorePct = scoreData.correctCount / totalQuestions;
     const earnedXP = Math.round(scorePct * 20);
     if (typeof onComplete === 'function') onComplete(earnedXP);
   };
 
-  // A timed quiz is the one task that does NOT save on the way out — an
-  // unfinished sitting is not a score. So leaving mid-test asks first, because
-  // everywhere else in the app the same X now saves.
+  // A go: the whole quiz, only the questions got wrong last time, or the one saved part way.
+  const begin = (kind, ids, { answers: a = {}, idx = 0, time } = {}) => {
+    setRound({ kind, ids });
+    setAnswers(a);
+    setCurrentIdx(idx);
+    setTimeLeft(time ?? (kind === 'fix' ? Math.round(perQuestion * ids.length) : extractedTimeLimit));
+    setScoreData(null);
+    setExpandedReviewId(null);
+    setPhase('testing');
+    window.scrollTo(0, 0);
+  };
+  const startAll = () => begin('all', allIds);
+  const startFix = () => { if (lastRes?.wrong.length) begin('fix', lastRes.wrong); };
+  const carryOn = () => sitting && begin(sitting.kind, sitting.ids, { answers: sitting.answers, idx: sitting.idx, time: sitting.timeLeft });
+
+  // The unit quiz keeps a go part way, so leaving it loses nothing. A screen that does
+  // not save (the reading task) asks first, because an unfinished go is not a score.
   const quitTest = () => {
+    if (phase === 'testing' && saving) { saveSitting.current?.(); if (typeof onQuit === 'function') onQuit(); return; }
     if (phase === 'testing') {
       const ok = window.confirm(L.leave || tr(lang,
         'Leave the quiz? This attempt will not be saved.',
@@ -669,10 +748,10 @@ export default function Assessment(props) {
       
       <TopBar 
         onQuit={phase === 'review' ? finishAndExit : quitTest}
-        quitLabel={phase === 'testing' ? 'Exit' : 'Save & Quit'}
-        modeTitle={phase === 'review' ? tr(lang, 'Results', 'Kết Quả', 'Résultats') : (L.mode || tr(lang, 'Assessment Module', 'Bài Đánh Giá', 'Évaluation'))}
+        quitLabel={phase === 'testing' && !saving ? 'Exit' : 'Save & Quit'}
+        modeTitle={phase === 'review' ? tr(lang, 'Results', 'Kết Quả', 'Résultats') : (L.mode || tr(lang, 'Quiz', 'Bài Đánh Giá', 'Quiz'))}
         current={phase === 'review' ? scoreData?.correctCount : (phase === 'testing' ? currentIdx + 1 : undefined)}
-        total={phase === 'setup' ? undefined : totalQuestions}
+        total={phase === 'setup' ? undefined : phase === 'review' ? allTotal : totalQuestions}
         progress={phase === 'testing' ? ((currentIdx) / totalQuestions) * 100 : (phase === 'review' ? 100 : undefined)}
         timeLeft={phase === 'testing' ? timeLeft : undefined}
         lang={lang}
@@ -688,14 +767,18 @@ export default function Assessment(props) {
             </div>
             
             <h1 className="text-4xl sm:text-5xl font-black mb-4 tracking-tight drop-shadow-sm text-slate-800 dark:text-white">
-              {L.ready || tr(lang, 'Module Ready', 'Sẵn Sàng Chưa?', 'On commence ?')}
+              {L.ready || tr(lang, 'Ready?', 'Sẵn Sàng Chưa?', 'On commence ?')}
             </h1>
-            
+
             <p className="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 mb-10 max-w-xl leading-relaxed">
-              {L.blurb || tr(lang,
-                'Test your knowledge on this module. Answer carefully and review your performance at the end.',
-                'Kiểm tra kiến thức của bạn. Trả lời cẩn thận và xem lại kết quả chi tiết ở cuối bài.',
-                'Teste tes connaissances. Réponds avec soin et revois tes résultats en détail à la fin.')}
+              {sitting ? tr(lang,
+                `You have answered ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} of ${sitting.ids.length}.${extractedTimeLimit ? ` ${formatTime(sitting.timeLeft)} left.` : ''}`, null,
+                `Tu as répondu à ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} sur ${sitting.ids.length}.${extractedTimeLimit ? ` Il reste ${formatTime(sitting.timeLeft)}.` : ''}`)
+                : lastRes?.wrong.length ? tr(lang, `Last time: ${lastRes.right.length} of ${allTotal} right.`, null, `La dernière fois : ${lastRes.right.length} sur ${allTotal} justes.`)
+                  : L.blurb || tr(lang,
+                    'Answer every question, then see what you got right.',
+                    'Kiểm tra kiến thức của bạn. Trả lời cẩn thận và xem lại kết quả chi tiết ở cuối bài.',
+                    'Réponds à chaque question, puis regarde ce que tu as juste.')}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-12 w-full justify-center">
@@ -726,19 +809,27 @@ export default function Assessment(props) {
               </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row gap-4 w-full sm:w-auto mt-4">
-              <button 
+            <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-center gap-4 w-full sm:w-auto mt-4">
+              <button
                   onClick={onQuit}
                   className="px-8 py-4 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all border-b-[6px] active:border-b-[2px] active:translate-y-[4px] shadow-sm"
               >
                 {tr(lang, 'Later', 'Thoát', 'Plus tard')}
               </button>
-              <button 
-                  onClick={() => setPhase('testing')}
-                  className="px-12 py-4 bg-[#58CC02] border-[#46A802] text-white rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-[#46A802] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center"
+              {!sitting && lastRes?.wrong.length > 0 && (
+                <button onClick={startAll}
+                  className="px-8 py-4 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all border-b-[6px] active:border-b-[2px] active:translate-y-[4px] shadow-sm">
+                  {tr(lang, 'The whole quiz again', null, 'Tout le quiz')}
+                </button>
+              )}
+              <button
+                  onClick={sitting ? carryOn : lastRes?.wrong.length ? startFix : startAll}
+                  className={`px-12 py-4 ${!sitting && lastRes?.wrong.length ? 'sm:order-first sm:basis-full bg-[#FF9600] border-[#CC7800] hover:bg-[#e68700]' : 'bg-[#58CC02] border-[#46A802] hover:bg-[#46A802]'} text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center`}
               >
-                <PlayCircle className="w-7 h-7 mr-3" />
-                {L.start || tr(lang, 'Start Assessment', 'Bắt Đầu', 'Commencer')}
+                {!sitting && lastRes?.wrong.length ? <RefreshCcw className="w-7 h-7 mr-3" /> : <PlayCircle className="w-7 h-7 mr-3" />}
+                {sitting ? tr(lang, 'Carry on', null, 'Continuer')
+                  : lastRes?.wrong.length ? tryWrong(lang, lastRes.wrong.length)
+                    : L.start || tr(lang, 'Start the quiz', 'Bắt Đầu', 'Commencer')}
               </button>
             </div>
           </div>
@@ -746,6 +837,31 @@ export default function Assessment(props) {
 
         {phase === 'testing' && (
           <div className="h-full flex flex-col">
+            {/* A chip a question: answered ones filled, the one in hand ringed; tap one to go back to it. */}
+            {totalQuestions > 1 && (
+              <div className="shrink-0 px-3 pt-3 pb-2 flex flex-col items-center gap-2 bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800">
+                {round?.kind === 'fix' && (
+                  <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1 text-xs font-black uppercase tracking-widest">
+                    <RefreshCcw className="w-3.5 h-3.5" strokeWidth={3} /> {tr(lang, 'Putting right what you got wrong', null, 'Tu corriges tes erreurs')}
+                  </div>
+                )}
+                <ol className="flex flex-wrap justify-center gap-1.5" aria-label="questions">
+                  {qs.map((q, i) => {
+                    const a = answers[q.id];
+                    const has = a != null && (typeof a !== 'object' || Object.values(a).some((v) => (Array.isArray(v) ? v.length : String(v ?? '').trim())));
+                    const here = i === currentIdx;
+                    return (
+                      <li key={q.id}>
+                        <button type="button" onClick={() => { setCurrentIdx(i); setActiveGlossaryTerm(null); }} aria-current={here ? 'step' : undefined}
+                          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-all w-8 h-8 text-xs sm:w-9 sm:h-9 sm:text-sm ${here ? 'border-[#1CB0F6] bg-white dark:bg-slate-900 text-[#1899D6] ring-4 ring-[#1CB0F6]/25' : has ? 'border-[#1899D6] bg-[#1CB0F6] text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'}`}>
+                          {extractedQuestions.indexOf(q) + 1}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
             <div className="flex-1 overflow-hidden flex flex-col lg:flex-row min-h-0">
               {hasLHS && (
                 <div className="flex-none lg:flex-1 w-full lg:w-1/2 h-[40%] min-h-[250px] lg:h-full bg-slate-100 dark:bg-slate-900 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-200 dark:border-slate-800 flex flex-col p-4 sm:p-6 lg:p-10 relative overflow-y-auto custom-scrollbar shrink-0">
@@ -832,17 +948,20 @@ export default function Assessment(props) {
         {phase === 'review' && (
           <div className="h-full flex flex-col">
             <div className="flex-1 overflow-y-auto custom-scrollbar">
-              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${(scoreData.correctCount / totalQuestions) >= 0.7 ? 'bg-[#58CC02] border-[#46A802]' : 'bg-[#FFC800] border-[#CCA000]'}`}>
+              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${(scoreData.correctCount / scoreTotal) >= 0.7 ? 'bg-[#58CC02] border-[#46A802]' : 'bg-[#FFC800] border-[#CCA000]'}`}>
                 <div className="w-24 h-24 bg-white/20 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-inner border-[4px] border-white/30">
-                  {(scoreData.correctCount / totalQuestions) >= 0.7 ? <Award className="w-12 h-12" strokeWidth={2.5} /> : <RefreshCcw className="w-12 h-12" strokeWidth={2.5} />}
+                  {(scoreData.correctCount / scoreTotal) >= 0.7 ? <Award className="w-12 h-12" strokeWidth={2.5} /> : <RefreshCcw className="w-12 h-12" strokeWidth={2.5} />}
                 </div>
                 <h1 className="text-4xl sm:text-6xl font-black mb-3 tracking-tight drop-shadow-md">
-                  {(scoreData.correctCount / totalQuestions) >= 0.7 ? tr(lang, 'Outstanding!', 'Tuyệt Vời!', 'Excellent !') : tr(lang, 'Keep Practicing', 'Cần Cố Gắng', 'Encore un effort')}
+                  {(scoreData.correctCount / scoreTotal) >= 0.7 ? tr(lang, 'Outstanding!', 'Tuyệt Vời!', 'Excellent !') : tr(lang, 'Keep Practicing', 'Cần Cố Gắng', 'Encore un effort')}
                 </h1>
                 <div className="inline-flex items-center bg-black/10 px-6 py-2.5 rounded-2xl font-black text-xl sm:text-3xl mt-2 border border-white/20 shadow-sm">
                   <span className="opacity-90 mr-3">{tr(lang, 'Score:', 'Điểm:', 'Score :')}</span>
-                  <span>{scoreData.correctCount} / {totalQuestions}</span>
+                  <span>{scoreData.correctCount} / {scoreTotal}</span>
                 </div>
+                {round?.kind === 'fix' && (
+                  <p className="mt-4 font-bold text-white/90">{tr(lang, `You put right ${scoreData.roundCorrect} of ${totalQuestions}.`, null, `Tu en as corrigé ${scoreData.roundCorrect} sur ${totalQuestions}.`)}</p>
+                )}
               </div>
 
               <div className="p-4 sm:p-8 max-w-5xl mx-auto w-full space-y-4">
@@ -857,7 +976,7 @@ export default function Assessment(props) {
                         </div>
                         <div className="flex-1">
                           <div className="font-black text-xs sm:text-sm text-slate-400 uppercase tracking-widest mb-1">
-                            {tr(lang, 'Question', 'Câu hỏi', 'Question')} {i + 1}
+                            {tr(lang, 'Question', 'Câu hỏi', 'Question')} {extractedQuestions.findIndex((q) => q.id === res.id) + 1 || i + 1}
                           </div>
                           <div className="font-bold text-lg sm:text-xl text-slate-700 dark:text-slate-200 leading-relaxed">
                             {parseText(res.title)}
@@ -905,8 +1024,14 @@ export default function Assessment(props) {
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex justify-center z-10 shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
-              <button 
+            <div className="p-4 sm:p-6 border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col-reverse sm:flex-row gap-3 justify-center z-10 shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
+              {saving && lastRes?.wrong.length > 0 && (
+                <button onClick={startFix}
+                  className="w-full sm:w-auto px-8 py-5 bg-[#FF9600] border-[#CC7800] text-white rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-[#e68700] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
+                  <RefreshCcw className="w-6 h-6 mr-3" strokeWidth={3} /> {tryWrong(lang, lastRes.wrong.length)}
+                </button>
+              )}
+              <button
                 onClick={finishAndExit}
                 className="w-full sm:w-auto px-12 py-5 bg-[#1CB0F6] border-[#1899D6] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#159BD9] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center"
               >

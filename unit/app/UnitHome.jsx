@@ -49,7 +49,8 @@ function Tile({ task, record, note, fix = 0, isNext, lang, onOpen }) {
           <Play className="h-2.5 w-2.5 fill-current" strokeWidth={3} /> {tr(lang, 'Next', null, 'Ensuite')}
         </span>
       )}
-      {/* A finished lesson with mistakes left: it reopens on its results, one tap from redoing just those. */}
+      {/* A finished task with something left to fix (a lesson's wrong answers, problems done with
+          help, the quiz's wrong questions): it reopens one tap from redoing just those. */}
       {fix > 0 && !isNext && (
         <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-950 shadow-sm">
           <Wrench className="h-3 w-3" strokeWidth={3} /> {tr(lang, `Fix ${fix}`, null, `Corriger ${fix}`)}
@@ -79,8 +80,8 @@ function Tile({ task, record, note, fix = 0, isNext, lang, onOpen }) {
 }
 
 /**
- * `notes` = { [taskId]: 'what is in it' } ("21 slides"); `fixes` = { [taskId]: mistakes a
- * finished lesson still has to fix }; `gold` = the gold to spend in the arcade (null hides
+ * `notes` = { [taskId]: 'what is in it' } ("21 slides"); `fixes` = { [taskId]: what a
+ * finished task still has to fix (main.jsx fixOf) }; `gold` = the gold to spend in the arcade (null hides
  * the chip); `gained` = the XP just won in a
  * task (shown for a few seconds), `onGainSeen` clears it.
  */

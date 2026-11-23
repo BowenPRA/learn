@@ -153,10 +153,15 @@ export function QuestionCard({ item, lang, prompt, how, done, doneText, big = fa
   );
 }
 
-/** The working: lines = [{ key, text, tag?: 'head' | 'shown', fresh? }]. */
-export function Notebook({ lines, lang, bare = false, big = false }) {
+/**
+ * The working: lines = [{ key, text, tag?: 'head' | 'shown', fresh? }]. `todo` = the steps
+ * still to come ([{ key, label }]), as empty ruled lines with their names faint, so the page
+ * shows what is left. `fill` stretches the card to the space it is given (the full-height
+ * layout); `title` replaces "Your working" ("Copy this into your book" once it is done).
+ */
+export function Notebook({ lines, lang, bare = false, big = false, todo = [], title, fill = false }) {
   const t = words(lang);
-  if (!lines.length) return null;
+  if (!lines.length && !todo.length) return null;
   const body = (
     <ol className="flex flex-col gap-1">
       {lines.map((l, i) => (
@@ -168,39 +173,133 @@ export function Notebook({ lines, lang, bare = false, big = false }) {
           {l.fresh && <Sparkles className="shrink-0 w-4 h-4 text-[#58a700] mt-1" strokeWidth={2.5} />}
         </li>
       ))}
+      {todo.map((d, i) => (
+        <li key={`todo-${d.key}`} className="flex items-start gap-2.5 px-2 py-1.5 border-b-2 border-dashed border-slate-200 dark:border-slate-700">
+          <span className="shrink-0 w-6 text-right font-black text-slate-200 dark:text-slate-700 tabular-nums">{lines.length + i + 1}</span>
+          <span className={`min-w-0 flex-1 font-bold leading-snug text-slate-300 dark:text-slate-600 ${big ? 'text-lg' : 'text-sm sm:text-base'}`}><StepText text={d.label || ''} /></span>
+        </li>
+      ))}
     </ol>
   );
   if (bare) return body;
   return (
-    <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3">
-      <div className="px-2 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{t.working}</div>
+    <div className={`rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3 ${fill ? 'h-full' : ''}`}>
+      <div className="px-2 pb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400">{title || t.working}</div>
       {body}
     </div>
   );
 }
 
-/** The finished item: how it went, the working to copy, Next. */
-export function DoneCard({ lang, item, result, lines, shown, isLast, onNext, big = false }) {
+/**
+ * One chip a problem in the set, under the top bar: green right first time, amber with
+ * help, the one in hand in its level's colour, grey still to come.
+ * states = [{ key, n, state: 'clean' | 'help' | 'now' | 'todo' }]
+ */
+export function ProgressChips({ states, ink, large = false }) {
+  if (states.length < 2) return null;
+  return (
+    <ol className="flex flex-wrap justify-center gap-1.5" aria-label="problems">
+      {states.map((c) => (
+        <li key={c.key} aria-current={c.state === 'now' ? 'step' : undefined}
+          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-colors ${large ? 'w-9 h-9 text-sm' : 'w-7 h-7 text-xs'} ${
+            c.state === 'clean' ? 'bg-[#d7ffb8] border-[#58cc02] text-[#2f5d00] dark:bg-lime-900/40 dark:text-lime-200'
+              : c.state === 'help' ? 'bg-amber-100 border-amber-400 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
+                : c.state === 'now' ? 'text-white scale-110 shadow' : 'bg-white border-slate-200 text-slate-400 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-500'}`}
+          style={c.state === 'now' ? { backgroundColor: ink, borderColor: ink } : undefined}>
+          {c.state === 'clean' ? <Check className={large ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={4} /> : c.n}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const barBtn = (large) => `inline-flex items-center justify-center gap-1.5 rounded-xl font-black uppercase tracking-widest border-2 border-b-[4px] active:border-b-2 active:translate-y-[2px] transition-all ${large ? 'px-4 py-3 text-sm' : 'px-3 py-2 text-xs'}`;
+
+/**
+ * The buttons at the foot of a problem: Hint and Show me, then Check (or Next) taking the
+ * rest. `onHint` null shows Hint greyed (already open); undefined leaves it out.
+ */
+export function ActionBar({ lang, onHint, onShowMe, onCheck, checkDisabled, checkLabel, next, large = false }) {
+  const t = words(lang);
+  return (
+    <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-sm p-2 flex items-stretch gap-2">
+      {onHint !== undefined && (
+        <button type="button" onClick={onHint || undefined} disabled={!onHint}
+          className={`${barBtn(large)} text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-sky-900/20 disabled:opacity-40 disabled:pointer-events-none`}>
+          <Lightbulb className="w-4 h-4" strokeWidth={2.5} /> {t.hint}
+        </button>
+      )}
+      {onShowMe && (
+        <button type="button" onClick={onShowMe}
+          className={`${barBtn(large)} text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-900/20`}>
+          <Eye className="w-4 h-4" strokeWidth={2.5} /> {t.showMe}
+        </button>
+      )}
+      {onCheck && (
+        <button type="button" onClick={onCheck} disabled={checkDisabled}
+          className={`${barBtn(large)} flex-1 text-white bg-[#58cc02] border-[#46a302] disabled:opacity-40 disabled:pointer-events-none`}>
+          <Check className="w-4 h-4" strokeWidth={3} /> {checkLabel || t.check}
+        </button>
+      )}
+      {next && (
+        <button type="button" onClick={next.onClick} autoFocus
+          className={`${barBtn(large)} flex-1 text-white`} style={{ backgroundColor: next.ink, borderColor: 'rgba(0,0,0,0.25)' }}>
+          {next.label} <ArrowRight className="w-4 h-4" strokeWidth={3} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** How a finished problem went, in the step's place; the working to copy sits beside or under it. */
+export function ResultCard({ lang, result, shown, big = false }) {
   const t = words(lang);
   const colour = result.helped ? '#f59e0b' : '#58cc02';
-  const ink = LEVEL_INK[item.level];
+  const Icon = result.helped ? Lightbulb : Trophy;
   return (
-    <div className="rounded-2xl border-2 shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300" style={{ borderColor: colour }}>
+    <div className="rounded-2xl border-2 shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300 bg-white dark:bg-slate-900 h-full flex flex-col" style={{ borderColor: colour }}>
       <div className="px-4 py-3 flex items-center gap-3 text-white" style={{ backgroundColor: colour }}>
-        {result.helped ? <Lightbulb className="w-6 h-6 shrink-0" strokeWidth={2.5} /> : <Trophy className="w-6 h-6 shrink-0" strokeWidth={2.5} />}
-        <div className={`font-black ${big ? 'text-lg' : ''}`}>{result.helped ? t.helped : result.slipped ? t.slipped : t.clean}</div>
+        <Icon className="w-6 h-6 shrink-0" strokeWidth={2.5} />
+        <div className={`font-black ${big ? 'text-xl' : ''}`}>{result.helped ? t.helped : result.slipped ? t.slipped : t.clean}</div>
       </div>
-      <div className="bg-white dark:bg-slate-900 p-3 sm:p-5 flex flex-col gap-3">
-        {shown && <PrevNote note={{ tone: 'shown', text: shown }} big={big} />}
-        <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400"><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
-        <Notebook lines={lines.map((l) => ({ ...l, fresh: false }))} lang={lang} bare big />
-        <div className="flex justify-end">
-          <button type="button" onClick={onNext} autoFocus
-            className={`rounded-xl text-white font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all brightness-100 ${big ? 'px-7 py-4 text-base' : 'px-6 py-3 text-sm'}`}
-            style={{ backgroundColor: ink, borderColor: 'rgba(0,0,0,0.25)' }}>
-            {isLast ? t.finish : t.next} <ArrowRight className="w-4 h-4 inline ml-1 -mt-0.5" strokeWidth={3} />
-          </button>
+      <div className="flex-1 p-3 sm:p-5 flex flex-col items-center justify-center gap-3 text-center">
+        {shown && <div className="self-stretch text-left"><PrevNote note={{ tone: 'shown', text: shown }} big={big} /></div>}
+        <div className={`grid place-items-center rounded-full ${big ? 'w-20 h-20' : 'w-14 h-14'}`} style={{ backgroundColor: `${colour}22`, color: colour }}>
+          <Icon className={big ? 'w-10 h-10' : 'w-7 h-7'} strokeWidth={2.5} />
         </div>
+        <div className={`flex items-center gap-2 font-black uppercase tracking-widest text-slate-500 ${big ? 'text-sm' : 'text-[11px]'}`}><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The end of a go: how it went, a chip a problem, and the way on. With problems done with
+ * help, "Redo the 2 I needed help with" comes first; all right, back to the unit or practise
+ * again. The Bus Stop uses it too.
+ */
+export function EndCard({ lang, states, clean, helped, total, onRedo, onAgain, onBack, large = false }) {
+  const t = words(lang);
+  const fix = states.filter((c) => c.state === 'help').length;
+  return (
+    <div className="flex-1 w-full max-w-xl mx-auto p-4 sm:p-6 flex flex-col items-center justify-center gap-5 text-center">
+      <div className={`grid place-items-center rounded-full ${fix ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/40' : 'bg-[#d7ffb8] text-[#46a302] dark:bg-lime-900/40'} ${large ? 'w-24 h-24' : 'w-20 h-20'}`}>
+        <Trophy className={large ? 'w-12 h-12' : 'w-10 h-10'} strokeWidth={2.5} />
+      </div>
+      <div>
+        <h2 className={`font-black text-slate-800 dark:text-slate-100 ${large ? 'text-4xl' : 'text-3xl'}`}>{t.setDone}</h2>
+        <p className={`mt-2 font-bold text-slate-500 dark:text-slate-400 ${large ? 'text-xl' : 'text-lg'}`}>{helped ? t.endSub(clean, helped) : t.allClean(total)}</p>
+      </div>
+      <ProgressChips states={states} ink="#1c6ed6" large={large} />
+      <div className="w-full flex flex-col gap-3">
+        {fix > 0 && (
+          <button type="button" onClick={onRedo} autoFocus className={`${barBtn(true)} w-full text-white bg-amber-500 border-amber-600 normal-case tracking-normal !text-base`}>{t.redo(fix)}</button>
+        )}
+        <button type="button" onClick={onBack} autoFocus={!fix}
+          className={`${barBtn(true)} w-full ${fix ? 'text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900' : 'text-white bg-[#1cb0f6] border-[#1899d6]'}`}>{t.back}</button>
+        {!fix && onAgain && (
+          <button type="button" onClick={onAgain} className={`${barBtn(true)} w-full text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900`}>{t.again}</button>
+        )}
       </div>
     </div>
   );

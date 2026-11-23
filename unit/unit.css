@@ -25,3 +25,26 @@
    mode, but bold text turns near-white there (dark:text-slate-100) and vanished inside
    them. Bold in those boxes takes the box's own green or red. */
 .dark :is(.bg-\[\#d7ffb8\], .bg-\[\#ffdfe0\]) strong { color: inherit !important; }
+
+/* A step-practice problem and the Bus Stop fill the screen (Bowen, 23 November 2026: the
+   blank band at the bottom of a tablet). Phone and portrait tablet: one column, the
+   question, the step, the working growing to fill, and the buttons held at the foot.
+   From 1024 px: the question and the working on the left, the step and its buttons on
+   the right, as tall as the screen. A roomy set (a big measured picture) keeps the
+   picture on the left from top to bottom. */
+.sp-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; grid-template-areas: 'q' 'step' 'work' 'bar'; gap: 0.75rem; }
+.sp-q { grid-area: q; min-width: 0; }
+.sp-step { grid-area: step; min-width: 0; }
+.sp-work { grid-area: work; min-width: 0; }
+.sp-bar { grid-area: bar; min-width: 0; position: sticky; bottom: 0; z-index: 10; }
+@media (min-width: 1024px) {
+  .sp-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr auto; grid-template-areas: 'q step' 'work step' 'work bar'; column-gap: 1.25rem; row-gap: 0.75rem; }
+  .sp-layout.sp-roomy { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: 'q step' 'q work' 'q bar'; }
+  .sp-bar { position: static; }
+}
+/* The Bus Stop on a phone or a portrait tablet: the board takes the room the answers list
+   takes from 1024 px (the chips already show how far the student is). */
+@media (max-width: 1023.98px) {
+  .sp-layout.sp-board { grid-template-rows: auto 1fr auto; grid-template-areas: 'q' 'step' 'bar'; }
+  .sp-layout.sp-board .sp-work { display: none; }
+}

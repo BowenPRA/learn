@@ -8,7 +8,7 @@ import { HashRouter, Route, Routes, useNavigate, useParams } from 'react-router-
 import { Loader2 } from 'lucide-react'
 import './unit.css'
 import { api } from '../src/lib/api.js'
-import { loadUnit, saveUnitTask } from '../src/lib/unitProgress.js'
+import { loadUnit, onWaiting, saveUnitTask } from '../src/lib/unitProgress.js'
 import { findTask, findUnit, taskTitle, unitKey, unitXP } from '../src/data/units.js'
 import { className } from '../src/data/subjects.js'
 import { langsFor } from './src/utils/lang.js'
@@ -16,6 +16,8 @@ import { ASSESSMENT, ENGINES, NOTES } from './app/engines.js'
 import UnitHome from './app/UnitHome.jsx'
 import CourseHome from './app/CourseHome.jsx'
 import { notesToFix } from './src/utils/notesReview.js'
+import { fixCount as stepsToFix } from './src/stepPractice/progress.js'
+import { quizToFix } from './src/utils/quizSave.js'
 import { loadArcade } from '../src/lib/arcade.js'
 import { loadAllUnits } from '../src/lib/unitProgress.js'
 import { goldBalance, unitsFor } from './app/arcade/economy.js'
@@ -91,14 +93,19 @@ function UnitRoute() {
   const [records, setRecords] = useState(null)
   const [gained, setGained] = useState(0)
   const [gold, setGold] = useState(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)   // an Error from unitProgress, with its code
   const [lang, setLang] = useState('en')
   const key = u ? unitKey(u) : ''
 
   const clearGain = useCallback(() => setGained(0), [])
   const refresh = useCallback(() => {
-    loadUnit(key).then(setRecords).catch((e) => { setRecords({}); setError(e.message) })
+    loadUnit(key).then(setRecords).catch((e) => { setRecords({}); setError(e) })
   }, [key])
+  // Work kept on this device for want of a connection or a sign-in: the message goes
+  // once it has all been sent.
+  useEffect(() => onWaiting((n) => {
+    if (!n) setError((e) => (e && (e.code === 'offline' || e.code === 'signedout') ? null : e))
+  }), [])
   useEffect(() => { if (u) refresh() }, [u, refresh])
   // The gold to spend in the arcade: the XP across the student's units, less what is spent.
   useEffect(() => {
@@ -131,14 +138,33 @@ function UnitRoute() {
       : t.kind === 'words' ? count((data.realWords || []).filter((w) => w.isReal !== false).length, 'words', 'mots')
         : t.kind === 'quiz' ? count(data.assessment?.questions?.length, 'questions', 'questions')
           : t.kind === 'steps' ? count(got.sets[t.id]?.items?.length, 'questions', 'questions') : '')]))
-  // Saves go one after another, and going back to the unit waits for the last one, so
-  // the unit page always shows the XP just earned.
-  const save = (id, patch) => { queueSave(() => saveUnitTask(key, id, patch).catch((e) => setError(e.message))) }
-  // A finished lesson's mistakes still to fix, for its tile.
-  const fixes = Object.fromEntries(u.tasks.filter((t) => t.kind === 'notes').map((t) => {
+  // A save is kept on this device at once (live: unitProgress's outbox) and sent in order;
+  // going back to the unit waits for the sends, so the unit page shows the XP just earned.
+  const save = (id, patch) => {
+    const sent = saveUnitTask(key, id, patch).catch((e) => setError(e))
+    queueSave(() => sent)
+  }
+  const errorText = !error ? ''
+    : error.code === 'offline' ? (lang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Il sera envoyé quand tu seras de nouveau en ligne.' : error.message)
+      : error.code === 'signedout' ? (lang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Reconnecte-toi pour l’envoyer.' : error.message)
+        : error.message
+  // What a finished task still has to fix, for its tile ("Fix 3"): a lesson's wrong
+  // answers, a step set's or the Bus Stop's problems done with help, the quiz's wrong
+  // questions from its last go (23 November 2026).
+  const fixOf = (t) => {
     const r = records[t.id]
-    return [t.id, r ? notesToFix(data.notes, { current: Math.round((r.best || 0) * t.xp), answers: r.saved }, t.xp) : 0]
-  }))
+    if (!r) return 0
+    if (t.kind === 'notes') return notesToFix(data.notes, { current: Math.round((r.best || 0) * t.xp), answers: r.saved }, t.xp)
+    if (t.kind === 'steps') return stepsToFix((got.sets[t.id]?.items || []).filter((it) => it?.id && it.steps?.length), r.saved)
+    if (t.kind === 'quiz') return quizToFix(r.saved, (data.assessment?.questions || []).map((q) => q.id))
+    if (t.kind === 'engine' && t.engine === 'BusStop') {
+      const ids = (data.shortDiv?.items || []).map((it) => it.id)
+      const s = r.saved || {}
+      return ids.length && ids.every((id) => Number(s[id]) > 0) ? ids.filter((id) => Number(s[id]) < 1).length : 0
+    }
+    return 0
+  }
+  const fixes = Object.fromEntries(u.tasks.map((t) => [t.id, fixOf(t)]))
   // Back to the unit page with the new records, and the XP just won to show.
   const toUnit = async () => {
     await savesDone()
@@ -152,7 +178,7 @@ function UnitRoute() {
 
   if (!taskId) {
     return (
-      <UnitHome unit={view} records={records} notes={notes} fixes={fixes} gold={gold} onArcade={() => navigate('/arcade')} gained={gained} onGainSeen={clearGain} lang={lang} langs={langs} error={error}
+      <UnitHome unit={view} records={records} notes={notes} fixes={fixes} gold={gold} onArcade={() => navigate('/arcade')} gained={gained} onGainSeen={clearGain} lang={lang} langs={langs} error={errorText}
         onLang={() => setLang((l) => langs[(langs.indexOf(l) + 1) % langs.length] || 'en')}
         onOpen={(id) => navigate(`/${track}/${unitId}/${id}`)} onBack={() => navigate(`/${track}`)} />
     )
@@ -187,16 +213,20 @@ function UnitRoute() {
   if (!t) return <ToLearn />
   const scoreOf = (raw) => Math.max(0, Math.min(1, (Number(raw) || 0) / t.nativeMax))
   // The lesson deck says for itself when it is finished (its last slide); the others
-  // are finished when they hand in. The quiz saves nothing until then.
+  // are finished when they hand in. The quiz saves its go part way with no score
+  // (raw null) and its score the moment it is handed in ({ finished: true }), 23 November 2026.
   const done = (blob) => (task.kind === 'notes' ? !!blob?.finished : true)
-  const onProgress = task.kind === 'quiz' ? () => {}
+  const onProgress = task.kind === 'quiz'
+    ? (raw, blob, meta) => save(task.id, { score: raw == null ? null : scoreOf(raw), saved: blob, finished: !!meta?.finished })
     : (raw, blob) => save(task.id, { score: scoreOf(raw), saved: blob, finished: task.kind === 'notes' && !!blob?.finished })
-  const onComplete = (raw, blob) => finish(task.id, { score: scoreOf(raw), finished: done(blob), ...(task.kind === 'quiz' ? {} : { saved: blob }) })
+  const onComplete = (raw, blob) => finish(task.id, { score: scoreOf(raw), finished: done(blob), ...(task.kind === 'quiz' && blob === undefined ? {} : { saved: blob }) })
   const pool = t.pool(data, { track, unitId })
   const Comp = t.component
+  // The quiz's own saving (engines.js gives it only the unit and the way out).
+  const quizSaving = task.kind === 'quiz' ? { savedData: rec?.saved || undefined, onProgress } : null
   return (
     <Suspense fallback={<Spinner />}>
-      <Comp langs={langs} {...t.props({ pool, unit: data, saved: rec?.saved, onQuit: toUnit, onProgress, onComplete })} />
+      <Comp langs={langs} {...t.props({ pool, unit: data, saved: rec?.saved, onQuit: toUnit, onProgress, onComplete })} {...quizSaving} />
     </Suspense>
   )
 }

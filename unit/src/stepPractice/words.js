@@ -33,6 +33,11 @@ export const W = {
     },
     solved: 'done', setDone: 'Set finished', setDoneSub: (c, n) => `${c} of ${n} right without help.`,
     youWrote: (v) => `Your answer was ${v}.`, noItems: 'No questions yet', minus: 'Make it negative',
+    // The end of a go, the redo and picking up again (23 November 2026)
+    endSub: (c, h) => `${c} right first time · ${h} with help`, allClean: (n) => `All ${n} right first time.`,
+    redo: (n) => (n === 1 ? 'Redo the one I needed help with' : `Redo the ${n} I needed help with`),
+    back: 'Back to the unit', again: 'Practise again',
+    redoing: 'Redo', resumed: 'Picked up where you left off.', ofN: (i, n) => `${i} of ${n}`,
   },
   vn: {
     levels: { focus: 'Trọng tâm', practice: 'Luyện tập', challenge: 'Nâng cao' },
@@ -85,7 +90,12 @@ export const W = {
     },
     solved: 'faites', setDone: 'Série terminée', setDoneSub: (c, n) => `${c} sur ${n} justes sans aide.`,
     youWrote: (v) => `Ta réponse était ${v}.`, noItems: 'Pas encore de questions', minus: 'Le rendre négatif',
+    endSub: (c, h) => `${c} justes du premier coup · ${h} avec de l’aide`, allClean: (n) => `Les ${n} justes du premier coup.`,
+    redo: (n) => (n === 1 ? 'Refaire celle où j’ai eu de l’aide' : `Refaire les ${n} où j’ai eu de l’aide`),
+    back: 'Retour à l’unité', again: 'Recommencer',
+    redoing: 'À refaire', resumed: 'Tu reprends où tu en étais.', ofN: (i, n) => `${i} sur ${n}`,
   },
 };
 
-export const words = (lang) => W[lang] || W.en;
+// A word missing in one language (the Vietnamese has none of the 23 November words) is the English.
+export const words = (lang) => (lang === 'en' || !W[lang] ? W.en : { ...W.en, ...W[lang] });

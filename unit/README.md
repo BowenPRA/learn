@@ -119,6 +119,17 @@ every number is new):
   20 November 2026).
 - **Quiz**: 10 questions, two typed and one put in order; the questions are in English
   (the quiz has no French question text), every explanation has its French twin.
+- **Saving, redoing and the tablet look** (23 November 2026; Mr. Bowen: "better save
+  students work so if they get kicked out or dc they can easily continue … easier to
+  reattempt assignments focusing on the things they missed … it looks really boring,
+  especially on tablet due to the blank space on the bottom"; plan and mock-up approved
+  first). Every task picks up where the student stopped: the lesson as before, a step set
+  at the step in hand with its working, the Bus Stop with the board as it was typed, the
+  quiz with its answers and the time left. A second go goes to what was missed: the
+  lesson's Fix my mistakes, an end screen for the step sets and the Bus Stop ("Redo the 2
+  I needed help with"), the quiz's "Try the 3 I got wrong"; each tile shows "Fix N". The
+  step sets and the Bus Stop fill the screen (unit.css `.sp-layout`). The step-set and
+  quiz changes reach every unit that has them; see Saving below.
 
 Maths 5.3:
 
@@ -362,6 +373,33 @@ a task with any other id (5.3's `protractor` and `quads`, 5.2's `sort`, `test` a
 `mystery`, English 1's `edit`, `findfix`, `rewrite`, `paragraph` and `writing`) cannot be
 saved on the live site, and the unit page says so.
 `tests/units.test.mjs` checks the upgrade keeps what was saved.
+
+**Nothing is lost to a dropped connection** (23 November 2026). A live save goes into the
+browser first (`src/lib/unitOutbox.js`, one outbox per student in localStorage) and is
+sent from there in order; one that cannot be sent (no connection, the sign-in ran out)
+waits and goes on the next save, when the connection comes back, when the page is shown
+again, and every 20 seconds. Loading lays what is waiting over what the server has. The
+unit page says "Your work is saved on this device. It will be sent when you are online
+again." (or "Sign in again to send it.") until it has gone. A save the live site itself
+refuses is dropped, as before. Demo mode saves in the browser as it always did.
+
+What each task keeps in `saved` (`tests/unit-saving.test.mjs`):
+
+- **Lesson**: unchanged (`src/utils/notesReview.js`). A half-typed fill-in slide is still
+  lost on a reload: its boxes live in `FillActivity.jsx`.
+- **Step sets** (`src/stepPractice/progress.js`): `{ [itemId]: 1 }` for right without help
+  (as before), `_help` for done with help, `_now` for the item in hand (the step engine's
+  run). Saved after every answer. A blob saved before reads the same. An item never goes
+  down. A go runs the items not done yet; its end screen offers the `_help` ones, or, all
+  right, the whole set again.
+- **Bus Stop**: `{ [itemId]: 1 | 0.5 }` as before, and `_now`, the board in hand, saved
+  0.8 s after it changes and when the page is hidden.
+- **Quiz** (`src/utils/quizSave.js`): `sitting` (a go part way: its questions, answers,
+  place and time left) and `last` (the last go's right and wrong). The score is saved when
+  it is handed in, with `finished`; a go part way saves with no score. The clock waits
+  while the student is away. A fix go runs only `last.wrong`, 90 seconds a question for
+  the 7.1 quiz (its time limit over its questions), and a question put right counts in
+  full. The English reading task uses the same screen without saving, as before.
 
 ## Adding a unit
 

@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Divide, Construction, ListChecks } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Divide, Construction, ListChecks, History, RotateCcw, Lightbulb, Trophy, Check } from 'lucide-react';
 import TopBar from '../components/TopBar';
 import useLang from '../hooks/useLang';
+import useLarge from '../hooks/useLarge';
 import { tr } from '../utils/lang';
 import { SafeInlineMath } from '../components/notes/SafeMath.jsx';
 import ShortDivBoard from '../components/math/ShortDivBoard.jsx';
-import { QuestionCard, StepPanel, DoneCard } from '../components/math/StepKit.jsx';
+import { QuestionCard, StepPanel } from '../components/math/StepKit.jsx';
+import { ProgressChips, ActionBar, EndCard } from '../stepPractice/parts.jsx';
 import { boxOrder, focusBox } from '../components/math/shortDivBoardHelpers';
 import {
   shortDivModel, qDigitOk, carryOk, qHint, carryHint, remHint, remainderVerdict, needZeroHint, extraZeroNote, questionText,
@@ -43,7 +45,17 @@ import { readDec, sameValue } from '../utils/decimal';
  * Help only on request: Hint says what to do at the first box that is empty or wrong,
  * and marks nothing. Show me fills in that column. A second wrong Check at the same box
  * fills it in too. A problem that was filled in pays half; fixed alone, it pays in full.
- * Progress blob: { [itemId]: 1 | 0.5 }, score out of 10.
+ *
+ * Saving (Bowen, 23 November 2026: "if they get kicked out or dc they can easily
+ * continue … easier to reattempt … focusing on the things they missed"):
+ *   blob = { [itemId]: 1 | 0.5, _now: { id, sig, zeros, entries, marks, wrongs, answer,
+ *            answerMark, helped, slipped, msg, note } }
+ * The board in hand is saved a moment after every change (and when the page is hidden),
+ * so a reload opens it as it was. A finished problem never goes down. When every problem
+ * is done, the end screen offers to redo the ones paid half; score out of 10.
+ *
+ * Laid out like the step sets (unit.css .sp-layout): a chip a problem, the question, the
+ * board as big as the screen allows, the answers so far, the buttons at the foot.
  *
  * English and French (Year 7). English stands in for Vietnamese.
  * ------------------------------------------------------------------ */
@@ -82,6 +94,7 @@ const T = {
     typeHere: 'the answer',
     noItems: 'No questions yet', back: 'Return to Dashboard',
     dp: 'd.p.',
+    yourAnswers: 'Your answers', resumed: 'Picked up where you left off.', redoing: 'Redo', ofN: (i, n) => `${i} of ${n}`,
   },
   fr: {
     title: 'Arrêt de bus',
@@ -111,6 +124,7 @@ const T = {
     typeHere: 'la réponse',
     noItems: 'Pas encore de questions', back: 'Retour au tableau de bord',
     dp: 'déc.',
+    yourAnswers: 'Tes réponses', resumed: 'Tu reprends où tu en étais.', redoing: 'À refaire', ofN: (i, n) => `${i} sur ${n}`,
   },
 };
 
@@ -171,34 +185,64 @@ function answerVerdict(model, typed) {
   return { ok: false, ...inAll('readTop') };
 }
 
+/** What the saved blob says, read safely: scores by item, and the board in hand. */
+const scoresOf = (saved) => Object.fromEntries(Object.entries(saved && typeof saved === 'object' ? saved : {})
+  .filter(([id, v]) => !id.startsWith('_') && Number(v) > 0).map(([id, v]) => [id, Math.min(1, Number(v))]));
+const sigOf = (item) => `${item.dividend}/${item.divisor}/${item.dp ?? ''}/${item.remainder ? 'r' : ''}`;
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+/** The saved board, if it is for this item as written now. */
+function boardOf(now, item) {
+  if (!now || !item || now.id !== item.id || now.sig !== sigOf(item)) return null;
+  return {
+    zeros: Math.max(0, Math.min(MAX_ZEROS, Number(now.zeros) || 0)),
+    entries: obj(now.entries), marks: obj(now.marks), wrongs: obj(now.wrongs),
+    answer: typeof now.answer === 'string' ? now.answer : '', answerMark: now.answerMark || null,
+    helped: !!now.helped, slipped: !!now.slipped, msg: now.msg || null, note: now.note || null,
+  };
+}
+const EMPTY = { zeros: 0, entries: {}, marks: {}, wrongs: {}, answer: '', answerMark: null, helped: false, slipped: false, msg: null, note: null };
+
 export default function ShortDivision({ pool, savedData = {}, onComplete, onProgress, onQuit, bilingual = true, langs }) {
   const items = useMemo(() => (pool?.items || []).filter((it) => deriveItem(it)), [pool]);
+  const large = useLarge();
 
   const { lang, toggleLang } = useLang({ langs, bilingual });
   const [results, setResults] = useState(() => {
     const init = {};
-    for (const [id, score] of Object.entries(savedData || {})) init[id] = { score: Number(score) || 0 };
+    for (const [id, score] of Object.entries(scoresOf(savedData))) init[id] = { score };
     return init;
   });
   const [openedWith] = useState(results);
-  const [pos, setPos] = useState(() => {
-    const i = items.findIndex((it) => savedData?.[it.id] == null);
-    return i === -1 ? 0 : i;
+  // The go in hand: { ids, pos, kind: 'first' | 'redo' | 'again', resumed }, or null for the end screen.
+  const [go, setGo] = useState(() => {
+    const scores = scoresOf(savedData);
+    const now = obj(savedData)._now;
+    const first = items.filter((it) => scores[it.id] == null);
+    const atIn = (list) => (now ? list.findIndex((it) => !!boardOf(now, it)) : -1);
+    if (first.length) {
+      const at = atIn(first);
+      return { ids: first.map((it) => it.id), pos: Math.max(at, 0), kind: 'first', resumed: at >= 0 };
+    }
+    // A reload part way through a redo: back into the redo, at the board in hand.
+    const fix = items.filter((it) => scores[it.id] < 1);
+    const at = atIn(fix);
+    return at >= 0 ? { ids: fix.map((it) => it.id), pos: at, kind: 'redo', resumed: true } : null;
   });
-  const [zeros, setZeros] = useState(0);
-  const [entries, setEntries] = useState({});
-  const [marks, setMarks] = useState({});
-  const [wrongs, setWrongs] = useState({});
-  const [answer, setAnswer] = useState('');
-  const [answerMark, setAnswerMark] = useState(null);
-  const [helped, setHelped] = useState(false);
-  const [slipped, setSlipped] = useState(false);
-  const [msg, setMsg] = useState(null);
-  const [note, setNote] = useState(null);
+  const item = go ? items.find((it) => it.id === go.ids[go.pos]) : null;
+  const [start] = useState(() => (go?.resumed ? boardOf(obj(savedData)._now, item) : null) || EMPTY);
+  const [zeros, setZeros] = useState(start.zeros);
+  const [entries, setEntries] = useState(start.entries);
+  const [marks, setMarks] = useState(start.marks);
+  const [wrongs, setWrongs] = useState(start.wrongs);
+  const [answer, setAnswer] = useState(start.answer);
+  const [answerMark, setAnswerMark] = useState(start.answerMark);
+  const [helped, setHelped] = useState(start.helped);
+  const [slipped, setSlipped] = useState(start.slipped);
+  const [msg, setMsg] = useState(start.msg);
+  const [note, setNote] = useState(start.note);
   const [itemDone, setItemDone] = useState(false);
   const [ended, setEnded] = useState(false);
 
-  const item = items[pos];
   const model = useMemo(() => deriveItem(item), [item]);
   const t = T[lang] || T.en;
 
@@ -207,7 +251,39 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
   const pick = (en, fr) => tr(lang, en, en, fr || en);
   const say = (m) => (m ? pick(m.en, m.fr) : '');
 
-  if (!items.length || !model) {
+  /* ---------------------------------------------------------- saving */
+  const summary = (res) => {
+    const cleared = items.reduce((s, it) => s + (res[it.id]?.score || 0), 0);
+    const raw = items.length ? Math.round((cleared / items.length) * 10) : 0;
+    const blob = Object.fromEntries(items.filter((it) => res[it.id]).map((it) => [it.id, res[it.id].score]));
+    const log = items.map((it) => ({ itemId: it.id, correct: res[it.id]?.score === 1 }));
+    return { raw, blob, log };
+  };
+  const boardBlank = !zeros && !answer.trim() && !Object.values(entries).some((v) => String(v ?? '').trim());
+  // The scores, with the board in hand when anything is on it.
+  const blobNow = () => {
+    const { raw, blob, log } = summary(results);
+    if (!item || itemDone || boardBlank) return { raw, blob, log };
+    return { raw, log, blob: { ...blob, _now: { id: item.id, sig: sigOf(item), zeros, entries, marks, wrongs, answer, answerMark, helped, slipped, msg, note } } };
+  };
+  // A moment after the board changes it is saved; leaving the page saves it at once.
+  const latest = useRef(null);
+  useEffect(() => { latest.current = () => { const { raw, blob, log } = blobNow(); onProgress?.(raw, blob, { items: log }); }; });
+  const pending = useRef(null);
+  const flush = () => { if (pending.current) { clearTimeout(pending.current); pending.current = null; latest.current?.(); } };
+  useEffect(() => {
+    if (!go || itemDone || boardBlank) return undefined;
+    pending.current = setTimeout(() => { pending.current = null; latest.current?.(); }, 800);
+    return () => { clearTimeout(pending.current); };
+  }, [go, itemDone, boardBlank, zeros, entries, marks, wrongs, answer, answerMark, helped, slipped]);
+  useEffect(() => {
+    const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', hide);
+    return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
+  }, []);
+
+  if (!items.length || (go && !model)) {
     return (
       <div className="h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
         <div className="w-16 h-16 bg-violet-100 dark:bg-violet-900/30 rounded-full flex items-center justify-center mb-4">
@@ -219,41 +295,68 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
     );
   }
 
-  const avail = model.givenCols + zeros;
-  const need = model.cols.length;
-  const hasRound = model.dp != null;
-  const rem = model.remainderMode;
-
-  /* ---------------------------------------------------------- saving */
-  const summary = (res) => {
-    const cleared = items.reduce((s, it) => s + (res[it.id]?.score || 0), 0);
-    const raw = items.length ? Math.round((cleared / items.length) * 10) : 0;
-    const blob = Object.fromEntries(items.filter((it) => res[it.id]).map((it) => [it.id, res[it.id].score]));
-    const log = items.map((it) => ({ itemId: it.id, correct: res[it.id]?.score === 1 }));
-    return { raw, blob, log };
+  const resetBoard = (b = EMPTY) => {
+    setZeros(b.zeros); setEntries(b.entries); setMarks(b.marks); setWrongs(b.wrongs);
+    setAnswer(b.answer); setAnswerMark(b.answerMark);
+    setHelped(b.helped); setSlipped(b.slipped); setMsg(b.msg); setNote(b.note); setItemDone(false);
   };
   const completeItem = (wasHelped) => {
-    const next = { ...results, [item.id]: { score: wasHelped ? 0.5 : 1 } };
+    // never lower: a problem right before stays right on a later go
+    const next = { ...results, [item.id]: { score: Math.max(results[item.id]?.score || 0, wasHelped ? 0.5 : 1) } };
     setResults(next);
     setItemDone(true);
     const { raw, blob, log } = summary(next);
     onProgress?.(raw, blob, { items: log });
   };
-  const goNext = () => {
-    setPos((p) => p + 1);
-    setZeros(0); setEntries({}); setMarks({}); setWrongs({});
-    setAnswer(''); setAnswerMark(null);
-    setHelped(false); setSlipped(false); setMsg(null); setNote(null); setItemDone(false);
-    focusBox(UID, 'q0');
-  };
   const finish = () => {
     if (ended) return;
     setEnded(true);
-    const { raw, blob, log } = summary(results);
+    const { raw, blob, log } = blobNow();
     onComplete?.(raw, blob, { items: log });
   };
-  // X only logs an attempt when something was answered THIS sitting.
-  const quit = () => (results !== openedWith && Object.keys(results).length ? finish() : onQuit?.());
+  // X logs an attempt only when a problem was finished THIS sitting; either way the board is kept.
+  const answered = results !== openedWith && Object.keys(results).length;
+  const quit = () => { if (answered) { finish(); return; } flush(); onQuit?.(); };
+  const startGo = (list, kind) => {
+    if (!list.length) return;
+    resetBoard();
+    setGo({ ids: list.map((it) => it.id), pos: 0, kind, resumed: false });
+    focusBox(UID, 'q0');
+  };
+  const goNext = () => {
+    if (go.pos >= go.ids.length - 1) { setGo(null); return; }
+    resetBoard();
+    setGo({ ...go, pos: go.pos + 1, resumed: false });
+    focusBox(UID, 'q0');
+  };
+
+  /* ---------------------------------------------------------- the end of a go */
+  const chipStates = (nowId) => items.map((it, i) => ({
+    key: it.id, n: i + 1,
+    state: it.id === nowId ? 'now' : results[it.id]?.score === 1 ? 'clean' : results[it.id] ? 'help' : 'todo',
+  }));
+  const title = pick(pool?.title, pool?.titleFr) || t.title;
+  if (!go) {
+    const clean = items.filter((it) => results[it.id]?.score === 1).length;
+    const half = items.filter((it) => results[it.id] && results[it.id].score < 1).length;
+    return (
+      <div className="h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950 font-sans">
+        <TopBar onQuit={quit} modeTitle={title} current={items.length} total={items.length} lang={toggleLang ? lang : undefined} onLangToggle={toggleLang} />
+        <main className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+          <EndCard lang={lang} large={large} states={chipStates(null)} clean={clean} helped={half} total={items.length}
+            onRedo={() => startGo(items.filter((it) => results[it.id] && results[it.id].score < 1), 'redo')}
+            onAgain={() => startGo(items, 'again')}
+            onBack={() => (answered ? finish() : onQuit?.())} />
+        </main>
+      </div>
+    );
+  }
+
+  const avail = model.givenCols + zeros;
+  const need = model.cols.length;
+  const hasRound = model.dp != null;
+  const rem = model.remainderMode;
+  const settle = () => { if (go.resumed) setGo({ ...go, resumed: false }); };
 
   /* ---------------------------------------------------------- the board */
   const stateOf = (id) => {
@@ -263,6 +366,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
     return itemDone ? 'idle' : 'live';
   };
   const edit = (id, text) => {
+    settle();
     setEntries((e) => ({ ...e, [id]: text }));
     if (marks[id] === 'bad') setMarks((m) => ({ ...m, [id]: undefined }));
     if (msg?.tone === 'bad' || msg?.tone === 'info') setMsg(null);
@@ -339,6 +443,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
 
   const check = () => {
     if (itemDone) return;
+    settle();
     const p = boardProblem(model, avail, entries);
     if (p) {
       markGoodBefore(p.id);
@@ -379,6 +484,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
   // Help on request: what to do at the first empty or wrong box. Marks nothing.
   const hint = () => {
     if (itemDone) return;
+    settle();
     const p = boardProblem(model, avail, entries);
     if (p) { setMsg({ tone: 'info', ...p.hint }); if (p.id) focusBox(UID, p.id); return; }
     if (rem) return;
@@ -388,6 +494,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
   };
   const showMe = () => {
     if (itemDone) return;
+    settle();
     const p = boardProblem(model, avail, entries);
     if (p) { fillColumn(p.col); return; }
     boardDone();
@@ -397,10 +504,9 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
 
   /* ---------------------------------------------------------- render */
   const cleared = items.reduce((s, it) => s + (results[it.id]?.score || 0), 0);
-  const isLast = pos === items.length - 1;
+  const isLast = go.pos === go.ids.length - 1;
   const levelRaw = item.level ? pool?.levels?.[item.level] : null;
   const levelName = typeof levelRaw === 'string' ? levelRaw : pick(levelRaw?.en, levelRaw?.fr);
-  const title = pick(pool?.title, pool?.titleFr) || t.title;
   const q = questionText(model);
   const context = item.context ? pick(item.context, item.contextFr) : null;
   const want = hasRound ? placeName(model.dp) : null;
@@ -431,73 +537,141 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
   const noteLine = note && (
     <p className="text-center text-sm font-bold text-[#0087a8] dark:text-cyan-300 leading-snug">{say(note)}</p>
   );
+  // On a tablet the board is drawn a quarter bigger (zoom keeps its boxes' own layout).
+  const boardZoom = large ? { zoom: 1.25 } : undefined;
+  // Every problem's sum, with its answer once it is done: the answers to copy.
+  const lineOf = (it) => {
+    const m = deriveItem(it);
+    const left = it.fraction ? `\\tfrac{${m.dividendText}}{${m.divisor}}` : `${m.dividendText} \\div ${m.divisor}`;
+    const r = results[it.id];
+    if (!r) return `${left} = \\;?`;
+    return m.dp != null ? `${left} \\approx ${m.answerText}` : `${left} = ${m.answerText}${m.remainderMode && m.finalRemainder ? `\\text{ r }${m.finalRemainder}` : ''}`;
+  };
+  const doneColour = helped ? '#f59e0b' : '#58cc02';
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 font-sans transition-colors duration-300">
-      <TopBar onQuit={quit} modeTitle={title} current={pos + 1} total={items.length}
+    <div className="h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950 font-sans transition-colors duration-300">
+      <TopBar onQuit={quit} modeTitle={title} current={go.pos + 1} total={go.ids.length}
         lang={toggleLang ? lang : undefined}
         onLangToggle={toggleLang} />
 
-      <div className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 pb-10 lg:grid lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-5 lg:items-start">
-        {/* left: the question */}
-        <div className="lg:sticky lg:top-4 flex flex-col gap-3 min-w-0">
-          <QuestionCard ink={INK} icon={Divide} head={fracTex ? t.headFraction : hasRound ? t.headRound : t.headExact}
-            doneText={`${cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / ${items.length} ${t.solved}`}
-            levelWord={t.level} level={item.level || null} levelName={levelName}
-            context={context} question={fracQuestion || pick(q.en, q.fr)} big={fracBig} />
+      <main className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        <div className="px-3 pt-3 sm:pt-4 flex flex-col items-center gap-2">
+          {go.kind === 'redo' && (
+            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1 text-xs font-black uppercase tracking-widest">
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={3} /> {t.redoing} · {t.ofN(go.pos + 1, go.ids.length)}
+            </div>
+          )}
+          {go.resumed && (
+            <div className="inline-flex items-center gap-2 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 px-3 py-1 text-xs font-black">
+              <History className="w-3.5 h-3.5" strokeWidth={3} /> {t.resumed}
+            </div>
+          )}
+          <ProgressChips states={chipStates(item.id)} ink={INK} large={large} />
         </div>
 
-        {/* right: the open bus stop */}
-        <div className="mt-3 lg:mt-0 flex flex-col gap-3 min-w-0">
-          {!itemDone && (
-            <StepPanel ink={INK} lang={lang}
-              title={rem ? t.doTitleRem : t.doTitle} sub={hasRound ? t.doSubRound(model.dp) : null} msg={kitMsg}
-              onHint={hint} onShowMe={showMe} onCheck={check} checkLabel={t.check}>
-              <ShortDivBoard model={model} zeros={zeros} entries={entries} stateOf={stateOf} onEdit={edit}
-                onEnter={check}
-                onAddZero={!rem ? addZero : null} onRemoveZero={zeros > 0 ? removeZero : null}
-                uid={UID} ink={INK} labels={labels} />
+        <div className="sp-layout sp-board max-w-6xl flex-1 w-full mx-auto p-3 sm:p-5">
+          {/* the question */}
+          <div className="sp-q flex flex-col gap-3">
+            <QuestionCard ink={INK} icon={Divide} head={fracTex ? t.headFraction : hasRound ? t.headRound : t.headExact}
+              doneText={`${cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / ${items.length} ${t.solved}`}
+              levelWord={t.level} level={item.level || null} levelName={levelName}
+              context={context} question={fracQuestion || pick(q.en, q.fr)} big={fracBig} />
+          </div>
 
-              {noteLine}
+          {/* the open bus stop, or how the finished one went */}
+          <div className="sp-step">
+            {!itemDone ? (
+              <div className="h-full rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-3 sm:p-5 flex flex-col gap-3">
+                <StepPanel plain ink={INK} lang={lang}
+                  title={rem ? t.doTitleRem : t.doTitle} sub={hasRound ? t.doSubRound(model.dp) : null} msg={kitMsg}>
+                  <div className="flex-1 flex flex-col items-center justify-center gap-3 py-1 lg:py-4">
+                    <div className="w-full" style={boardZoom}>
+                      <ShortDivBoard model={model} zeros={zeros} entries={entries} stateOf={stateOf} onEdit={edit}
+                        onEnter={check}
+                        onAddZero={!rem ? addZero : null} onRemoveZero={zeros > 0 ? removeZero : null}
+                        uid={UID} ink={INK} labels={labels} />
+                    </div>
 
-              {!rem && (
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-2xl sm:text-3xl text-slate-900 dark:text-slate-100">
-                  <SafeInlineMath math={`${lhs} ${hasRound ? '\\approx' : '='}`} />
-                  <input
-                    id={ANSWER_ID}
-                    value={answer}
-                    onChange={(e) => { setAnswer(e.target.value); if (answerMark === 'bad') setAnswerMark(null); if (msg?.tone === 'bad' || msg?.tone === 'info') setMsg(null); }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') check(); }}
-                    inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={t.typeHere} placeholder="?"
-                    className={`w-36 sm:w-40 h-14 px-2 rounded-xl border-2 border-b-[4px] font-mono font-black text-2xl sm:text-3xl text-center placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus:border-violet-500 ${answerTone}`}
-                  />
-                  {hasRound && <span className="text-sm font-bold text-slate-400">({model.dp} {t.dp})</span>}
+                    {noteLine}
+
+                    {!rem && (
+                      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-2xl sm:text-3xl text-slate-900 dark:text-slate-100" style={boardZoom}>
+                        <SafeInlineMath math={`${lhs} ${hasRound ? '\\approx' : '='}`} />
+                        <input
+                          id={ANSWER_ID}
+                          value={answer}
+                          onChange={(e) => { settle(); setAnswer(e.target.value); if (answerMark === 'bad') setAnswerMark(null); if (msg?.tone === 'bad' || msg?.tone === 'info') setMsg(null); }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') check(); }}
+                          inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={t.typeHere} placeholder="?"
+                          className={`w-36 sm:w-40 h-14 px-2 rounded-xl border-2 border-b-[4px] font-mono font-black text-2xl sm:text-3xl text-center placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus:border-violet-500 ${answerTone}`}
+                        />
+                        {hasRound && <span className="text-sm font-bold text-slate-400">({model.dp} {t.dp})</span>}
+                      </div>
+                    )}
+                  </div>
+                </StepPanel>
+              </div>
+            ) : (
+              <div className="h-full rounded-2xl border-2 shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300 bg-white dark:bg-slate-900 flex flex-col" style={{ borderColor: doneColour }}>
+                <div className="px-4 py-3 flex items-center gap-3 text-white" style={{ backgroundColor: doneColour }}>
+                  {helped ? <Lightbulb className="w-6 h-6 shrink-0" strokeWidth={2.5} /> : <Trophy className="w-6 h-6 shrink-0" strokeWidth={2.5} />}
+                  <div className={`font-black ${large ? 'text-xl' : ''}`}>{helped ? t.helped : slipped ? t.slipped : t.clean}</div>
                 </div>
-              )}
-            </StepPanel>
-          )}
+                <div className="flex-1 p-3 sm:p-5 flex flex-col justify-center gap-3">
+                  {msg?.tone === 'shown' && say(msg) && (
+                    <div className="rounded-xl px-3 py-1.5 text-[13px] font-bold leading-snug border bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/30 dark:border-amber-900 dark:text-amber-200">{say(msg)}</div>
+                  )}
+                  <div className="rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 sm:p-4 min-w-0">
+                    <div style={boardZoom}>
+                      <ShortDivBoard model={model} zeros={model.zerosNeeded} entries={entries} stateOf={stateOf} onEdit={() => {}} uid={`${UID}-done`} ink={INK} labels={labels} />
+                    </div>
+                    {noteLine && <div className="mt-2">{noteLine}</div>}
+                  </div>
+                  <div className="flex items-center gap-3 rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(124,58,237,0.07)' }}>
+                    <ListChecks className="w-5 h-5 shrink-0" style={{ color: INK }} strokeWidth={3} />
+                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
+                    <div className="text-xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={answerLatex} /></div>
+                  </div>
+                  {verdict && (
+                    <p className="text-sm font-bold text-slate-600 dark:text-slate-300 leading-relaxed">{say(verdict)}</p>
+                  )}
+                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">{t.bookCopy}</div>
+                </div>
+              </div>
+            )}
+          </div>
 
-          {itemDone && (
-            <DoneCard ink={INK} inkDark={INK_DARK} helped={helped} slipped={slipped}
-              words={{ clean: t.clean, slipped: t.slipped, helped: t.helped, bookCopy: t.bookCopy, next: t.next, finish: t.finish }}
-              shown={msg?.tone === 'shown' ? say(msg) : null}
-              isLast={isLast} onNext={isLast ? finish : goNext}>
-              <div className="rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 sm:p-4 min-w-0">
-                <ShortDivBoard model={model} zeros={model.zerosNeeded} entries={entries} stateOf={stateOf} onEdit={() => {}} uid={`${UID}-done`} ink={INK} labels={labels} />
-                {noteLine && <div className="mt-2">{noteLine}</div>}
-              </div>
-              <div className="flex items-center gap-3 rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(124,58,237,0.07)' }}>
-                <ListChecks className="w-5 h-5 shrink-0" style={{ color: INK }} strokeWidth={3} />
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
-                <div className="text-xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={answerLatex} /></div>
-              </div>
-              {verdict && (
-                <p className="text-sm font-bold text-slate-600 dark:text-slate-300 leading-relaxed">{say(verdict)}</p>
-              )}
-            </DoneCard>
-          )}
+          {/* every problem's sum, and its answer once done */}
+          <div className="sp-work">
+            <div className="h-full rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3">
+              <div className="px-2 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{t.yourAnswers}</div>
+              <ol className="grid grid-cols-2 gap-x-3">
+                {items.map((it, i) => {
+                  const r = results[it.id];
+                  const here = it.id === item.id;
+                  return (
+                    <li key={it.id} className={`flex items-center gap-2 px-2 py-0.5 rounded-lg border-b border-slate-100 dark:border-slate-800 ${here ? 'bg-violet-50 dark:bg-violet-900/20' : ''}`}>
+                      <span className="w-5 text-right text-xs font-black text-slate-300 dark:text-slate-600 tabular-nums">{i + 1}</span>
+                      <span className={`min-w-0 flex-1 overflow-x-auto overflow-y-hidden ${large ? 'text-lg' : 'text-base'} ${r ? 'text-slate-800 dark:text-slate-100' : 'text-slate-300 dark:text-slate-600'}`}><SafeInlineMath math={lineOf(it)} /></span>
+                      {r?.score === 1 && <Check className="w-4 h-4 shrink-0 text-[#58a700]" strokeWidth={4} />}
+                      {r && r.score < 1 && <Lightbulb className="w-4 h-4 shrink-0 text-amber-500" strokeWidth={2.5} />}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+
+          <div className="sp-bar">
+            {!itemDone ? (
+              <ActionBar lang={lang} large={large} onHint={hint} onShowMe={showMe} onCheck={check} checkLabel={t.check} />
+            ) : (
+              <ActionBar lang={lang} large={large} next={{ label: isLast ? t.finish : t.next, ink: INK, onClick: goNext }} />
+            )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
