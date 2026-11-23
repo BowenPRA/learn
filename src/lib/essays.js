@@ -44,14 +44,17 @@ export const paperScore = (e) => (isPaper(e) ? e.flags?.paper?.score || null : n
 /** The mark a grid or list shows: out of 100 on paper; on screen out of 12, once a real mark is in. */
 export const markShown = (e) => (isPaper(e) ? paperScore(e)?.total ?? null : e?.status === 'marked' && !e.report?.notMarked ? markOf(e) : null)
 
-/** Links to the photos of a paper piece, in its order (front, then back). Links last an hour. */
+// 'abc/back.jpg' -> 'Back'; a demo picture (a data: link) has no name.
+const sideOf = (path) => { const m = /\/([a-z]+)\.(?:jpe?g|png|webp)$/i.exec(String(path)); return m ? m[1][0].toUpperCase() + m[1].slice(1) : '' }
+
+/** The photos of a paper piece, in its order: [{ url, side }], side 'Front' or 'Back' from the file name. Links last an hour. */
 export async function paperPhotoUrls(e) {
   const paths = e?.flags?.paper?.photos || []
   if (!paths.length) return []
-  if (DEMO) return paths
+  if (DEMO) return paths.map((url, i) => ({ url, side: ['Front', 'Back'][i] || '' }))
   const { data, error } = await supabase.storage.from(PAPER_BUCKET).createSignedUrls(paths, 3600)
   if (error) throw error
-  return (data || []).map((d) => d.signedUrl).filter(Boolean)
+  return (data || []).map((d, i) => ({ url: d.signedUrl, side: sideOf(d.path || paths[i]) })).filter((x) => x.url)
 }
 
 export const newEssayId = () => (globalThis.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16)))

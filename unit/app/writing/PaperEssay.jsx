@@ -9,7 +9,6 @@ import { paperPhotoUrls, paperScore } from '../../../src/lib/essays.js'
 import { measure } from '../../../supabase/functions/learn-grade-essay/marking.js'
 import { fmtDate, paperTone } from './look.js'
 
-const SIDES = ['Front', 'Back']
 
 // The paper rubric, out of 100 (essays.js paperScore).
 const PARTS = [
@@ -66,10 +65,10 @@ function Photos({ essay }) {
   }
   return (
     <div className="grid gap-4 p-5 sm:grid-cols-2">
-      {urls.map((u, i) => (
-        <a key={u} href={u} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
-          <img src={u} alt={`${SIDES[i] || `Photo ${i + 1}`} of the sheet`} loading="lazy" className="h-auto w-full transition group-hover:opacity-90" />
-          <span className="block px-3 py-1.5 text-xs font-black uppercase tracking-widest text-slate-500">{SIDES[i] || `Photo ${i + 1}`} · open full size</span>
+      {urls.map(({ url, side }, i) => (
+        <a key={url} href={url} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
+          <img src={url} alt={`${side || `Photo ${i + 1}`} of the sheet`} loading="lazy" className="h-auto w-full transition group-hover:opacity-90" />
+          <span className="block px-3 py-1.5 text-xs font-black uppercase tracking-widest text-slate-500">{side || `Photo ${i + 1}`} · open full size</span>
         </a>
       ))}
     </div>
