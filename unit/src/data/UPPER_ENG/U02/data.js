@@ -623,6 +623,24 @@ export const U02_DATA = {
       ],
     }
   },
+  // Writing on paper (Bowen, 23 November 2026): the unit's second writing assignment, done in
+  // class on the printed sheet (35 minutes: 5 to plan, 30 to write), typed up and marked out
+  // of 100 by the teacher (src/lib/essays.js paperScore).
+  // One prompt a paper (Bowen, 23 November 2026): the unit's online prompt, as Unit 1's
+  // sheet used its online prompts. A prompt's id is saved with the typed-up piece: never
+  // change it once used.
+  paper: {
+    minutes: 35,
+    planMinutes: 5,
+    prompts: [
+      {
+        id: "u2w1",
+        title: "A place I know well",
+        task: "Describe a place you know well: a market, a shop, a park, a street or a room. Say what is there, what people do there, and tell about one time you went there.",
+        paragraphs: ["Where the place is and what is there.", "A normal day there. Who works or spends time there, and what do they do?", "One time you went there and what happened."]
+      }
+    ]
+  },
   assessment,
   reading,
   notes

@@ -68,7 +68,7 @@ function UnitCard({ unit, records, lang, showClass }) {
         </p>
         <h3 className="break-words text-lg font-extrabold leading-snug text-pra-ink sm:text-xl">{title}</h3>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {unit.tasks.map((p) => {
+          {unit.tasks.filter((p) => p.kind !== 'paper').map((p) => {
             const r = records?.[p.id]
             const state = taskDone(r) ? 'done' : r ? 'started' : 'new'
             return (

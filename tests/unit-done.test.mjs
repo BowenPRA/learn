@@ -2,7 +2,7 @@
 // that names tasks in `mustFinish` (Upper Secondary English: the quiz and the timed writing).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { UNITS, mustFinishOf, unitXP } from '../src/data/units.js'
+import { UNITS, mustFinishOf, nextTaskOf, unitXP } from '../src/data/units.js'
 
 const english = UNITS.find((u) => u.track === 'UPPER_ENG' && u.unit === 'U01')
 const full = { best: 1, runs: 1 }
@@ -46,7 +46,7 @@ test('a unit without mustFinish keeps the old rule', () => {
 const english2 = UNITS.find((u) => u.track === 'UPPER_ENG' && u.unit === 'U02')
 
 test('English 2 offers 130 XP with a reading task, and must finish the quiz and the timed writing', () => {
-  assert.deepEqual(english2.tasks.map((t) => t.id), ['lesson', 'words', 'edit', 'findfix', 'rewrite', 'reading', 'quiz', 'writing'])
+  assert.deepEqual(english2.tasks.map((t) => t.id), ['lesson', 'words', 'edit', 'findfix', 'rewrite', 'reading', 'quiz', 'writing', 'paper'])
   assert.equal(unitXP(english2, {}).offer, 130)
   assert.deepEqual(mustFinishOf(english2).map((t) => t.id), ['quiz', 'writing'])
   assert.equal(unitXP(english2, all(english2, ['writing'])).done, false)
@@ -57,9 +57,24 @@ test('English 2 offers 130 XP with a reading task, and must finish the quiz and 
 const english3 = UNITS.find((u) => u.track === 'UPPER_ENG' && u.unit === 'U03')
 
 test('English 3 offers 130 XP with a reading task, and must finish the quiz and the timed writing', () => {
-  assert.deepEqual(english3.tasks.map((t) => t.id), ['lesson', 'words', 'edit', 'findfix', 'rewrite', 'reading', 'quiz', 'writing'])
+  assert.deepEqual(english3.tasks.map((t) => t.id), ['lesson', 'words', 'edit', 'findfix', 'rewrite', 'reading', 'quiz', 'writing', 'paper'])
   assert.equal(unitXP(english3, {}).offer, 130)
   assert.deepEqual(mustFinishOf(english3).map((t) => t.id), ['quiz', 'writing'])
   assert.equal(unitXP(english3, all(english3, ['writing'])).done, false)
   assert.equal(unitXP(english3, all(english3, ['reading'])).done, true)
+})
+
+// Two writing assignments in every English unit (Bowen, 23 November 2026): timed writing on
+// the site and writing on paper, which gives no XP, is not needed to finish and is never "next".
+test('every English unit ends with timed writing and writing on paper', () => {
+  for (const u of UNITS.filter((x) => x.track === 'UPPER_ENG')) {
+    assert.deepEqual(u.tasks.slice(-2).map((t) => [t.id, t.kind]), [['writing', 'writing'], ['paper', 'paper']], u.unit)
+    const paper = u.tasks.at(-1)
+    assert.equal(paper.xp, 0)
+    assert.equal(mustFinishOf(u).some((t) => t.id === 'paper'), false)
+    const allButPaper = all(u, ['paper'])
+    assert.equal(unitXP(u, allButPaper).done, true)
+    assert.equal(nextTaskOf(u, {}).task.id === 'paper', false)
+    assert.equal(nextTaskOf(u, allButPaper), null)
+  }
 })

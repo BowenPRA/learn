@@ -118,6 +118,8 @@ export default function StudentHome() {
   const maxXp = units.length * UNIT_XP
   const unitsDone = courses.reduce((n, c) => n + c.done, 0)
   const unitsBase = `${import.meta.env.BASE_URL}unit/${window.location.search}`
+  // Units with timed writing (Upper Secondary English): My Writing, high on the page.
+  const writingUnits = units.filter((u) => u.tasks.some((tk) => tk.kind === 'writing'))
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:pt-8">
@@ -178,8 +180,8 @@ export default function StudentHome() {
         </div>
       )}
 
-      {/* Timed writing is kept and read back in My Writing: its own card, high on the page. */}
-      {units.some((u) => u.tasks.some((tk) => tk.kind === 'writing')) && <WritingCard />}
+      {/* Each unit's two writing assignments, one tap from their marks (Bowen, 23 November 2026). */}
+      {writingUnits.length > 0 && <WritingCard units={writingUnits} />}
 
       {late.length > 0 && (
         <section className="mb-8" aria-labelledby="h-late">
@@ -273,8 +275,9 @@ export default function StudentHome() {
         </section>
       )}
 
+      {/* My results counts lesson-pack stars: shown to students who have lesson packs. */}
       {classes.length > 0 && (
-        <section className="grid gap-4 sm:grid-cols-2">
+        <section className={`grid gap-4 ${data.packs.length > 0 ? 'sm:grid-cols-2' : ''}`}>
           <div className="card p-5">
             <h2 className="mb-3 text-lg font-extrabold text-pra-ink">{t('myClasses')}</h2>
             <ul className="space-y-2">
@@ -293,14 +296,14 @@ export default function StudentHome() {
               })}
             </ul>
           </div>
-          <Link to="/me" className="card card-link group flex items-center gap-4 p-5">
+          {data.packs.length > 0 && <Link to="/me" className="card card-link group flex items-center gap-4 p-5">
             <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-pra-sun-pale"><Trophy className="h-8 w-8 text-pra-sun-deep" /></span>
             <span className="min-w-0">
               <span className="block text-lg font-extrabold text-pra-ink">{t('myResults')}</span>
               {stars > 0 && <span className="flex items-center gap-1 text-sm font-bold text-pra-sun-ink"><Star className="h-4 w-4 fill-pra-sun text-pra-sun-deep" /> {stars} {t('starsTotal')}</span>}
             </span>
             <ChevronRight className="ml-auto h-6 w-6 text-pra-ink-soft transition group-hover:translate-x-0.5 group-hover:text-pra-blue" />
-          </Link>
+          </Link>}
         </section>
       )}
     </main>

@@ -8,21 +8,12 @@
 // teacher sees their answers.
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, ImageOff, Loader2, MessageSquare, PenLine, Wrench, X } from 'lucide-react'
-import { fixesOf, paperPhotoUrls, paperScore } from '../../../src/lib/essays.js'
+import { PAPER_PARTS, fixesOf, paperPhotoUrls, paperScore } from '../../../src/lib/essays.js'
 import { measure } from '../../../supabase/functions/learn-grade-essay/marking.js'
-import { fmtDate, paperTone } from './look.js'
+import { UNITS } from '../../../src/data/units.js'
+import { fmtDate, paperTone, unitLabelOf } from './look.js'
 
-
-// The paper rubric, out of 100 (essays.js paperScore).
-const PARTS = [
-  ['plan', 'Plan', 5],
-  ['prompt', 'Answers the prompt', 20],
-  ['paragraphs', 'Paragraphs', 20],
-  ['sentences', 'Complete sentences', 35],
-  ['grammar', 'Grammar, spelling, punctuation', 20],
-]
-
-/** A paper piece in a list (My Writing, the unit's Timed writing task): mark out of 100, title, date. */
+/** A paper piece in a list (My Writing, the class reader): mark out of 100, title, date. */
 export function PaperCard({ e, onOpen, unitLabel = '' }) {
   const mark = paperScore(e)?.total ?? null
   const tone = paperTone(mark)
@@ -56,11 +47,11 @@ function FixState({ e }) {
 }
 
 /** For the student, under the mark: the way into Fix your writing (/unit/#/writing/<id>/fix). */
-function FixLink({ essay }) {
+function FixLink({ essay, from = '' }) {
   const fx = fixesOf(essay)
   if (!fx.total) return null
   return (
-    <a href={`#/writing/${essay.id}/fix`}
+    <a href={`#/writing/${essay.id}/fix${from ? `?from=${from}` : ''}`}
       className="flex items-center gap-4 rounded-[1.5rem] border-b-[5px] px-5 py-4 text-white transition hover:brightness-105 active:translate-y-0.5 active:border-b-2"
       style={{ background: fx.done ? '#58cc02' : '#ff9600', borderColor: fx.done ? '#3e7500' : '#cc7800' }}>
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-black/15">{fx.done ? <Check className="h-6 w-6" strokeWidth={3} /> : <Wrench className="h-6 w-6" strokeWidth={2.5} />}</span>
@@ -114,7 +105,7 @@ function Breakdown({ score, card, head }) {
     <section className={card}>
       <p className={head}>The mark, part by part</p>
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-        {PARTS.filter(([k]) => score[k] != null).map(([k, label, max]) => (
+        {PAPER_PARTS.filter(([k]) => score[k] != null).map(([k, label, max]) => (
           <li key={k} className="flex gap-4 px-6 py-3 sm:px-8">
             <span className="w-16 shrink-0 text-lg font-black tabular-nums text-slate-800 dark:text-white">{score[k]}<span className="text-sm text-slate-400">/{max}</span></span>
             <div className="min-w-0">
@@ -165,7 +156,8 @@ function Photos({ essay }) {
   )
 }
 
-export default function PaperEssay({ essay, studentView = false }) {
+/** `fixFrom`: where Fix your writing goes back to (main.jsx FixRoute), when opened from a unit's task. */
+export default function PaperEssay({ essay, studentView = false, fixFrom = '' }) {
   const p = essay.prompt || {}
   const paper = essay.flags?.paper || {}
   const score = paperScore(essay)
@@ -184,7 +176,7 @@ export default function PaperEssay({ essay, studentView = false }) {
             <span className="text-xs font-black uppercase tracking-widest text-white/80">/ 100</span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">On paper · {fmtDate(essay.submittedAt || essay.startedAt)}</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{[unitLabelOf(UNITS, essay), 'Writing on paper', fmtDate(essay.submittedAt || essay.startedAt)].filter(Boolean).join(' · ')}</p>
             <h3 className="mt-1 text-2xl font-black leading-tight text-slate-800 dark:text-white">{p.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-500 dark:text-slate-400">
               <span>{wordCount} words</span>
@@ -197,7 +189,7 @@ export default function PaperEssay({ essay, studentView = false }) {
         {[studentView ? '' : paper.note, score?.notes?.overall].filter(Boolean).map((n) => <p key={n} className="border-t border-slate-200 px-6 py-3 text-[14px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300">{n}</p>)}
       </section>
 
-      {studentView && <FixLink essay={essay} />}
+      {studentView && <FixLink essay={essay} from={fixFrom} />}
 
       {essay.teacherNote && (
         <section className="rounded-[1.5rem] border-2 border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">

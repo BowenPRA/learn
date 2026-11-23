@@ -4,7 +4,7 @@
 // here). It asks for a PRA Learn sign-in, and Back goes to the PRA Learn home.
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { HashRouter, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { HashRouter, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import './unit.css'
 import { api } from '../src/lib/api.js'
@@ -29,6 +29,7 @@ import Workbook from './app/Workbook.jsx'
 
 // Timed writing and My Writing load only when opened.
 const WritingTask = lazy(() => import('./app/writing/WritingTask.jsx'))
+const PaperTask = lazy(() => import('./app/writing/PaperTask.jsx'))
 const MyWriting = lazy(() => import('./app/writing/MyWriting.jsx'))
 const ClassReader = lazy(() => import('./app/writing/ClassReader.jsx'))
 const FixWriting = lazy(() => import('./app/writing/FixWriting.jsx'))
@@ -96,6 +97,7 @@ function UnitRoute() {
   const [gold, setGold] = useState(null)
   const [error, setError] = useState(null)   // an Error from unitProgress, with its code
   const [lang, setLang] = useState('en')
+  const [paper, setPaper] = useState(undefined)   // the unit's writing on paper: undefined loading, null none
   const key = u ? unitKey(u) : ''
 
   const clearGain = useCallback(() => setGained(0), [])
@@ -108,6 +110,18 @@ function UnitRoute() {
     if (!n) setError((e) => (e && (e.code === 'offline' || e.code === 'signedout') ? null : e))
   }), [])
   useEffect(() => { if (u) refresh() }, [u, refresh])
+  // A unit with a Writing on paper task: the student's piece, for its tile (essays.js, loaded
+  // only for such units). Fetched again each time the unit page shows.
+  const hasPaper = !!u?.tasks.some((t) => t.kind === 'paper')
+  useEffect(() => {
+    if (!hasPaper || taskId) return undefined
+    let alive = true
+    import('../src/lib/essays.js').then(async (m) => {
+      const mine = (await m.myEssays()).filter((e) => m.isPaper(e) && e.unitKey === key)
+      if (alive) setPaper({ essay: mine.find((e) => m.paperScore(e)) || mine[0] || null, score: m.paperScore, fixesOf: m.fixesOf })
+    }).catch(() => alive && setPaper(null))
+    return () => { alive = false }
+  }, [hasPaper, key, taskId])
   // The gold to spend in the arcade: the XP across the student's units, less what is spent.
   useEffect(() => {
     if (!records) return undefined
@@ -166,6 +180,18 @@ function UnitRoute() {
     return 0
   }
   const fixes = Object.fromEntries(u.tasks.map((t) => [t.id, fixOf(t)]))
+  // A task with no XP shows where it stands on its tile instead (Writing on paper, out of 100),
+  // with the mistakes left to fix in it (Fix your writing) as its "Fix n".
+  const marks = {}
+  for (const t of u.tasks.filter((x) => x.kind === 'paper')) {
+    const e = paper?.essay
+    const total = e ? paper.score(e)?.total : null
+    const fx = e ? paper.fixesOf(e) : null
+    if (fx?.total) fixes[t.id] = fx.total - fx.count
+    marks[t.id] = paper === undefined ? { label: '…', value: 0 }
+      : total != null ? { label: `${total} / 100`, value: total / 100 }
+        : { label: e ? 'Waiting for mark' : 'Not written yet', value: 0 }
+  }
   // Back to the unit page with the new records, and the XP just won to show.
   const toUnit = async () => {
     await savesDone()
@@ -179,7 +205,7 @@ function UnitRoute() {
 
   if (!taskId) {
     return (
-      <UnitHome unit={view} records={records} notes={notes} fixes={fixes} gold={gold} onArcade={() => navigate('/arcade')} gained={gained} onGainSeen={clearGain} lang={lang} langs={langs} error={errorText}
+      <UnitHome unit={view} records={records} notes={notes} fixes={fixes} marks={marks} gold={gold} onArcade={() => navigate('/arcade')} gained={gained} onGainSeen={clearGain} lang={lang} langs={langs} error={errorText}
         onLang={() => setLang((l) => langs[(langs.indexOf(l) + 1) % langs.length] || 'en')}
         onOpen={(id) => navigate(`/${track}/${unitId}/${id}`)} onBack={() => navigate(`/${track}`)} />
     )
@@ -197,7 +223,14 @@ function UnitRoute() {
     return (
       <Suspense fallback={<Spinner />}>
         <WritingTask unit={u} data={data} task={task} langs={langs}
-          onSave={(patch) => save(task.id, patch)} onQuit={toUnit} onOpenEssay={(id) => navigate(`/writing/${id}`)} />
+          onSave={(patch) => save(task.id, patch)} onQuit={toUnit} onOpenEssay={(id) => navigate(`/writing/${id}?from=${track}/${unitId}/${task.id}`)} />
+      </Suspense>
+    )
+  }
+  if (task.kind === 'paper') {
+    return (
+      <Suspense fallback={<Spinner />}>
+        <PaperTask unit={u} data={data} task={task} onQuit={toUnit} />
       </Suspense>
     )
   }
@@ -238,17 +271,26 @@ function ArcadeRoute() {
   return <Arcade onBack={() => (window.history.length > 1 ? navigate(-1) : home())} />
 }
 
+// A piece opened from somewhere else goes back there: ?from=home (the PRA Learn home page)
+// or ?from=<TRACK>/<UNIT>/<task> (a unit's task). Otherwise a piece goes back to the list.
+const FROM_TASK = /^[A-Za-z0-9_]+\/[A-Za-z0-9_]+\/[a-z0-9_]+$/
+
 function WritingRoute() {
   const { id } = useParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
-  return <MyWriting id={id} onOpen={(eid) => navigate(eid ? `/writing/${eid}` : '/writing')} onBack={() => (id ? navigate('/writing') : home())} />
+  const from = params.get('from') || ''
+  const back = () => (from === 'home' ? home() : FROM_TASK.test(from) ? navigate(`/${from}`) : id ? navigate('/writing') : home())
+  return <MyWriting id={id} onOpen={(eid) => navigate(eid ? `/writing/${eid}` : '/writing')} onBack={back} />
 }
 
-/** Fix your writing on a marked piece on paper; back to where it was opened from, or to the piece. */
+/** Fix your writing on a marked piece on paper; back to where it was opened from (?from= as above), or to the piece. */
 function FixRoute() {
   const { id } = useParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
-  return <FixWriting id={id} onBack={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/writing/${id}`))} />
+  const from = params.get('from') || ''
+  return <FixWriting id={id} onBack={() => (FROM_TASK.test(from) ? navigate(`/${from}`) : window.history.state?.idx > 0 ? navigate(-1) : navigate(`/writing/${id}`))} />
 }
 
 /** A teacher reading a class's writing: one essay, or one student's writing over time. */

@@ -73,9 +73,9 @@ export default function ClassWriting({ classKey, students, lang }) {
           const key = unitKey(u)
           const mine = shown.filter((e) => e.unitKey === key)
           // A column a writing task (most units have one), each with a title; and one for
-          // writing done on paper, once there is some for the unit.
+          // writing done on paper, for a unit with a Writing on paper task or with some anyway.
           const tasks = u.tasks.filter((x) => x.kind === 'writing').map((x) => [x.id, x.title || t('task')])
-          if (all.some((e) => e.unitKey === key && e.taskId === PAPER_TASK)) tasks.push([PAPER_TASK, t('paper')])
+          if (u.tasks.some((x) => x.kind === 'paper') || all.some((e) => e.unitKey === key && e.taskId === PAPER_TASK)) tasks.push([PAPER_TASK, t('paper')])
           const cell = (sid, tid) => bestOf(mine.filter((e) => e.studentId === sid && e.taskId === tid))
           // Every piece handed in for the task, the hidden ones too.
           const tries = (sid, tid) => all.filter((e) => e.studentId === sid && e.unitKey === key && e.taskId === tid).length

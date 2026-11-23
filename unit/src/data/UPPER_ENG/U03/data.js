@@ -573,6 +573,24 @@ export const U03_DATA = {
       },
     }
   },
+  // Writing on paper (Bowen, 23 November 2026): the unit's second writing assignment, done in
+  // class on the printed sheet (35 minutes: 5 to plan, 30 to write), typed up and marked out
+  // of 100 by the teacher (src/lib/essays.js paperScore).
+  // One prompt a paper (Bowen, 23 November 2026): the unit's online prompt, as Unit 1's
+  // sheet used its online prompts. A prompt's id is saved with the typed-up piece: never
+  // change it once used.
+  paper: {
+    minutes: 35,
+    planMinutes: 5,
+    prompts: [
+      {
+        id: "u3w1",
+        title: "A meal I can make",
+        task: "Explain how to make a simple meal or snack you know well: what it is, what you need, and how to make it.",
+        paragraphs: ["What the meal is, and when people eat it.", "What you need: two eggs, some rice, a little salt.", "The steps, in order. Use First, Next and Finally."]
+      }
+    ]
+  },
   assessment,
   reading,
   notes

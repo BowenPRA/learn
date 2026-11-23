@@ -1,22 +1,23 @@
-// My Writing (/unit/#/writing): the student's timed writing, read back: the best piece
-// for each unit's writing task (essays.js shownEssays; the others are kept, not shown).
-// The marks over time, the mistakes that keep coming back, writing still waiting
-// (a draft, or handed in and not marked), and each essay with its report and any note
-// from the teacher (/unit/#/writing/<id>). A piece on paper with mistakes left to fix
-// (Fix your writing) is not finished either. Reads src/lib/essays.js; never writes.
+// My Writing (/unit/#/writing): the student's writing, unit by unit (Bowen, 23 November 2026),
+// newest unit first. Each unit has two assignments side by side: the timed writing on the
+// site, out of 12 (its best piece: essays.js shownEssays and writingByUnit; the others are
+// kept, not shown), and the writing on paper, out of 100. An assignment with nothing yet
+// says where it stands and, for the student, opens its task. Under each unit, work still to
+// do: a new try not finished, mistakes on paper left to fix (Fix your writing, required once
+// set). Then the timed writing's marks over time and the mistakes that keep coming back.
+// A piece opens with its report and any note from the teacher (/unit/#/writing/<id>).
+// Reads src/lib/essays.js; never writes.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronLeft, Clock, FileText, Loader2, MessageSquare, Minus, Moon, PenLine, Sun, Trophy, Wrench } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Clock, Hourglass, Loader2, MessageSquare, Moon, NotebookPen, PenLine, Sun, Wrench } from 'lucide-react'
 import useDarkMode from '../../src/hooks/useDarkMode.js'
-import { essayStats, fixesLeft, fixesOf, isPaper, markOf, markedOldestFirst, mistakeKinds, myEssays, shownEssays, unfinished } from '../../../src/lib/essays.js'
-import { UNITS, unitHref, unitKey } from '../../../src/data/units.js'
-import Pip from '../../../src/components/Pip.jsx'
+import { fixesOf, isPaper, markOf, markedOldestFirst, mistakeKinds, myEssays, shownEssays, writingByUnit } from '../../../src/lib/essays.js'
+import { UNITS, unitHref } from '../../../src/data/units.js'
 import EssayReport from './EssayReport.jsx'
 import PaperEssay, { PaperCard } from './PaperEssay.jsx'
 import { TRAITS, fmtDate, fmtMinutes, markTone } from './look.js'
 
 const VIOLET = { face: '#7C5CFF', edge: '#4B2FCF' }
 
-const unitOf = (e) => UNITS.find((u) => unitKey(u) === e.unitKey)
 
 /** The marks over time: the total out of 12 as a line, each part as a faint line under it. */
 function Trend({ essays }) {
@@ -60,18 +61,8 @@ function Trend({ essays }) {
   )
 }
 
-function Stat({ icon: Icon, label, value, sub, tone }) {
-  return (
-    <div className="rounded-3xl border-2 border-b-4 border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-      <p className="mb-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400"><Icon className="h-3.5 w-3.5" strokeWidth={3} />{label}</p>
-      <p className="text-3xl font-black tabular-nums tracking-tight text-slate-800 dark:text-white" style={tone ? { color: tone } : undefined}>{value}</p>
-      {sub && <p className="mt-0.5 text-xs font-bold text-slate-400">{sub}</p>}
-    </div>
-  )
-}
-
-function EssayRow({ e, onOpen }) {
-  const u = unitOf(e)
+/** A marked piece of timed writing in a list: mark out of 12, title, date, words, time. */
+function EssayRow({ e, onOpen, tries = 1 }) {
   const mark = markOf(e)
   return (
     <button type="button" onClick={() => onOpen(e.id)}
@@ -83,14 +74,22 @@ function EssayRow({ e, onOpen }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate font-black text-slate-800 dark:text-white">{e.prompt?.title}</span>
         <span className="block truncate text-sm font-semibold text-slate-500">
-          {u ? `Unit ${u.label} · ` : ''}{fmtDate(e.submittedAt || e.startedAt)} · {e.wordCount} words
+          {fmtDate(e.submittedAt || e.startedAt)} · {e.wordCount} words
           {e.secondsUsed != null && <> · <Clock className="-mt-0.5 inline h-3.5 w-3.5" /> {fmtMinutes(e.secondsUsed)}</>}
+          {tries > 1 && ` · best of ${tries}`}
         </span>
       </span>
       {e.teacherNote && <MessageSquare className="h-5 w-5 shrink-0 text-amber-500" strokeWidth={2.5} aria-label={'Note from your teacher'} />}
       <ArrowRight className="h-5 w-5 shrink-0 text-slate-300" />
     </button>
   )
+}
+
+/** An assignment with nothing to show yet: what it is and where it stands; a link for the student. */
+function Empty({ href, icon: Icon, text, warn = false }) {
+  const cls = `flex min-h-[4.5rem] items-center gap-3 rounded-2xl border-2 border-dashed px-4 py-3 text-[15px] font-bold ${warn ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300' : 'border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400'}`
+  const body = <><Icon className="h-5 w-5 shrink-0" strokeWidth={2.5} /><span className="flex-1">{text}</span>{href && <ArrowRight className="h-5 w-5 shrink-0 opacity-60" />}</>
+  return href ? <a href={href} className={`${cls} transition hover:border-violet-300`}>{body}</a> : <p className={cls}>{body}</p>
 }
 
 /**
@@ -113,15 +112,11 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
   useEffect(() => { document.title = `${title || 'My Writing'} · PRA Learn`; window.scrollTo(0, 0) }, [id, title])
 
   const marked = useMemo(() => markedOldestFirst(list || []), [list])
-  const stats = useMemo(() => essayStats(list || []), [list])
   // The mistakes that keep coming back count every marked piece, practice paragraphs too.
   const kinds = useMemo(() => mistakeKinds(markedOldestFirst(list || [], true).slice(-5)).slice(0, 5), [list])
-  const waiting = teacher ? [] : (list || []).filter(unfinished)
-  const fixing = teacher ? [] : (list || []).filter(fixesLeft)
-  const done = (list || []).filter((e) => e.status === 'marked')
-  const onPaper = (list || []).filter(isPaper)
+  // Each unit's two assignments, newest unit first (essays.js writingByUnit).
+  const units = useMemo(() => writingByUnit([...UNITS].reverse().filter((u) => !u.hidden), all || []), [all])
   const one = id ? (all || []).find((e) => e.id === id) : null
-  const writingUnits = UNITS.filter((u) => !u.hidden && u.tasks.some((t) => t.kind === 'writing'))
   const search = window.location.search
 
   const header = (
@@ -153,105 +148,71 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
     )
   }
 
-  const change = stats.change
   return (
     <div className="min-h-screen bg-slate-50 pb-20 dark:bg-slate-950">
       {header}
-      <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6">
+      <main className="mx-auto max-w-5xl space-y-5 px-4 pt-6">
         {error && <p className="rounded-2xl bg-rose-50 p-4 font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{error}</p>}
 
-        {done.length === 0 && waiting.length === 0 && onPaper.length === 0 ? (
-          <section className="flex flex-col items-center rounded-[2rem] border-2 border-b-4 border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-            <Pip mood="calm" size={120} />
-            <h2 className="mt-3 text-2xl font-black text-slate-800 dark:text-white">No writing yet</h2>
-            <p className="mt-1 max-w-md font-semibold text-slate-500">{teacher ? 'Nothing handed in yet.' : 'Every unit ends with a timed piece of writing. When you have done one, your marks and your writing will be here.'}</p>
-            {!teacher && writingUnits[0] && (
-              <a href={unitHref(writingUnits[0], search, writingUnits[0].tasks.find((t) => t.kind === 'writing').id)} className="mt-5 inline-flex items-center gap-2 rounded-2xl border-b-[5px] px-6 py-3.5 font-black uppercase tracking-widest text-white" style={{ background: VIOLET.face, borderColor: VIOLET.edge }}>
-                Start writing <ArrowRight className="h-5 w-5" />
-              </a>
-            )}
-          </section>
-        ) : (
-          <>
-            <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat icon={FileText} label={'Marked'} value={stats.count} sub={'pieces of writing'} />
-              <Stat icon={change > 0 ? ArrowUpRight : change < 0 ? ArrowDownRight : Minus} label={'Latest'} value={stats.latest == null ? '–' : `${stats.latest}/12`} tone={markTone(stats.latest).face}
-                sub={change == null ? '' : change > 0 ? `up ${change} from the one before` : change < 0 ? `down ${-change} from the one before` : 'same as the one before'} />
-              <Stat icon={Trophy} label={'Best'} value={stats.best == null ? '–' : `${stats.best}/12`} tone={markTone(stats.best).face} />
-              <Stat icon={PenLine} label={'Words written'} value={done.reduce((n, e) => n + (e.wordCount || 0), 0)} />
-            </section>
-
-            <section className="rounded-[2rem] border-2 border-b-4 border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="mb-4 text-lg font-black text-slate-800 dark:text-white">{teacher ? 'Marks over time' : 'Your marks over time'}</h2>
-              <Trend essays={marked} />
-            </section>
-
-            {kinds.length > 0 && (
-              <section className="rounded-[2rem] border-2 border-b-4 border-amber-200 bg-amber-50 p-5 sm:p-6 dark:border-amber-900 dark:bg-amber-950/30">
-                <h2 className="text-lg font-black text-amber-900 dark:text-amber-100">What keeps coming back</h2>
-                <p className="mb-3 text-sm font-semibold text-amber-800/80 dark:text-amber-300/80">{`In ${teacher ? 'the' : 'your'} last ${Math.min(5, marked.length) === 1 ? 'piece' : `${Math.min(5, marked.length)} pieces`} of writing.`}</p>
-                <ul className="space-y-2">
-                  {kinds.map((k) => (
-                    <li key={k.kind} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-2xl bg-white/70 px-4 py-2.5 dark:bg-slate-900/50">
-                      <span className="font-black text-slate-800 dark:text-white">{k.kind}</span>
-                      <span className="text-sm font-bold text-amber-700 dark:text-amber-400">{`in ${k.essays} of ${Math.min(5, marked.length)}`}</span>
-                      {k.rule && <span className="w-full text-sm font-semibold text-slate-500 dark:text-slate-400">{k.rule}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {(waiting.length > 0 || fixing.length > 0) && (
-              <section>
-                <h2 className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">Not finished</h2>
-                <div className="space-y-2">
-                  {fixing.map((e) => {
-                    const fx = fixesOf(e)
-                    return (
-                      <a key={e.id} href={`#/writing/${e.id}/fix`} className="flex items-center gap-4 rounded-2xl border-2 border-b-4 border-orange-200 bg-orange-50 px-4 py-3 dark:border-orange-900 dark:bg-orange-950/30">
-                        <Wrench className="h-6 w-6 shrink-0 text-orange-600" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-black text-slate-800 dark:text-white">Fix your writing · {e.prompt?.title}</span>
-                          <span className="text-sm font-semibold text-orange-800 dark:text-orange-300">{`On paper · ${fx.count} of ${fx.total} fixed`}</span>
-                        </span>
-                        <ArrowRight className="h-5 w-5 text-orange-500" />
-                      </a>
-                    )
-                  })}
-                  {waiting.map((e) => {
-                    const u = unitOf(e)
-                    return (
-                      <a key={e.id} href={u ? unitHref(u, search, e.taskId) : '#'} className="flex items-center gap-4 rounded-2xl border-2 border-b-4 border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900 dark:bg-amber-950/30">
-                        <PenLine className="h-6 w-6 shrink-0 text-amber-600" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-black text-slate-800 dark:text-white">{e.prompt?.title}</span>
-                          <span className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                            {e.status === 'draft' ? `Started ${fmtDate(e.startedAt)} · ${e.wordCount} words` : 'Handed in, waiting to be marked'}
-                          </span>
-                        </span>
-                        <ArrowRight className="h-5 w-5 text-amber-500" />
-                      </a>
-                    )
-                  })}
+        {/* Unit by unit: the timed writing (out of 12) and the writing on paper (out of 100). */}
+        {units.map((r) => {
+          const fx = r.paper ? fixesOf(r.paper) : null
+          return (
+            <section key={r.key} className="rounded-[2rem] border-2 border-b-4 border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
+                <h2 className="min-w-0 text-lg font-black text-slate-800 sm:text-xl dark:text-white"><span className="mr-2 text-violet-600 dark:text-violet-400">{`Unit ${r.unit.label}`}</span>{r.unit.title}</h2>
+                {!teacher && <a href={unitHref(r.unit, search)} className="ml-auto text-sm font-black text-violet-600 hover:underline dark:text-violet-400">{'Open the unit'}</a>}
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div>
+                  <p className="mb-1.5 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{'Timed writing · online · out of 12'}</p>
+                  {r.best ? <EssayRow e={r.best} onOpen={onOpen} tries={r.tries} />
+                    : !teacher && r.open?.status === 'draft' ? <Empty href={unitHref(r.unit, search, r.task.id)} icon={PenLine} text={`Not finished: ${r.open.wordCount} words so far`} warn />
+                      : r.open ? <Empty href={teacher ? '' : unitHref(r.unit, search, r.task.id)} icon={Hourglass} text={'Handed in, waiting for the mark'} />
+                        : <Empty href={teacher ? '' : unitHref(r.unit, search, r.task.id)} icon={PenLine} text={teacher ? 'Not written yet' : 'Not written yet · start it'} />}
                 </div>
-              </section>
-            )}
+                <div>
+                  <p className="mb-1.5 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{'Writing on paper · in class · out of 100'}</p>
+                  {r.paper ? <PaperCard e={r.paper} onOpen={onOpen} />
+                    : <Empty href={teacher || !r.paperTask ? '' : unitHref(r.unit, search, r.paperTask.id)} icon={NotebookPen} text={'Not written yet'} />}
+                </div>
+              </div>
+              {/* Work still to do here: a new try at the timed writing, mistakes on paper to fix. */}
+              {!teacher && r.best && r.open?.status === 'draft' && (
+                <a href={unitHref(r.unit, search, r.task.id)} className="mt-3 flex items-center gap-3 rounded-2xl border-2 border-b-4 border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-black text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+                  <PenLine className="h-5 w-5 shrink-0" />{`A new try is not finished: ${r.open.wordCount} words so far`}<ArrowRight className="ml-auto h-5 w-5" />
+                </a>
+              )}
+              {!teacher && fx?.total > 0 && !fx.done && (
+                <a href={`#/writing/${r.paper.id}/fix`} className="mt-3 flex items-center gap-3 rounded-2xl border-2 border-b-4 border-orange-200 bg-orange-50 px-4 py-2.5 text-sm font-black text-orange-800 dark:border-orange-900 dark:bg-orange-950/30 dark:text-orange-300">
+                  <Wrench className="h-5 w-5 shrink-0" />{`Fix your writing on paper: ${fx.count} of ${fx.total} fixed`}<ArrowRight className="ml-auto h-5 w-5" />
+                </a>
+              )}
+            </section>
+          )
+        })}
 
-            {done.length > 0 && (
-              <section>
-                <h2 className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{teacher ? 'All their writing' : 'All my writing'}</h2>
-                <div className="space-y-2">{done.map((e) => <EssayRow key={e.id} e={e} onOpen={onOpen} />)}</div>
-              </section>
-            )}
+        {marked.length >= 2 && (
+          <section className="rounded-[2rem] border-2 border-b-4 border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="mb-4 text-lg font-black text-slate-800 dark:text-white">{teacher ? 'Marks over time · timed writing' : 'Your marks over time · timed writing'}</h2>
+            <Trend essays={marked} />
+          </section>
+        )}
 
-            {onPaper.length > 0 && (
-              <section>
-                <h2 className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">Written on paper · marked out of 100</h2>
-                <div className="space-y-2">{onPaper.map((e) => <PaperCard key={e.id} e={e} onOpen={onOpen} unitLabel={unitOf(e)?.label} />)}</div>
-              </section>
-            )}
-          </>
+        {kinds.length > 0 && (
+          <section className="rounded-[2rem] border-2 border-b-4 border-amber-200 bg-amber-50 p-5 sm:p-6 dark:border-amber-900 dark:bg-amber-950/30">
+            <h2 className="text-lg font-black text-amber-900 dark:text-amber-100">What keeps coming back</h2>
+            <p className="mb-3 text-sm font-semibold text-amber-800/80 dark:text-amber-300/80">{`In ${teacher ? 'the' : 'your'} last ${Math.min(5, marked.length) === 1 ? 'piece' : `${Math.min(5, marked.length)} pieces`} of timed writing.`}</p>
+            <ul className="space-y-2">
+              {kinds.map((k) => (
+                <li key={k.kind} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-2xl bg-white/70 px-4 py-2.5 dark:bg-slate-900/50">
+                  <span className="font-black text-slate-800 dark:text-white">{k.kind}</span>
+                  <span className="text-sm font-bold text-amber-700 dark:text-amber-400">{`in ${k.essays} of ${Math.min(5, marked.length)}`}</span>
+                  {k.rule && <span className="w-full text-sm font-semibold text-slate-500 dark:text-slate-400">{k.rule}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </main>
     </div>

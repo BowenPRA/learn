@@ -51,7 +51,7 @@ export default function UnitXPTable({ classKey, students, lang }) {
                     <thead>
                       <tr className="bg-pra-paper text-xs font-extrabold uppercase tracking-wide text-pra-ink-soft">
                         <th scope="col" className="px-4 py-2">{t('student')}</th>
-                        {u.tasks.map((task) => (
+                        {u.tasks.filter((task) => task.xp > 0).map((task) => (
                           <th key={task.id} scope="col" className="px-2 py-2 text-center">{taskTitle(task, lang)}<span className="block font-bold normal-case tracking-normal opacity-70">/ {task.xp}</span></th>
                         ))}
                         <th scope="col" className="px-4 py-2 text-right">{t('total')}<span className="block font-bold normal-case tracking-normal opacity-70">/ {UNIT_XP}</span></th>
@@ -64,7 +64,7 @@ export default function UnitXPTable({ classKey, students, lang }) {
                         return (
                           <tr key={s.id} className="border-t-2 border-pra-line">
                             <th scope="row" className="px-4 py-2 font-extrabold text-pra-ink">{s.name}</th>
-                            {u.tasks.map((task) => {
+                            {u.tasks.filter((task) => task.xp > 0).map((task) => {
                               const r = recs[task.id]
                               const xp = taskXP(task, r)
                               const tone = !r ? 'text-pra-ink-soft' : xp >= task.xp ? 'bg-pra-green-pale text-pra-green-dark' : taskDone(r) ? 'bg-pra-blue-pale text-pra-blue-deep' : 'bg-pra-sun-pale text-pra-sun-ink'

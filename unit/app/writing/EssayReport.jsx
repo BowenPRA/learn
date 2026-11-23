@@ -5,7 +5,8 @@
 import { useState } from 'react'
 import { AlertTriangle, ChevronDown, Clock, MessageSquare, Sparkles, Target, ThumbsUp, TrendingUp } from 'lucide-react'
 import { markOf } from '../../../src/lib/essays.js'
-import { TRAITS, flagLines, fmtDate, fmtMinutes, markTone } from './look.js'
+import { UNITS } from '../../../src/data/units.js'
+import { TRAITS, flagLines, fmtDate, fmtMinutes, markTone, unitLabelOf } from './look.js'
 
 /** The essay's text with each quoted mistake underlined; a number links it to the list. */
 export function MarkedText({ text, revisions = [] }) {
@@ -63,7 +64,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
             <span className="text-xs font-black uppercase tracking-widest text-white/80">/ 12</span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{fmtDate(essay.submittedAt || essay.startedAt)}</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{[unitLabelOf(UNITS, essay), 'Timed writing', fmtDate(essay.submittedAt || essay.startedAt)].filter(Boolean).join(' · ')}</p>
             <h3 className="mt-1 text-2xl font-black leading-tight text-slate-800 dark:text-white">{p.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-500 dark:text-slate-400">
               <span>{r.wordCount} words</span>

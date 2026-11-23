@@ -2,8 +2,9 @@
 //   - a top bar with the class in its subject's colour and the unit's XP;
 //   - a banner in the subject's colour: the unit, its XP bar, and one big button for
 //     the task to do next (with Pip, PRA Learn's otter);
-//   - the tasks as coloured tiles under numbered steps (Learn, Practice, Quiz), each
-//     tile with the XP it holds out of the XP it is worth.
+//   - the tasks as coloured tiles under numbered steps (Learn, Practice, Quiz, Write), each
+//     tile with the XP it holds out of the XP it is worth; a task with no XP (Writing on
+//     paper) shows where it stands instead (`marks`).
 // Nothing is locked.
 import { useEffect, useState } from 'react'
 import { Check, ChevronLeft, Coins, History, MonitorPlay, Moon, Play, Star, Sun, Trophy, Wrench } from 'lucide-react'
@@ -20,7 +21,7 @@ const STEPS = [
   { id: 'learn', kinds: ['notes', 'words'], name: ['Learn', 'Apprendre'] },
   { id: 'practice', kinds: ['engine', 'steps'], name: ['Practice', 'S’entraîner'] },
   { id: 'quiz', kinds: ['quiz'], name: ['Quiz', 'Quiz'] },
-  { id: 'write', kinds: ['writing'], name: ['Write', 'Écrire'] },
+  { id: 'write', kinds: ['writing', 'paper'], name: ['Write', 'Écrire'] },
 ]
 const stepOf = (task) => task.step || STEPS.find((s) => s.kinds.includes(task.kind))?.id || 'practice'
 
@@ -34,10 +35,10 @@ function whyNote(next, records, lang) {
   return tr(lang, `${left} more XP to win here`, null, `Encore ${left} XP à gagner ici`)
 }
 
-function Tile({ task, record, note, fix = 0, isNext, lang, onOpen }) {
+function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen }) {
   const { Icon, face, edge } = taskLook(task)
   const xp = taskXP(task, record)
-  const full = xp >= task.xp
+  const full = task.xp > 0 && xp >= task.xp
   const half = !!record && !taskDone(record)
   const name = taskTitle(task, lang)
   return (
@@ -72,20 +73,21 @@ function Tile({ task, record, note, fix = 0, isNext, lang, onOpen }) {
         {note && <span className="mt-0.5 text-xs font-bold text-white/90">{note}</span>}
       </span>
       <span className="relative mt-auto flex w-full items-center justify-center overflow-hidden rounded-xl bg-black/20 py-1.5">
-        <span className="absolute inset-y-0 left-0 bg-white/30 transition-all duration-700 motion-reduce:transition-none" style={{ width: `${(xp / task.xp) * 100}%` }} />
-        <span className="relative text-[11px] font-black uppercase tracking-[0.15em] tabular-nums text-white/95">{xp} / {task.xp} XP</span>
+        <span className="absolute inset-y-0 left-0 bg-white/30 transition-all duration-700 motion-reduce:transition-none" style={{ width: `${(mark ? mark.value : task.xp ? xp / task.xp : 0) * 100}%` }} />
+        <span className="relative text-[11px] font-black uppercase tracking-[0.15em] tabular-nums text-white/95">{mark ? mark.label : `${xp} / ${task.xp} XP`}</span>
       </span>
     </button>
   )
 }
 
 /**
- * `notes` = { [taskId]: 'what is in it' } ("21 slides"); `fixes` = { [taskId]: what a
+ * `notes` = { [taskId]: 'what is in it' } ("21 slides"); `marks` = { [taskId]: { label, value } }
+ * for a task with no XP, shown on its tile instead of XP; `fixes` = { [taskId]: what a
  * finished task still has to fix (main.jsx fixOf) }; `gold` = the gold to spend in the arcade (null hides
  * the chip); `gained` = the XP just won in a
  * task (shown for a few seconds), `onGainSeen` clears it.
  */
-export default function UnitHome({ unit, records, notes = {}, fixes = {}, gold = null, gained = 0, onGainSeen, lang, onLang, langs, error, onOpen, onArcade, onBack }) {
+export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes = {}, gold = null, gained = 0, onGainSeen, lang, onLang, langs, error, onOpen, onArcade, onBack }) {
   const [isDark, toggleDark] = useDarkMode()
   const [flash, setFlash] = useState(0)
   useEffect(() => {
@@ -217,7 +219,7 @@ export default function UnitHome({ unit, records, notes = {}, fixes = {}, gold =
                   </div>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 sm:pl-11">
                     {step.tasks.map((task) => (
-                      <Tile key={task.id} task={task} record={records[task.id]} note={notes[task.id]} fix={fixes[task.id] || 0} isNext={next?.task.id === task.id} lang={lang} onOpen={() => onOpen(task.id)} />
+                      <Tile key={task.id} task={task} record={records[task.id]} note={notes[task.id]} mark={marks[task.id]} fix={fixes[task.id] || 0} isNext={next?.task.id === task.id} lang={lang} onOpen={() => onOpen(task.id)} />
                     ))}
                   </div>
                 </li>

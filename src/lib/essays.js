@@ -12,7 +12,7 @@
 // common mistakes by rule, so the whole flow can be tried without the AI.
 import { DEMO } from './api.js'
 import { supabase } from './supabase.js'
-import { findUnit } from '../data/units.js'
+import { findUnit, unitKey } from '../data/units.js'
 import { buildReport, measure, usableRevisions, words } from '../../supabase/functions/learn-grade-essay/marking.js'
 
 const DEMO_KEY = 'learn-demo-essays'
@@ -35,12 +35,26 @@ export const markOf = (e) => (e?.teacherScore ?? e?.score ?? null)
 //   { total, plan /5, prompt /20, paragraphs /20, sentences /35, grammar /20,
 //     complete, sentenceCount, notes: { overall, plan, prompt, … }, problems: [{ kind, quote }], by }
 // Complete sentences is 35 × the share of the student's sentences that are complete, so
-// writing more does not cost marks. Students see their own in My Writing and on the unit's
-// Timed writing task; it never counts as unfinished writing and gives no XP.
+// writing more does not cost marks. Every English unit has a Writing on paper task with
+// this id (src/data/units.js, kind 'paper'; its prompts in the unit's data.js `paper`).
+// Students see their own on that task, in My Writing and on the home page; it never
+// counts as unfinished writing and gives no XP.
 export const PAPER_TASK = 'paper'
 export const PAPER_BUCKET = 'learn-essay-photos'
 export const isPaper = (e) => e?.taskId === PAPER_TASK
 export const paperScore = (e) => (isPaper(e) ? e.flags?.paper?.score || null : null)
+
+/** The paper rubric, out of 100: [key, name, most]. */
+export const PAPER_PARTS = [
+  ['plan', 'Plan', 5],
+  ['prompt', 'Answers the prompt', 20],
+  ['paragraphs', 'Paragraphs', 20],
+  ['sentences', 'Complete sentences', 35],
+  ['grammar', 'Grammar, spelling, punctuation', 20],
+]
+
+/** Where a unit's writing on paper is for the student: 'none' (not written yet), 'waiting' (typed up, not marked) or 'marked'. */
+export const paperState = (e) => (!e ? 'none' : paperScore(e) ? 'marked' : 'waiting')
 
 /** Writing still to finish or waiting for the marker: never a piece on paper. */
 export const unfinished = (e) => !isPaper(e) && e?.status !== 'marked'
@@ -491,6 +505,41 @@ export function shownEssays(list = []) {
   }
   for (const e of best.values()) keep.add(e)
   return list.filter((e) => keep.has(e))
+}
+
+/**
+ * One student's two writing assignments in each unit that has timed writing, in the order
+ * the units are given (the home page, My Writing): { unit, key, task, best, tries, open,
+ * paperTask, paper }.
+ *   task   the unit's timed writing task; `best` its best marked piece (null for none), of `tries`
+ *   open   timed writing still to finish or waiting for its mark, the newest (null for none)
+ *   paper  the unit's piece on paper, a marked one first (null for none); `paperTask` the
+ *          unit's Writing on paper task (null when the unit has none)
+ */
+export function writingByUnit(units = [], list = []) {
+  return units.filter((u) => u.tasks.some((t) => t.kind === 'writing')).map((u) => {
+    const key = unitKey(u)
+    const task = u.tasks.find((t) => t.kind === 'writing')
+    const mine = list.filter((e) => e.unitKey === key && e.taskId === task.id)
+    const marked = mine.filter((e) => e.status === 'marked')
+    const papers = list.filter((e) => isPaper(e) && e.unitKey === key)
+    return {
+      unit: u, key, task, best: bestOf(marked), tries: marked.length,
+      open: mine.find(unfinished) || null,
+      paperTask: u.tasks.find((t) => t.kind === 'paper') || null,
+      paper: papers.find((e) => paperScore(e)) || papers[0] || null,
+    }
+  })
+}
+
+/**
+ * Corrections still to make on a marked piece: true when it has mistakes to fix and the
+ * student never did the corrections, or left some unfixed (`revision` { fixed, total }).
+ */
+export function correctionsLeft(e) {
+  if (e?.status !== 'marked' || !e.report || e.report.notMarked) return false
+  if (!(e.report.revisions || []).some((r) => r.quote)) return false
+  return !e.revision || (Number(e.revision.fixed) || 0) < (Number(e.revision.total) || 0)
 }
 
 /* ---- what the essays add up to ---------------------------------------- */

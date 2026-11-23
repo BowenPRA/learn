@@ -187,7 +187,7 @@ export async function loadClassUnits(classKey, students = []) {
     const units = UNITS.filter((u) => u.classKey === classKey)
     students.forEach((s, i) => {
       for (const u of units) {
-        u.tasks.forEach((t, k) => {
+        u.tasks.filter((t) => t.xp > 0).forEach((t, k) => {
           if ((i + k) % 4 === 3 || k > (i % (u.tasks.length + 1))) return
           const best = [1, 0.8, 0.6, 1][(i + k) % 4]
           ;((out[s.id] ||= {})[unitKey(u)] ||= {})[t.id] = { best, last: best, runs: (i + k) % 3 ? 1 : 0, saved: null }

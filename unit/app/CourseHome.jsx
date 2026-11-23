@@ -160,9 +160,10 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
                       <ChevronRight className="h-5 w-5" strokeWidth={3} />
                     </span>
                   </span>
-                  {/* The unit's tasks: a small tile each in the task's own colour, ticked once done. */}
+                  {/* The unit's tasks: a small tile each in the task's own colour, ticked once done
+                      (the XP tasks: Writing on paper is shown on the unit page). */}
                   <span className="mt-3.5 flex flex-wrap gap-2 border-t-2 border-slate-100 pt-3.5 dark:border-slate-800">
-                    {u.tasks.map((task) => {
+                    {u.tasks.filter((task) => task.kind !== 'paper').map((task) => {
                       const look = taskLook(task)
                       const record = records[task.id]
                       const done = taskDone(record)

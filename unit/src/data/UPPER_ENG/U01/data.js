@@ -621,6 +621,38 @@ export const U01_DATA = {
       ],
     }
   },
+  // Writing on paper (Bowen, 23 November 2026): the unit's second writing assignment, done in
+  // class on the printed sheet (35 minutes: 5 to plan, 30 to write), typed up and marked out
+  // of 100 by the teacher (src/lib/essays.js paperScore). The student circles one prompt.
+  // These are the sheet's own words (handouts/upper-english-timed-writing/timed-writing.tex):
+  // the three prompts the class first answered online. From Unit 2 on, a paper has one
+  // prompt (Bowen, 23 November 2026). A prompt's id is saved with the typed-up piece: never
+  // change it once used.
+  paper: {
+    minutes: 35,
+    planMinutes: 5,
+    sheet: "handouts/upper-english-timed-writing/timed-writing.pdf",
+    prompts: [
+      {
+        id: "u1w1",
+        title: "A day that went wrong",
+        task: "Write a true story about a day when something went wrong. Tell what happened, how you felt, and how the day ended.",
+        paragraphs: ["Where and when it happened, and who was there.", "What went wrong, in the order it happened.", "How it ended and what you learned."]
+      },
+      {
+        id: "u1w2",
+        title: "Someone who helped me",
+        task: "Write about a time someone helped you learn something or get through a hard moment. Who were they, what did they do, and why do you still remember it?",
+        paragraphs: ["Who the person is and how you know them.", "The moment they helped you, with details.", "Why it still matters to you."]
+      },
+      {
+        id: "u1w3",
+        title: "My first time",
+        task: "Write about the first time you did something new: riding a motorbike, cooking a meal, speaking in front of a class, travelling alone. What happened, and how did it change you?",
+        paragraphs: ["What you were about to do and how you felt before.", "What happened, step by step.", "How it ended and what changed."]
+      }
+    ]
+  },
   assessment,
   notes
 };

@@ -1,7 +1,10 @@
 // A unit's timed writing task (kind 'writing' in src/data/units.js): the unit's one
 // prompt, plan, write against the clock, have it marked, then fix every mistake in the
 // revision workshop. Every attempt is kept (src/lib/essays.js); the student is shown their
-// best one here and in My Writing (/unit/#/writing).
+// best one here and in My Writing (/unit/#/writing). Once they have a mark it is the first
+// thing on this screen, with "Finish your corrections" while corrections are left on it,
+// and the button to write again says the best mark counts (Bowen, 23 November 2026). The
+// unit's writing on paper is its own task (PaperTask.jsx).
 //
 // The rules while writing, as on the Dashboard and stricter:
 //   - paste, cut, copy and drag-and-drop are blocked, and spell check, autocomplete and
@@ -14,12 +17,11 @@
 // The task's XP: 8 parts for the mark out of 12, 2 for fixing the mistakes (marking.js
 // essayScore). Saved when the mark arrives, and again after the corrections.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowRight, Bot, CheckCircle2, ClipboardList, Clock, EyeOff, FileText, Lock, PenLine, Redo2, RotateCcw, ScrollText, Sparkles, Undo2 } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bot, CheckCircle2, ClipboardList, Clock, EyeOff, Lock, PenLine, Redo2, RotateCcw, ScrollText, Sparkles, Undo2 } from 'lucide-react'
 import TopBar from '../../src/components/TopBar.jsx'
 import { essayScore } from '../../../supabase/functions/learn-grade-essay/marking.js'
-import { bestOf, isPaper, markEssay, markOf, mistakeKinds, myEssays, newEssayId, saveEssay, saveRevision, shownEssays } from '../../../src/lib/essays.js'
+import { bestOf, correctionsLeft, markEssay, markOf, mistakeKinds, myEssays, newEssayId, saveEssay, saveRevision, shownEssays } from '../../../src/lib/essays.js'
 import EssayReport from './EssayReport.jsx'
-import { PaperCard } from './PaperEssay.jsx'
 import { NO_ADDONS, addNames } from './noAddOns.js'
 import { useAddOnWatch } from './useAddOnWatch.js'
 import RevisionWorkshop from './RevisionWorkshop.jsx'
@@ -93,8 +95,6 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
 
   const attempts = useMemo(() => mine.filter((e) => e.unitKey === unitKey && e.taskId === task.id), [mine, unitKey, task.id])
   const marked = attempts.filter((e) => e.status === 'marked')
-  // This unit's timed writing done on paper, typed up and marked by the teacher (out of 100).
-  const onPaper = useMemo(() => mine.filter((e) => isPaper(e) && e.unitKey === unitKey), [mine, unitKey])
   const best = bestOf(marked)
   const watch = useMemo(() => mistakeKinds(shownEssays(mine).filter((e) => e.status === 'marked').slice(0, 5)).slice(0, 3), [mine])
   // One prompt a unit (Bowen, 20 November 2026). Writing begun on an earlier prompt is
@@ -304,7 +304,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
   const promptSrc = current && current.id === p.id ? current : p
   const quitLabel = running ? 'Save & leave' : stage === 'start' ? 'Back' : 'Done'
   const top = (
-    <TopBar onQuit={quit} current={0} total={1} progress={running ? Math.min(100, 100 - (secondsLeft / (minutes * 60)) * 100) : stage === 'report' || stage === 'revise' ? 100 : 0}
+    <TopBar onQuit={quit} current={0} total={0} progress={running ? Math.min(100, 100 - (secondsLeft / (minutes * 60)) * 100) : stage === 'report' || stage === 'revise' ? 100 : 0}
       modeTitle={cfg.practice ? 'One paragraph' : 'Timed writing'} timeLeft={running ? Math.max(0, secondsLeft) : undefined}
       quitLabel={quitLabel} />
   )
@@ -324,6 +324,30 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
       <div className="min-h-screen bg-slate-50 pb-24 dark:bg-slate-950">
         {top}
         <div className="mx-auto max-w-4xl space-y-5 px-4 pt-6 sm:px-6">
+          {best && (
+            <section className="rounded-[1.5rem] border-2 border-b-4 border-violet-200 bg-white p-5 sm:p-6 dark:border-violet-900 dark:bg-slate-900">
+              <p className="mb-3 text-[11px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{marked.length > 1 ? `Your mark · best of ${marked.length}` : 'Your mark'}</p>
+              <button type="button" onClick={() => onOpenEssay?.(best.id)} className="group flex w-full items-center gap-4 text-left">
+                <span className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-b-4 text-white" style={{ background: markTone(markOf(best)).face, borderColor: markTone(markOf(best)).edge }}>
+                  <span className="text-2xl font-black leading-none tabular-nums">{best.report?.notMarked ? '–' : markOf(best)}</span>
+                  <span className="text-[10px] font-black text-white/85">/ 12</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-lg font-black text-slate-800 dark:text-white">{best.prompt?.title}</span>
+                  <span className="block text-sm font-semibold text-slate-500">{fmtDate(best.submittedAt)} · {best.wordCount} words</span>
+                </span>
+                <span className="hidden items-center gap-1.5 text-sm font-black text-violet-600 group-hover:underline sm:flex dark:text-violet-400">{'Open the report'} <ArrowRight className="h-4 w-4" strokeWidth={3} /></span>
+                <ArrowRight className="h-5 w-5 shrink-0 text-violet-500 sm:hidden" strokeWidth={3} />
+              </button>
+              {correctionsLeft(best) && (
+                <div className="mt-4 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center dark:border-slate-800">
+                  <span className="text-[15px] font-bold text-slate-600 dark:text-slate-300">{'Your corrections are not finished. They earn the last of this task’s XP.'}</span>
+                  <Button tone="amber" onClick={() => { setEssay(best); setStage('revise') }} className="!px-5 !py-2.5 !text-sm">{'Finish your corrections'}</Button>
+                </div>
+              )}
+            </section>
+          )}
+
           <section className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
             <p className="text-[11px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{kind.label} · {minutes} minutes</p>
             <h1 className="mt-1 text-3xl font-black leading-tight text-slate-800 sm:text-4xl dark:text-white">{current.title}</h1>
@@ -372,31 +396,10 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
               </Button>
             </div>
           ) : (
-            <div className="flex justify-end">
-              <Button onClick={start}>{`Start: ${minutes} minutes`} <ArrowRight className="ml-3 h-6 w-6" /></Button>
+            <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
+              {best && <span className="text-sm font-bold text-slate-500">{'Your best mark counts.'}</span>}
+              <Button onClick={start}>{best ? `Write it again: ${minutes} minutes` : `Start: ${minutes} minutes`} <ArrowRight className="ml-3 h-6 w-6" /></Button>
             </div>
-          )}
-
-          {best && (
-            <section>
-              <p className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{marked.length > 1 ? `Your best writing in this unit · best of ${marked.length}` : 'Your writing in this unit'}</p>
-              <button type="button" onClick={() => onOpenEssay?.(best.id)}
-                className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-violet-300 dark:border-slate-800 dark:bg-slate-900">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-black text-white" style={{ background: markTone(markOf(best)).face }}>{best.report?.notMarked ? '–' : markOf(best)}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-black text-slate-800 dark:text-white">{best.prompt?.title}</span>
-                  <span className="text-sm font-semibold text-slate-500">{fmtDate(best.submittedAt)} · {best.wordCount} words</span>
-                </span>
-                <FileText className="h-5 w-5 text-slate-300" />
-              </button>
-            </section>
-          )}
-
-          {onPaper.length > 0 && (
-            <section>
-              <p className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">Your writing on paper · marked out of 100</p>
-              <div className="space-y-2">{onPaper.map((e) => <PaperCard key={e.id} e={e} onOpen={(id) => onOpenEssay?.(id)} />)}</div>
-            </section>
           )}
         </div>
       </div>

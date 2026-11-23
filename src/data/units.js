@@ -12,6 +12,10 @@
 //   steps   step-by-step problems in the style of the Workbook, all new
 //           (unit/content/<TRACK>/<UNIT>/<set>.js)
 //   quiz    the end-of-unit quiz
+//   writing timed writing on the site, marked by the AI (unit/app/writing/WritingTask.jsx)
+//   paper   writing done in class on the printed sheet, typed up and marked out of 100 by
+//           the teacher (unit/app/writing/PaperTask.jsx): no XP, never "next", and
+//           left out of the XP tables; its id must be 'paper' (src/lib/essays.js PAPER_TASK)
 //
 // A task's `id` is what its progress is saved under (learn_unit_progress.part): lower-case
 // letters, digits and underscores. Never change one once students have used it.
@@ -32,6 +36,7 @@ const KIND_TITLES = {
   steps: ['Workbook', 'Bài tập', 'Cahier'],
   quiz: ['Quiz', 'Kiểm tra', 'Quiz'],
   writing: ['Timed writing', 'Viết có giờ', 'Écriture chronométrée'],
+  paper: ['Writing on paper', 'Viết trên giấy', 'Écriture sur papier'],
 }
 
 /** A task's name in a language (`en`, `vn`, `fr`); its own title first, then its kind's. */
@@ -110,7 +115,9 @@ export const UNITS = [
   },
   {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
-    // Every unit ends with timed writing, marked by the AI and kept in My Writing (/unit/#/writing).
+    // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
+    // the site, marked by the AI out of 12, and writing on paper in class, marked by the
+    // teacher out of 100 (no XP, not needed to finish). Both are kept in My Writing (/unit/#/writing).
     track: 'UPPER_ENG', unit: 'U01', classKey: 'english:Upper Secondary', label: '1', teacher: 'Mr. Bowen',
     title: 'Complete Sentences',
     subtitle: 'Fragments, run-ons and comma splices, and four ways to fix them. Then a 30-minute story.',
@@ -126,6 +133,7 @@ export const UNITS = [
       { id: 'rewrite', kind: 'engine', engine: 'Rewrite', xp: 15, title: 'Fix it your way', icon: 'Wrench', tone: 'rose', note: '11 sentences' },
       { id: 'quiz', kind: 'quiz', xp: 15 },
       { id: 'writing', kind: 'writing', xp: 30, note: '30 minutes' },
+      { id: 'paper', kind: 'paper', xp: 0, icon: 'NotebookPen', tone: 'violet', note: 'In class' },
     ],
   },
   {
@@ -145,6 +153,7 @@ export const UNITS = [
       { id: 'reading', kind: 'engine', engine: 'Reading', xp: 10, title: 'Reading', icon: 'BookOpen', tone: 'teal', note: '6 questions' },
       { id: 'quiz', kind: 'quiz', xp: 15 },
       { id: 'writing', kind: 'writing', xp: 30, note: '30 minutes' },
+      { id: 'paper', kind: 'paper', xp: 0, icon: 'NotebookPen', tone: 'violet', note: 'In class' },
     ],
   },
   {
@@ -164,6 +173,7 @@ export const UNITS = [
       { id: 'reading', kind: 'engine', engine: 'Reading', xp: 10, title: 'Reading', icon: 'BookOpen', tone: 'teal', note: '6 questions' },
       { id: 'quiz', kind: 'quiz', xp: 15 },
       { id: 'writing', kind: 'writing', xp: 30, note: '30 minutes' },
+      { id: 'paper', kind: 'paper', xp: 0, icon: 'NotebookPen', tone: 'violet', note: 'In class' },
     ],
   },
   {

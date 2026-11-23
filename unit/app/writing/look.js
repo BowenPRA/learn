@@ -24,6 +24,9 @@ export const fmtDate = (iso) => {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** "Unit 1" for a piece of writing's unit (src/data/units.js), or '' when it is not found. */
+export const unitLabelOf = (units, e) => { const u = units.find((x) => `${x.track}/${x.unit}` === e?.unitKey); return u ? `Unit ${u.label}` : '' }
+
 export const fmtMinutes = (s) => `${Math.floor((s || 0) / 60)}:${String((s || 0) % 60).padStart(2, '0')}`
 
 /** What happened while the essay was written, as lines; `warn` ones are worth a teacher's look. */

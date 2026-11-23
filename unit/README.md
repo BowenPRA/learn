@@ -254,7 +254,9 @@ Maths 1, Solving Equations (21 November 2026, plan approved first):
 
 Added 14 November 2026 for the Upper Secondary English track (`UPPER_ENG`, class
 `english:Upper Secondary`), from the Dashboard's GED essay task. Every English unit ends
-with one.
+with two writing assignments, the same way every time (Bowen, 23 November 2026): the timed
+writing on the site, marked by the AI out of 12 (task kind `writing`), and the writing on
+paper in class, marked by the teacher out of 100 (task kind `paper`, below).
 
 - **The task** (`app/writing/WritingTask.jsx`): the unit's one prompt, about 5
   minutes to plan with the questions for that kind of writing, then the writing box with
@@ -263,16 +265,26 @@ with one.
   blocks of text arriving at once are counted and shown with the essay. The clock is the
   server's: it starts when the essay starts and keeps going if the student leaves; at
   0:00 the writing is handed in as it is, and a save after the deadline hands in what was
-  last saved.
+  last saved. Once the student has a mark it is the first thing on the task, opening the
+  report (which goes back to the task), with "Finish your corrections" while corrections
+  are left on the best piece (`correctionsLeft`); the button then reads "Write it again:
+  your best mark counts".
 - **The mark**: the `learn-grade-essay` Edge Function (Gemini), three parts 0-4 (ideas,
   organisation, language), 12 in all, with the code caps in its `marking.js`. Each report
   also counts the mistakes in the unit's own grammar (`writing.focus`).
 - **The corrections** (`app/writing/RevisionWorkshop.jsx`): one sentence at a time, the
   student retypes it until it matches. The task's XP is 8 parts the mark and 2 parts the
   corrections.
-- **My Writing** (`/unit/#/writing`, `app/writing/MyWriting.jsx`): the marks as a line
-  over time, the mistakes that keep coming back, unfinished writing and the best essay for
-  each unit with its report and the teacher's note. The student home page has a card for it.
+- **My Writing** (`/unit/#/writing`, `app/writing/MyWriting.jsx`): unit by unit, newest
+  first, the timed writing (best piece) and the writing on paper side by side
+  (`writingByUnit` in `essays.js`), each saying where it stands when there is nothing yet;
+  under a unit, a new try not finished and Fix your writing left to do; then the timed
+  writing's marks as a line over time and the mistakes that keep coming back. A piece opens
+  with its report and the teacher's note; the report names its unit and assignment, and Back
+  goes where it was opened from (`?from=home` or `?from=<TRACK>/<UNIT>/<task>`, `main.jsx`).
+  The student home page has a My Writing section (`../src/components/WritingCard.jsx`): the
+  newest three units, each with its two marks, one tap from their reports; it stands in for
+  the My results card, which now shows only to students with lesson packs.
 - **Best piece only** (Bowen, 20 November 2026; `../src/lib/essays.js` `shownEssays`): a
   student may write a unit's task more than once, and English 1 offered three prompts
   until then. Of each student's marked writing for one task only the best piece is shown
@@ -292,7 +304,12 @@ with one.
   student's best piece for the same task. A student's name opens their writing over time
   (`.../student/<id>`). Saved through `learn_essay_note`.
 - **Writing on paper** (the printed sheet in `../handouts/upper-english-timed-writing/`):
-  staff type it up, every mistake kept, and add it in the SQL editor as a `learn_essays`
+  every English unit has a task `{ id: 'paper', kind: 'paper', xp: 0 }` after its timed
+  writing (`app/writing/PaperTask.jsx`). No XP, never "next", not needed to finish, and left
+  out of the XP tables and course chips. Its tile on the unit page reads Not written yet,
+  Waiting for mark or the mark out of 100, with "Fix n" while fixes are left. Until the piece
+  is typed up the task shows what the class does: the sheet's prompts (the unit's `paper`
+  block, below) and how it is marked; then it shows the piece. Staff type it up, every mistake kept, and add it in the SQL editor as a `learn_essays`
   row with `task_id = 'paper'` (never the unit's writing task, so it never hides or
   competes with the online piece), status `submitted`, the plan box in `plan` and
   `flags.paper = { photos, nameOnSheet, note }`. The photos go in the private
@@ -303,9 +320,9 @@ with one.
   paragraphs 20, complete sentences 35 = 35 × the share of the student's sentences that are
   complete, so writing more costs nothing; grammar, spelling and punctuation 20 in bands),
   with a note per part (written to the student) and the sentences to fix; the reader shows it
-  part by part. The student sees their own in My Writing ("Written on paper") and on the
-  unit's Timed writing task (`PaperCard`, `PaperEssay` with `studentView`, which leaves out
-  staff-only notes), and the photos of their own sheet. It never counts as unfinished writing
+  part by part. The student sees their own on the unit's Writing on paper task, in My
+  Writing and on the home page (`PaperCard`, `PaperEssay` with `studentView`, which leaves
+  out staff-only notes), and the photos of their own sheet. It never counts as unfinished writing
   (`unfinished` in `essays.js`) and gives no XP.
 - **Fix your writing** (23 November 2026, `docs/FIX-YOUR-WRITING-PLAN.md`): whoever marks a
   paper piece also picks its key mistakes, 5 to 8 of them, and sets them in the SQL editor in
@@ -388,6 +405,21 @@ copied any more. `npm run sync:dashboard` is gone: it emptied `unit/src` on ever
 so nothing in a task could be improved here, and Bowen is moving off the Dashboard.
 Much of `src/` is code the lesson deck imports for activities no unit here uses yet;
 it can be cut down later. `npm run lint` does not look at `unit/src` yet
+A unit's `paper` in its `data.js`, the prompt on its printed sheet (the typed-up row's
+`prompt_id` is its id):
+
+```js
+paper: {
+  minutes: 35, planMinutes: 5,
+  sheet: 'handouts/upper-english-timed-writing/timed-writing.pdf',   // once the sheet is made
+  prompts: [{ id: 'u2w1', title, task, paragraphs: ['…', '…', '…'] }],
+}
+```
+
+One prompt a paper from English 2 on (Bowen, 23 November 2026): the unit's online prompt,
+as English 1's sheet used its online prompts. English 1 keeps the sheet's three prompts,
+word for word, because the class wrote on them; with more than one the student circles one.
+
 (`eslint.config.js` still leaves it out, from when it was a copy).
 
 Pictures in `public/images/<TRACK>/<UNIT>/` are listed with their sources and licences
