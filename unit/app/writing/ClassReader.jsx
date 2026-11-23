@@ -2,15 +2,17 @@
 // and the AI's report on the left; the teacher's own mark and note on the right; Previous
 // and Next through each student's best piece for the same writing task (essays.js
 // shownEssays), by student name, so a set can be marked in one sitting. /unit/#/writing/class/<class>/student/<id> is one
-// student's writing over time (My Writing, read by the teacher).
+// student's writing over time (My Writing, read by the teacher). Writing done on paper shows
+// the typed-up text and the photos of the sheet instead of the AI's report (PaperEssay).
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronLeft, Loader2, Moon, PenLine, Save, Sun, UserRound } from 'lucide-react'
 import useDarkMode from '../../src/hooks/useDarkMode.js'
 import { api } from '../../../src/lib/api.js'
-import { classEssays, markOf, needsALook, noteEssay, shownEssays } from '../../../src/lib/essays.js'
+import { classEssays, isPaper, markShown, needsALook, noteEssay, shownEssays } from '../../../src/lib/essays.js'
 import { className } from '../../../src/data/subjects.js'
 import EssayReport from './EssayReport.jsx'
 import MyWriting from './MyWriting.jsx'
+import PaperEssay from './PaperEssay.jsx'
 import { flagLines, markTone } from './look.js'
 
 const classPage = (classKey) => `${import.meta.env.BASE_URL}${window.location.search}#/t/${encodeURIComponent(classKey)}`
@@ -44,11 +46,12 @@ function Panel({ essay, me, onSaved }) {
     } catch (e) { setState(e.message) }
   }
   const flags = flagLines(essay).filter((f) => f.warn)
+  const paper = isPaper(essay)
   return (
     <div className="space-y-4 rounded-[1.5rem] border-2 border-violet-200 bg-white p-5 shadow-sm dark:border-violet-900 dark:bg-slate-900">
       <div>
         <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">The AI&apos;s mark</p>
-        <p className="text-2xl font-black text-slate-800 dark:text-white">{essay.report?.notMarked ? 'Not marked' : `${essay.score}/12`}</p>
+        <p className="text-2xl font-black text-slate-800 dark:text-white">{paper ? 'On paper: not marked' : essay.report?.notMarked ? 'Not marked' : `${essay.score}/12`}</p>
       </div>
       {flags.length > 0 && (
         <ul className="space-y-1 rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
@@ -59,12 +62,12 @@ function Panel({ essay, me, onSaved }) {
         <span className="mb-1 block text-sm font-black text-slate-700 dark:text-slate-200">Your mark</span>
         <select value={score} onChange={(e) => { setScore(e.target.value); setState('') }}
           className="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2.5 font-bold text-slate-800 focus:border-violet-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-          <option value="">Keep the AI&apos;s mark</option>
+          <option value="">{paper ? 'No mark yet' : 'Keep the AI’s mark'}</option>
           {Array.from({ length: 13 }, (_, i) => 12 - i).map((n) => <option key={n} value={n}>{n} / 12</option>)}
         </select>
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm font-black text-slate-700 dark:text-slate-200">Note to the student</span>
+        <span className="mb-1 block text-sm font-black text-slate-700 dark:text-slate-200">{paper ? 'Your note' : 'Note to the student'}</span>
         <textarea rows={5} value={note} onChange={(e) => { setNote(e.target.value); setState('') }} maxLength={4000}
           placeholder="What they did well, and the one thing to fix next time."
           className="w-full resize-y rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-[15px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
@@ -75,7 +78,7 @@ function Panel({ essay, me, onSaved }) {
         {state === 'saved' && !changed ? 'Saved' : 'Save'}
       </button>
       {state && !['saving', 'saved'].includes(state) && <p className="text-sm font-bold text-rose-600">{state}</p>}
-      <p className="text-xs font-semibold text-slate-400">The student sees your mark and note in My Writing.</p>
+      <p className="text-xs font-semibold text-slate-400">{paper ? 'Writing on paper is for staff: the student does not see it, or your mark and note, yet.' : 'The student sees your mark and note in My Writing.'}</p>
     </div>
   )
 }
@@ -139,7 +142,7 @@ export default function ClassReader({ classKey, id, studentId, onOpen, onStudent
         </div>
         <div className="mb-5 flex flex-wrap gap-1.5">
           {set.map((e) => {
-            const m = e.status === 'marked' && !e.report?.notMarked ? markOf(e) : null
+            const m = markShown(e)
             return (
               <button key={e.id} type="button" onClick={() => onOpen(e.id)} title={nameOf(e.studentId)}
                 className={`flex h-9 min-w-[2.5rem] items-center justify-center gap-0.5 rounded-lg px-1.5 text-sm font-black text-white ${e.id === id ? 'ring-4 ring-violet-300 dark:ring-violet-700' : ''}`}
@@ -150,7 +153,7 @@ export default function ClassReader({ classKey, id, studentId, onOpen, onStudent
           })}
         </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <EssayReport essay={essay} teacherView />
+          {isPaper(essay) ? <PaperEssay essay={essay} /> : <EssayReport essay={essay} teacherView />}
           <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
             <Panel key={essay.id} essay={essay} me={got.me} onSaved={onSaved} />
             <button type="button" onClick={() => onStudent(essay.studentId)} className={`${navBtn} w-full justify-center`}>

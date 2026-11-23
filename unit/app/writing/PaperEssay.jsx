@@ -1,0 +1,102 @@
+// A piece of timed writing done on paper, for the teacher's reader (ClassReader): what was
+// asked, the date, the photos of the sheet, the plan box and the typed-up text, every
+// mistake kept. The AI does not mark it; the teacher's mark and note are in the side panel.
+// The rows and photos are added by staff (supabase/learn-paper-writing.sql).
+import { useEffect, useState } from 'react'
+import { ImageOff, Loader2, MessageSquare } from 'lucide-react'
+import { paperPhotoUrls } from '../../../src/lib/essays.js'
+import { measure } from '../../../supabase/functions/learn-grade-essay/marking.js'
+import { fmtDate, markTone } from './look.js'
+
+const SIDES = ['Front', 'Back']
+
+function Photos({ essay }) {
+  const [urls, setUrls] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let alive = true
+    paperPhotoUrls(essay).then((u) => alive && setUrls(u)).catch((e) => alive && (setError(e.message || 'The photos did not load.'), setUrls([])))
+    return () => { alive = false }
+  }, [essay])
+  if (!urls) return <div className="flex justify-center py-10"><Loader2 className="h-8 w-8 animate-spin text-violet-500" /></div>
+  if (!urls.length) {
+    return <p className="flex items-center gap-2 px-6 py-5 text-sm font-bold text-slate-500"><ImageOff className="h-5 w-5" />{error || 'No photos of this sheet.'}</p>
+  }
+  return (
+    <div className="grid gap-4 p-5 sm:grid-cols-2">
+      {urls.map((u, i) => (
+        <a key={u} href={u} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
+          <img src={u} alt={`${SIDES[i] || `Photo ${i + 1}`} of the sheet`} loading="lazy" className="h-auto w-full transition group-hover:opacity-90" />
+          <span className="block px-3 py-1.5 text-xs font-black uppercase tracking-widest text-slate-500">{SIDES[i] || `Photo ${i + 1}`} · open full size</span>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+export default function PaperEssay({ essay }) {
+  const p = essay.prompt || {}
+  const paper = essay.flags?.paper || {}
+  const mark = essay.teacherScore ?? null
+  const tone = markTone(mark)
+  const { wordCount, paragraphs } = measure(essay.body || '', p)
+  const plan = essay.plan && typeof essay.plan === 'object' ? ['p1', 'p2', 'p3'].map((k) => essay.plan[k] || '') : []
+  const card = 'overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900'
+  const head = 'border-b border-slate-200 bg-slate-50 px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:border-slate-800 dark:bg-slate-800/50'
+  return (
+    <div className="space-y-5">
+      <section className={card}>
+        <div className="flex flex-wrap items-center gap-5 p-6 sm:p-7">
+          <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-3xl border-b-[5px] text-white" style={{ background: tone.face, borderColor: tone.edge }}>
+            <span className="text-4xl font-black tabular-nums leading-none">{mark ?? '–'}</span>
+            <span className="text-xs font-black uppercase tracking-widest text-white/80">/ 12</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">On paper · {fmtDate(essay.submittedAt || essay.startedAt)}</p>
+            <h3 className="mt-1 text-2xl font-black leading-tight text-slate-800 dark:text-white">{p.title}</h3>
+            <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-500 dark:text-slate-400">
+              <span>{wordCount} words</span>
+              <span>{paragraphs} {paragraphs === 1 ? 'paragraph' : 'paragraphs'}</span>
+              {essay.minutesAllowed && <span>{essay.minutesAllowed} min, by hand</span>}
+            </p>
+            <p className="mt-1 text-xs font-bold text-slate-400">{mark == null ? 'Not marked yet. The AI does not mark writing on paper.' : "Your mark. The AI does not mark writing on paper."}</p>
+          </div>
+        </div>
+        {paper.note && <p className="border-t border-slate-200 px-6 py-3 text-[14px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300">{paper.note}</p>}
+      </section>
+
+      {essay.teacherNote && (
+        <section className="rounded-[1.5rem] border-2 border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+          <p className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
+            <MessageSquare className="h-4 w-4" strokeWidth={2.5} /> {essay.teacherBy || 'Your note'}
+          </p>
+          <p className="whitespace-pre-wrap text-[16px] font-semibold leading-relaxed text-amber-900 dark:text-amber-100">{essay.teacherNote}</p>
+        </section>
+      )}
+
+      <section className={card}>
+        <p className={head}>What the student wrote · typed from the photos, every mistake kept</p>
+        <p className="whitespace-pre-wrap px-6 py-5 text-[17px] font-medium leading-[1.9] text-slate-800 sm:px-8 dark:text-slate-100">{essay.body}</p>
+      </section>
+
+      {plan.some(Boolean) && (
+        <section className={card}>
+          <p className={head}>Their plan</p>
+          <ol className="divide-y divide-slate-100 dark:divide-slate-800">
+            {plan.map((line, i) => (
+              <li key={i} className="flex gap-3 px-6 py-3 text-[15px] sm:px-8">
+                <span className="w-24 shrink-0 font-black text-slate-400">Paragraph {i + 1}</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{line || '–'}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section className={card}>
+        <p className={head}>The sheet{paper.nameOnSheet ? ` · name written: ${paper.nameOnSheet}` : ''}</p>
+        <Photos key={essay.id} essay={essay} />
+      </section>
+    </div>
+  )
+}

@@ -51,6 +51,7 @@ are hash routes (`/#/...`), because GitHub Pages has no server rewrites.
 - **Unit XP table**: a class's XP task by task, one table a unit. `src/components/UnitXPTable.jsx`
 - **Writing (class page)**: a class's timed writing, a row a student and a column a writing task, each cell the student's best piece (×n for how many they wrote), with flags, notes, averages and filters (needs a look, no note yet). `src/components/ClassWriting.jsx`
 - **Writing reader (teacher)**: one essay with the AI's report, the teacher's own mark and note, Previous and Next through each student's best piece for the same task; one student's writing over time. `unit/app/writing/ClassReader.jsx` · `/unit/#/writing/class/<class>/<essay>`, `/unit/#/writing/class/<class>/student/<id>`
+- **Writing on paper (teacher)**: timed writing done on the printed sheet, typed up with every mistake kept and added by staff in the SQL editor (task `paper`), with photos of the sheet in a private bucket; an "On paper" column on the class page, and the reader shows the text, the plan and the photos with the teacher's mark only. Students do not see it. `supabase/learn-paper-writing.sql`, `unit/app/writing/PaperEssay.jsx`, `src/lib/essays.js`
 - **Class gate**: a class page for a non-PRA Learn class goes home. `src/App.jsx`
 - **Teacher's plan**: staff-only printable plan of a deck (one A4 page). `classroom/src/pages/Plan.jsx` · `/classroom/#/plan/<course>/<slug>`
 

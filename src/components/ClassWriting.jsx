@@ -3,11 +3,12 @@
 // shownEssays: English 1 had three prompts, and many wrote more than one; ×n says how
 // many). A cell opens the essay in the reader (/unit/#/writing/class/<class>/<essay>),
 // where the teacher can change the mark, leave a note, and go to the next student's best
-// piece; a name opens that student's writing over time. Read-only here.
+// piece; a name opens that student's writing over time. Writing done on paper and typed up
+// by staff gets its own "On paper" column, marked by the teacher only. Read-only here.
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, MessageSquare, PenLine } from 'lucide-react'
 import { SectionHead } from './ui.jsx'
-import { bestOf, classEssays, markOf, needsALook, shownEssays } from '../lib/essays.js'
+import { PAPER_TASK, bestOf, classEssays, markShown, needsALook, shownEssays } from '../lib/essays.js'
 import { UNITS, unitKey } from '../data/units.js'
 import { markTone } from '../../unit/app/writing/look.js'
 
@@ -16,6 +17,8 @@ const TEXT = {
   hint: ['Every piece of timed writing, marked by the AI. Open one to read it, change the mark or leave a note.', 'Mọi bài viết có giờ, được AI chấm. Mở một bài để đọc, sửa điểm hoặc ghi chú.'],
   student: ['Student', 'Học viên'],
   task: ['Timed writing', 'Bài viết có giờ'],
+  paper: ['On paper', 'Trên giấy'],
+  paperHint: ['Written on paper; your mark only', 'Viết trên giấy; chỉ điểm của bạn'],
   average: ['Class average', 'Trung bình lớp'],
   none: ['Nobody has handed in writing for this unit yet.', 'Chưa có học viên nào nộp bài viết cho bài này.'],
   inOrder: ['Read them in order', 'Đọc lần lượt'],
@@ -67,14 +70,16 @@ export default function ClassWriting({ classKey, students, lang }) {
         {units.map((u) => {
           const key = unitKey(u)
           const mine = shown.filter((e) => e.unitKey === key)
-          // A column a writing task (most units have one), each with a title.
+          // A column a writing task (most units have one), each with a title; and one for
+          // writing done on paper, once there is some for the unit.
           const tasks = u.tasks.filter((x) => x.kind === 'writing').map((x) => [x.id, x.title || t('task')])
+          if (all.some((e) => e.unitKey === key && e.taskId === PAPER_TASK)) tasks.push([PAPER_TASK, t('paper')])
           const cell = (sid, tid) => bestOf(mine.filter((e) => e.studentId === sid && e.taskId === tid))
           // Every piece handed in for the task, the hidden ones too.
           const tries = (sid, tid) => all.filter((e) => e.studentId === sid && e.unitKey === key && e.taskId === tid).length
           const ordered = sorted.flatMap((s) => tasks.map(([tid]) => cell(s.id, tid)).filter(Boolean))
           const avg = (tid) => {
-            const marks = sorted.map((s) => cell(s.id, tid)).filter((e) => e && e.status === 'marked' && !e.report?.notMarked).map(markOf)
+            const marks = sorted.map((s) => cell(s.id, tid)).map(markShown).filter((m) => m != null)
             return marks.length ? (marks.reduce((a, b) => a + b, 0) / marks.length).toFixed(1) : '–'
           }
           return (
@@ -101,15 +106,16 @@ export default function ClassWriting({ classKey, students, lang }) {
                           {tasks.map(([tid]) => {
                             const e = cell(s.id, tid)
                             if (!e) return <td key={tid} className="px-2 py-2 text-center text-pra-ink-soft">–</td>
-                            const mark = e.status === 'marked' && !e.report?.notMarked ? markOf(e) : null
+                            const mark = markShown(e)
+                            const paper = tid === PAPER_TASK
                             const n = tries(s.id, tid)
                             return (
                               <td key={tid} className="px-2 py-2 text-center">
-                                <a href={readerHref(classKey, e.id)} title={e.prompt?.title}
+                                <a href={readerHref(classKey, e.id)} title={paper ? `${e.prompt?.title} · ${t('paperHint')}` : e.prompt?.title}
                                   className="inline-flex min-w-[3.25rem] items-center justify-center gap-1 rounded-lg border-b-[3px] px-2 py-1 text-sm font-black tabular-nums text-white hover:brightness-105"
                                   style={{ background: markTone(mark).face, borderColor: markTone(mark).edge }}>
-                                  {mark ?? (e.status === 'marked' ? '–' : '…')}
-                                  {e.teacherScore != null && <span className="text-[10px] font-black opacity-80">T</span>}
+                                  {mark ?? (e.status === 'marked' || paper ? '–' : '…')}
+                                  {e.teacherScore != null && !paper && <span className="text-[10px] font-black opacity-80">T</span>}
                                   {needsALook(e) && <AlertTriangle className="h-3.5 w-3.5" strokeWidth={3} aria-label={t('look')} />}
                                   {e.teacherNote && <MessageSquare className="h-3.5 w-3.5" strokeWidth={3} aria-label={t('noted')} />}
                                 </a>

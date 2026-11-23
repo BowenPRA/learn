@@ -291,6 +291,15 @@ with one.
   AI's) and a note the student reads in My Writing, and Previous / Next through each
   student's best piece for the same task. A student's name opens their writing over time
   (`.../student/<id>`). Saved through `learn_essay_note`.
+- **Writing on paper** (the printed sheet in `../handouts/upper-english-timed-writing/`):
+  staff type it up, every mistake kept, and add it in the SQL editor as a `learn_essays`
+  row with `task_id = 'paper'` (never the unit's writing task, so it never hides or
+  competes with the online piece), status `submitted`, the plan box in `plan` and
+  `flags.paper = { photos, nameOnSheet, note }`. The photos go in the private
+  `learn-essay-photos` bucket, a folder per essay id, readable by the class's staff only
+  (`../supabase/learn-paper-writing.sql`). The class page gives it an "On paper" column;
+  the reader shows `app/writing/PaperEssay.jsx` (text, plan, photos) and the teacher's mark
+  is the only one. Students are not shown it (`myEssays` leaves it out).
 
 A unit's `writing` in its `data.js`:
 

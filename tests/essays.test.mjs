@@ -172,3 +172,26 @@ test('the task XP: 8 parts for the mark, 2 for fixing the mistakes', () => {
   assert.equal(xp({ fixed: 2, total: 3 }), 0.7)
   assert.equal(xp({ fixed: 0, total: 0 }), 0.8)
 })
+
+test('photos of writing on paper: only staff of the class open or add them, and only for paper pieces', async () => {
+  const sql = read('../supabase/learn-paper-writing.sql')
+  await db.exec(sql)
+  await db.exec(sql)
+  const paperId = crypto.randomUUID()
+  await db.query(`insert into learn_essays (id, student_id, class_key, unit_key, task_id, prompt_id, prompt, status, body, minutes_allowed, flags, submitted_at)
+    values ($1, $2, $3, 'UPPER_ENG/U01', 'paper', 'u1w3', '{"title":"My first time"}', 'submitted', 'I rode a bike.', 35,
+            jsonb_build_object('paper', jsonb_build_object('photos', jsonb_build_array($4::text))), now())`, [paperId, ids.ana, CLASS, `${paperId}/front.jpg`])
+  await db.query(`insert into storage.objects (bucket_id, name) values ('learn-essay-photos', $1)`, [`${paperId}/front.jpg`])
+  const seen = (claims) => as(claims, async (q) => (await q(`select count(*)::int as n from storage.objects where bucket_id = 'learn-essay-photos'`))[0].n)
+  assert.equal(await seen(staff('bowen@pra.edu.vn')), 1)
+  assert.equal(await seen(staff('david@pra.edu.vn')), 0)
+  assert.equal(await seen(student('ana')), 0)
+  const add = (claims, name) => as(claims, (q) => q(`insert into storage.objects (bucket_id, name) values ('learn-essay-photos', $1)`, [name]))
+  await add(staff('bowen@pra.edu.vn'), `${paperId}/back.jpg`)
+  await fails(add(staff('david@pra.edu.vn'), `${paperId}/other.jpg`), /row-level security|policy/)
+  await fails(add(student('ana'), `${paperId}/mine.jpg`), /row-level security|policy/)
+  // A folder named after an online essay, or after nothing, is closed even to the class's teacher.
+  const online = (await db.query(`select id::text from learn_essays where task_id = 'writing' limit 1`)).rows[0]?.id || crypto.randomUUID()
+  await fails(add(staff('bowen@pra.edu.vn'), `${online}/x.jpg`), /row-level security|policy/)
+  await fails(add(staff('bowen@pra.edu.vn'), `${crypto.randomUUID()}/x.jpg`), /row-level security|policy/)
+})
