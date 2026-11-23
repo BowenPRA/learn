@@ -17,8 +17,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, ArrowRight, Bot, CheckCircle2, ClipboardList, Clock, EyeOff, FileText, Lock, PenLine, Redo2, RotateCcw, ScrollText, Sparkles, Undo2 } from 'lucide-react'
 import TopBar from '../../src/components/TopBar.jsx'
 import { essayScore } from '../../../supabase/functions/learn-grade-essay/marking.js'
-import { bestOf, markEssay, markOf, mistakeKinds, myEssays, newEssayId, saveEssay, saveRevision, shownEssays } from '../../../src/lib/essays.js'
+import { bestOf, isPaper, markEssay, markOf, mistakeKinds, myEssays, newEssayId, saveEssay, saveRevision, shownEssays } from '../../../src/lib/essays.js'
 import EssayReport from './EssayReport.jsx'
+import { PaperCard } from './PaperEssay.jsx'
 import { NO_ADDONS, addNames } from './noAddOns.js'
 import { useAddOnWatch } from './useAddOnWatch.js'
 import RevisionWorkshop from './RevisionWorkshop.jsx'
@@ -92,6 +93,8 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
 
   const attempts = useMemo(() => mine.filter((e) => e.unitKey === unitKey && e.taskId === task.id), [mine, unitKey, task.id])
   const marked = attempts.filter((e) => e.status === 'marked')
+  // This unit's timed writing done on paper, typed up and marked by the teacher (out of 100).
+  const onPaper = useMemo(() => mine.filter((e) => isPaper(e) && e.unitKey === unitKey), [mine, unitKey])
   const best = bestOf(marked)
   const watch = useMemo(() => mistakeKinds(shownEssays(mine).filter((e) => e.status === 'marked').slice(0, 5)).slice(0, 3), [mine])
   // One prompt a unit (Bowen, 20 November 2026). Writing begun on an earlier prompt is
@@ -386,6 +389,13 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
                 </span>
                 <FileText className="h-5 w-5 text-slate-300" />
               </button>
+            </section>
+          )}
+
+          {onPaper.length > 0 && (
+            <section>
+              <p className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">Your writing on paper · marked out of 100</p>
+              <div className="space-y-2">{onPaper.map((e) => <PaperCard key={e.id} e={e} onOpen={(id) => onOpenEssay?.(id)} />)}</div>
             </section>
           )}
         </div>

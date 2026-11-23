@@ -6,10 +6,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronLeft, Clock, FileText, Loader2, MessageSquare, Minus, Moon, PenLine, Sun, Trophy } from 'lucide-react'
 import useDarkMode from '../../src/hooks/useDarkMode.js'
-import { essayStats, markOf, markedOldestFirst, mistakeKinds, myEssays, shownEssays } from '../../../src/lib/essays.js'
+import { essayStats, isPaper, markOf, markedOldestFirst, mistakeKinds, myEssays, shownEssays, unfinished } from '../../../src/lib/essays.js'
 import { UNITS, unitHref, unitKey } from '../../../src/data/units.js'
 import Pip from '../../../src/components/Pip.jsx'
 import EssayReport from './EssayReport.jsx'
+import PaperEssay, { PaperCard } from './PaperEssay.jsx'
 import { TRAITS, fmtDate, fmtMinutes, markTone } from './look.js'
 
 const VIOLET = { face: '#7C5CFF', edge: '#4B2FCF' }
@@ -114,8 +115,9 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
   const stats = useMemo(() => essayStats(list || []), [list])
   // The mistakes that keep coming back count every marked piece, practice paragraphs too.
   const kinds = useMemo(() => mistakeKinds(markedOldestFirst(list || [], true).slice(-5)).slice(0, 5), [list])
-  const waiting = teacher ? [] : (list || []).filter((e) => e.status !== 'marked')
+  const waiting = teacher ? [] : (list || []).filter(unfinished)
   const done = (list || []).filter((e) => e.status === 'marked')
+  const onPaper = (list || []).filter(isPaper)
   const one = id ? (all || []).find((e) => e.id === id) : null
   const writingUnits = UNITS.filter((u) => !u.hidden && u.tasks.some((t) => t.kind === 'writing'))
   const search = window.location.search
@@ -140,7 +142,7 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
       <div className="min-h-screen bg-slate-50 pb-20 dark:bg-slate-950">
         {header}
         <main className="mx-auto max-w-5xl px-4 pt-6">
-          {one?.report ? <EssayReport essay={one} /> : <p className="pt-16 text-center font-bold text-slate-500">That piece of writing is not here.</p>}
+          {one && isPaper(one) ? <PaperEssay essay={one} studentView /> : one?.report ? <EssayReport essay={one} /> : <p className="pt-16 text-center font-bold text-slate-500">That piece of writing is not here.</p>}
           <button type="button" onClick={() => onOpen(null)} className="mt-8 inline-flex items-center gap-2 rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-5 py-3 font-black text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
             <ChevronLeft className="h-5 w-5" strokeWidth={3} />All my writing
           </button>
@@ -156,7 +158,7 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
       <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6">
         {error && <p className="rounded-2xl bg-rose-50 p-4 font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{error}</p>}
 
-        {done.length === 0 && waiting.length === 0 ? (
+        {done.length === 0 && waiting.length === 0 && onPaper.length === 0 ? (
           <section className="flex flex-col items-center rounded-[2rem] border-2 border-b-4 border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
             <Pip mood="calm" size={120} />
             <h2 className="mt-3 text-2xl font-black text-slate-800 dark:text-white">No writing yet</h2>
@@ -225,6 +227,13 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
               <section>
                 <h2 className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{teacher ? 'All their writing' : 'All my writing'}</h2>
                 <div className="space-y-2">{done.map((e) => <EssayRow key={e.id} e={e} onOpen={onOpen} />)}</div>
+              </section>
+            )}
+
+            {onPaper.length > 0 && (
+              <section>
+                <h2 className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">Written on paper · marked out of 100</h2>
+                <div className="space-y-2">{onPaper.map((e) => <PaperCard key={e.id} e={e} onOpen={onOpen} unitLabel={unitOf(e)?.label} />)}</div>
               </section>
             )}
           </>

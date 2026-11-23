@@ -302,8 +302,11 @@ with one.
   100, set in the SQL editor in `flags.paper.score` (plan 5, answers the prompt 20,
   paragraphs 20, complete sentences 35 = 35 × the share of the student's sentences that are
   complete, so writing more costs nothing; grammar, spelling and punctuation 20 in bands),
-  with a note per part and the sentences to fix; the reader shows it part by part. Students
-  are not shown it (`myEssays` leaves it out).
+  with a note per part (written to the student) and the sentences to fix; the reader shows it
+  part by part. The student sees their own in My Writing ("Written on paper") and on the
+  unit's Timed writing task (`PaperCard`, `PaperEssay` with `studentView`, which leaves out
+  staff-only notes), and the photos of their own sheet. It never counts as unfinished writing
+  (`unfinished` in `essays.js`) and gives no XP.
 
 A unit's `writing` in its `data.js`:
 

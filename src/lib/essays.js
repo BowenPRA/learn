@@ -35,11 +35,15 @@ export const markOf = (e) => (e?.teacherScore ?? e?.score ?? null)
 //   { total, plan /5, prompt /20, paragraphs /20, sentences /35, grammar /20,
 //     complete, sentenceCount, notes: { overall, plan, prompt, … }, problems: [{ kind, quote }], by }
 // Complete sentences is 35 × the share of the student's sentences that are complete, so
-// writing more does not cost marks. Staff see it; students do not yet.
+// writing more does not cost marks. Students see their own in My Writing and on the unit's
+// Timed writing task; it never counts as unfinished writing and gives no XP.
 export const PAPER_TASK = 'paper'
 export const PAPER_BUCKET = 'learn-essay-photos'
 export const isPaper = (e) => e?.taskId === PAPER_TASK
 export const paperScore = (e) => (isPaper(e) ? e.flags?.paper?.score || null : null)
+
+/** Writing still to finish or waiting for the marker: never a piece on paper. */
+export const unfinished = (e) => !isPaper(e) && e?.status !== 'marked'
 
 /** The mark a grid or list shows: out of 100 on paper; on screen out of 12, once a real mark is in. */
 export const markShown = (e) => (isPaper(e) ? paperScore(e)?.total ?? null : e?.status === 'marked' && !e.report?.notMarked ? markOf(e) : null)
@@ -103,7 +107,7 @@ function demoSeed() {
 
 function demoList() {
   let list = readDemo()
-  if (!list) { list = demoSeed(); writeDemo(list) }
+  if (!list) { list = [...demoSeed(), demoPaperEssay({ id: 'mine', name: 'You' }, 2, 'english:Upper Secondary')]; writeDemo(list) }
   return list
 }
 
@@ -163,10 +167,10 @@ export function demoMark(text, prompt = {}) {
 
 /* ---- reading ----------------------------------------------------------- */
 
-/** Every essay of the signed-in student, newest first (drafts included; writing on paper left out). */
+/** Every essay of the signed-in student, newest first (drafts and writing on paper included). */
 export async function myEssays() {
   if (DEMO) return demoList().slice().sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)))
-  const { data, error } = await supabase.from('learn_essays').select('*').neq('task_id', PAPER_TASK).order('started_at', { ascending: false }).limit(300)
+  const { data, error } = await supabase.from('learn_essays').select('*').order('started_at', { ascending: false }).limit(300)
   if (error) throw notReady(error)
   return (data || []).map(fromRow)
 }

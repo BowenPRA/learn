@@ -173,7 +173,7 @@ test('the task XP: 8 parts for the mark, 2 for fixing the mistakes', () => {
   assert.equal(xp({ fixed: 0, total: 0 }), 0.8)
 })
 
-test('photos of writing on paper: only staff of the class open or add them, and only for paper pieces', async () => {
+test('photos of writing on paper: staff of the class add them; they and the student open them; only for paper pieces', async () => {
   const sql = read('../supabase/learn-paper-writing.sql')
   await db.exec(sql)
   await db.exec(sql)
@@ -185,7 +185,8 @@ test('photos of writing on paper: only staff of the class open or add them, and 
   const seen = (claims) => as(claims, async (q) => (await q(`select count(*)::int as n from storage.objects where bucket_id = 'learn-essay-photos'`))[0].n)
   assert.equal(await seen(staff('bowen@pra.edu.vn')), 1)
   assert.equal(await seen(staff('david@pra.edu.vn')), 0)
-  assert.equal(await seen(student('ana')), 0)
+  assert.equal(await seen(student('ana')), 1)
+  assert.equal(await seen(student('binh')), 0)
   const add = (claims, name) => as(claims, (q) => q(`insert into storage.objects (bucket_id, name) values ('learn-essay-photos', $1)`, [name]))
   await add(staff('bowen@pra.edu.vn'), `${paperId}/back.jpg`)
   await fails(add(staff('david@pra.edu.vn'), `${paperId}/other.jpg`), /row-level security|policy/)

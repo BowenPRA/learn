@@ -80,7 +80,7 @@ function Panel({ essay, me, onSaved }) {
         {state === 'saved' && !changed ? 'Saved' : 'Save'}
       </button>
       {state && !['saving', 'saved'].includes(state) && <p className="text-sm font-bold text-rose-600">{state}</p>}
-      <p className="text-xs font-semibold text-slate-400">{paper ? 'Writing on paper is for staff: the student does not see it, its mark or your note yet.' : 'The student sees your mark and note in My Writing.'}</p>
+      <p className="text-xs font-semibold text-slate-400">{paper ? 'The student sees this mark, the notes and your note in My Writing and on the unit.' : 'The student sees your mark and note in My Writing.'}</p>
     </div>
   )
 }
