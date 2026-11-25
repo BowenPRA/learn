@@ -1458,5 +1458,35 @@
     "source": "Wikimedia Commons, the 1280px thumbnail (1280x1897; original 2024x3000).",
     "usage": "Science 4.1–4.3 board, Hybrids 500 (answer picture). Cropped square to the foal (x 20-1250, y 130-1360), resized to 960x960, and the red cast of the old slide film toned down (grey-world white balance at 45 percent).",
     "bytes": 117602
+  },
+  {
+    "name": "sci51-gongs.jpg",
+    "title": "Bộ cồng chiêng: bronze gongs of the Central Highlands on a museum wall",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:B%E1%BB%99_c%E1%BB%93ng_chi%C3%AAng.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Bùi Thụy Đào Nguyên",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U05_1/images/gongs.jpg, the gongs on Science 5.1’s shiny and sonorous slide.",
+    "usage": "Science 5.1–5.2 + Maths 7.1 board, Metals 200 (question picture): the gong is named in the clue.",
+    "bytes": 150071
+  },
+  {
+    "name": "sci51-mercury.jpg",
+    "title": "Liquid mercury poured into a glass dish",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Pouring_liquid_mercury_bionerd.jpg",
+    "license": "CC BY 3.0",
+    "artist": "Bionerd",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U05_1/images/mercury.jpg, the liquid metal in Science 5.1 and 5.2.",
+    "usage": "Science 5.1–5.2 + Maths 7.1 board, Non-metals 500 (question picture): mercury is named in the clue; the answer is bromine.",
+    "bytes": 185035
+  },
+  {
+    "name": "sci52-pencil-leads.jpg",
+    "title": "Staedtler Mars Lumograph refill leads, No. 1903: a box of twelve graphite leads",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Staedtler_Mars_Lumographs_refill_leads_1903.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sinikka Halme",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U05_2/images/pencil-leads.jpg, on Science 5.2’s Is Pencil Lead a Metal?",
+    "usage": "Science 5.1–5.2 + Maths 7.1 board, Non-metals 400 (answer picture): the leads are graphite, and the box still says LEADS.",
+    "bytes": 182620
   }
 ]

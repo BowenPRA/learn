@@ -1,5 +1,5 @@
 // content/games/G02_jeopardy/boards.js
-// Fourteen Jeopardy boards of five clues a category.
+// Fifteen Jeopardy boards of five clues a category.
 //
 //   1. Mathematics 1.1–1.3   — integers, sign rules, multiples and the LCM
 //   2. Science 1.1–1.3       — cells, plant vs animal, specialised cells
@@ -20,9 +20,11 @@
 //  12. Science 4.1–4.3       — living or not, the seven, viruses, species, a
 //                              guessing round of hybrids (a photo on every
 //                              reveal) and the science English. EN/FR
-//  13. Teens                 — IGCSE chemistry and physics, word history, pop
+//  13. Science 5.1–5.2 +     — metals, non-metals, testing materials; fractions
+//      Maths 7.1               and mixed numbers; general knowledge. EN/FR
+//  14. Teens                 — IGCSE chemistry and physics, word history, pop
 //                              songs and big numbers; the hardest board
-//  14. Teens 2               — myth or fact, celebrity couples, famous covers,
+//  15. Teens 2               — myth or fact, celebrity couples, famous covers,
 //                              geography and accidental inventions
 //
 // The board grid takes its column count from `categories.length`, so a board
@@ -33,11 +35,12 @@
 // arithmetic. Where a lesson had a trap in it (subtract-from, "common", the LCM
 // of 4 and 8, "green means plant", HCF(8, 9) = 1), the trap is here too.
 //
-// Board 4 is the only one that carries clues with no unit behind them. Its two
-// trivia categories are not filler: a board made only of the taught units hands
-// the game to the three strongest mathematicians in the room, and the other
-// twenty-one stop speaking. Animal Records and Big Numbers are answerable by
-// anyone, and are still answered in English, in a sentence, with a reason.
+// Of the Year 7 boards, Boards 4 and 13 carry clues with no unit behind them.
+// Their trivia categories are not filler: a board made only of the taught units
+// hands the game to the three strongest mathematicians in the room, and the
+// other twenty-one stop speaking. Animal Records, Big Numbers and General
+// Knowledge are answerable by anyone, and are still answered in English, in a
+// sentence, with a reason.
 //
 // A clue is { value, q, qVn, a, aVn }, or { value, q, qFr, a, aFr } on a board
 // built from Unit 4 on, when Year 7 went English and French. A missing twin
@@ -3633,7 +3636,304 @@ export const BOARDS = [
     ],
   },
 
-  // ── 13 · TEENS ────────────────────────────────────────────────────────────
+  // ── 13 · SCIENCE 5.1–5.2 + MATHS 7.1 ──────────────────────────────────────
+  // Built 25 November 2026. Three science columns from Unit 5, Properties of
+  // materials: Metals (5.1), Non-metals (5.1 and 5.2) and Test It! (5.2's
+  // circuit, whereas, and melting and boiling points). Two maths columns from
+  // 7.1: Fractions (the Part 1 deck, then the 7.1 unit's bus stop and common
+  // denominator) and Mixed Numbers (the Part 1 deck). Last, General Knowledge,
+  // a round anyone can win, doing the job Board 4's trivia does.
+  //
+  // English and French, like Boards 10 to 12. The traps are the decks' own:
+  // only iron, steel, nickel and cobalt are magnetic; mercury is the liquid
+  // metal and bromine the liquid non-metal, which is why the book says MOST;
+  // pencil lead is graphite, a non-metal that conducts; a lamp that stays off
+  // can mean a broken lamp or a rusty nail, not a non-metal; adding 1 to the
+  // top and the bottom changes a fraction; and a big top does not make a big
+  // number (9/4 is less than 2½). The numbers are new, so a team that remembers
+  // the deck's answers still has to work them out.
+  //
+  // Three photographs, copied from the decks. The gongs and the mercury are
+  // named in their clues, so they show with the question; the pencil leads are
+  // the answer, so they wait for the reveal.
+  {
+    id: 'materials-fractions',
+    title: 'Science 5.1–5.2 + Maths 7.1',
+    titleFr: 'Sciences 5.1–5.2 + Maths 7.1',
+    subtitle: 'Metals, non-metals, testing materials; fractions and mixed numbers; general knowledge',
+    subtitleFr: 'Métaux, non-métaux, tester les matériaux ; fractions et nombres mixtes ; culture générale',
+    icon: 'Magnet',
+    accent: '#b45309',
+    categories: [
+      {
+        name: 'Metals',
+        nameFr: 'Les métaux',
+        clues: [
+          {
+            value: 100,
+            q: 'A metal can be hammered into shape without breaking. What is the word?',
+            qFr: 'Un métal peut être martelé pour prendre une forme, sans se casser. Quel est le mot ?',
+            a: 'Malleable. Gold is the most malleable metal of all.',
+            aFr: 'Malleable (malléable). L’or est le plus malléable de tous les métaux.',
+          },
+          {
+            value: 200,
+            q: 'A gong rings like a bell when you hit it. Which property of metals is this?',
+            qFr: 'Un gong sonne comme une cloche quand on le frappe. Quelle propriété des métaux est-ce ?',
+            // A question picture: the gong is named in the clue.
+            qImage: {
+              src: IMAGES.sci51Gongs,
+              alt: 'Bronze gongs of the Central Highlands on a museum wall, from very big to small.',
+              altFr: 'Des gongs en bronze des Hauts Plateaux sur le mur d’un musée, du très grand au petit.',
+            },
+            a: 'Sonorous. The word comes from the same root as “sound”.',
+            aFr: 'Sonorous (sonore). Le mot vient de la même racine que « son » (sound).',
+          },
+          {
+            value: 300,
+            q: 'A magnet pulls only four metals. Name them.',
+            qFr: 'Un aimant n’attire que quatre métaux. Nomme-les.',
+            a: 'Iron, steel, nickel and cobalt. Copper, aluminium and gold are metals, but they are not magnetic.',
+            aFr: 'Le fer, l’acier, le nickel et le cobalt. Le cuivre, l’aluminium et l’or sont des métaux, mais ils ne sont pas magnétiques.',
+          },
+          {
+            value: 400,
+            q: 'Mr Bowen’s new pan is all metal, even the handle. He cooks an egg, then picks up the pan by the handle. What happens, and why?',
+            qFr: 'La nouvelle poêle de M. Bowen est tout en métal, même le manche. Il fait cuire un œuf, puis il prend la poêle par le manche. Que se passe-t-il, et pourquoi ?',
+            a: 'OW! Metal is a good conductor of heat, so the handle gets hot. The fix: a wood or plastic handle, an insulator.',
+            aFr: 'AÏE ! Le métal est un bon conducteur (conductor) de chaleur, alors le manche chauffe. La solution : un manche en bois ou en plastique, un isolant (insulator).',
+          },
+          {
+            value: 500,
+            q: 'A metal table and a wooden table are in the same room. The metal one feels colder. Is it colder? Why does it feel colder?',
+            qFr: 'Une table en métal et une table en bois sont dans la même pièce. Celle en métal semble plus froide. Est-elle plus froide ? Pourquoi semble-t-elle plus froide ?',
+            a: 'No: both are at the same temperature. The metal conducts heat away from your warm hand quickly. The wood does not.',
+            aFr: 'Non : les deux sont à la même température. Le métal emporte vite la chaleur de ta main. Le bois, non.',
+          },
+        ],
+      },
+      {
+        name: 'Non-metals',
+        nameFr: 'Les non-métaux',
+        clues: [
+          {
+            value: 100,
+            q: 'Sulfur breaks into many small pieces when you hit it. What is the word?',
+            qFr: 'Le soufre se brise en petits morceaux quand on le frappe. Quel est le mot ?',
+            a: 'Brittle: it shatters. Most solid non-metals are brittle.',
+            aFr: 'Brittle (cassant) : il se brise (shatters). La plupart des non-métaux solides sont cassants.',
+          },
+          {
+            value: 200,
+            q: 'We fill balloons with helium, a non-metal. Which property of helium makes it right for the job?',
+            qFr: 'On remplit les ballons d’hélium, un non-métal. Quelle propriété de l’hélium le rend parfait pour ça ?',
+            a: 'It is much lighter (less dense) than air, so the balloon floats up.',
+            aFr: 'Il est beaucoup plus léger (moins dense) que l’air, alors le ballon monte.',
+          },
+          {
+            value: 300,
+            q: 'Material X is dull and brittle, and it does not conduct electricity. Is it a metal or a non-metal?',
+            qFr: 'Le matériau X est terne et cassant, et il ne conduit pas l’électricité. Est-ce un métal ou un non-métal ?',
+            a: 'A non-metal. Dull, brittle and an insulator: three non-metal properties.',
+            aFr: 'Un non-métal. Terne, cassant et isolant : trois propriétés des non-métaux.',
+          },
+          {
+            value: 400,
+            q: 'Pencil lead conducts electricity. Is it a metal?',
+            qFr: 'La mine de crayon (pencil lead) conduit l’électricité. Est-ce un métal ?',
+            // Held back: the leads are the answer.
+            aImage: {
+              src: IMAGES.sci52PencilLeads,
+              alt: 'A box of twelve pencil leads, dark grey graphite sticks. The box still says LEADS.',
+              altFr: 'Une boîte de douze mines de crayon, des bâtons de graphite gris foncé. La boîte dit toujours LEADS.',
+            },
+            a: 'No. It is graphite, a kind of carbon: a non-metal. It is dull and brittle, and it does not ring. There is no lead in it at all.',
+            aFr: 'Non. C’est du graphite, une forme de carbone : un non-métal. Il est terne et cassant, et il ne sonne pas. Il n’y a pas de plomb (lead) dedans.',
+          },
+          {
+            value: 500,
+            q: 'Mercury is the only metal that is a liquid in a room. Which NON-METAL is a liquid in a room?',
+            qFr: 'Le mercure est le seul métal liquide dans une pièce. Quel NON-MÉTAL est liquide dans une pièce ?',
+            // A question picture: mercury is named in the clue, and the answer
+            // is something else.
+            qImage: {
+              src: IMAGES.sci51Mercury,
+              alt: 'Liquid mercury poured into a glass dish: a shiny, silver liquid.',
+              altFr: 'Du mercure liquide versé dans une boîte en verre : un liquide argenté et brillant.',
+            },
+            a: 'Bromine. It melts at −7 °C and boils at 59 °C. Mercury and bromine are both toxic: never touch them.',
+            aFr: 'Le brome (bromine). Il fond à −7 °C et bout à 59 °C. Le mercure et le brome sont toxiques : on ne les touche jamais.',
+          },
+        ],
+      },
+      {
+        name: 'Test It!',
+        nameFr: 'On teste !',
+        clues: [
+          {
+            value: 100,
+            q: 'Finish the sentence: “Metals are shiny, whereas non-metals are …”',
+            qFr: 'Termine la phrase en anglais : « Metals are shiny, whereas non-metals are … »',
+            a: '… dull. Whereas joins two facts that are different. Put a comma before it.',
+            aFr: '… dull (ternes). Whereas (alors que) relie deux faits différents. On met une virgule avant.',
+          },
+          {
+            value: 200,
+            q: 'You put a material in the gap in a circuit. The lamp lights. What does that tell you about the material?',
+            qFr: 'Tu mets un matériau dans le trou d’un circuit. La lampe s’allume. Qu’est-ce que ça te dit sur le matériau ?',
+            a: 'It conducts electricity, so it is probably a metal. (Graphite lights the lamp too.)',
+            aFr: 'Il conduit l’électricité, alors c’est sans doute un métal. (Le graphite allume aussi la lampe.)',
+          },
+          {
+            value: 300,
+            q: 'Mr Bowen tests a spoon, a key and a coin. The lamp stays off every time, so he says they are all non-metals. What went wrong?',
+            qFr: 'M. Bowen teste une cuillère, une clé et une pièce. La lampe reste éteinte à chaque fois, alors il dit que ce sont tous des non-métaux. Qu’est-ce qui n’a pas marché ?',
+            a: 'His lamp was broken, or a wire was loose. Before you start, touch the two clips together: the lamp must light.',
+            aFr: 'Sa lampe était cassée, ou un fil était mal branché. Avant de commencer, touche les deux pinces ensemble : la lampe doit s’allumer.',
+          },
+          {
+            value: 400,
+            q: 'An iron nail is covered in rust. You test it, and the lamp stays off. Why? How do you get good contact?',
+            qFr: 'Un clou en fer est couvert de rouille. Tu le testes, et la lampe reste éteinte. Pourquoi ? Comment avoir un bon contact ?',
+            a: 'Rust does not conduct electricity well, and the clips touch the rust, not the iron. Rub the nail clean with sandpaper where the clips go.',
+            aFr: 'La rouille conduit mal l’électricité, et les pinces touchent la rouille, pas le fer. Frotte le clou avec du papier de verre là où vont les pinces.',
+          },
+          {
+            value: 500,
+            q: 'Oxygen melts at −218 °C and boils at −183 °C. Say −183 °C in English. Is oxygen a solid, a liquid or a gas in this room?',
+            qFr: 'L’oxygène fond à −218 °C et bout à −183 °C. Dis −183 °C en anglais. L’oxygène est-il solide, liquide ou gazeux dans cette pièce ?',
+            a: 'Minus one hundred and eighty-three degrees Celsius. A gas: the room is hotter than its boiling point.',
+            aFr: 'Minus one hundred and eighty-three degrees Celsius (moins cent quatre-vingt-trois degrés Celsius). Un gaz : la pièce est plus chaude que son point d’ébullition.',
+          },
+        ],
+      },
+      {
+        name: 'Fractions',
+        nameFr: 'Les fractions',
+        clues: [
+          {
+            value: 100,
+            q: 'In 3/8, which number is the numerator, and which is the denominator?',
+            qFr: 'Dans 3/8, quel nombre est le numérateur, et lequel est le dénominateur ?',
+            a: '3 is the numerator: the parts we have. 8 is the denominator: how many equal parts make one whole.',
+            aFr: '3 est le numérateur (numerator) : les parts qu’on a. 8 est le dénominateur (denominator) : combien de parts égales font un tout.',
+          },
+          {
+            value: 200,
+            q: 'What is the missing number?  2/3 = ?/12',
+            qFr: 'Quel est le nombre qui manque ?  2/3 = ?/12',
+            a: '8. Multiply the top and the bottom by 4: 2/3 = 8/12.',
+            aFr: '8. On multiplie le haut et le bas par 4 : 2/3 = 8/12.',
+          },
+          {
+            value: 300,
+            q: 'Mr Bowen says 3/5 = 4/6, because he added 1 to the top and 1 to the bottom. Is he right?',
+            qFr: 'M. Bowen dit que 3/5 = 4/6, parce qu’il a ajouté 1 en haut et 1 en bas. A-t-il raison ?',
+            a: 'No. Adding changes the amount: 3/5 = 18/30, but 4/6 = 20/30. Multiply or divide the top and the bottom. Never add.',
+            aFr: 'Non. Ajouter change la quantité : 3/5 = 18/30, mais 4/6 = 20/30. On multiplie ou on divise le haut et le bas. On n’ajoute jamais.',
+          },
+          {
+            value: 400,
+            q: 'Write 5/8 as a decimal. Use the bus stop.',
+            qFr: 'Écris 5/8 en nombre décimal. Utilise la division posée (the bus stop).',
+            a: '0.625.  5/8 = 5 ÷ 8, and 5.000 ÷ 8 = 0.625.',
+            aFr: '0.625.  5/8 = 5 ÷ 8, et 5.000 ÷ 8 = 0.625.',
+          },
+          {
+            value: 500,
+            q: 'Which is bigger, 2/3 or 5/8? Use a common denominator.',
+            qFr: 'Laquelle est la plus grande, 2/3 ou 5/8 ? Utilise un dénominateur commun.',
+            a: '2/3. Change both to twenty-fourths: 2/3 = 16/24 and 5/8 = 15/24. Bigger numbers do not make a bigger fraction.',
+            aFr: '2/3. On met les deux en vingt-quatrièmes : 2/3 = 16/24 et 5/8 = 15/24. De plus grands nombres ne font pas une plus grande fraction.',
+          },
+        ],
+      },
+      {
+        name: 'Mixed Numbers',
+        nameFr: 'Les nombres mixtes',
+        clues: [
+          {
+            value: 100,
+            q: 'Say 2¾ in English. Is it a mixed number or an improper fraction?',
+            qFr: 'Dis 2¾ en anglais. Est-ce un nombre mixte ou une fraction impropre ?',
+            a: 'Two and three quarters. A mixed number: a whole number and a fraction.',
+            aFr: 'Two and three quarters (deux et trois quarts). Un nombre mixte (mixed number) : un nombre entier et une fraction.',
+          },
+          {
+            value: 200,
+            q: 'Change 7/4 to a mixed number.',
+            qFr: 'Transforme 7/4 en nombre mixte.',
+            a: '1¾.  7 ÷ 4 = 1 remainder 3.',
+            aFr: '1¾.  7 ÷ 4 = 1, reste 3.',
+          },
+          {
+            value: 300,
+            q: 'Change 4½ to an improper fraction.',
+            qFr: 'Transforme 4½ en fraction impropre.',
+            a: '9/2. Multiply, then add: 4 × 2 = 8, and 8 + 1 = 9.',
+            aFr: '9/2. On multiplie, puis on ajoute : 4 × 2 = 8, et 8 + 1 = 9.',
+          },
+          {
+            value: 400,
+            q: 'Which is bigger, 9/4 or 2½? Change it first.',
+            qFr: 'Lequel est le plus grand, 9/4 ou 2½ ? Transforme-le d’abord.',
+            a: '2½.  9 ÷ 4 = 2 remainder 1, so 9/4 = 2¼, less than 2½. A big top does not make a big number.',
+            aFr: '2½.  9 ÷ 4 = 2, reste 1, donc 9/4 = 2¼, moins que 2½. Un grand numérateur ne fait pas un grand nombre.',
+          },
+          {
+            value: 500,
+            q: 'Mr Bowen’s party needs 14 slices of pizza. One pizza has 4 slices. How many pizzas must he buy?',
+            qFr: 'Pour sa fête, M. Bowen a besoin de 14 parts de pizza. Une pizza a 4 parts. Combien de pizzas doit-il acheter ?',
+            a: 'At least 4.  14/4 = 3½ pizzas (14 ÷ 4 = 3 remainder 2). 3 pizzas are not enough, so he buys 4.',
+            aFr: 'Au moins 4.  14/4 = 3½ pizzas (14 ÷ 4 = 3, reste 2). 3 pizzas ne suffisent pas, alors il en achète 4.',
+          },
+        ],
+      },
+      {
+        name: 'General Knowledge',
+        nameFr: 'Culture générale',
+        clues: [
+          {
+            value: 100,
+            q: 'How many players does one football team have on the pitch?',
+            qFr: 'Combien de joueurs une équipe de football a-t-elle sur le terrain ?',
+            a: '11, with the goalkeeper.',
+            aFr: '11, avec le gardien de but.',
+          },
+          {
+            value: 200,
+            q: 'What is the capital city of Japan?',
+            qFr: 'Quelle est la capitale du Japon ?',
+            a: 'Tokyo.',
+            aFr: 'Tokyo.',
+          },
+          {
+            value: 300,
+            q: 'How many continents are there? Name four.',
+            qFr: 'Combien y a-t-il de continents ? Nommes-en quatre.',
+            a: 'Seven: Asia, Africa, Europe, North America, South America, Australia (Oceania) and Antarctica. We live in Asia.',
+            aFr: 'Sept : l’Asie, l’Afrique, l’Europe, l’Amérique du Nord, l’Amérique du Sud, l’Australie (l’Océanie) et l’Antarctique. Nous vivons en Asie.',
+          },
+          {
+            value: 400,
+            q: 'Which planet is closest to the Sun? It has the same name as a metal.',
+            qFr: 'Quelle planète est la plus proche du Soleil ? Elle a le même nom qu’un métal.',
+            a: 'Mercury. It is also the smallest planet in the Solar System.',
+            aFr: 'Mercure (Mercury). C’est aussi la plus petite planète du système solaire.',
+          },
+          {
+            value: 500,
+            q: 'Light from the Sun takes time to reach us. Is it about 8 seconds, 8 minutes or 8 hours?',
+            qFr: 'La lumière du Soleil met du temps à nous arriver. Environ 8 secondes, 8 minutes ou 8 heures ?',
+            a: 'About 8 minutes. The Sun is 150 million km away, so the sunlight you see left the Sun 8 minutes ago.',
+            aFr: 'Environ 8 minutes. Le Soleil est à 150 millions de km, alors la lumière que tu vois a quitté le Soleil il y a 8 minutes.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── 14 · TEENS ────────────────────────────────────────────────────────────
   // The hardest board. IGCSE chemistry and physics that need a calculation or
   // a reason, then three rounds anyone can win: word history, pop songs, and
   // big numbers. The trivia rounds do the same job as Board 4's: they stop the
@@ -3873,7 +4173,7 @@ export const BOARDS = [
     ],
   },
 
-  // ── 14 · TEENS 2 ──────────────────────────────────────────────────────────
+  // ── 15 · TEENS 2 ──────────────────────────────────────────────────────────
   // Trivia only, no syllabus: Myth or Fact, Celebrity Couples, Famous Covers,
   // Geography and Accidental Inventions. Every answer still wants a reason.
   //

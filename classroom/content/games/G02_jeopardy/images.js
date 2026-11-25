@@ -220,6 +220,11 @@ import sci43Zonkey from './images/sci43-zonkey.jpg'
 import sci43Wholphin from './images/sci43-wholphin.jpg'
 import sci43Pizzly from './images/sci43-pizzly.jpg'
 import sci43Mule from './images/sci43-mule.jpg'
+// Year 7 · Science 5.1–5.2 (byte-identical copies of the decks' gongs, mercury
+// and pencil leads)
+import sci51Gongs from './images/sci51-gongs.jpg'
+import sci51Mercury from './images/sci51-mercury.jpg'
+import sci52PencilLeads from './images/sci52-pencil-leads.jpg'
 
 // ── Teens ─────────────────────────────────────────────────────────────────────
 // Ha Long Bay again (limestone is CaCO₃), and six drawings: nuclide notation,
@@ -385,6 +390,10 @@ export const IMAGES = {
   sci43Wholphin,
   sci43Pizzly,
   sci43Mule,
+  // Year 7 · Science 5.1–5.2
+  sci51Gongs,
+  sci51Mercury,
+  sci52PencilLeads,
   // Teens
   teenHalong,
   teenNuclideNa,
