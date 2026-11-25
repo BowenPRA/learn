@@ -194,6 +194,23 @@ export const UNITS = [
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },
+  {
+    // Upper Secondary Maths Unit 2 (Bowen, 22 November 2026, plan and mock-up approved
+    // first): formulas, changing the subject. Unit 1's tasks and XP, 135 on offer. A
+    // quarter of the practice is from Unit 1.
+    track: 'UPPER_MATH', unit: 'U02', classKey: 'math:Upper Secondary', label: '2', teacher: 'Mr. Bowen',
+    title: 'Formulas',
+    subtitle: 'Put the numbers in, change the subject with the same moves on both sides, then use the formula.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'isolate', kind: 'engine', engine: 'IsolateIt', xp: 30, title: 'Isolate It', icon: 'Target', tone: 'sky', note: '12 formulas' },
+      { id: 'rearrange', kind: 'steps', set: 'rearrange', xp: 25, title: 'Rearrange on paper', icon: 'NotebookPen', tone: 'orange', note: '10 formulas' },
+      { id: 'mistake', kind: 'steps', set: 'mistake', xp: 15, title: 'Find the mistake', icon: 'Search', tone: 'rose', note: '6 rearrangements' },
+      { id: 'use', kind: 'steps', set: 'use', xp: 20, title: 'Use the formula', icon: 'Calculator', tone: 'violet', note: '7 problems' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
 ]
 
 export const unitKey = (u) => `${u.track}/${u.unit}`

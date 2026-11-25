@@ -19,11 +19,14 @@
 // imports nothing). Copy the folder and that file into another React + Tailwind
 // app and it runs.
 
-import { answersEquivalent } from './equivalence.js';
+import { answersEquivalent, markTyped } from './equivalence.js';
 
 
 export const LEVELS = ['focus', 'practice', 'challenge'];
-export const INPUT_TYPES = ['number', 'text', 'choice', 'multi', 'order', 'gap', 'tap'];
+// `formula` (Upper Secondary Maths 2, 22 November 2026): a typed expression in letters,
+// "(P - 2w)/2"; any form with the same value is right ({ answer, target, letters, show }).
+export const INPUT_TYPES = ['number', 'text', 'choice', 'multi', 'order', 'gap', 'tap', 'formula'];
+const formulaOk = (input, typed, want) => !!markTyped(typed, want, { target: input.target, letters: input.letters }).ok;
 
 /** Pick one of three strings for `lang` ('en' | 'vn' | 'fr'), English when the twin is missing. */
 export const tr = (lang, en, vn, fr) => (lang === 'vn' ? vn ?? en : lang === 'fr' ? fr ?? en : en);
@@ -138,6 +141,10 @@ export function markStep(input, resp) {
       if (/^\d+,\d{1,2}$/.test(stripUnit(s, input)) && !input.exact) return { nudge: 'comma' };
       return { ok: numberMatches(input, s, input.answer, input.accept || []) };
     }
+    case 'formula': {
+      if (!String(resp ?? '').trim()) return { nudge: 'empty' };
+      return { ok: formulaOk(input, resp, input.answer) };
+    }
     case 'text': {
       const s = norm(resp);
       if (!s) return { nudge: 'empty' };
@@ -174,6 +181,7 @@ export function findSlip(step, resp) {
     const v = sl.value;
     switch (input.type) {
       case 'number': return numberMatches(input, resp, v);
+      case 'formula': return formulaOk(input, resp, v);
       case 'text': return norm(resp) === norm(v);
       case 'choice': return resp === v;
       case 'multi': case 'order': return Array.isArray(v) && (input.type === 'multi' ? sameSet(resp || [], v) : (resp || []).join('|') === v.join('|'));
@@ -226,6 +234,7 @@ const optText = (o, lang) => txt(o, 'text', lang) || o.alt || o.id;
 export function answerText(input, lang) {
   switch (input.type) {
     case 'number': return `${input.answer}`;
+    case 'formula': return input.show || `${input.answer}`;
     case 'text': return String([].concat(input.answer)[0]);
     case 'choice': return optText(input.options.find((o) => o.id === input.answer) || {}, lang);
     case 'multi': return input.answer.map((id) => optText(input.options.find((o) => o.id === id) || {}, lang)).join(', ');
@@ -252,7 +261,7 @@ export function lineOf(step, lang) {
     const ans = gapAnswers(input);
     return parts.map((p, i) => (i < ans.length ? `${p}<<${ans[i][0]}>>` : p)).join('');
   }
-  if ((input.type === 'number' || input.type === 'text') && (input.before || input.after || input.unit)) {
+  if ((input.type === 'number' || input.type === 'text' || input.type === 'formula') && (input.before || input.after || input.unit)) {
     const after = txt(input, 'after', lang) || (typeof input.unit === 'string' ? input.unit : '');
     return [txt(input, 'before', lang), found, after].filter(Boolean).join(' ');
   }

@@ -16,6 +16,10 @@
 // Every line is worked out from the equation and the moves, so a line cannot be wrong,
 // and `checkWorking` refuses a spec whose moves do not end with x on its own.
 import { parseEquation, applyMove, isSolved, solutionOf, fr, frText, isZero, isNeg, neg, coefText, toNumber, add, mul } from './linearEquation.js';
+import {
+  parseFormula, strategy, sideLatex, formulaLatex, moveLatex as fMoveLatex, moveWords as fMoveWords,
+  contains, symbolsOf, evalSide, numText, checkRearrange,
+} from './formula.js';
 
 const MINUS = '−';
 const show = (s) => String(s).replace(/-/g, MINUS);
@@ -161,5 +165,142 @@ export function checkWorking(spec) {
       if (!same) out.push(`work: written "${spec.written}" is not the same equation as "${spec.eq}"`);
     } catch (e) { out.push(`work written: ${e.message}`); }
   }
+  return out;
+}
+
+// ------------------------------------------------------------------ formulas
+//
+// Upper Secondary Maths 2, Formulas (22 November 2026): the same notebook working for
+// a formula. The letter you want plays x: its term is blue, every other letter and
+// number amber, and each move is written under what it undoes on both sides.
+//
+//   work: {
+//     formula: 'P = 2l + 2w',   the formula as written, read by utils/formula.js
+//     for: 'l',                 the letter to make the subject
+//     try: { P: 26, w: 5 },     optional: numbers for the other letters; the check
+//                               works the answer out and puts it back into the formula
+//     tex: 'C = \dfrac{5}{9}(F - 32)',   optional: how the formula is drawn as written
+//     say: ['…'],               optional: the words for each both-sides move
+//     written: false,           optional: start from the turned-round line (the hook
+//                               line shows the formula as written)
+//   }
+//
+// The moves are never written by the author: they are the taught strategy
+// (formula.js `strategy`), so the working cannot be wrong. Turning it round to put the
+// letter on the left is a line of its own.
+
+/** A side as its two cells: the terms with the wanted letter, and the rest (with its sign). */
+export function formulaCells(side, target) {
+  const tTerms = side.filter((t) => contains([t], target));
+  const oTerms = side.filter((t) => !contains([t], target));
+  const t = tTerms.length ? sideLatex(tTerms) : '';
+  let o = '';
+  if (oTerms.length) {
+    o = sideLatex(oTerms);
+    // "{}" before the sign makes KaTeX space it as + or − between terms, as in Unit 1's "+ 9".
+    if (t) o = o.startsWith('-') ? `{} - ${o.slice(1)}` : `{} + ${o}`;
+  }
+  if (!t && !o) o = '0';
+  return { t, o };
+}
+
+/** Where a move is written: under the other terms (+ −), under the whole side (× ÷ √), or across (turn round). */
+export const moveAt = (move) => (move.kind === 'swap' ? 'across' : move.kind === 'add' || move.kind === 'sub' ? 'o' : 'whole');
+
+/**
+ * Rows of working from a start and a list of moves: [{ eq, cells, move?, moveLatex?, say? }].
+ * `say` gives the words for the both-sides moves in order (else they are worked out).
+ */
+export function formulaRows(start, moves, target, say = []) {
+  const rows = [];
+  let k = 0;
+  for (const { eq, move } of moves) {
+    const words = move.kind === 'swap' ? fMoveWords(move) : (say[k++] || fMoveWords(move));
+    rows.push({ eq, cells: { left: formulaCells(eq.left, target), right: formulaCells(eq.right, target) }, move, moveLatex: fMoveLatex(move), say: words, at: moveAt(move) });
+  }
+  const last = moves.length ? null : start;
+  const end = last || moves[moves.length - 1].after;
+  rows.push({ eq: end, cells: { left: formulaCells(end.left, target), right: formulaCells(end.right, target) } });
+  return rows;
+}
+
+/** The check with numbers: { given, gives, back } in KaTeX, or null when a letter has no number. */
+export function formulaCheck(start, endRight, target, values) {
+  if (!values) return null;
+  const letters = [...symbolsOf(start.left), ...symbolsOf(start.right)].filter((s, i, a) => a.indexOf(s) === i && s !== target);
+  if (!letters.every((s) => Number.isFinite(values[s]))) return null;
+  const x = evalSide(endRight, values);
+  const all = { ...values, [target]: x };
+  const sub = Object.fromEntries(Object.entries(all).map(([k, v]) => [k, numText(v)]));
+  const bare = (side) => side.length === 1 && side[0].factors.length <= 1 && (side[0].factors.length === 0 || (side[0].factors[0].base.sym !== undefined && side[0].factors[0].exp.n === 1 && side[0].factors[0].exp.d === 1 && side[0].coef.n === 1 && side[0].coef.d === 1));
+  const L = evalSide(start.left, all); const R = evalSide(start.right, all);
+  let back;
+  if (bare(start.left) && !bare(start.right)) back = `${sideLatex(start.right, { sub })} = ${numText(L)}`;
+  else if (bare(start.right) && !bare(start.left)) back = `${sideLatex(start.left, { sub })} = ${numText(R)}`;
+  else back = `${sideLatex(start.left, { sub })} = ${numText(L)},\\ ${sideLatex(start.right, { sub })} = ${numText(R)}`;
+  return {
+    given: letters.map((s) => `${s} = ${numText(values[s])}`).join(',\\ '),
+    gives: `${target} = ${numText(x)}`,
+    back,
+    value: x,
+    balances: Math.abs(L - R) <= 1e-9 * Math.max(1, Math.abs(L)),
+  };
+}
+
+/**
+ * A formula's whole working: { target, written: { latex, say } | null, rows, answer, check }.
+ * The formula as written is shown first when the working starts from it turned round,
+ * or with the wanted letter's term moved to the front.
+ */
+export function formulaWorkingModel(spec) {
+  const target = spec.for;
+  const start = parseFormula(spec.formula);
+  const s = strategy(start, target);
+  const pairs = s.steps.map((st, i) => ({ eq: st.eq, move: st.move, after: i + 1 < s.steps.length ? s.steps[i + 1].eq : s.end }));
+  let written = null;
+  let from = pairs;
+  if (pairs[0]?.move.kind === 'swap') {
+    written = { latex: spec.tex || formulaLatex(start), say: fMoveWords(pairs[0].move) };
+    from = pairs.slice(1);
+  } else {
+    const lead = start.left[0];
+    if (lead && !contains([lead], target) && contains(start.left, target)) written = { latex: spec.tex || formulaLatex(start), say: `the ${target} term first` };
+    else if (spec.tex) written = { latex: spec.tex, say: 'the same' };
+  }
+  const first = from.length ? from[0].eq : s.end;
+  const rows = from.length ? formulaRows(first, from, target, spec.say || []) : formulaRows(first, [], target);
+  // `written: false`: the formula as written is in the hook line, so the working starts
+  // turned round, saying so in the margin of its first line.
+  if (spec.written === false && written) {
+    if (pairs[0]?.move.kind === 'swap') rows[0].turned = 'turned round';
+    written = null;
+  }
+  return {
+    target,
+    start,
+    written,
+    rows,
+    solved: s.solved,
+    answer: `${target} = ${sideLatex(s.end.right)}`,
+    check: s.solved ? formulaCheck(start, s.end.right, target, spec.try) : null,
+  };
+}
+
+/** Problems with one formula `work` spec, as strings (the notes validator runs it). */
+export function checkFormulaWorking(spec) {
+  if (!spec?.formula || !spec?.for) return ['formula work needs formula and for'];
+  const out = checkRearrange(spec.formula, spec.for);
+  if (out.length) return out;
+  let m;
+  try { m = formulaWorkingModel(spec); } catch (e) { return [`work: ${e.message}`]; }
+  if (spec.try) {
+    if (!m.check) out.push(`work "${spec.formula}": try needs a number for every letter but ${spec.for}`);
+    else {
+      if (!m.check.balances) out.push(`work "${spec.formula}": the check does not balance`);
+      if (Math.abs(m.check.value * 100 - Math.round(m.check.value * 100)) > 1e-6) out.push(`work "${spec.formula}": the check gives ${spec.for} = ${m.check.value}, not a tidy number`);
+    }
+  }
+  const both = m.rows.filter((r) => r.move && r.move.kind !== 'swap').length;
+  if (spec.say && spec.say.length > both) out.push('work: more words in say than moves');
   return out;
 }

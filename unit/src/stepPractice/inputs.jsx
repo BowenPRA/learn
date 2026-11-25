@@ -148,6 +148,7 @@ export default function StepInput({ input, lang, seed, value: raw, onChange, onE
   switch (input.type) {
     case 'number': return <TypedBox input={input} lang={lang} value={value} onChange={onChange} onEnter={onEnter} big={big} signed={signed || input.signed} numeric />;
     case 'text': return <TypedBox input={input} lang={lang} value={value} onChange={onChange} onEnter={onEnter} big={big} />;
+    case 'formula': return <TypedBox input={{ width: 12, ...input }} lang={lang} value={value} onChange={onChange} onEnter={onEnter} big={big} />;
     case 'choice': return <Options input={input} lang={lang} seed={seed} isOn={() => false} struck={struck} onTap={(id) => onPick(id)} big={big} />;
     case 'multi': {
       const v = value || [];

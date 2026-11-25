@@ -29,12 +29,37 @@
 // The answer is worked out from the equation (utils/linearEquation.js), never typed by
 // the author: a whole number, a negative or a fraction such as 5/2. The validator
 // refuses an equation with no single answer.
+//
+// And a formula (Upper Secondary Maths 2, Formulas, 22 November 2026):
+//       { rearrange: 'd = st', for: 't' }        "t = [        ]": make t the subject; any
+//                                                correct form is right ("d/s", "t = d ÷ s")
+//       { use: 'P = 2l + 2w', find: 'P', with: { l: 8, w: 5 } }   "P = [ ]": a number;
+//                                                `find` may be any letter, so it is
+//                                                rearranged first when it is not the subject
+// Both take `tex` for how the formula is drawn. The answers come from utils/formula.js.
 import { parseEquation, sub, div, frEq, frText, fr, isZero } from './linearEquation.js';
+import { solveFormula, markTyped, moveWords, symbolsOf, evalSide, numText, checkRearrange, formulaLatex } from './formula.js';
 
 export const FILL_SIGNS = ['=', '≠', '<', '>'];
 const MAX_LINES = 8;
 
-const lineSrc = (line) => (typeof line === 'string' ? line : line?.q ?? line?.solve);
+const lineSrc = (line) => (typeof line === 'string' ? line : line?.q ?? line?.solve ?? line?.rearrange ?? line?.use);
+
+/** A `rearrange` or `use` line worked out: { formula, target, latex, plain, letters, value? }. */
+export function formulaLine(line) {
+  const src = line.rearrange || line.use;
+  const target = line.rearrange ? line.for : line.find;
+  const w = solveFormula(src, target);
+  const letters = [...symbolsOf(w.start.left), ...symbolsOf(w.start.right)];
+  const out = { src, target, w, letters, plain: w.plain };
+  if (line.use) {
+    const missing = letters.filter((l) => l !== target && !Number.isFinite(line.with?.[l]));
+    if (missing.length) throw new Error(`use "${src}" needs a number for ${missing.join(', ')}`);
+    out.value = evalSide(w.end.right, line.with);
+  }
+  return out;
+}
+
 
 /** The one answer of a linear equation, as an exact fraction; throws when there is not one. */
 export function solveLine(src) {
@@ -140,11 +165,20 @@ export function fillModel(activity) {
       const { eq, answer } = solveLine(line.solve);
       return { solve: line.solve, eq, tex: line.tex || line.solve, v: eq.v, terms: [], boxes: [{ id: `${i}.0`, kind: 'sol', answer: frText(answer) }], hint };
     }
+    if (line?.rearrange || line?.use) {
+      const f = formulaLine(line);
+      const given = line.use ? Object.entries(line.with).map(([k, v]) => `${k} = ${v}`).join(',\\ ') : '';
+      const box = line.rearrange
+        ? { id: `${i}.0`, kind: 'expr', answer: f.plain, target: f.target, letters: f.letters }
+        // 'value', not 'num': 'num' is a fraction line's whole-number box (Maths 7.1).
+        : { id: `${i}.0`, kind: 'value', answer: numText(f.value) };
+      return { formula: f, kind: line.rearrange ? 'rearrange' : 'use', tex: line.tex || formulaLatex(f.w.start), given, v: f.target, terms: [], boxes: [box], hint };
+    }
     const terms = parseFillLine(lineSrc(line), i);
     return { terms, boxes: boxesOf(terms), hint };
   });
   // Equations to solve are wide: one column unless the slide says otherwise.
-  const split = Number.isInteger(activity?.split) ? activity.split : lines.some((l) => l.solve) ? lines.length : Math.ceil(lines.length / 2);
+  const split = Number.isInteger(activity?.split) ? activity.split : lines.some((l) => l.solve || l.formula) ? lines.length : Math.ceil(lines.length / 2);
   return { lines, boxes: lines.flatMap((l) => l.boxes), split };
 }
 
@@ -152,6 +186,11 @@ export function fillModel(activity) {
 export function boxOk(box, typed) {
   const s = String(typed ?? '').trim();
   if (box.kind === 'sign') return s === box.answer;
+  if (box.kind === 'expr') return !!markTyped(s, box.answer, { target: box.target, letters: box.letters }).ok;
+  if (box.kind === 'value') {
+    const t = s.replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^[a-z]=/i, '');
+    return /^-?\d+(\.\d+)?$/.test(t) && Math.abs(Number(t) - Number(box.answer)) < 0.005;
+  }
   if (box.kind === 'sol') {
     const got = typedValue(s);
     return !!got && frEq(got, typedValue(box.answer));
@@ -165,6 +204,18 @@ export function boxOk(box, typed) {
  */
 export function fillHint(line) {
   if (line.hint) return line.hint;
+  if (line.formula) {
+    // Name the first move from the taught strategy, and never the answer.
+    const { target, w } = line.formula;
+    const first = w.steps.find((x) => x.move.kind !== 'swap');
+    if (line.kind === 'use' && !first) return { en: `Put each number in place of its letter. Then work it out.`, fr: `Remplace chaque lettre par son nombre. Puis calcule.` };
+    const move = first ? moveWords(first.move) : '';
+    const lead = line.kind === 'use' ? `Make ${target} the subject first. ` : '';
+    return {
+      en: `${lead}First move: ${move}. Then keep going until ${target} is on its own.${line.kind === 'use' ? ' Then put the numbers in.' : ''}`,
+      fr: `${lead}First move: ${move}. Then keep going until ${target} is on its own.`,
+    };
+  }
   if (line.solve) {
     // Worded from the equation's shape: x on both sides, a number added, a number in front.
     const { left, right } = line.eq;
@@ -262,6 +313,18 @@ export function checkFillActivity(a) {
     if (typeof line === 'object' && line.hint && !line.hintFr) out.push(`${at}: hint needs hintFr`);
     if (line?.solve) {
       try { solveLine(line.solve); } catch (e) { out.push(`${at}: ${e.message}`); }
+      return;
+    }
+    if (line?.rearrange || line?.use) {
+      const src = line.rearrange || line.use;
+      const target = line.rearrange ? line.for : line.find;
+      if (!target) { out.push(`${at}: needs ${line.rearrange ? 'for' : 'find'}`); return; }
+      out.push(...checkRearrange(src, target).map((m) => `${at}: ${m}`));
+      try {
+        const f = formulaLine(line);
+        if (line.rearrange && !markTyped(f.plain, f.plain, { target, letters: f.letters }).ok) out.push(`${at}: does not accept its own answer`);
+        if (line.use && Math.abs(f.value * 100 - Math.round(f.value * 100)) > 1e-6) out.push(`${at}: the answer ${f.value} is not a tidy number`);
+      } catch (e) { out.push(`${at}: ${e.message}`); }
       return;
     }
     let terms;

@@ -40,13 +40,15 @@ const TONE = {
 const INK = 'text-slate-800 dark:text-slate-100';
 
 // `free`: an equation's answer, which may be negative or a fraction (-3, 5/2).
-function NumBox({ id, uid, value, tone, locked, onEdit, onEnter, label, free }) {
+// `expr`: a formula's new side, typed with letters ("(P - 2w)/2"; Upper Secondary Maths 2).
+function NumBox({ id, uid, value, tone, locked, onEdit, onEnter, label, free, expr }) {
+  const clean = (v) => (expr ? v.slice(0, 28) : free ? v.replace(/[^\d\-−/.]/g, '').slice(0, 7) : v.replace(/[^\d]/g, '').slice(0, 4));
   return (
     <input id={`${uid}-${id}`} value={value ?? ''} disabled={locked}
-      onChange={(e) => onEdit(id, free ? e.target.value.replace(/[^\d\-−/.]/g, '').slice(0, 7) : e.target.value.replace(/[^\d]/g, '').slice(0, 4))}
+      onChange={(e) => onEdit(id, clean(e.target.value))}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onEnter(id); } }}
-      inputMode={free ? 'text' : 'numeric'} autoComplete="off" spellCheck={false} placeholder="?" aria-label={label}
-      className={`${free ? 'w-20' : 'w-12 sm:w-[3.25rem]'} h-10 px-1 rounded-xl border-2 border-b-[4px] text-center font-black text-xl placeholder:text-orange-300 dark:placeholder:text-orange-400/60 focus:outline-none disabled:opacity-100 ${TONE[tone]}`} />
+      inputMode={free || expr ? 'text' : 'numeric'} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="?" aria-label={label}
+      className={`${expr ? 'w-36 sm:w-44 text-lg' : free ? 'w-20 text-xl' : 'w-12 sm:w-[3.25rem] text-xl'} h-10 px-1 rounded-xl border-2 border-b-[4px] text-center font-black placeholder:text-orange-300 dark:placeholder:text-orange-400/60 focus:outline-none disabled:opacity-100 ${TONE[tone]}`} />
   );
 }
 
@@ -82,6 +84,18 @@ function Line({ line, label, box, sign, parseText }) {
           <span className="px-1 text-slate-400">→</span>
           <span>{parseText(`$${line.v} =$`)}</span>
           {box(line.boxes[0])}
+        </div>
+      )}
+      {line.formula && (
+        // A formula: make a letter the subject, or use it with numbers (Upper Secondary Maths 2).
+        <div className={`flex items-center gap-x-2 gap-y-1 flex-wrap font-black text-xl sm:text-2xl ${INK}`}>
+          <span>{parseText(`$${line.tex}$`)}</span>
+          {line.given && <span className="text-base sm:text-lg text-slate-500 dark:text-slate-400">{parseText(`$${line.given}$`)}</span>}
+          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            <span className="px-1 text-slate-400">→</span>
+            <span>{parseText(`$${line.v} =$`)}</span>
+            {box(line.boxes[0])}
+          </span>
         </div>
       )}
       <div className="flex items-center gap-1.5 flex-wrap">
@@ -152,7 +166,7 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
   const valueOf = (id) => (checked ? boxAnswer(id) : entries[id]);
   const box = (p) => (
     <NumBox key={p.id} id={p.id} uid={uid} value={valueOf(p.id)} tone={toneOf(p.id)} locked={checked || marks[p.id] === 'good'}
-      onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol'} />
+      onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol' || p.kind === 'value'} expr={p.kind === 'expr'} />
   );
   const sign = (s) => (
     <SignBox choices={signChoices(s.sign)} value={valueOf(s.id)} tone={toneOf(s.id)} locked={checked || marks[s.id] === 'good'}

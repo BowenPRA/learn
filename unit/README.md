@@ -75,6 +75,7 @@ it ("From the classroom").
 | Upper Secondary English 2 The Verb in Every Sentence | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Reading 10, Quiz 15, Timed writing 30 (130 on offer); finished only with the quiz and the timed writing done |
 | Upper Secondary English 3 Nouns and Articles | the same tasks and XP as English 2 (130 on offer) |
 | Upper Secondary Maths 1 Solving Equations | Lesson 15, Key words 10, Balance 30, Show your working 25, Find the mistake 15, Write the equation 20, Quiz 20 (135 on offer) |
+| Upper Secondary Maths 2 Formulas | Lesson 15, Key words 10, Isolate It 30, Rearrange on paper 25, Find the mistake 15, Use the formula 20, Quiz 20 (135 on offer) |
 
 Maths 7.1 (20 November 2026, built on the Workbook's Exercise 7.1 at Mr. Bowen's request;
 every number is new):
@@ -210,9 +211,9 @@ vertex, graphing). Each unit offers about 135 XP and stops at 100; finished at 1
 A student sees the track by their level (Upper Secondary) and saves to it at once; the
 class page needs Maths for Upper Secondary on the teacher's row in The Current.
 
-It takes the best of the Dashboard's attempts (Acellus Algebra, GED Maths 1A–1C):
-the Balance task and its engine came over; Undo It (flow charts) and the inequality tasks
-did not.
+It takes the best of the Dashboard's attempts (Acellus Algebra, GED Maths 1A–1C,
+Acellus Physics): the Balance task and its engine came over, and Isolate It with its
+formula engine (Unit 2); Undo It (flow charts) and the inequality tasks did not.
 
 Maths 1, Solving Equations (21 November 2026, plan approved first):
 
@@ -249,6 +250,50 @@ Maths 1, Solving Equations (21 November 2026, plan approved first):
 - **Write the equation** (`story.js`): 6 short word problems: pick the equation (every
   wrong one is a real misreading), one line, the answer.
 - **Quiz**: 10 questions, 3 typed.
+
+Maths 2, Formulas (22 November 2026; plan, task list and a mock-up of the rearranging
+approved first. Mr. Bowen: "make unit 2 of the same high quality especially showing the
+balancing and rearranging"). One idea runs through it: the letter you want is your x, and
+every other letter is treated like a number, so changing the subject is Unit 1's moves.
+
+- **The formula engine** (`src/utils/formula.js`): a copy of the Dashboard's
+  `src/utils/formula.js` (Acellus Physics, read-only there), trimmed for algebra: no units
+  table, set-ups or factoring; π is a letter that is never asked for, so √(A/π) stays
+  exact; a fraction in front is undone by multiplying by its bottom first (× 9, then ÷ 5,
+  never ÷ 5/9). Every line, answer, Show me and slip is worked out from the formula.
+  Typed answers (`markTyped`) are marked by value: any correct form is right
+  ("(P - 2w)/2", "P/2 - w", "l = (p-2w)/2"), a small letter is read as its capital, and a
+  whole line is right when either side is the answer. Typed answers avoid the letter r,
+  which the shared marker in `src/utils/mathEquivalence.js` reads as a remainder (so the
+  lesson uses d = st, not d = rt); the formula marker itself does not have that problem.
+- **Lesson** (`src/data/UPPER_MATH/U02/notes.js`): 18 slides, 8 things to write down, 11
+  questions (five typed `fill` slides: `use` lines for numbers, `rearrange` lines for a
+  new formula). Every worked example is a `work` slide with `work: { formula, for, try }`
+  (`src/components/math/FormulaWorking.jsx`): Unit 1's notebook working for letters, the
+  term with the letter you want blue, the rest amber, the move under what it undoes on
+  both sides, the words in the margin, "turn it round" in violet, and a check with
+  numbers. Slide 4 puts 3x + 7 = 22 beside ax + b = c with one Next step (`work: [a, b]`).
+  Tall workings (fractions) put their notes beside them (`aside: true`), and the question
+  about the bracket has its own slide before the working that answers it. The maths is
+  sized from the working's height to fit 1366×768 with every step shown, and from its
+  width on a phone (`src/components/math/formulaSize.js`). Every slide fits 1366×768.
+- **Isolate It** (engine `IsolateIt`, `src/tasks/IsolateIt.jsx`, the unit's `isolate`): the
+  Dashboard's Isolate It with the isolate stage only, the formula on Balance's beam, the
+  chosen move shown on both pans before "Do it to both sides", "Turn it round" as a button
+  of its own, and the lesson's working underneath. 12 formulas, i1, i5 and i9 from Unit 1.
+  Half marks after Show me; saves after each formula.
+- **Rearrange on paper** (`content/UPPER_MATH/U02/rearrange.js`): 10 formulas, a typed
+  line per move (the step engine's new `formula` input). Lines and slips come from
+  `src/utils/formulaSteps.js`: the wrong way, dividing one term, upside down, multiplying
+  instead of dividing, a forgotten root; a slip on an earlier line, carried to the
+  answer, opens that line. f4 and p3 from Unit 1.
+- **Find the mistake** (`mistake.js`): 6 of Mr Bowen's rearrangements, his later lines
+  carried on from his slip so each follows from the wrong one. m5 from Unit 1.
+- **Use the formula** (`use.js`): 7 problems (speed, perimeter, temperature, cost, area,
+  one Unit 1 word problem, one with nothing to rearrange): type the new formula, then the
+  number; a wrong number is traced to the wrong formula that gives it.
+- **Quiz**: 10 questions, 3 typed numbers (checked against the formula engine in
+  `tests/upper-math-2.test.mjs`); q5 and q10 from Unit 1.
 
 ## Timed writing and My Writing
 

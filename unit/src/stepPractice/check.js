@@ -12,6 +12,7 @@ const dollarsOdd = (s) => typeof s === 'string' && (s.replace(/\\\$/g, '').match
 export function rightResponse(input) {
   switch (input.type) {
     case 'number': return String(input.answer);
+    case 'formula': return String(input.answer);
     case 'text': return String([].concat(input.answer)[0]);
     case 'choice': return input.answer;
     case 'multi': return [...input.answer];
@@ -35,6 +36,10 @@ function checkInput(input, at, out) {
       break;
     case 'text':
       if (![].concat(input.answer).filter(Boolean).length) out.push(`${at}: a text step needs an answer`);
+      break;
+    case 'formula':
+      if (!input.answer) out.push(`${at}: a formula step needs an answer`);
+      if (!Array.isArray(input.letters) || !input.letters.length) out.push(`${at}: a formula step needs the formula's letters`);
       break;
     case 'choice':
     case 'multi': {

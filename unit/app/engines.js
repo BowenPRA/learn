@@ -91,6 +91,15 @@ export const ENGINES = {
     pool: (u) => u.balance || [],
     props: usual,
   },
+  // Upper Secondary Maths 2 (22 November 2026): the Dashboard's Isolate It. Make a letter
+  // the subject of a formula on a beam, one move done to both sides at a time, with the
+  // lesson's notebook working underneath. The unit's `isolate`: [{ id, formula, for, tex?, prompt? }].
+  IsolateIt: {
+    nativeMax: 10,
+    component: task('IsolateIt'),
+    pool: (u) => u.isolate || [],
+    props: usual,
+  },
   // Upper Secondary English: find the mistakes in a passage and type the fixes.
   FindFix: {
     nativeMax: 10,
