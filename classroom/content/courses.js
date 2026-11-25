@@ -50,6 +50,20 @@ export const COURSES = [
       1: 'Complete Sentences',
     },
   },
+  // Upper Secondary Maths (class math:Upper Secondary): Mr Bowen's class decks for
+  // the freshman algebra track, from 25 November 2026. English only. Each unit's
+  // self-study side is /unit/#/UPPER_MATH/<unit>.
+  {
+    id: 'upper-math',
+    title: 'Upper Secondary Maths',
+    subtitle: 'Freshman algebra',
+    color: '#c2410c',
+    icon: 'Sigma',
+    bilingual: false,
+    units: {
+      2: 'Formulas',
+    },
+  },
   // Games the teacher runs on the projector. Staff only: a game holds its own
   // answers, so it is listed in CLASSROOM_GAMES (src/data/classroomLessons.js), not
   // with the lessons, and classroom/main.jsx turns students away from it. Moved from

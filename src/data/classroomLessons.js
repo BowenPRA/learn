@@ -333,6 +333,13 @@ export const CLASSROOM_LESSONS = [
     title: 'Nouns and Articles',
     subtitle: 'One or more, count it or not, and a / an / the or nothing',
   },
+  // Upper Secondary Maths: class deck for Unit 2's notes, staff only like the English
+  // ones (Bowen, 25 November 2026).
+  {
+    course: 'upper-math', slug: 'U02', classKey: 'math:Upper Secondary', unit: '2', teacher: 'Mr. Bowen', staffOnly: true,
+    title: 'Formulas',
+    subtitle: 'Put the numbers in, change the subject, then use it',
+  },
 ]
 
 // Games the teacher runs on the projector, from classroom/content/games/<slug>/.
@@ -400,6 +407,9 @@ export const CLASSROOM_UNIT_NAMES = {
     1: ['Complete Sentences', 'Complete Sentences'],
     2: ['The Verb in Every Sentence', 'The Verb in Every Sentence'],
     3: ['Nouns and Articles', 'Nouns and Articles'],
+  },
+  'upper-math': {
+    2: ['Formulas', 'Formulas'],
   },
 }
 
