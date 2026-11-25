@@ -131,6 +131,11 @@ export const CLASSROOM_LESSONS = [
     subtitle: 'Say it, cut it, count the wholes: equivalent fractions, improper fractions and mixed numbers',
   },
   {
+    course: 'y7-math', slug: 'U07_2', classKey: 'math:Year 7', unit: '7.2', teacher: 'Mr. Bowen',
+    title: 'Adding Mixed Numbers',
+    subtitle: 'Wholes, then fractions: simplest form, a new whole, and making the bottoms the same',
+  },
+  {
     course: 'y7-science', slug: 'U00_1', classKey: 'science:Year 7', unit: 'Day 1', teacher: 'Mr. Bowen', hidden: true,
     title: 'Day One: Welcome to Year 7',
     subtitle: 'Homeroom · Science — Tue 4 Aug 2026',
