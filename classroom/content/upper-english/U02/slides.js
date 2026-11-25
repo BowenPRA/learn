@@ -1,21 +1,23 @@
 // content/upper-english/U02/slides.js
-// Upper Secondary English · Unit 2 · The Verb in Every Sentence. The class version of
-// the Unit 2 notes (/unit/#/UPPER_ENG/U02/lesson), taught from the projector in about
-// 30 minutes. Staff only, like Unit 1's: the class follows along on the notes.
+// Upper Secondary English · Unit 2 · Part 1 · Be and Agreement. The class version of the
+// first half of the Unit 2 notes (/unit/#/UPPER_ENG/U02/lesson, notes slides 1-10), taught
+// from the projector in about 30 minutes. Staff only, like Unit 1's: the class follows
+// along on the notes. Part 2, Tense, is U02b (notes slides 11-19).
 // Bowen, 21 November 2026: yes to a class deck like Unit 1's (16 slides or less, based
-// on the notes, not over-designed).
+// on the notes, not over-designed). 25 November 2026: more on subject-verb agreement and
+// tense, as two 30-minute decks.
 //
 // ENGLISH ONLY: the course sets bilingual: false, so there is no language switch and
 // no …Vn / …Fr twins.
 //
-// THE ARC: starter ("In my town have a big market. It very busy on Saturdays." Two
-// mistakes) → find the verb → be, and where it goes missing → present simple and the -s
-// → don't / doesn't / does → past simple and didn't → there is / there are → back to the
-// starter → checklist → exit question. The notes' six questions are here as two votes
-// (C options dropped to make them A or B) and four answer boxes.
+// THE ARC: starter ("My brother and my sister works in a café. It very busy on
+// Saturdays." Two mistakes) → find the verb → be, and where it goes missing → present
+// simple and the -s → find the real subject → and, everyone, each → don't / doesn't /
+// does → there is / there are → back to the starter → checklist → exit question. The
+// notes' questions for slides 1-10 are here as two votes and four answer boxes.
 //
-// COPY-DOWN: 5 written items, the same 5 as the notes, numbered on their badges:
-// slides 3, 6, 8, 10 and 13.
+// COPY-DOWN: 6 written items, notes 1-6 of the 9 in the notes, numbered on their
+// badges: slides 3, 6, 8, 9, 11 and 13.
 //
 // EXAMPLES: a wrong sentence is a red note with a ✗; a right one is a green note with a
 // ✓. Bold marks the mistake or the fix. There is no italic in the decks (TRAPS.md).
@@ -25,13 +27,12 @@ const TEAL = '#0087a8'
 const NAVY = '#1a5fa8'
 const ORANGE = '#c25e12'
 const RED = '#c8102e'
-const ROSE = '#e11d48'
 const GREEN = '#4a8b23'
 const PURPLE = '#7c3aed'
 
 const wrong = (text) => ({ tone: 'homework', badge: false, text: `✗ ${text}` })
 const right = (text) => ({ tone: 'plant', badge: false, text: `✓ ${text}` })
-const write = (n, text) => ({ tone: 'write', badge: `Write This Down · ${n} of 5`, text })
+const write = (n, text) => ({ tone: 'write', badge: `Write This Down · ${n} of 6`, text })
 const tip = (text) => ({ tone: 'theory', badge: false, text })
 
 export const slides = [
@@ -41,12 +42,12 @@ export const slides = [
     color: BLUE,
     icon: 'Zap',
     brand: 'Upper Secondary English',
-    eyebrow: 'Unit 2',
-    title: 'The Verb in Every Sentence',
+    eyebrow: 'Unit 2 · Part 1',
+    title: 'Be and Agreement',
     card: {
       icon: 'Pencil',
       badge: 'Starter',
-      text: '**In my town have a big market. It very busy on Saturdays.** There are two mistakes. Write both sentences correctly.',
+      text: '**My brother and my sister works in a café. It very busy on Saturdays.** There are two mistakes. Write both sentences correctly.',
     },
   },
 
@@ -117,7 +118,7 @@ export const slides = [
     layout: 'split',
     icon: 'Repeat',
     accent: NAVY,
-    eyebrow: 'Now: habits and facts',
+    eyebrow: 'Every day: habits and facts',
     title: 'Present Simple',
     content: 'For what happens every day, always or never, and for facts.',
     notes: [
@@ -143,7 +144,56 @@ export const slides = [
     },
   },
 
-  // 8. Don't, doesn't, does
+  // 8. Find the real subject
+  {
+    layout: 'split',
+    icon: 'Search',
+    accent: NAVY,
+    eyebrow: 'Subject and verb agree',
+    title: 'Find the Real Subject',
+    content: 'The verb agrees with the **subject**, not the word next to it.',
+    notes: [
+      wrong('The keys to the car **is** on the table.'),
+      right('The keys to the car **are** on the table.'),
+      write(3, 'Cover the words after the subject: The keys (to the car) **are** · One (of my friends) **lives**'),
+    ],
+    reveal: {
+      label: 'Answer',
+      prompt: '“The list of names ______ on the door.” is or are?',
+      answer: '**is.** The subject is the list (it). Cover “of names”.',
+    },
+  },
+
+  // 9. And, everyone, each
+  {
+    layout: 'split',
+    icon: 'Users',
+    accent: NAVY,
+    eyebrow: 'Subject and verb agree',
+    title: 'And, Everyone, Each',
+    content: 'Two people are **they**. Everyone is **he / she**.',
+    notes: [
+      wrong('My brother and my sister **is** at home. Everyone **have** a ticket.'),
+      right('My brother and my sister **are** at home. Everyone **has** a ticket.'),
+      write(4, '**A and B** = they: are, have, work.\n**everyone · each · nobody** = he / she / it: is, has, works.'),
+    ],
+  },
+
+  // 10. Vote
+  {
+    layout: 'callout',
+    accent: NAVY,
+    icon: 'Hand',
+    eyebrow: 'Left hand A · right hand B',
+    title: 'Which One Is Correct?',
+    content: '**A** · Each of the rooms have a balcony.\n\n**B** · Each of the rooms has a balcony.',
+    reveal: {
+      label: 'Answer',
+      answer: '**B.** The subject is each (it). Cover “of the rooms”: each has.',
+    },
+  },
+
+  // 11. Don't, doesn't, does
   {
     layout: 'compare',
     icon: 'HelpCircle',
@@ -158,7 +208,7 @@ export const slides = [
         notes: [
           wrong('He **don’t** eat meat.'),
           right('He **doesn’t** eat meat.'),
-          write(3, 'he / she / it: **does / doesn’t** + base verb. I / you / we / they: **do / don’t** + base verb.'),
+          write(5, 'he / she / it: **does / doesn’t** + base verb. I / you / we / they: **do / don’t** + base verb.'),
         ],
       },
       {
@@ -174,7 +224,7 @@ export const slides = [
     ],
   },
 
-  // 9. Whiteboards
+  // 12. Whiteboards
   {
     layout: 'callout',
     accent: PURPLE,
@@ -188,54 +238,6 @@ export const slides = [
     },
   },
 
-  // 10. Past simple
-  {
-    layout: 'split',
-    icon: 'Hourglass',
-    accent: ROSE,
-    eyebrow: 'Then: finished actions',
-    title: 'Past Simple',
-    content: '**yesterday · last week · ago** → past.',
-    notes: [
-      wrong('Yesterday I **go** to the market.'),
-      right('Yesterday I **went** to the market.'),
-      write(4, 'Regular: + **-ed** (walk → walked).\nTen irregular: was / were · had · went · did · made · got · saw · came · took · said'),
-      tip('The past has no -s: I went, she went.'),
-    ],
-  },
-
-  // 11. Vote
-  {
-    layout: 'callout',
-    accent: NAVY,
-    icon: 'Hand',
-    eyebrow: 'Left hand A · right hand B',
-    title: '“Last summer my cousins ______ to the mountains.”',
-    content: '**A** · go\n\n**B** · went',
-    reveal: {
-      label: 'Answer',
-      answer: '**B.** Last summer is finished, so the past. Go → went.',
-    },
-  },
-
-  // 12. Didn't + base verb
-  {
-    layout: 'split',
-    icon: 'CircleSlash',
-    accent: ROSE,
-    title: 'Didn’t + Base Verb',
-    content: '**didn’t** already says past.',
-    notes: [
-      wrong('I didn’t **went** to the party.'),
-      right('I didn’t **go** to the party. **Did** you **see** the news?'),
-    ],
-    reveal: {
-      label: 'Answer',
-      prompt: '“We didn’t ______ the alarm.” hear or heard?',
-      answer: '**hear.** After didn’t, the base verb.',
-    },
-  },
-
   // 13. There is, there are
   {
     layout: 'split',
@@ -246,7 +248,7 @@ export const slides = [
     notes: [
       wrong('In my town **have** a market.'),
       right('**There is** a market in my town. **There are** two banks.'),
-      write(5, '**there is** + one thing · **there are** + more than one. Past: **there was / there were**.'),
+      write(6, '**there is** + one thing · **there are** + more than one. Past: **there was / there were**.'),
     ],
     reveal: {
       label: 'Answer',
@@ -262,10 +264,10 @@ export const slides = [
     icon: 'PenLine',
     eyebrow: 'Back to the starter · whiteboards',
     title: 'Fix Both Sentences',
-    content: '**In my town have a big market. It very busy on Saturdays.**',
+    content: '**My brother and my sister works in a café. It very busy on Saturdays.**',
     reveal: {
       label: 'Answer',
-      answer: '**There is** a big market in my town. It **is** very busy on Saturdays.',
+      answer: 'My brother and my sister **work** in a café. It **is** very busy on Saturdays.',
     },
   },
 
@@ -277,11 +279,11 @@ export const slides = [
     icon: 'ListChecks',
     accent: BLUE,
     title: 'Check Every Verb',
-    content: 'Your notebook should now have **5** written notes.',
+    content: 'Your notebook should now have **6** written notes.',
     items: [
       { text: 'Every sentence has a **verb**. Nothing happens? Use **am / is / are / was / were**.' },
-      { text: '**he / she / it**: -s, or **does / doesn’t** + the base verb.' },
-      { text: 'Finished? The **past**. After **didn’t**, the base verb.' },
+      { text: 'Find the **subject**. Cover the words after it.' },
+      { text: '**he / she / it, everyone, each**: -s, or **does / doesn’t** + the base verb.' },
       { text: 'Something in a place? **There is / there are**, not have.' },
     ],
   },
@@ -293,10 +295,10 @@ export const slides = [
     icon: 'HelpCircle',
     eyebrow: 'Exit question',
     title: 'Fix the Two Verbs',
-    content: '**My sister work in a hotel. Last week she meet a famous singer.**',
+    content: '**Everyone in my family like football. The players on my team is very fast.**',
     reveal: {
       label: 'Answer',
-      answer: 'My sister **works** in a hotel. Last week she **met** a famous singer.',
+      answer: 'Everyone in my family **likes** football. The players on my team **are** very fast.',
     },
   },
 ]

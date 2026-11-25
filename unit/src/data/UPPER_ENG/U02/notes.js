@@ -4,6 +4,15 @@
 // sentence needs a verb, and when nothing happens the verb is "be". Then the -s of
 // he / she / it, does and doesn't, the past simple, and "there is / there are" (not "have").
 //
+// Widened 25 November 2026 (Bowen: "goes more into subject verb agreement and tense";
+// he chose present continuous and the future, with present perfect left to Unit 4):
+// - Agreement: find the real subject (cover the words after it), A and B = they,
+//   everyone / each / nobody = he / she / it, and only "be" changing in the past.
+// - Tense: the time word picks the tense (every day, right now, finished, later),
+//   present continuous, spelling the -ed, will / going to, and one mixed question.
+// The deck runs in two halves to match the two class decks: slides 1-10 are be and
+// agreement (classroom U02), 11-19 are tense (classroom U02b).
+//
 // Built the way Unit 1 was reworked on 20 November 2026:
 // - A line starting ✗ or ✓ is an example sentence and gets a red or green strip;
 //   **bold** in it marks the mistake (✗) or the fix (✓); " | tag" adds a label.
@@ -22,12 +31,12 @@ const slides = [
     eyebrow: "Unit 2",
     title: "The Verb in Every Sentence",
     compact: true,
-    objective: "Find the verb, use \"be\" where English needs it, put the -s on he / she / it verbs, use the past simple for the past, and write \"there is / there are\".",
+    objective: "Use \"be\" where English needs it, make the verb agree with its subject, and let the time word pick the tense.",
     // chips: filled in by numbered() — how many notes to write and questions to answer.
     card: {
       icon: "Zap",
       badge: "The big idea",
-      text: "Every sentence needs a **verb**. When nothing happens, the verb is **be**: am, is, are, was, were.",
+      text: "Every sentence needs a **verb**. It must agree with its **subject** (she works, they work) and fit the **time** (works, is working, worked, will work).",
     },
   },
   {
@@ -86,7 +95,7 @@ const slides = [
     layout: "split",
     icon: "Repeat",
     accent: "#1a5fa8",
-    eyebrow: "Now: habits and facts",
+    eyebrow: "Every day: habits and facts",
     title: "Present Simple",
     content: "For what happens **every day**, **always** or **never**, and for facts.\n✗ My father **work** in a bank. | he → -s\n✓ My father **works** in a bank.\n✓ My parents **work** in a bank. | they → no -s",
     notes: [
@@ -119,6 +128,49 @@ const slides = [
     },
   },
   {
+    layout: "split",
+    icon: "Search",
+    accent: "#1a5fa8",
+    eyebrow: "Subject and verb agree",
+    title: "Find the Real Subject",
+    content: "The verb agrees with the **subject**, not the word next to it.\n✗ The keys to the car **is** on the table. | keys = they\n✓ The keys to the car **are** on the table.\n✓ The price of the shoes **is** too high. | price = it\n✓ One of my friends **lives** near the sea. | one = he / she",
+    notes: [
+      { tone: "write", text: "Cover the words after the subject. Then make the verb agree:\nThe keys (to the car) **are** · One (of my friends) **lives**" },
+    ],
+    check: {
+      id: "chk_real_subject",
+      q: "\"The list of names ______ on the door.\" Which is correct?",
+      options: [
+        { val: "A", text: "is" },
+        { val: "B", text: "are" },
+      ],
+      correct: "A",
+      expEn: "The subject is \"the list\" (it). \"Of names\" only says which list, so cover it: the list is.",
+    },
+  },
+  {
+    layout: "split",
+    icon: "Users",
+    accent: "#1a5fa8",
+    eyebrow: "Subject and verb agree",
+    title: "And, Everyone, Each",
+    content: "✗ My brother and my sister **is** at home. | two people = they\n✓ My brother and my sister **are** at home.\n✗ Everyone **have** a ticket. | everyone = he / she\n✓ Everyone **has** a ticket.",
+    notes: [
+      { tone: "write", text: "**A and B** = they: are, have, work.\n**everyone · each · nobody** = he / she / it: is, has, works." },
+      { tone: "tip", badge: false, text: "**people** = they: The people next door **are** kind." },
+    ],
+    check: {
+      id: "chk_each",
+      q: "Which sentence is correct?",
+      options: [
+        { val: "A", text: "Each of the rooms have a balcony." },
+        { val: "B", text: "Each of the rooms has a balcony." },
+      ],
+      correct: "B",
+      expEn: "The subject is \"each\" (it), not \"the rooms\". Cover \"of the rooms\": each has.",
+    },
+  },
+  {
     layout: "compare",
     icon: "HelpCircle",
     accent: "#7c3aed",
@@ -142,14 +194,74 @@ const slides = [
   },
   {
     layout: "split",
+    icon: "MapPin",
+    accent: "#4a8b23",
+    title: "There Is, There Are",
+    content: "To say something is in a place, start with **there**. Not **have**.\n✗ In my town **have** a market.\n✓ **There is** a market in my town.\n✓ **There are** two banks on my street.\n✓ **There was** a storm last night.",
+    notes: [
+      { tone: "write", text: "**there is** + one thing · **there are** + more than one.\nPast: **there was / there were**." },
+    ],
+    check: {
+      id: "chk_there",
+      q: "Which sentence is correct?",
+      options: [
+        { val: "A", text: "Have three hotels near the airport." },
+        { val: "B", text: "There is three hotels near the airport." },
+        { val: "C", text: "There are three hotels near the airport." },
+      ],
+      correct: "C",
+      expEn: "Three hotels is more than one, so \"there are\". A uses \"have\", which cannot say that something is in a place, and B has \"is\" with more than one.",
+    },
+  },
+  {
+    layout: "steps",
+    icon: "Clock",
+    accent: "#2563eb",
+    eyebrow: "Tense",
+    title: "Time Words Pick the Tense",
+    dense: true,
+    content: "Find the time word first. It tells you the tense.",
+    steps: [
+      { text: "**Every day**\nusually · always · never · on Mondays\nShe **plays** tennis." },
+      { text: "**Right now**\nnow · at the moment · Look! · Listen!\nShe **is playing** tennis." },
+      { text: "**Finished**\nyesterday · last week · two days ago\nShe **played** tennis." },
+      { text: "**Later**\ntomorrow · next week · soon\nShe **will play** tennis." },
+    ],
+    notes: [
+      { tone: "tip", badge: false, text: "**know, like, want, need** are never -ing, even right now: I **know** the answer." },
+    ],
+  },
+  {
+    layout: "split",
+    icon: "Activity",
+    accent: "#0891b2",
+    eyebrow: "Right now",
+    title: "Present Continuous",
+    content: "For what is happening **right now**.\n✗ She cooking now. | no be\n✗ I am **wait** for the bus. | no -ing\n✓ She **is cooking** now.\n✓ She **cooks** every evening. | every day → present simple",
+    notes: [
+      { tone: "write", text: "**am / is / are** + verb**-ing**: happening right now.\nI am waiting · she is cooking · they are playing" },
+    ],
+    check: {
+      id: "chk_continuous",
+      q: "\"Listen! The baby ______.\" Which is correct?",
+      options: [
+        { val: "A", text: "cries" },
+        { val: "B", text: "is crying" },
+        { val: "C", text: "cried" },
+      ],
+      correct: "B",
+      expEn: "\"Listen!\" means right now, so am / is / are + -ing. The baby = it: is crying.",
+    },
+  },
+  {
+    layout: "split",
     icon: "Clock",
     accent: "#e11d48",
-    eyebrow: "Then: finished actions",
+    eyebrow: "Finished: the past",
     title: "Past Simple",
-    content: "**yesterday · last week · ago** → past.\n✗ Yesterday I **go** to the market. | past time, present verb\n✓ Yesterday I **went** to the market.\n✓ We **walked** home. | regular: + ed",
+    content: "**yesterday · last week · ago** → past.\n✗ Yesterday I **go** to the market. | past time, present verb\n✓ Yesterday I **went** to the market. | I went, she went: no -s\n✗ They **was** late. | only be changes: they were",
     notes: [
-      { tone: "write", text: "Regular: + **-ed** (walk → walked).\nTen irregular: was / were · had · went · did · made · got · saw · came · took · said" },
-      { tone: "tip", badge: false, text: "The past has no -s: I went, she went." },
+      { tone: "write", text: "Regular: + **-ed** (walk → walked). Irregular: was / were · had · went · did · made · got · saw · came · took · said · gave · knew · bought · told · left" },
     ],
     check: {
       id: "chk_past",
@@ -161,6 +273,30 @@ const slides = [
       ],
       correct: "C",
       expEn: "\"Last summer\" is finished, so the verb is past. \"Go\" is irregular: its past is \"went\", the same for everyone.",
+    },
+  },
+  {
+    layout: "steps",
+    icon: "SpellCheck",
+    accent: "#e11d48",
+    title: "Spelling the -ed",
+    dense: true,
+    steps: [
+      { text: "**+ ed**\nmost verbs\nwork → work**ed** · play → play**ed**" },
+      { text: "**+ d**\nafter e\nlike → like**d** · close → close**d**" },
+      { text: "**y → ied**\nafter a consonant\nstudy → stud**ied** · carry → carr**ied**" },
+      { text: "**double the last letter**\nshort verbs ending in one vowel + one consonant\nstop → sto**pped** · plan → pla**nned**" },
+    ],
+    check: {
+      id: "chk_spell_ed",
+      q: "\"The temperature ______ last night.\" Which is the past of \"drop\"?",
+      options: [
+        { val: "A", text: "droped" },
+        { val: "B", text: "dropped" },
+        { val: "C", text: "dropt" },
+      ],
+      correct: "B",
+      expEn: "\"Drop\" is short and ends in one vowel and one consonant (o, p), so the p doubles: dropped.",
     },
   },
   {
@@ -183,23 +319,44 @@ const slides = [
   },
   {
     layout: "split",
-    icon: "MapPin",
-    accent: "#4a8b23",
-    title: "There Is, There Are",
-    content: "To say something is in a place, start with **there**. Not **have**.\n✗ In my town **have** a market.\n✓ **There is** a market in my town.\n✓ **There are** two banks on my street.\n✓ **There was** a storm last night.",
+    icon: "CalendarDays",
+    accent: "#4f46e5",
+    eyebrow: "Later",
+    title: "The Future",
+    content: "**tomorrow · next week · soon** → will or going to.\n✗ She will **goes** to the bank. | no -s after will\n✗ I will **to** call you. | no to after will\n✓ She **will go** to the bank. I **am going to** call you.",
     notes: [
-      { tone: "write", text: "**there is** + one thing · **there are** + more than one.\nPast: **there was / there were**." },
+      { tone: "write", text: "**will** + base verb: I will go, she will go.\n**am / is / are going to** + base verb, for a plan: we are going to visit." },
     ],
     check: {
-      id: "chk_there",
+      id: "chk_future",
       q: "Which sentence is correct?",
       options: [
-        { val: "A", text: "Have three hotels near the airport." },
-        { val: "B", text: "There is three hotels near the airport." },
-        { val: "C", text: "There are three hotels near the airport." },
+        { val: "A", text: "Tomorrow my uncle will fixes the roof." },
+        { val: "B", text: "Tomorrow my uncle will fix the roof." },
+        { val: "C", text: "Tomorrow my uncle will to fix the roof." },
+      ],
+      correct: "B",
+      expEn: "After \"will\", the base verb: fix. \"Will\" takes no -s and no \"to\", whoever the subject is.",
+    },
+  },
+  {
+    layout: "statement",
+    icon: "Clock",
+    accent: "#2563eb",
+    title: "Which Tense?",
+    text: "Find the time word first.",
+    content: "✓ Every Sunday my brother **cooks** dinner. | every → present\n✓ Right now my brother **is cooking** dinner. | now → -ing\n✓ Last Sunday my brother **cooked** pasta. | last → past\n✓ Next Sunday my brother **will cook** fish. | next → will",
+    check: {
+      id: "chk_which_tense",
+      q: "\"Two days ago my phone ______ working.\" Which is correct?",
+      options: [
+        { val: "A", text: "stops" },
+        { val: "B", text: "is stopping" },
+        { val: "C", text: "stopped" },
+        { val: "D", text: "will stop" },
       ],
       correct: "C",
-      expEn: "Three hotels is more than one, so \"there are\". A uses \"have\", which cannot say that something is in a place, and B has \"is\" with more than one.",
+      expEn: "\"Ago\" means finished, so the past simple: stopped.",
     },
   },
   {
@@ -210,10 +367,10 @@ const slides = [
     variant: "checklist",
     columns: 1,
     items: [
-      { text: "Does every sentence have a **verb**? If nothing happens, use **am / is / are / was / were**." },
-      { text: "Is the subject **he / she / it**? Then **-s**, or **does / doesn't** + the base verb." },
-      { text: "Is it **finished**, in the past? Then the past form: walked, went, saw. After **didn't**, the base verb." },
-      { text: "Is something **in a place**? Then **there is / there are**, not have." },
+      { text: "A **verb** in every sentence. Nothing happens? **am / is / are / was / were**." },
+      { text: "Find the **subject**; cover the words after it. **he / she / it, everyone, each**: -s, or **does / doesn't**." },
+      { text: "The **time word** picks the tense: works · **is working** · **worked** · **will work**. After **didn't** and **will**, the base verb." },
+      { text: "Something **in a place**? **There is / there are**, not have." },
     ],
     notes: [
       { tone: "homework", text: "**And from Unit 1:** one complete idea at a time. A comma alone cannot join two sentences." },
@@ -224,7 +381,7 @@ const slides = [
     color: "#14b8a6",
     icon: "CheckCircle2",
     title: "Lesson Complete!",
-    subtitle: "You can find the **verb**, use **be** where English needs it, add the **-s** for he / she / it, use the **past simple**, and write **there is / there are**.",
+    subtitle: "You can use **be** where English needs it, make the verb **agree** with its subject, and pick the **tense** from the time word: every day, right now, finished or later.",
   },
 ];
 

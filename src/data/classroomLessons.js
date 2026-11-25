@@ -321,11 +321,17 @@ export const CLASSROOM_LESSONS = [
     title: 'Complete Sentences',
     subtitle: 'Fragments, run-ons and comma splices, and four ways to fix them',
   },
-  // Staff only, like Unit 1's (Bowen, 21 November 2026).
+  // Staff only, like Unit 1's (Bowen, 21 November 2026). Two 30-minute decks since
+  // 25 November 2026 (more agreement and tense): U02 Part 1, U02b Part 2.
   {
-    course: 'upper-english', slug: 'U02', classKey: 'english:Upper Secondary', unit: '2', teacher: 'Mr. Bowen', staffOnly: true,
-    title: 'The Verb in Every Sentence',
-    subtitle: 'Be, present and past simple, the -s of he / she / it, and there is / there are',
+    course: 'upper-english', slug: 'U02', classKey: 'english:Upper Secondary', unit: '2a', teacher: 'Mr. Bowen', staffOnly: true,
+    title: 'Be and Agreement',
+    subtitle: 'The verb be, the -s of he / she / it, the real subject, and there is / there are',
+  },
+  {
+    course: 'upper-english', slug: 'U02b', classKey: 'english:Upper Secondary', unit: '2b', teacher: 'Mr. Bowen', staffOnly: true,
+    title: 'Tense',
+    subtitle: 'Every day, right now, finished or later: the time word picks the tense',
   },
   // Staff only, like Units 1 and 2 (Bowen, 21 November 2026).
   {
