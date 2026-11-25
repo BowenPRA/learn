@@ -1,0 +1,42 @@
+[
+  {
+    "name": "drum.jpg",
+    "title": "File:Dong Son Bronze Drum 10.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Dong_Son_Bronze_Drum_10.jpg",
+    "license": "CC0",
+    "artist": "Gary Todd",
+    "usage": "A Đông Sơn bronze drum in the National Museum of Vietnamese History, Hà Nội (slide 6, Bronze)"
+  },
+  {
+    "name": "plane.jpg",
+    "title": "File:Vietnam Airlines Airbus A321 VN-A603 Da Nang 2023 (01).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_Airlines_Airbus_A321_VN-A603_Da_Nang_2023_(01).jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Bahnfrend",
+    "usage": "Alloys at work: a plane at Đà Nẵng airport (slide 15)"
+  },
+  {
+    "name": "hip-xray.jpg",
+    "title": "File:Hip replacement Image 3684-PH.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Hip_replacement_Image_3684-PH.jpg",
+    "license": "Public domain",
+    "artist": "X-ray Image ID 3684, photographer unknown",
+    "usage": "Alloys at work: an X-ray of a replaced hip joint (slide 15)"
+  },
+  {
+    "name": "trumpet.jpg",
+    "title": "File:Trompette - corps.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Trompette_-_corps.JPG",
+    "license": "CC BY 3.0",
+    "artist": "Eusebius",
+    "usage": "Brass (slide 16)"
+  },
+  {
+    "name": "../../U05_1/images/dragon-bridge.jpg",
+    "title": "File:Da Nang Dragon Bridge.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Da_Nang_Dragon_Bridge.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Person-with-No Name",
+    "usage": "Reused from 5.1 for Steel (slide 12); not copied into this folder"
+  }
+]

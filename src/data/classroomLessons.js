@@ -309,6 +309,11 @@ export const CLASSROOM_LESSONS = [
     title: 'Comparing Metals and Non-metals',
     subtitle: 'Compare, test and use clues: the two sides of the table, a test circuit, the odd ones out, and melting and boiling points',
   },
+  {
+    course: 'y7-science', slug: 'U05_3', classKey: 'science:Year 7', unit: '5.3', teacher: 'Mr. Bowen',
+    title: 'Metal Mixtures',
+    subtitle: 'Mix, explain and use: what an alloy is, why its atoms make it harder, and the right alloy for a job',
+  },
   // Upper Secondary English: Mr Bowen's class deck for each unit's notes (20 Nov 2026).
   // Staff only (Bowen: no new task for students; they follow on the unit's notes).
   {
