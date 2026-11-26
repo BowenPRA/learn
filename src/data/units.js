@@ -114,6 +114,26 @@ export const UNITS = [
     ],
   },
   {
+    // Maths 7.2 (Bowen, 26 November 2026; task list and XP approved first): two lessons
+    // from the two 7.2 decks, Same Denominator and Make Them Match on bars, Mixed Numbers
+    // in the Workbook's and Homework 14's question types, the quiz. 135 XP on offer; the
+    // unit stops at 100. English, French and Hebrew. Lesson 2 reads the data's `notes2`.
+    track: 'Y7_MATH', unit: 'U07_2', classKey: 'math:Year 7', label: '7.2', teacher: 'Mr. Bowen',
+    title: 'Adding Fractions', titleFr: 'Additionner des fractions', titleHe: 'חיבור שברים',
+    subtitle: 'The same denominator, a common denominator from the LCM, the simplest form, and adding mixed numbers.',
+    subtitleFr: 'Le même dénominateur, un dénominateur commun avec le PPCM, la forme la plus simple, et l’addition de nombres mixtes.',
+    subtitleHe: 'אותו מכנה, מכנה משותף מהכמק"ב, הצורה המצומצמת, וחיבור מספרים מעורבים.',
+    classroom: [{ course: 'y7-math', slug: 'U07_2a' }, { course: 'y7-math', slug: 'U07_2' }],
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 20, title: 'Lesson 1 · Fractions', titleFr: 'Leçon 1 · Fractions', titleHe: 'שיעור 1 · שברים' },
+      { id: 'lesson2', kind: 'notes', notes: 'notes2', xp: 20, title: 'Lesson 2 · Mixed numbers', titleFr: 'Leçon 2 · Nombres mixtes', titleHe: 'שיעור 2 · מספרים מעורבים', icon: 'BookOpen' },
+      { id: 'same', kind: 'engine', engine: 'SameDenominator', xp: 15, title: 'Same denominator', titleFr: 'Même dénominateur', titleHe: 'אותו מכנה', icon: 'Plus', tone: 'teal', note: '10 sums', noteFr: '10 additions', noteHe: '10 תרגילים' },
+      { id: 'match', kind: 'engine', engine: 'MakeThemMatch', xp: 30, title: 'Make them match', titleFr: 'Même taille', titleHe: 'מכנה משותף', icon: 'Scissors', tone: 'orange', note: '12 sums', noteFr: '12 additions', noteHe: '12 תרגילים' },
+      { id: 'mixed', kind: 'steps', set: 'mixed', xp: 25, title: 'Mixed numbers', titleFr: 'Nombres mixtes', titleHe: 'מספרים מעורבים', icon: 'NotebookPen', tone: 'violet' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the

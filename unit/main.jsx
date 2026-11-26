@@ -145,11 +145,14 @@ function UnitRoute() {
   // Secondary Maths (21 November 2026).
   const langs = langsFor(track.startsWith('UPPER_') ? { bilingual: false } : { bilingual: true, french: track.startsWith('Y7_') }, data)
   const view = { ...u, groupLabel: className(u.classKey, 'en') }
+  // A lesson task's slides: the data's `notes`, or the field the task names (Maths 7.2's
+  // second lesson reads `notes2`).
+  const notesOf = (t) => data[t.notes || 'notes']
   // What is in each task, in a word or two, for its tile.
   const count = (n, en, fr) => (n ? (lang === 'fr' ? `${n} ${fr}` : `${n} ${en}`) : '')
   const notes = Object.fromEntries(u.tasks.map((t) => [t.id,
     (lang === 'fr' ? t.noteFr || t.note : lang === 'vn' ? t.noteVn || t.note : t.note)
-    || (t.kind === 'notes' ? count(data.notes?.length, 'slides', 'diapos')
+    || (t.kind === 'notes' ? count(notesOf(t)?.length, 'slides', 'diapos')
       : t.kind === 'words' ? count((data.realWords || []).filter((w) => w.isReal !== false).length, 'words', 'mots')
         : t.kind === 'quiz' ? count(data.assessment?.questions?.length, 'questions', 'questions')
           : t.kind === 'steps' ? count(got.sets[t.id]?.items?.length, 'questions', 'questions') : '')]))
@@ -169,7 +172,7 @@ function UnitRoute() {
   const fixOf = (t) => {
     const r = records[t.id]
     if (!r) return 0
-    if (t.kind === 'notes') return notesToFix(data.notes, { current: Math.round((r.best || 0) * t.xp), answers: r.saved }, t.xp)
+    if (t.kind === 'notes') return notesToFix(notesOf(t), { current: Math.round((r.best || 0) * t.xp), answers: r.saved }, t.xp)
     if (t.kind === 'steps') return stepsToFix((got.sets[t.id]?.items || []).filter((it) => it?.id && it.steps?.length), r.saved)
     if (t.kind === 'quiz') return quizToFix(r.saved, (data.assessment?.questions || []).map((q) => q.id))
     if (t.kind === 'engine' && t.engine === 'BusStop') {
@@ -254,7 +257,7 @@ function UnitRoute() {
     ? (raw, blob, meta) => save(task.id, { score: raw == null ? null : scoreOf(raw), saved: blob, finished: !!meta?.finished })
     : (raw, blob) => save(task.id, { score: scoreOf(raw), saved: blob, finished: task.kind === 'notes' && !!blob?.finished })
   const onComplete = (raw, blob) => finish(task.id, { score: scoreOf(raw), finished: done(blob), ...(task.kind === 'quiz' && blob === undefined ? {} : { saved: blob }) })
-  const pool = t.pool(data, { track, unitId })
+  const pool = t.pool(task.kind === 'notes' && task.notes ? { ...data, notes: data[task.notes] } : data, { track, unitId })
   const Comp = t.component
   // The quiz's own saving (engines.js gives it only the unit and the way out).
   const quizSaving = task.kind === 'quiz' ? { savedData: rec?.saved || undefined, onProgress } : null

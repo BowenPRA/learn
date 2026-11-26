@@ -72,6 +72,7 @@ it ("From the classroom").
 | Science 5.2 Comparing Metals and Non-metals (`hidden`: no lesson yet) | Key words 20, Metal or non-metal? 20, Test it 15, Mystery substances 25, Quiz 20 |
 | Upper Secondary English 1 Complete Sentences | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Quiz 15, Timed writing 30; finished only with the quiz and the timed writing done |
 | Maths 7.1 Ordering Fractions | Lesson 25, Mixed ↔ improper 20, Which is bigger? 20, Fractions to decimals 25, Quiz 20 (110 on offer) |
+| Maths 7.2 Adding Fractions | Lesson 1 20, Lesson 2 20, Same denominator 15, Make them match 30, Mixed numbers 25, Quiz 25 (135 on offer) |
 | Upper Secondary English 2 The Verb in Every Sentence | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Reading 10, Quiz 15, Timed writing 30 (130 on offer); finished only with the quiz and the timed writing done |
 | Upper Secondary English 3 Nouns and Articles | the same tasks and XP as English 2 (130 on offer) |
 | Upper Secondary Maths 1 Solving Equations | Lesson 15, Key words 10, Balance 30, Show your working 25, Find the mistake 15, Write the equation 20, Quiz 20 (135 on offer) |
@@ -131,6 +132,45 @@ every number is new):
   I needed help with"), the quiz's "Try the 3 I got wrong"; each tile shows "Fix N". The
   step sets and the Bus Stop fill the screen (unit.css `.sp-layout`). The step-set and
   quiz changes reach every unit that has them; see Saving below.
+
+Maths 7.2 (26 November 2026; Mr. Bowen: "create a full unit 7.2 based off my decks for
+7.2 and … the workbook pages and the homework … streamline them … the parts of those
+classroom slides that should be questions … better integrated into questions"; task list,
+XP and a mock-up of Make Them Match approved first; English, French and Hebrew):
+
+- **Two lessons**, one per deck, both linked under "From the classroom" (a unit's
+  `classroom` may list several decks). Lesson 1 (`src/data/Y7_MATH/U07_2/notes.js`, from
+  `U07_2a`): 19 slides, 4 things to write down, 11 questions. Lesson 2 (`notes2.js`, from
+  `U07_2`, the task's `notes: 'notes2'`): 18 slides, 2 to write down, 13 questions. Gone:
+  goals and checklist slides, the steppers (the tasks do the moving), the story widgets,
+  the drawing and exit slides. Every vote, starter and standing game is a question before
+  the slide that answers it; every whiteboard set and most word problems are typed
+  (`fill`, which reads `+` and chains of `=` since this unit). Lesson 2 recaps what Lesson
+  1 taught (simplest form, different denominators) as tips, not new panels. The pictures
+  are the decks' own `diagrams.js` and photos, imported.
+- **Same denominator** and **Make them match** (engines `SameDenominator` and
+  `MakeThemMatch`, one screen `src/tasks/MakeThemMatch.jsx`, sums from
+  `src/utils/addFractions.js`, problems in `sums.js`): a bar for each fraction and stages.
+  Make them match: the two times tables on one number line up to twice the LCM, so equal
+  numbers stand one above the other; tapping the first number in both cuts both bars into
+  that many pieces (orange dashed cuts, as on the decks); a number in one row is a mistake,
+  a later common one is pointed out, not counted. Then each fraction changed: the × typed on
+  the bottom is copied onto the top arrow; then the tops added, with the bottom typed too
+  (adding the bottoms is the trap), the answer bar filling with each fraction's colour;
+  then "Is it finished?" (Yes / it can be simpler / it is 1 or more) until it is, any
+  common factor accepted, either order. Same denominator starts at adding. Hint and Show me
+  on request; a second wrong Check at a stage shows it; anything shown pays half. Saved as
+  it is typed (`_now`), with the Bus Stop's redo screen. 10 and 12 problems in three levels;
+  every one new (`tests/add-fractions.test.mjs` checks each fits the screen).
+- **Mixed numbers** (`content/Y7_MATH/U07_2/mixed.js`): 10 problems in Workbook 7.2's and
+  Homework 14's question types: estimate first (between which two?), wholes then fractions,
+  the simplest form, a new whole, one or both denominators changing, a word problem in km,
+  "Is 4 m enough?", and Mr Bowen's working with one wrong line. Built from the numbers.
+- **Quiz**: 10 questions, 3 typed; English and Hebrew question text, every explanation in
+  all three languages.
+- The 7.2 Part 2 deck's slide 14 showed 2 5/8 + 3 5/8 under the answer 5 3/4 (its plan
+  too); on 26 November 2026, at Mr. Bowen's word, the deck's sum became 2 5/8 + 3 1/8, the
+  sum that makes 5 3/4, which Lesson 2 also asks.
 
 Maths 5.3:
 

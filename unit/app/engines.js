@@ -67,6 +67,20 @@ export const ENGINES = {
     pool: (u) => u.shortDiv,
     props: usual,
   },
+  // Maths 7.2: adding fractions on bars. One screen, two pools: the same denominator
+  // (add, then finish), and different denominators (find the LCM, change both, add, finish).
+  SameDenominator: {
+    nativeMax: 10,
+    component: task('MakeThemMatch'),
+    pool: (u) => u.same,
+    props: usual,
+  },
+  MakeThemMatch: {
+    nativeMax: 10,
+    component: task('MakeThemMatch'),
+    pool: (u) => u.match,
+    props: usual,
+  },
   // Upper Secondary English: choose the right form inside a short passage.
   GrammarEdit: {
     nativeMax: 20,

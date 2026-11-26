@@ -13,6 +13,8 @@
 //       '3 2/5 = [17]/5',
 //       '3/4 {=} 9/12',               a sign box: tap = or ≠ (the answer in braces)
 //       '5/6 {>} 7/9',                tap <, = or >
+//       '1/4 + 3/8 = [5]/8',          a sum: + adds the numbers beside it (Maths 7.2)
+//       '7/12 + 11/12 = [18]/12 = 1 [1]/2'   a chain: each side equals the next
 //       { q: '12/16 = [3]/4', hint: '…', hintFr: '…' },   an authored hint wins
 //     ],
 //     split: 4,                       optional: the line the second column starts at
@@ -99,6 +101,8 @@ export function parseFillLine(src, lineIndex = 0) {
   const stamp = (p) => (p.box ? { ...p, id: `${lineIndex}.${n++}` } : p);
   for (let i = 0; i < toks.length; i += 1) {
     const tok = toks[i];
+    // + adds the numbers either side of it (Maths 7.2: "3/8 + 2/8 = [5]/8"); it is never a box.
+    if (tok === '+') { terms.push({ kind: 'sign', sign: '+', op: true, box: false, value: '+' }); continue; }
     const signBox = /^\{(.)\}$/.exec(tok);
     if (FILL_SIGNS.includes(tok) || signBox) {
       const sign = signBox ? signBox[1] : tok;
@@ -145,6 +149,24 @@ export function ratioOf(t) {
   const w = t.whole ? t.whole.value : 0;
   if (t.top == null) return [w, 1];
   return [w * t.bottom.value + t.top.value, t.bottom.value];
+}
+
+/**
+ * A line's sides: the values between its signs, each run of + added up ([n, d]), and
+ * the signs between them (Maths 7.2). "1/2 + 1/4 = [3]/4" is two sides and one =.
+ */
+export function sidesOf(terms) {
+  const sides = [];
+  const signs = [];
+  let acc = null;
+  const add = ([a, b], [c, d]) => [a * d + c * b, b * d];
+  terms.forEach((t, i) => {
+    if (t.kind === 'value') { acc = acc ? add(acc, ratioOf(t)) : ratioOf(t); return; }
+    if (t.op) return;
+    sides.push(acc); signs.push(terms[i]); acc = null;
+  });
+  sides.push(acc);
+  return { sides, signs };
 }
 
 const cmp = ([a, b], [c, d]) => Math.sign(a * d - c * b);
@@ -237,6 +259,26 @@ export function fillHint(line) {
   const sign = line.terms.find((t) => t.kind === 'sign');
   const frac = (t) => t.whole == null && t.top != null;
   const given = (p) => p && !p.box;
+  // A sum (Maths 7.2): the fractions before the first = with the same bottom, or not.
+  if (line.terms.some((t) => t.op)) {
+    const firstEq = line.terms.findIndex((t) => t.kind === 'sign' && !t.op);
+    const bottoms = line.terms.slice(0, firstEq < 0 ? undefined : firstEq).filter((t) => t.kind === 'value' && t.bottom && !t.bottom.box).map((t) => t.bottom.value);
+    if (bottoms.length >= 2 && bottoms.every((b) => b === bottoms[0])) {
+      return {
+        en: `The same bottom: add the tops. The bottom stays ${bottoms[0]}. Then finish it.`,
+        fr: `Le même bas : additionne les hauts. Le bas reste ${bottoms[0]}. Puis termine.`,
+        he: `אותו מכנה: מחברים את המונים. המכנה נשאר ${bottoms[0]}. אחר כך מסיימים.`,
+      };
+    }
+    if (bottoms.length >= 2) {
+      const list = bottoms.join(' and ');
+      return {
+        en: `Make the bottoms the same first: the LCM of ${list}. Then add the tops.`,
+        fr: `Mets d’abord le même bas : le PPCM de ${bottoms.join(' et ')}. Puis additionne les hauts.`,
+        he: `קודם הביאו לאותו מכנה: הכמק"ב של ${bottoms.join(' ו-')}. אחר כך חברו את המונים.`,
+      };
+    }
+  }
   if (vals.length === 2 && sign?.box) {
     if (sign.sign === '=' || sign.sign === '≠') {
       return {
@@ -335,10 +377,11 @@ export function checkFillActivity(a) {
       if (v.bottom && v.bottom.value === 0) out.push(`${at}: a bottom of 0`);
       if (v.whole && v.top && !(v.top.value > 0 && v.top.value < v.bottom.value)) out.push(`${at}: ${v.whole.value} ${v.top.value}/${v.bottom.value} is not a mixed number — the top must be less than the bottom`);
     }
-    for (let k = 1; k < terms.length; k += 2) {
-      const s = terms[k];
-      if (!holds(s.sign, ratioOf(terms[k - 1]), ratioOf(terms[k + 1]))) out.push(`${at} is not true with its answers filled in`);
-    }
+    const { sides, signs } = sidesOf(terms);
+    if (!signs.length) out.push(`${at} needs =, ≠, < or >`);
+    signs.forEach((s, k) => {
+      if (!holds(s.sign, sides[k], sides[k + 1])) out.push(`${at} is not true with its answers filled in`);
+    });
   });
   if (a.split !== undefined && !(Number.isInteger(a.split) && a.split >= 1 && a.split <= src.length)) out.push(`fill split ${a.split} must be a line number from 1 to ${src.length}`);
   return out;

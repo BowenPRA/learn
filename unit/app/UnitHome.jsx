@@ -11,7 +11,7 @@ import { Check, ChevronLeft, Coins, History, MonitorPlay, Moon, Play, Star, Sun,
 import useDarkMode from '../src/hooks/useDarkMode.js'
 import { tr } from '../src/utils/lang.js'
 import { UNIT_DONE_XP, UNIT_XP, mustFinishOf, nextTaskOf, taskDone, taskTitle, taskXP, unitXP } from '../../src/data/units.js'
-import { classroomHref } from '../../src/data/classroomLessons.js'
+import { classroomHref, CLASSROOM_LESSONS } from '../../src/data/classroomLessons.js'
 import { themeOf } from './theme.js'
 import Pip from '../../src/components/Pip.jsx'
 import { taskLook } from './taskLook.js'
@@ -232,10 +232,17 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
               <span className="mr-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                 <MonitorPlay className="h-4 w-4" strokeWidth={2.5} /> {tr(lang, 'From the classroom', null, 'Vu en classe')}
               </span>
-              <a href={classroomHref(unit.classroom, window.location.search)}
-                className="flex items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-black text-slate-600 dark:text-slate-300 transition-all hover:border-[#1cb0f6] hover:text-[#1899d6] active:translate-y-[1px] active:border-b-2">
-                {tr(lang, 'The slides from class', null, 'Les diapos du cours')}
-              </a>
+              {/* One deck, or several (Maths 7.2 has two): each link then names its deck. */}
+              {[].concat(unit.classroom).map((deck) => {
+                const several = Array.isArray(unit.classroom) && unit.classroom.length > 1
+                const named = several && CLASSROOM_LESSONS.find((l) => l.course === deck.course && l.slug === deck.slug)
+                return (
+                  <a key={deck.slug} href={classroomHref(deck, window.location.search)}
+                    className="flex items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-black text-slate-600 dark:text-slate-300 transition-all hover:border-[#1cb0f6] hover:text-[#1899d6] active:translate-y-[1px] active:border-b-2">
+                    {named ? named.title : tr(lang, 'The slides from class', null, 'Les diapos du cours')}
+                  </a>
+                )
+              })}
             </div>
           )}
         </section>
