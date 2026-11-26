@@ -123,7 +123,7 @@ function Line({ line, label, box, sign, parseText }) {
   );
 }
 
-export function FillActivity({ activity, lang, result, onResult, parseText, retry }) {
+export function FillActivity({ activity, lang, result, onResult, parseText, retry, side = false }) {
   const t = T[lang] || T.en;
   const model = useMemo(() => fillModel(activity), [activity]);
   const uid = `fill-${activity.id}`;
@@ -186,7 +186,9 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
   return (
     <div>
       {/* dir="ltr": the fraction sentences read left to right on a Hebrew slide too. */}
-      <div dir="ltr" className={`grid gap-x-6 ${cols.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+      {/* Two columns beside the slide split the strip in half; under it (the
+          focus column, a footer) they sit as a pair in the middle. */}
+      <div dir="ltr" className={`grid ${cols.length > 1 ? (side ? 'gap-x-6 sm:grid-cols-2' : 'gap-x-16 sm:grid-cols-[auto_auto] sm:justify-center') : 'gap-x-6'}`}>
         {cols.map((col, ci) => (
           <div key={ci} className="flex flex-col">
             {col.map((line) => <Line key={at(line)} line={line} label={many ? letter(at(line)) : null} box={box} sign={sign} parseText={parseText} />)}

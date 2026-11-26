@@ -167,9 +167,10 @@ const slides = [
     titleFr: 'Les plus petits nombres',
     titleHe: 'המספרים הקטנים ביותר',
     ratio: 45,
-    content: `$${f(7, 12)} + ${f(1, 12)} = ${f(8, 12)}$\n\nWrite it with the **smallest** numbers.`,
-    contentFr: `$${f(7, 12)} + ${f(1, 12)} = ${f(8, 12)}$\n\nÉcris-la avec les **plus petits** nombres.`,
-    contentHe: `$${f(7, 12)} + ${f(1, 12)} = ${f(8, 12)}$\n\nכתבו אותו עם המספרים **הקטנים ביותר**.`,
+    // The sum alone: the question under it asks for the smallest numbers.
+    content: `$${f(7, 12)} + ${f(1, 12)} = ${f(8, 12)}$`,
+    contentFr: `$${f(7, 12)} + ${f(1, 12)} = ${f(8, 12)}$`,
+    contentHe: `$${f(7, 12)} + ${f(1, 12)} = ${f(8, 12)}$`,
     check: {
       id: 'chk_smallest',
       q: `Which is $${f(8, 12)}$ with the smallest numbers?`,

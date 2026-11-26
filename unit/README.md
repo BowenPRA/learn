@@ -171,6 +171,16 @@ XP and a mock-up of Make Them Match approved first; English, French and Hebrew):
 - The 7.2 Part 2 deck's slide 14 showed 2 5/8 + 3 5/8 under the answer 5 3/4 (its plan
   too); on 26 November 2026, at Mr. Bowen's word, the deck's sum became 2 5/8 + 3 1/8, the
   sum that makes 5 3/4, which Lesson 2 also asks.
+- **Polish** (26 November 2026; Mr. Bowen: "some sections have a lot of deadspace … the
+  'Make the match' activity could be more polished and clear … the multiples … don't look
+  well designed"; plan and mock-up approved first). In every unit's lessons, a question
+  slide with no picture puts its text and its question in one centred column (side by
+  side and centred on a laptop when that would scroll); short options sit in one row.
+  Lesson 1 slide 5 keeps only the sum, since the question asks for the smallest numbers.
+  Make Them Match draws the times tables as jumps on one number line (the first table
+  above, the second below; the number in both lights green before the bars are cut), its
+  fractions in the boxes' bold type, taller bars, and "Copy this into your book" over the
+  working.
 
 Maths 5.3:
 

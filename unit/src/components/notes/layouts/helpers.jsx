@@ -127,7 +127,9 @@ export function renderStrip(line, key, { isDisplayMode = false, tight = false } 
 // everywhere it appears (body copy, reveals, steps).
 const BUMPER_STRONG = 'font-black text-[#b4530c] dark:text-amber-300';
 
-export function renderContent(text, { isDisplayMode = false, isExample = false } = {}) {
+// `lead`: the slide's text over its question in the focus column (SplitLayout),
+// a size up and darker, so the maths is the biggest thing on the slide.
+export function renderContent(text, { isDisplayMode = false, isExample = false, lead = false } = {}) {
   if (!text || typeof text !== 'string') return null;
   const blockParts = text.split(/(\$\$[\s\S]+?\$\$)/g);
   const elements = [];
@@ -174,7 +176,7 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
         } else {
           flush();
           elements.push(
-            <p key={`p-${i}-${j}`} className={`${isExample ? 'mb-1' : 'mb-3'} text-slate-700 dark:text-slate-300 font-medium ${isDisplayMode ? 'text-[clamp(1rem,1.8vw,1.6rem)] leading-relaxed tracking-tight' : 'text-[15px] sm:text-base lg:text-lg leading-relaxed'}`}>
+            <p key={`p-${i}-${j}`} className={`${isExample ? 'mb-1' : 'mb-3'} font-medium ${lead ? 'text-slate-800 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'} ${isDisplayMode ? `${lead ? 'text-[clamp(1.2rem,2.2vw,2rem)]' : 'text-[clamp(1rem,1.8vw,1.6rem)]'} leading-relaxed tracking-tight` : lead ? 'text-lg sm:text-xl lg:text-2xl leading-relaxed' : 'text-[15px] sm:text-base lg:text-lg leading-relaxed'}`}>
               {parseInlineText(line)}
             </p>,
           );

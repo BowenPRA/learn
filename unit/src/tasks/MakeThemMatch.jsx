@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Construction, History, Lightbulb, RotateCcw, Trophy, ListChecks, Scissors } from 'lucide-react';
+import { ArrowRight, Check, Construction, History, Lightbulb, RotateCcw, Trophy, ListChecks, Scissors, Pencil } from 'lucide-react';
 import TopBar from '../components/TopBar';
 import useLang from '../hooks/useLang';
 import useLarge from '../hooks/useLarge';
@@ -312,39 +312,97 @@ function StackBox({ top, bottom }) {
 const Fixed = ({ children, color }) => <div className={`h-12 sm:h-14 min-w-[3.5rem] grid place-items-center text-3xl sm:text-4xl font-black tabular-nums ${color ? '' : 'text-slate-900 dark:text-slate-100'}`} style={{ color }}>{children}</div>;
 
 /**
- * The times tables on one number line up to M, so the same number in two rows stands in
- * one place. Tapping a number answers; the right one turns green in both rows.
+ * A fraction in bold type, top over bottom, the same type as the boxes beside it (KaTeX's
+ * serif next to a bold box read as two different things). `whole` writes a mixed number.
  */
-function Tables({ model, tapped, tappedBad, onTap, t }) {
-  const { rows, fracs, M } = model;
+const FRAC_SIZE = { sm: 'text-lg sm:text-xl', md: 'text-2xl sm:text-3xl', lg: 'text-3xl sm:text-4xl' };
+function Frac({ n, d, whole = 0, color, size = 'md' }) {
   return (
-    <div dir="ltr" className="relative flex flex-col gap-2 select-none">
-      {rows.map((row, r) => {
-        const d = fracs[r].d;
-        const w = `min(2.6rem, calc((100% - 4.5rem - 1.25rem) * ${d / M} - 4px))`;
-        return (
-          <div key={r} className="flex items-center gap-0">
-            <div className="w-[4.5rem] shrink-0 pe-2 text-[11px] font-black leading-tight" style={{ color: INKS[r] }}>{t.table(d)}</div>
-            <div className="relative flex-1 h-11 me-5">
-              {row.map((v) => {
-                const bad = tappedBad && v === tapped;
-                const soft = !tappedBad && v === tapped;
-                return (
-                  <button key={v} type="button" onClick={() => onTap(v)}
-                    aria-label={`${v}`}
-                    className={`absolute top-0 h-11 -translate-x-1/2 rounded-lg border-2 border-b-[3px] font-black tabular-nums text-sm sm:text-base transition-all
-                      ${bad ? 'bg-rose-50 border-rose-400 text-rose-700'
-                          : soft ? 'bg-sky-50 border-sky-400 text-sky-800'
-                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:border-cyan-500 active:translate-y-[1px]'}`}
-                    style={{ left: `${(v / M) * 100}%`, width: w }}>
-                    {v}
-                  </button>
-                );
-              })}
-            </div>
+    <span dir="ltr" className={`inline-flex items-center gap-1.5 font-black tabular-nums leading-none ${FRAC_SIZE[size]} ${color ? '' : 'text-slate-900 dark:text-slate-100'}`} style={{ color }}>
+      {whole > 0 && <span className="text-[1.25em]">{whole}</span>}
+      {n !== 0 && <span className="inline-flex flex-col items-center">
+        <span className="px-0.5">{n}</span>
+        <span className="block h-[3px] w-full min-w-[1.1em] rounded-full my-[0.18em] bg-current" />
+        <span className="px-0.5">{d}</span>
+      </span>}
+    </span>
+  );
+}
+/** A form { w, n, d } from addFractions (a whole number when n is 0). */
+const FormFrac = ({ f, size = 'lg', color }) => <Frac whole={f.w || 0} n={f.n} d={f.d} size={size} color={color} />;
+const Sign = ({ children, size = 'md' }) => <span className={`font-black text-slate-500 dark:text-slate-300 ${size === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'}`}>{children}</span>;
+
+/**
+ * The two times tables as jumps on one number line from 0 to M (twice the LCM): the first
+ * fraction's table hops along the top, the second's along the bottom, so a number in both
+ * is where the jumps meet. Tapping a number answers; the right one lights both rows and a
+ * green band through the line. Mr. Bowen, 26 November 2026: "the multiples … don't look
+ * well designed" — the rows used to be loose buttons in two empty strips.
+ */
+const NL = { chip: 40, gap: 26, h: 0 };
+NL.line = NL.chip + NL.gap;
+NL.h = NL.line * 2;
+function NumberLine({ model, tapped, tappedBad, found, onTap, t }) {
+  const { rows, fracs, M } = model;
+  const marks = [...new Set(rows.flat())].sort((a, b) => a - b);
+  const x = (v) => `${(v / M) * 100}%`;
+  const rowY = (r) => (r === 0 ? 0 : NL.line + NL.gap);
+  return (
+    <div dir="ltr" className="flex items-stretch select-none">
+      {/* The labels, level with their row of numbers; 0 level with the line. */}
+      <div className="relative w-[5.5rem] sm:w-[6.5rem] shrink-0" style={{ height: NL.h }}>
+        {rows.slice(0, 2).map((_, r) => (
+          <div key={r} className="absolute inset-x-0 flex items-center pe-2 text-xs sm:text-sm font-black leading-tight" style={{ top: rowY(r), height: NL.chip, color: INKS[r] }}>
+            {t.table(fracs[r].d)}
           </div>
-        );
-      })}
+        ))}
+        <div className="absolute end-1 text-sm font-black text-slate-400" style={{ top: NL.line - 10 }}>0</div>
+      </div>
+      <div className="relative flex-1 me-6" style={{ height: NL.h }}>
+        <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${M} ${NL.h}`} preserveAspectRatio="none" aria-hidden="true">
+          {rows.slice(0, 2).map((row, r) => {
+            const up = r === 0;
+            const peak = up ? NL.line - 22 : NL.line + 22;
+            const ctrl = 2 * peak - NL.line;
+            return (
+              <g key={r}>
+                {row.map((v, k) => {
+                  const from = k === 0 ? 0 : row[k - 1];
+                  return <path key={v} d={`M ${from} ${NL.line} Q ${(from + v) / 2} ${ctrl} ${v} ${NL.line}`} fill="none" stroke={INKS[r]} strokeWidth="2" strokeOpacity="0.75" vectorEffect="non-scaling-stroke" />;
+                })}
+                {row.map((v) => (
+                  <line key={`s${v}`} x1={v} x2={v} y1={up ? NL.chip : NL.line} y2={up ? NL.line : NL.line + NL.gap} stroke={INKS[r]} strokeWidth="1.5" strokeOpacity="0.35" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                ))}
+              </g>
+            );
+          })}
+          <line x1="0" x2={M} y1={NL.line} y2={NL.line} strokeWidth="2.5" vectorEffect="non-scaling-stroke" className="stroke-slate-500 dark:stroke-slate-400" />
+          {[0, ...marks].map((v) => <line key={`t${v}`} x1={v} x2={v} y1={NL.line - 6} y2={NL.line + 6} strokeWidth="2" vectorEffect="non-scaling-stroke" className="stroke-slate-500 dark:stroke-slate-400" />)}
+        </svg>
+        {found && (
+          <div className="absolute -translate-x-1/2 rounded-2xl border-2 border-[#58a700] bg-[#58cc02]/15 animate-in fade-in zoom-in-95 duration-300"
+            style={{ left: x(found), top: -6, bottom: -6, width: `calc(min(3rem, calc(100% * ${Math.max(...fracs.slice(0, 2).map((f) => f.d)) / M} - 4px)) + 14px)` }} />
+        )}
+        {rows.slice(0, 2).map((row, r) => {
+          const d = fracs[r].d;
+          return row.map((v) => {
+            const good = found === v;
+            const bad = tappedBad && v === tapped;
+            const soft = !tappedBad && !found && v === tapped;
+            return (
+              <button key={`${r}-${v}`} type="button" onClick={() => onTap(v)} aria-label={`${v}`} disabled={!!found}
+                className={`absolute -translate-x-1/2 rounded-xl border-2 border-b-[4px] font-black tabular-nums text-base sm:text-lg transition-all disabled:cursor-default
+                  ${good ? 'bg-[#d7ffb8] border-[#58a700] text-[#3e7500] scale-110'
+                    : bad ? 'bg-rose-50 border-rose-400 text-rose-700'
+                      : soft ? 'bg-sky-50 border-sky-400 text-sky-800'
+                        : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:-translate-y-0.5 active:translate-y-[1px] active:border-b-2'}`}
+                style={{ left: x(v), top: rowY(r), height: NL.chip, width: `min(3rem, calc(100% * ${d / M} - 4px))`, ...(good || bad || soft ? {} : { borderColor: `${INKS[r]}55` }) }}>
+                {v}
+              </button>
+            );
+          });
+        })}
+      </div>
     </div>
   );
 }
@@ -508,7 +566,16 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     settle();
     const inRows = model.rows.map((r) => r.includes(v));
     if (inRows.every(Boolean)) {
-      if (v === L) { toStage('change', { tapped: v, msg: { tone: 'ok', ...inAll('found', L) } }); focus(`m${toChange[0]}`); return; }
+      if (v === L) {
+        // The meeting point lights up in both rows first; then the bars are cut.
+        if (S.found) return;
+        set({ tapped: v, found: v, msg: { tone: 'ok', ...inAll('found', L) } });
+        setTimeout(() => {
+          setS((s) => (s && s.stage === 'find' && s.found === v ? { ...s, stage: 'change', pick: null, found: null } : s));
+          focus(`m${toChange[0]}`);
+        }, 900);
+        return;
+      }
       set({ tapped: v, msg: { tone: 'info', ...inAll('notLowest', v, L) } });
       return;
     }
@@ -691,12 +758,12 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     const m = mults[i];
     const counted = cutNow && (reached('change') || (S.stage === 'change' && S.marks[`t${i}`] === 'good'));
     return (
-      <div key={i} className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-2">
-        <div className="text-center text-lg"><SafeInlineMath math={fracTex(f.n, f.d, i)} /></div>
+      <div key={i} className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-2">
+        <div className="text-center"><Frac n={f.n} d={f.d} color={INKS[i]} size="sm" /></div>
         <div>
           <Bar pieces={cutNow ? L : f.d} solidEvery={cutNow ? m : 1} cuts={cutNow} fill={(k) => (k < (cutNow ? f.n * m : f.n) ? FILLS[i] : null)}
-            label={`${f.n}/${f.d}`} h={large ? 34 : 28} />
-          {counted && <div className="mt-0.5 text-[11px] font-black text-slate-500 dark:text-slate-400" style={{ color: INKS[i] }}>{t.pieces(f.n * m, L)}</div>}
+            label={`${f.n}/${f.d}`} h={large ? 40 : 34} />
+          {counted && <div className="mt-1 text-xs sm:text-[13px] font-black" style={{ color: INKS[i] }}>{t.pieces(f.n * m, L)}</div>}
         </div>
       </div>
     );
@@ -710,12 +777,12 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   };
   const thick = cur && L % cur.d === 0 && cur.d !== L ? L / cur.d : 0;
   const answerBars = (
-    <div className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-2">
-      <div className="text-center text-lg font-black text-[#4a8b23]">=</div>
+    <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-2">
+      <div className="text-center text-2xl font-black text-[#4a8b23]">=</div>
       <div className="flex flex-col gap-1.5">
         {Array.from({ length: wholes }, (_, w) => (
           <Bar key={w} pieces={L} solidEvery={1} fill={filledAnswer ? (k) => pieceColour(w * L + k) : null} thickEvery={filledAnswer ? thick : 0}
-            label={filledAnswer ? `${sumTop}/${L}` : '?'} h={large ? 34 : 28} />
+            label={filledAnswer ? `${sumTop}/${L}` : '?'} h={large ? 40 : 34} />
         ))}
       </div>
     </div>
@@ -731,7 +798,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
         <Fixed color={INKS[i]}>{f.n}</Fixed>
         <div className="flex items-center gap-1 text-lg sm:text-xl font-black text-slate-500 dark:text-slate-300">× {m ?? '?'} <ArrowRight className="w-5 h-5" strokeWidth={3} /></div>
         <NumBox id={`t${i}`} value={S.entries[`t${i}`]} mark={S.marks[`t${i}`]} locked={lockedRow} onChange={(v) => edit(`t${i}`, v)} onEnter={check} label={`top of ${f.n}/${f.d} over ${L}`} />
-        <div className="h-[3px] w-12 rounded justify-self-center" style={{ backgroundColor: INKS[i] }} />
+        <div className="h-[3px] w-14 rounded justify-self-center" style={{ backgroundColor: INKS[i] }} />
         <div />
         <div className="h-[3px] w-16 rounded bg-slate-800 dark:bg-slate-200 justify-self-center" />
         <Fixed color={INKS[i]}>{f.d}</Fixed>
@@ -748,14 +815,14 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   let body = null;
   if (S.stage === 'find') {
     stageTitle = t.findTitle; stageSub = t.findSub;
-    body = <Tables model={model} tapped={S.tapped} tappedBad={S.msg?.tone === 'bad'} onTap={tap} t={t} />;
+    body = <NumberLine model={model} tapped={S.tapped} tappedBad={S.msg?.tone === 'bad'} found={S.found || null} onTap={tap} t={t} />;
   } else if (S.stage === 'change') {
     stageTitle = t.changeTitle; stageSub = t.changeSub;
     body = (
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-center gap-x-8 gap-y-4">
           {fracs.map((f, i) => (mults[i] === 1
-            ? <div key={i} className="flex flex-col items-center gap-1 py-2"><SafeInlineMath math={fracTex(f.n, f.d, i)} /><span className="inline-flex items-center gap-1 text-sm font-black text-[#3e7500]"><Check className="w-4 h-4" strokeWidth={3} /> {t.already(L)}</span></div>
+            ? <div key={i} className="flex flex-col items-center gap-2 py-2"><Frac n={f.n} d={f.d} color={INKS[i]} size="lg" /><span className="inline-flex items-center gap-1 text-sm font-black text-[#3e7500]"><Check className="w-4 h-4" strokeWidth={3} /> {t.already(L)}</span></div>
             : changeRow(i)))}
         </div>
       </div>
@@ -764,7 +831,13 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     stageTitle = t.addTitle; stageSub = same ? t.addSubSame : t.addSubDiff;
     body = (
       <div dir="ltr" className="flex flex-wrap items-center justify-center gap-3 text-3xl sm:text-4xl text-slate-900 dark:text-slate-100">
-        <SafeInlineMath math={addedTops.map((x, i) => fracTex(x, L, i)).join(' + ') + ' ='} />
+        {addedTops.map((x, i) => (
+          <span key={i} className="inline-flex items-center gap-3">
+            {i > 0 && <Sign size="lg">+</Sign>}
+            <Frac n={x} d={L} color={INKS[i]} size="lg" />
+          </span>
+        ))}
+        <Sign size="lg">=</Sign>
         <StackBox
           top={<NumBox id="st" value={S.entries.st} mark={S.marks.st} onChange={(v) => edit('st', v)} onEnter={check} label="top of the answer" />}
           bottom={<NumBox id="sb" value={S.entries.sb} mark={S.marks.sb} onChange={(v) => edit('sb', v)} onEnter={check} label="bottom of the answer" />} />
@@ -774,7 +847,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     stageTitle = t.finishTitle; stageSub = t.finishSub;
     body = (
       <div className="flex flex-col items-center gap-3">
-        <div dir="ltr" className="text-4xl text-slate-900 dark:text-slate-100"><SafeInlineMath math={texOf(cur)} /></div>
+        <FormFrac f={cur} size="lg" />
         <div className="w-full grid gap-2 sm:grid-cols-3">
           {['done', 'simplify', 'mixed'].map((k) => (
             <button key={k} type="button" onClick={() => choose(k)}
@@ -791,7 +864,8 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     stageSub = mixed ? t.mixedSub(cur.n, cur.d) : t.simplifySub;
     body = (
       <div dir="ltr" className="flex flex-wrap items-center justify-center gap-3 text-3xl sm:text-4xl text-slate-900 dark:text-slate-100">
-        <SafeInlineMath math={`${texOf(cur)} =`} />
+        <FormFrac f={cur} size="lg" />
+        <Sign size="lg">=</Sign>
         {mixed ? (
           <>
             <NumBox id="fw" value={S.entries.fw} mark={S.marks.fw} onChange={(v) => edit('fw', v)} onEnter={check} label="whole number" />
@@ -857,7 +931,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
                     {fracs.map(fracBar)}
                     {showAnswerBar && answerBars}
                   </div>
-                  <div className="py-1 lg:py-3">{body}</div>
+                  <div className="py-2 lg:py-5">{body}</div>
                 </StepPanel>
               </div>
             ) : (
@@ -871,11 +945,13 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
                     {fracs.map(fracBar)}
                     {answerBars}
                   </div>
-                  <div className="flex items-center gap-3 rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(14,116,144,0.07)' }}>
-                    <ListChecks className="w-5 h-5 shrink-0" style={{ color: INK }} strokeWidth={3} />
-                    <div dir="ltr" className="text-xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={studentWorking} /></div>
+                  {/* The label over the working it names. */}
+                  <div>
+                    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest" style={{ color: INK }}><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
+                    <div className="flex items-center justify-center rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(14,116,144,0.07)' }}>
+                      <div dir="ltr" className="text-xl sm:text-2xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={studentWorking} /></div>
+                    </div>
                   </div>
-                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">{t.bookCopy}</div>
                 </div>
               </div>
             )}

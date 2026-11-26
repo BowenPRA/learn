@@ -59,6 +59,9 @@ class WidgetErrorBoundary extends Component {
   }
 }
 
+/** About how many characters a string shows: a `$…$` maths span counts as 3, `**` as 0. */
+const shownLength = (s) => String(s || '').replace(/\$[^$]*\$/g, 'xxx').replace(/\*\*/g, '').trim().length;
+
 /**
  * The check question a slide can carry: predict → answer → reveal.
  *
@@ -66,9 +69,14 @@ class WidgetErrorBoundary extends Component {
  * full marks, which taught the student that clicking Next is the goal; the deck
  * now has to ask, and the answer has to be right.
  */
-function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, compact = false, side = false, badge = null, number = null }) {
+function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, compact = false, side = false, wide = false, badge = null, number = null }) {
   const question = field(check, 'q', lang);
   const explanation = tr(lang, check.expEn || check.expVn, check.expVn || check.expEn, check.expFr || check.expEn || check.expVn);
+  const options = check.options || [];
+  // `wide`: the check sits in the focus column under a slide with no picture.
+  // Short options (a fraction, a word or two) go side by side, one row.
+  const shortOpts = wide && options.length >= 2 && options.length <= 4
+    && options.every((o) => shownLength(field(o, 'text', lang)) <= 22);
 
   // `compact` is used when the check sits in the layout slide's own footer bar,
   // which already frames it — so drop the top margin, the tinted box and the
@@ -76,7 +84,13 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
   const shell = compact
     ? ''
     : `mt-6 shrink-0 rounded-2xl lg:rounded-[1.75rem] border-2 border-[#1cb0f6]/40 bg-[#1cb0f6]/[0.07] dark:bg-[#1cb0f6]/[0.1] ${isDisplayMode ? 'p-[clamp(1.25rem,2vw,2rem)]' : 'p-4 lg:p-6'}`;
-  const optPad = compact ? 'p-2.5 lg:p-3 text-sm' : (isDisplayMode ? 'p-[clamp(0.9rem,1.3vw,1.25rem)] text-[clamp(1rem,1.5vw,1.3rem)]' : 'p-3 lg:p-4 text-sm lg:text-base');
+  const optPad = isDisplayMode ? 'p-[clamp(0.9rem,1.3vw,1.25rem)] text-[clamp(1rem,1.5vw,1.3rem)]'
+    : shortOpts ? 'px-3 py-3 lg:px-4 lg:py-3.5 text-lg lg:text-xl'
+      : wide ? 'p-3 lg:p-3.5 text-sm sm:text-base'
+        : compact ? 'p-2.5 lg:p-3 text-sm' : 'p-3 lg:p-4 text-sm lg:text-base';
+  const optCols = shortOpts
+    ? (options.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : options.length === 3 ? 'grid-cols-3' : 'grid-cols-2')
+    : side ? 'sm:grid-cols-2 lg:grid-cols-1' : 'sm:grid-cols-2';
 
   return (
     <div className={shell}>
@@ -90,14 +104,14 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
         {badge}
       </div>
 
-      <div className={`font-black text-slate-800 dark:text-slate-100 leading-snug ${compact ? 'mb-2.5' : 'mb-4'} ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.5rem)]' : 'text-[15px] sm:text-base lg:text-lg'}`}>
+      <div className={`font-black text-slate-800 dark:text-slate-100 leading-snug ${compact ? 'mb-2.5' : 'mb-4'} ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.5rem)]' : wide ? 'text-base sm:text-lg lg:text-xl' : 'text-[15px] sm:text-base lg:text-lg'}`}>
         {parseText(question)}
       </div>
 
       {/* In the side panel the options stack in one column: two columns of
           sentence-length options in a 24rem strip wrap into ragged slivers. */}
-      <div className={`grid gap-2 ${side ? 'sm:grid-cols-2 lg:grid-cols-1' : 'sm:grid-cols-2'}`}>
-        {(check.options || []).map((opt) => {
+      <div className={`grid gap-2 ${optCols}`}>
+        {options.map((opt) => {
           const label = field(opt, 'text', lang);
           const isRight = opt.val === check.correct;
           const picked = answer?.val === opt.val;
@@ -114,10 +128,10 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
               key={opt.val}
               disabled={!!answer}
               onClick={() => onAnswer(opt)}
-              className={`flex items-start text-left rounded-xl border-2 font-bold transition-all disabled:cursor-default ${style} ${optPad}`}
+              className={`flex ${shortOpts ? 'items-center' : 'items-start'} text-start rounded-xl border-2 font-bold transition-all disabled:cursor-default ${style} ${optPad}`}
             >
-              <span className="font-black uppercase tracking-widest opacity-60 mr-2.5 mt-0.5">{opt.val}</span>
-              <span className="flex-1">{parseText(label)}</span>
+              <span className={`font-black uppercase tracking-widest opacity-60 me-2.5 ${shortOpts ? 'text-xs lg:text-sm' : 'mt-0.5'}`}>{opt.val}</span>
+              <span className={`flex-1 ${shortOpts ? 'text-center pe-4' : ''}`}>{parseText(label)}</span>
             </button>
           );
         })}
@@ -670,7 +684,15 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
   // wide and short, so from lg the question moves BESIDE the slide and the
   // slide keeps its full height; narrower screens keep the footer.
   const slideActivity = !slideCheck && currentSlide.activity ? currentSlide.activity : null;
-  const sidePanel = hasLayout && (!!slideCheck || (slideActivity && SIDE_ACTIVITIES.has(slideActivity.type)));
+  // A split slide with no picture: its text and its question share one centred
+  // column (SplitLayout's `focus`). Beside the slide, a line or two of text sat
+  // over an empty column while the question was squeezed into a strip
+  // (Mr. Bowen, 26 November 2026: "some sections have a lot of deadspace").
+  // `focus: false` on a slide keeps the old side panel.
+  const focusSlide = hasLayout && currentSlide.layout === 'split' && currentSlide.focus !== false
+    && !currentSlide.widget && !currentSlide.inlineSvg && !currentSlide.image && !currentSlide.example
+    && (!!slideCheck || !!slideActivity);
+  const sidePanel = hasLayout && !focusSlide && (!!slideCheck || (slideActivity && SIDE_ACTIVITIES.has(slideActivity.type)));
 
   const labelEn = currentSlide.exampleLabel || 'Example';
   const labelVn = currentSlide.exampleLabelVn || currentSlide.exampleLabel || 'Ví Dụ';
@@ -792,6 +814,47 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
 
   // An activity result rebuilt from the item log keeps right/wrong and nothing
   // else, so it cannot be drawn in its checked state — say which it was.
+  // The slide's check or activity, for the side panel, the footer, or the
+  // focus column (`focus`: a wide card under the slide's text).
+  const checkEl = (focus = false) => (
+    <>
+      <CheckBlock
+        check={slideCheck}
+        lang={lang}
+        answer={slideAnswer}
+        onAnswer={(opt) => answerCheck(currentIndex, opt, slideCheck)}
+        isDisplayMode={isDisplayMode}
+        parseText={parseInlineText}
+        compact
+        side={!focus}
+        wide={focus}
+        badge={retryBadge()}
+        number={checkNumber}
+      />
+      {itemFooter()}
+    </>
+  );
+  const activityEl = (side) => (
+    <>
+      {slideAnswer?.restored ? restoredActivity(slideActivity, slideAnswer) : (
+        // Keyed by the retry count: reopening remounts it, so no state from
+        // the last go (a tap count, a half-built order) carries into the new one.
+        <ActivityBlock
+          key={`${currentIndex}:${attempt[currentIndex] || 0}`}
+          activity={slideActivity}
+          lang={lang}
+          result={slideAnswer}
+          retry={slideRetrying && slideStored && !slideStored.restored ? slideStored : null}
+          badge={retryBadge(slideActivity)}
+          onResult={(res) => finishActivity(currentIndex, res)}
+          parseText={parseInlineText}
+          isDisplayMode={isDisplayMode}
+          side={side}
+        />
+      )}
+      {itemFooter()}
+    </>
+  );
   const restoredActivity = (activity, result) => (
     <div>
       <div className="font-black text-slate-800 dark:text-slate-100 leading-snug mb-2 text-[15px] sm:text-base lg:text-lg">
@@ -803,6 +866,11 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
       </div>
     </div>
   );
+  const focusEl = focusSlide ? (
+    <div className={`rounded-2xl border-2 border-[#1cb0f6]/35 bg-[#1cb0f6]/[0.06] dark:bg-[#1cb0f6]/[0.09] ${isDisplayMode ? 'p-[clamp(1rem,1.8vw,1.75rem)]' : 'px-4 py-3.5 sm:px-5 sm:py-4'}`}>
+      {slideCheck ? checkEl(true) : activityEl(false)}
+    </div>
+  ) : null;
 
   const renderContent = (text, isExample = false) => {
     if (!text || typeof text !== 'string') return null;
@@ -937,7 +1005,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           {hasLayout && (
             <>
               <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden relative">
-                <SlideLayout name={currentSlide.layout} slide={currentSlide} ctx={layoutCtx} />
+                <SlideLayout name={currentSlide.layout} slide={currentSlide} ctx={focusEl ? { ...layoutCtx, focus: focusEl } : layoutCtx} />
                 {/* Autonomous narration for layout slides lives in the bottom
                     bar (the Listen button beside Project). It used to float
                     over the slide's bottom-right corner, where it sat on top
@@ -947,50 +1015,21 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                   phone or tablet (capped so the slide keeps at least half the
                   card), a column beside it from lg. An activity's column is
                   wider than a check's — a sort has bins, a plot has a grid. */}
-              {slideCheck && (
+              {slideCheck && !focusSlide && (
                 <div className={`shrink-0 max-h-[50%] overflow-y-auto custom-scrollbar border-t-2 border-[#1cb0f6]/30 bg-[#1cb0f6]/[0.05] dark:bg-[#1cb0f6]/[0.08] px-4 sm:px-6 py-3
                   lg:max-h-none lg:h-auto lg:w-[34%] lg:max-w-[26rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col`}>
                   {/* my-auto, not justify-center: centring a scroll box's
                       content clips its top once it overflows. */}
                   <div className="w-full lg:my-auto">
-                    <CheckBlock
-                      check={slideCheck}
-                      lang={lang}
-                      answer={slideAnswer}
-                      onAnswer={(opt) => answerCheck(currentIndex, opt, slideCheck)}
-                      isDisplayMode={isDisplayMode}
-                      parseText={parseInlineText}
-                      compact
-                      side
-                      badge={retryBadge()}
-                      number={checkNumber}
-                    />
-                    {itemFooter()}
+                    {checkEl(false)}
                   </div>
                 </div>
               )}
-              {slideActivity && (
+              {slideActivity && !focusSlide && (
                 <div className={`shrink-0 max-h-[55%] overflow-y-auto custom-scrollbar border-t-2 border-[#1cb0f6]/30 bg-[#1cb0f6]/[0.05] dark:bg-[#1cb0f6]/[0.08] px-4 sm:px-6 py-3
                   ${sidePanel ? 'lg:max-h-none lg:h-auto lg:w-[42%] lg:max-w-[34rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col' : 'lg:px-8'}`}>
                   <div className="w-full lg:my-auto">
-                    {slideAnswer?.restored ? restoredActivity(slideActivity, slideAnswer) : (
-                      // Keyed by the retry count: reopening remounts it, so no
-                      // state from the last go (a tap count, a half-built
-                      // order) carries into the new one.
-                      <ActivityBlock
-                        key={`${currentIndex}:${attempt[currentIndex] || 0}`}
-                        activity={slideActivity}
-                        lang={lang}
-                        result={slideAnswer}
-                        retry={slideRetrying && slideStored && !slideStored.restored ? slideStored : null}
-                        badge={retryBadge(slideActivity)}
-                        onResult={(res) => finishActivity(currentIndex, res)}
-                        parseText={parseInlineText}
-                        isDisplayMode={isDisplayMode}
-                        side={sidePanel}
-                      />
-                    )}
-                    {itemFooter()}
+                    {activityEl(sidePanel)}
                   </div>
                 </div>
               )}

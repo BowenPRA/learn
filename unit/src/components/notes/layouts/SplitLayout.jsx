@@ -1,8 +1,78 @@
 // Text + media panel, with knobs the old fixed `concept` never had: which side
 // the media sits on, the text/media ratio, media = widget/svg/image, an optional
 // worked-example box, typed notes, and Draw This. Generalizes concept + warmup.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Note, Media, HeaderBar, Ic, Reveal } from './primitives.jsx';
 import { renderContent, toHex } from './helpers.jsx';
+
+// The focus body: the slide's text, then its question card, in one centred column,
+// the pair centred top to bottom (my-auto: centring a scroll box with justify-center
+// clips its top once it overflows). On a laptop, when the column would need a
+// scrollbar (worked examples, a note, a long question), the text and the card sit
+// side by side instead, still centred. It is measured once a slide, a language and a
+// window size, before an answer opens its explanation, so it never jumps mid-question;
+// ROOM is kept for that explanation. Phones and tablets always stack and scroll.
+const ROOM = 48;
+const LG = '(min-width: 1024px)';
+function FocusBody({ s, ctx, content, accent }) {
+  const { lang, isDisplayMode } = ctx;
+  const scroller = useRef(null);
+  const measure = useRef(true);
+  const firstLang = useRef(true);
+  const [wide, setWide] = useState(false);
+  const [tick, setTick] = useState(0);
+  // Stack again and measure afresh: another language, another window size. Not a
+  // remount, so a half-typed answer survives the language switch.
+  const again = () => { measure.current = true; setWide(false); setTick((n) => n + 1); };
+  useLayoutEffect(() => {
+    if (firstLang.current) { firstLang.current = false; return; }
+    again();
+  }, [lang]);
+  useLayoutEffect(() => {
+    if (!measure.current) return;
+    measure.current = false;
+    const box = scroller.current;
+    const col = box?.firstElementChild;
+    if (!col || !window.matchMedia(LG).matches) return;
+    // The column's own height: the box's scrollHeight is never less than the box.
+    if (col.offsetHeight > box.clientHeight - ROOM) setWide(true);
+  }, [tick]);
+  useEffect(() => {
+    let t;
+    const onResize = () => { clearTimeout(t); t = setTimeout(again, 200); };
+    window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('resize', onResize); clearTimeout(t); };
+  }, []);
+
+  const text = (
+    <>
+      {content && <div className="[&>p:last-child]:mb-0">{renderContent(content, { isDisplayMode, lead: !wide })}</div>}
+      {s.notes?.length > 0 && (
+        <div className="space-y-3">
+          {s.notes.map((note, i) => <Note key={i} note={note} lang={lang} isDisplayMode={isDisplayMode} />)}
+        </div>
+      )}
+      {s.reveal && <Reveal reveal={s.reveal} lang={lang} accent={accent} isDisplayMode={isDisplayMode} />}
+    </>
+  );
+  const pad = isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-6 lg:px-8 lg:py-6';
+  const gap = isDisplayMode ? 'gap-[clamp(1rem,2vh,2rem)]' : 'gap-4 lg:gap-5';
+  return (
+    <div ref={scroller} className="flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col">
+      {wide ? (
+        <div className={`w-full max-w-6xl mx-auto my-auto grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center ${isDisplayMode ? 'gap-[clamp(1.5rem,3vw,3rem)]' : 'gap-6 xl:gap-8'} ${pad}`}>
+          <div className={`flex flex-col min-w-0 ${gap}`}>{text}</div>
+          <div className="min-w-0">{ctx.focus}</div>
+        </div>
+      ) : (
+        <div className={`w-full max-w-4xl mx-auto my-auto flex flex-col ${gap} ${pad}`}>
+          {text}
+          {ctx.focus}
+        </div>
+      )}
+    </div>
+  );
+}
 
 // `ratio` is the text column's % width from lg; the media column takes the
 // rest. Any value in 30–70 is honoured (the validator holds authors to that
@@ -32,6 +102,16 @@ export default function SplitLayout({ slide: s, ctx }) {
   const textW = 'lg:w-[var(--split-text)]';
   const mediaW = 'lg:w-[var(--split-media)]';
   const twoPane = hasMedia || hasExample;
+
+  // `ctx.focus` (Notes.jsx): a slide with no picture and a question.
+  if (ctx.focus && !twoPane) {
+    return (
+      <>
+        <HeaderBar title={title || 'Concept'} icon={s.icon || 'BookOpen'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr)} isDisplayMode={isDisplayMode} />
+        <FocusBody s={s} ctx={ctx} content={content} accent={accent} />
+      </>
+    );
+  }
 
   const TextCol = (
     <div className={`${twoPane ? 'flex-none h-[45%] lg:h-auto border-b-2 lg:border-b-0' : 'flex-1 min-h-0'} flex flex-col overflow-y-auto custom-scrollbar border-slate-100 dark:border-slate-800 ${isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-5 lg:p-6'} ${twoPane ? `${textW} ${mediaLeft ? 'lg:border-s-2' : 'lg:border-e-2'}` : 'w-full max-w-4xl mx-auto'}`}>
