@@ -3,7 +3,7 @@
 The field-and-layout reference for the classroom decks: every layout, every field,
 the notes, the widgets and the plan. A deck is a folder of **data files** that the
 deck player in `classroom/src/` turns into a projected slide deck with a language
-switch (EN/FR, or EN/VN/FR on the older decks, EN/FR/HE on Maths 7.2 Parts 1 and 2), KaTeX maths, interactive widgets,
+switch (EN/FR, or EN/VN/FR on the older decks, EN/FR/HE on Maths 7.2 Parts 1 and 2 and Science 5.4), KaTeX maths, interactive widgets,
 clean SVG diagrams, a **Full screen** projector mode, dark mode and a printable
 teacher's plan.
 
@@ -102,7 +102,7 @@ keep EN / VN / FR. (`deckLangs` in `classroom/src/lib/lang.js` decides the switc
 The Year 7 maths tasks (`T*` folders) are EN/VN only.
 
 `hebrew: true` adds HE, Hebrew, to the switch (Maths 7.2 Part 2, `U07_2`, since
-25 November 2026, and Part 1, `U07_2a`, since 26 November). Set it once every string, widgets included, has its `…He`
+25 November 2026, Part 1, `U07_2a`, and Science 5.4, `U05_4`, since 26 November). Set it once every string, widgets included, has its `…He`
 twin (`slides-lint.mjs --he` checks). Hebrew is right to left: the deck puts
 `dir="rtl"` on the slide, so its text and layout mirror (a `split` puts the text
 on the right), while `Media` turns diagrams, pictures and widget stages back to

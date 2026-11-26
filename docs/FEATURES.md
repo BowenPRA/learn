@@ -72,7 +72,7 @@ are hash routes (`/#/...`), because GitHub Pages has no server rewrites.
 - **Widgets**: a slide's interactive React component, given `lang`. `classroom/src/components/WidgetRenderer.jsx`
 - **Project mode (display mode)**: full screen, no toolbars, type about 40% larger. `classroom/src/lib/useDisplayMode.js`
 - **Dark mode**: light/dark switch, kept in localStorage. `classroom/src/lib/useDarkMode.js`
-- **Languages EN / VN / FR / HE / EN+FR**: twin fields `…Vn`, `…Fr`, `…He`; `tr()` and `field()`; HE when a lesson sets `meta.hebrew` (Maths 7.2 Parts 1 and 2 only: `U07_2a`, `U07_2`). `classroom/src/lib/lang.js`
+- **Languages EN / VN / FR / HE / EN+FR**: twin fields `…Vn`, `…Fr`, `…He`; `tr()` and `field()`; HE when a lesson sets `meta.hebrew` (Maths 7.2 Parts 1 and 2, `U07_2a` and `U07_2`; Science 5.4, `U05_4`). `classroom/src/lib/lang.js`
 - **Hebrew, right to left**: a Hebrew slide gets `dir="rtl"` and mirrors (text right, picture left); KaTeX, diagrams and widget stages stay left to right, and a vote slide (`vote: true`) keeps A on the left. `classroom/src/components/Deck.jsx`, `classroom/src/components/layouts/primitives.jsx`, `classroom/src/index.css`
 - **Phone remote**: QR + 4-character room code; the phone turns slides, opens answers, presses buttons; the deck's button only for someone signed in. `classroom/src/remote/DeckRemote.jsx`, `classroom/src/components/RemotePanel.jsx` · `/classroom/#/remote/<room>`
 - **Remote transport**: BroadcastChannel on one laptop, Supabase realtime broadcast to a phone. `classroom/src/lib/remote/bus.js`, `classroom/src/lib/remote/room.js`, `classroom/src/lib/remote/client.js`

@@ -293,8 +293,10 @@ Fine in body text and SVG labels. Fix: real `<sub>` markup for big formulae (Sci
 
 ## Hebrew (right to left)
 
-Only Maths 7.2 Parts 1 and 2 have Hebrew (`U07_2` since 25 Nov 2026, `U07_2a` since
-26 Nov). Each of these looked fine
+Maths 7.2 Parts 1 and 2 and Science 5.4 have Hebrew (`U07_2` since 25 Nov 2026, `U07_2a`
+and `U05_4` since 26 Nov). In a screenshot it is easy to misjudge which way a Hebrew
+line runs: measure word positions in the page (a Range's `getBoundingClientRect`, or
+`getStartPositionOfChar` in SVG) before "fixing" an order. Each of these looked fine
 to every check and was wrong on the slide.
 
 **Maths in a Hebrew sentence lays out backwards.** The bidi algorithm reverses runs

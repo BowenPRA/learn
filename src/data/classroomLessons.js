@@ -324,6 +324,11 @@ export const CLASSROOM_LESSONS = [
     title: 'Metal Mixtures',
     subtitle: 'Mix, explain and use: what an alloy is, why its atoms make it harder, and the right alloy for a job',
   },
+  {
+    course: 'y7-science', slug: 'U05_4', classKey: 'science:Year 7', unit: '5.4', teacher: 'Mr. Bowen',
+    title: 'Separating Mixtures',
+    subtitle: 'Spot, choose and stay safe: a property that is different, filter paper, the evaporating basin and the condenser',
+  },
   // Upper Secondary English: Mr Bowen's class deck for each unit's notes (20 Nov 2026).
   // Staff only (Bowen: no new task for students; they follow on the unit's notes).
   {
