@@ -1,0 +1,29 @@
+[
+  {
+    "file": "pizza.jpg",
+    "name": "Pizza-3007395.jpg",
+    "title": "A pizza cut into 8 slices, from above",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg",
+    "license": "CC0",
+    "artist": "igorovsyannykov (Pixabay)",
+    "usage": "STARTER (slide 4): 3 slices marked for lunch and 2 for dinner. The same file as 7.1 Part 1 (U07_1a/images/pizza.jpg), copied so this lesson stands on its own."
+  },
+  {
+    "file": "coffee.jpg",
+    "name": "Ca Phe Sua Da.jpg",
+    "title": "A glass of cà phê sữa đá (Vietnamese iced coffee with condensed milk) on a table",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Ca_Phe_Sua_Da.jpg",
+    "license": "CC BY 2.5",
+    "artist": "Clarin",
+    "usage": "WORD PROBLEM (slide 21): Mr Bowen's 3/10 + 1/2 litre of coffee. The 960 px Commons thumbnail, quality 80."
+  },
+  {
+    "file": "banhmi.jpg",
+    "name": "Bánh mì Phượng.jpg",
+    "title": "A bánh mì in a paper bag from a bakery in Hội An",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_Ph%C6%B0%E1%BB%A3ng.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Baoothersks",
+    "usage": "WORD PROBLEM (slide 22): petrol for one bánh mì, 1/4 + 1/6 of a tank. The 960 × 1280 original cropped to the square around the bag (rows 140–1100) and scaled to 760 px, quality 80."
+  }
+]

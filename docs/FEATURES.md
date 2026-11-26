@@ -231,7 +231,7 @@ Other scripts:
 
 Classroom decks (`src/data/classroomLessons.js`, 13 November 2026):
 
-- **y7-math**: 26 decks: Units 1 to 6, 7.1 Part 1 (Fractions and Mixed Numbers, `U07_1a`), 7.2 Adding Mixed Numbers (`U07_2`), plus tasks T1 Formula Machine, T2 Girl Math, T3 The Maths Poster. `classroom/content/y7-math/`
+- **y7-math**: 27 decks: Units 1 to 6, 7.1 Part 1 (Fractions and Mixed Numbers, `U07_1a`), 7.2 Part 1 (Adding Fractions, `U07_2a`), 7.2 Part 2 (Adding Mixed Numbers, `U07_2`), plus tasks T1 Formula Machine, T2 Girl Math, T3 The Maths Poster. `classroom/content/y7-math/`
 - **y7-science**: 34 decks: Units 1 to 4 (to 4.3), labs, models; Day 1 hidden. `classroom/content/y7-science/`
 - **games**: 3, Jeopardy, Guess Who and Guess the Teacher (staff only, `CLASSROOM_GAMES`). `classroom/content/games/`
 - **Unit headings**: Maths units 1–5 and Science 1–3 have names; Maths 6 and 7 and Science 4 show a number only. `src/data/classroomLessons.js`

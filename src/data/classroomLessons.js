@@ -131,6 +131,11 @@ export const CLASSROOM_LESSONS = [
     subtitle: 'Say it, cut it, count the wholes: equivalent fractions, improper fractions and mixed numbers',
   },
   {
+    course: 'y7-math', slug: 'U07_2a', classKey: 'math:Year 7', unit: '7.2a', teacher: 'Mr. Bowen',
+    title: 'Adding Fractions',
+    subtitle: 'Count the pieces: the same denominator, the simplest form, and a common denominator from the LCM',
+  },
+  {
     course: 'y7-math', slug: 'U07_2', classKey: 'math:Year 7', unit: '7.2', teacher: 'Mr. Bowen',
     title: 'Adding Mixed Numbers',
     subtitle: 'Wholes, then fractions: simplest form, a new whole, and making the bottoms the same',
