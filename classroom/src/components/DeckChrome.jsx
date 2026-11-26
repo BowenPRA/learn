@@ -10,15 +10,16 @@ import {
 } from 'lucide-react'
 import WidgetRenderer, { WidgetErrorBoundary } from './WidgetRenderer.jsx'
 import { PickButton } from './RandomStudent.jsx'
-import { tr } from '../lib/lang.js'
+import { isRtl, tr } from '../lib/lang.js'
 
 // Secondary toolbar buttons: an icon always, a label only where there is room.
 const SECONDARY = 'shrink-0 flex items-center gap-2 px-3 lg:px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-500 transition-all border-2 border-slate-200 dark:border-slate-700 active:scale-95'
 const LABEL = 'text-xs font-black uppercase tracking-widest whitespace-nowrap'
 
 /**
- * Language switch: EN / VN, plus FR on a lesson that has French (`langs`, from
- * deckLangs). `tone` picks the light (toolbar) or dark (dock) styling.
+ * Language switch: EN / VN, plus FR on a lesson that has French and HE on one
+ * that has Hebrew (`langs`, from deckLangs). `tone` picks the light (toolbar) or
+ * dark (dock) styling.
  */
 export function LangToggle({ langs = ['en', 'vn'], lang, setLang, tone = 'light' }) {
   if (tone === 'dark') {
@@ -200,9 +201,10 @@ export function BlankScreen({ lang, teacher, onLift }) {
   )
 }
 
-/** "Eyes on …" in the deck's language. Vietnamese says thầy for Mr and cô for Ms / Mrs / Miss. */
+/** "Eyes on …" in the deck's language. Vietnamese says thầy for Mr and cô for Ms / Mrs / Miss.
+ *  Hebrew is written for Mr Bowen only (מר בואן); another teacher's name stays in English. */
 function eyesOn(lang, teacher) {
-  if (!teacher) return tr(lang, 'Eyes on Mr Bowen', 'Hãy nhìn thầy Bowen', 'Les yeux sur Mr Bowen')
+  if (!teacher) return tr(lang, 'Eyes on Mr Bowen', 'Hãy nhìn thầy Bowen', 'Les yeux sur Mr Bowen', 'כל העיניים על מר בואן')
   const vn = teacher.replace(/^Mr\.?\s+/, 'thầy ').replace(/^(Ms|Mrs|Miss)\.?\s+/, 'cô ')
   return tr(lang, `Eyes on ${teacher}`, `Hãy nhìn ${vn}`, `Les yeux sur ${teacher}`)
 }
@@ -253,7 +255,8 @@ export function TimerBadge({ end, isDisplayMode, onDone }) {
 /** The expanded view of a slide's media. `zoomed` = { type, config | content | src }. */
 export function ZoomModal({ zoomed, lang, isDisplayMode, onClose }) {
   return (
-    <div className="fixed inset-0 z-[9999] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8 animate-in fade-in duration-200" onClick={onClose}>
+    // lang: a widget's Hebrew labels pick up the Hebrew font here too (index.css).
+    <div lang={isRtl(lang) ? lang : undefined} className="fixed inset-0 z-[9999] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8 animate-in fade-in duration-200" onClick={onClose}>
       <button onClick={onClose} className="absolute top-3 right-3 sm:top-6 sm:right-6 p-2 sm:p-3 bg-white hover:bg-slate-100 text-slate-800 rounded-xl shadow-xl border-2 border-slate-200 active:scale-95 z-50 border-b-4 active:border-b-2 active:translate-y-0.5" title="Close (Esc)">
         <X className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
       </button>

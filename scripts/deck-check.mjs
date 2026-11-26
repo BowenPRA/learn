@@ -10,7 +10,7 @@
  *
  *   node scripts/deck-check.mjs "http://localhost:5201/classroom/?demo#/lesson/y7-science/U03_4"
  *   node scripts/deck-check.mjs <url> 22 dark
- *   node scripts/deck-check.mjs <url> fr        (or vn: walk it in that language)
+ *   node scripts/deck-check.mjs <url> fr        (or vn, or he: walk it in that language)
  *
  * `?demo` opens the deck without a PRA Learn sign-in. A deck that is not listed in
  * src/data/classroomLessons.js does not open at all: the page sends you to the PRA
@@ -29,7 +29,7 @@ import path from 'path'
 const args = process.argv.slice(2)
 const URL_ARG = args.find((a) => a.startsWith('http'))
 const DARK = args.includes('dark')
-const LANG = args.find((a) => a === 'vn' || a === 'fr') || 'en'
+const LANG = args.find((a) => a === 'vn' || a === 'fr' || a === 'he') || 'en'
 const SLIDES = Number(args.find((a) => /^\d+$/.test(a)) || 150)
 const PORT = Number(process.env.PORT || 9333)
 // Images come off the network on a deployed site; sample too early and every
@@ -37,7 +37,7 @@ const PORT = Number(process.env.PORT || 9333)
 const SETTLE_MS = 1400
 
 if (!URL_ARG) {
-  console.error('usage: node scripts/deck-check.mjs "<lesson-url>" [slideCount] [dark] [vn|fr]')
+  console.error('usage: node scripts/deck-check.mjs "<lesson-url>" [slideCount] [dark] [vn|fr|he]')
   console.error('  e.g. "http://localhost:5201/classroom/?demo#/lesson/y7-science/U03_4"')
   process.exit(2)
 }

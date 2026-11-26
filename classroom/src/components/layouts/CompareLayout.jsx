@@ -3,18 +3,19 @@
 // exclusive, same vs different signs, diagram vs micrograph.
 import { Note, Media, HeaderBar, Ic } from './primitives.jsx'
 import { parseInlineText, renderContent, toHex } from './helpers.jsx'
+import { isRtl } from '../../lib/lang.js'
 
-function Column({ col, ctx }) {
+function Column({ col, ctx, dir }) {
   const { pick, lang, isDisplayMode } = ctx
   const accent = toHex(col.accent, '#0087a8')
-  const heading = pick(col.heading, col.headingVn, col.headingFr)
-  const content = pick(col.content, col.contentVn, col.contentFr)
+  const heading = pick(col.heading, col.headingVn, col.headingFr, col.headingHe)
+  const content = pick(col.content, col.contentVn, col.contentFr, col.contentHe)
   const hasMedia = !!col.widget || !!col.inlineSvg || !!col.image
-  const caption = pick(col.caption, col.captionVn, col.captionFr)
+  const caption = pick(col.caption, col.captionVn, col.captionFr, col.captionHe)
   const hasText = !!content || col.notes?.length > 0
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col rounded-2xl lg:rounded-[1.75rem] bg-white dark:bg-slate-800/60 border-2 border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+    <div dir={dir} className="flex-1 min-h-0 flex flex-col rounded-2xl lg:rounded-[1.75rem] bg-white dark:bg-slate-800/60 border-2 border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
       {heading && (
         <div className={`flex items-center gap-2.5 text-white font-black tracking-tight shadow-sm shrink-0 ${isDisplayMode ? 'text-[clamp(1rem,1.6vw,1.6rem)] px-5 py-3.5' : 'text-base sm:text-lg lg:text-xl px-4 py-3'}`} style={{ backgroundColor: accent }}>
           {col.icon && <Ic name={col.icon} className={isDisplayMode ? 'w-6 h-6' : 'w-5 h-5'} strokeWidth={2.5} />}
@@ -46,29 +47,33 @@ function Column({ col, ctx }) {
 }
 
 export default function CompareLayout({ slide: s, ctx }) {
-  const { pick, isDisplayMode } = ctx
+  const { pick, lang, isDisplayMode } = ctx
   const accent = toHex(s.accent || s.color, '#8b5cf6')
-  const title = pick(s.title, s.titleVn, s.titleFr)
-  const text = pick(s.text, s.textVn, s.textFr)
+  const title = pick(s.title, s.titleVn, s.titleFr, s.titleHe)
+  const text = pick(s.text, s.textVn, s.textFr, s.textHe)
   const columns = s.columns || []
+  // `vote: true` (a left-hand / right-hand vote, LESSON-PLAYBOOK §1): on a
+  // right-to-left slide the columns keep their sides, so A, the left hand, is
+  // still on the left. Each column's own text stays right to left.
+  const fixedSides = s.vote === true && isRtl(lang)
 
   return (
     <>
-      {title && <HeaderBar title={title} icon={s.icon || 'Scale'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr)} isDisplayMode={isDisplayMode} />}
+      {title && <HeaderBar title={title} icon={s.icon || 'Scale'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr, s.eyebrowHe)} isDisplayMode={isDisplayMode} />}
       <div className={`flex-1 min-h-0 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3 sm:gap-4 lg:gap-5 ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-3 sm:p-5 lg:p-6'}`}>
         {/* The problem both columns answer, printed as big as a statement slide's
             line. On a vote slide the class must be able to read the question
             from the back row — an eyebrow is far too small for it. */}
         {text && (
           <div className="shrink-0 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm text-center"
-            style={{ borderLeftWidth: 8, borderLeftColor: accent }}>
+            style={{ borderInlineStartWidth: 8, borderInlineStartColor: accent }}>
             <p className={`font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight ${isDisplayMode ? 'text-[clamp(1.75rem,3.6vw,3.6rem)] px-6 py-[clamp(0.75rem,1.6vh,1.5rem)]' : 'text-3xl lg:text-4xl px-5 py-3'}`}>
               {parseInlineText(text)}
             </p>
           </div>
         )}
-        <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-5">
-          {columns.map((col, i) => <Column key={i} col={col} ctx={ctx} />)}
+        <div dir={fixedSides ? 'ltr' : undefined} className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-5">
+          {columns.map((col, i) => <Column key={i} col={col} ctx={ctx} dir={fixedSides ? 'rtl' : undefined} />)}
         </div>
       </div>
     </>

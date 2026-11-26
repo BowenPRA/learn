@@ -7,7 +7,7 @@
  * again after entering fullscreen) and saves one JPEG per slide plus 2×2
  * contact sheets, so a deck can be LOOKED at slide by slide without a browser.
  *
- *   node .claude/skills/new-lesson/scripts/deck-shots.mjs "<lesson-url>" <out-dir> [fr|vn] [dark] [windowed]
+ *   node .claude/skills/new-lesson/scripts/deck-shots.mjs "<lesson-url>" <out-dir> [fr|vn|he] [dark] [windowed]
  *   REVEALS=1 WSIZE=1366,768 PORT=9461 node .claude/skills/new-lesson/scripts/deck-shots.mjs "<url>" <scratch>/shots/fr fr
  *
  * <lesson-url> is the classroom page with ?demo, e.g.
@@ -33,10 +33,10 @@ import path from 'path'
 
 const [URL_ARG, OUT_ARG, ...flags] = process.argv.slice(2)
 if (!URL_ARG || !OUT_ARG) {
-  console.error('usage: node .claude/skills/new-lesson/scripts/deck-shots.mjs "<lesson-url>" <out-dir> [fr|vn] [dark] [windowed]   (env: WSIZE, REVEALS=1, PORT)')
+  console.error('usage: node .claude/skills/new-lesson/scripts/deck-shots.mjs "<lesson-url>" <out-dir> [fr|vn|he] [dark] [windowed]   (env: WSIZE, REVEALS=1, PORT)')
   process.exit(2)
 }
-const LANG = flags.find((f) => f === 'vn' || f === 'fr') || 'en'
+const LANG = flags.find((f) => f === 'vn' || f === 'fr' || f === 'he') || 'en'
 const DARK = flags.includes('dark')
 const WINDOWED = flags.includes('windowed')
 const [VW, VH] = (process.env.WSIZE || '1366,768').split(',').map(Number)

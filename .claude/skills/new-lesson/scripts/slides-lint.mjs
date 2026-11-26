@@ -6,11 +6,14 @@
  *
  * `--no-vn` is for an English-and-French deck (meta.vietnamese: false, every Year 7
  * deck since 15 October 2026); without it the script expects EN/VN/FR, as in the
- * older decks.
+ * older decks. `--he` is for a deck that also offers Hebrew (meta.hebrew: true,
+ * Maths 7.2 Parts 1 and 2 since November 2026): every string then needs a `…He` twin too.
+ *
+ *   node .claude/skills/new-lesson/scripts/slides-lint.mjs classroom/content/y7-math/U07_2/slides.js --no-vn --he
  *
  * Three failures this catches, all of which ship silently:
  *
- *  1. A user-facing string with no `…Vn` twin, or no `…Fr` twin. A missing
+ *  1. A user-facing string with no `…Vn`, `…Fr` (or, with --he, `…He`) twin. A missing
  *     twin silently falls back to English mid-slide, so the class reading the
  *     other language loses that line. Pass `--no-fr` for a deck that does not
  *     set `meta.french` (the Year 7 tasks).
@@ -21,7 +24,7 @@
  *     words between, or render as a stray. Currency is the usual culprit:
  *     write "20 dollars". An escaped `\$` does not help; it prints the
  *     backslash and still counts.
- *  3. A `…Fr` twin whose `$…$` maths differs from the English. The maths is
+ *  3. A `…Fr` (or `…He`) twin whose `$…$` maths differs from the English. The maths is
  *     the same in every language; a changed span is a translation that
  *     touched a number or a decimal point.
  *
@@ -38,8 +41,10 @@ const target = process.argv.slice(2).find((a) => !a.startsWith('--'))
 const FRENCH = !process.argv.includes('--no-fr')
 // An English-and-French deck (meta.vietnamese: false — Year 7 from Unit 4).
 const VIETNAMESE = !process.argv.includes('--no-vn')
+// A deck that also offers Hebrew (meta.hebrew: true).
+const HEBREW = process.argv.includes('--he')
 if (!target) {
-  console.error('usage: node slides-lint.mjs <path-to-slides.js> [--no-fr] [--no-vn]')
+  console.error('usage: node slides-lint.mjs <path-to-slides.js> [--no-fr] [--no-vn] [--he]')
   process.exit(2)
 }
 const src = fs.readFileSync(target, 'utf8')
@@ -91,14 +96,19 @@ const walk = (node, at) => {
       const n = (line.match(/\$/g) || []).length
       if (n % 2 === 1) problems.push(`UNPAIRED-$ ${at2} — "${line.slice(0, 54)}"`)
     })
-    if (/(Vn|Fr)$/.test(k) || SKIP.has(k)) continue
+    if (/(Vn|Fr|He)$/.test(k) || SKIP.has(k)) continue
     if (VIETNAMESE && !(`${k}Vn` in node)) problems.push(`NO-VN    ${at}.${k} — "${v.slice(0, 48)}"`)
     if (!VIETNAMESE && `${k}Vn` in node) problems.push(`STRAY-VN ${at}.${k}Vn — this deck has no Vietnamese`)
+    // Words inside \text{…} are prose and may be translated.
+    const maths = (t) => (t.match(/\$[\s\S]+?\$/g) || []).join(' ').replace(/\\text\{[^}]*\}/g, '\\text{}')
+    if (HEBREW) {
+      const he = node[`${k}He`]
+      if (typeof he !== 'string') problems.push(`NO-HE    ${at}.${k} — "${v.slice(0, 48)}"`)
+      else if (maths(he) !== maths(v)) problems.push(`HE-MATHS ${at}.${k}He — "${maths(v).slice(0, 30)}" became "${maths(he).slice(0, 30)}"`)
+    } else if (`${k}He` in node) problems.push(`STRAY-HE ${at}.${k}He — pass --he for a deck with Hebrew`)
     if (!FRENCH) continue
     const fr = node[`${k}Fr`]
     if (typeof fr !== 'string') { problems.push(`NO-FR    ${at}.${k} — "${v.slice(0, 48)}"`); continue }
-    // Words inside \text{…} are prose and may be translated.
-    const maths = (t) => (t.match(/\$[\s\S]+?\$/g) || []).join(' ').replace(/\\text\{[^}]*\}/g, '\\text{}')
     if (maths(fr) !== maths(v)) problems.push(`FR-MATHS ${at}.${k}Fr — "${maths(v).slice(0, 30)}" became "${maths(fr).slice(0, 30)}"`)
   }
 }
@@ -111,5 +121,5 @@ if (problems.length) {
   console.log(`\n${slides.length} slides checked, ${problems.length} problem(s)`)
   process.exit(1)
 }
-const twins = [VIETNAMESE && 'a Vn', FRENCH && 'an Fr'].filter(Boolean).join(' and ')
+const twins = [VIETNAMESE && 'a Vn', FRENCH && 'an Fr', HEBREW && 'an He'].filter(Boolean).join(' and ')
 console.log(`${slides.length} slides checked — every string has ${twins || 'no'} twin, every $ is paired`)

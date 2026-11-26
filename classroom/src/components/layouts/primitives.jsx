@@ -70,7 +70,7 @@ export function Ic({ name, ...props }) {
 /**
  * A typed note card, shaped like a Cambridge Learner's Book panel: a solid
  * colour header strip over a tinted body with a matching hairline border.
- * `note` = { tone, text, badge, icon } (+ `…Vn` / `…Fr` twins). `badge: false` hides the strip.
+ * `note` = { tone, text, badge, icon } (+ `…Vn` / `…Fr` / `…He` twins). `badge: false` hides the strip.
  * **Bold** runs inside the body take the tone's key-word colour.
  */
 export function Note({ note, lang = 'en', isDisplayMode = false }) {
@@ -117,7 +117,7 @@ export function NoteStack({ notes = [], lang = 'en', isDisplayMode = false, colu
 
 // ── Reveal box (answer-box / flip-card) ──────────────────────────────────────
 /**
- * `reveal` = { label, answer, prompt } (+ `…Vn` / `…Fr` twins). Inside a deck
+ * `reveal` = { label, answer, prompt } (+ `…Vn` / `…Fr` / `…He` twins). Inside a deck
  * the open state is the deck's (RevealContext), so the phone remote can open
  * and close it; anywhere else the box keeps its own.
  */
@@ -127,7 +127,7 @@ export function Reveal({ reveal, lang = 'en', accent = '#8b5cf6', isDisplayMode 
   const open = control ? control.open : ownOpen
   const setOpen = control ? control.setOpen : setOwnOpen
   if (!reveal) return null
-  const label = field(reveal, 'label', lang) || tr(lang, 'Reveal the answer', 'Hiện đáp án', 'Voir la réponse')
+  const label = field(reveal, 'label', lang) || tr(lang, 'Reveal the answer', 'Hiện đáp án', 'Voir la réponse', 'הצגת התשובה')
   const prompt = field(reveal, 'prompt', lang)
   const answer = field(reveal, 'answer', lang)
 
@@ -148,7 +148,7 @@ export function Reveal({ reveal, lang = 'en', accent = '#8b5cf6', isDisplayMode 
         </button>
       ) : (
         <div className="rounded-2xl border-2 bg-slate-50 dark:bg-slate-800/60 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300"
-          style={{ borderColor: accent, borderLeftWidth: 6 }}>
+          style={{ borderColor: accent, borderInlineStartWidth: 6 }}>
           <div className={isDisplayMode ? 'p-[clamp(1.25rem,2vw,2rem)]' : 'p-4 sm:p-6'}>
             <div className={`font-bold text-slate-800 dark:text-slate-100 leading-relaxed ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.6rem)]' : 'text-base lg:text-xl'}`}>
               {renderContent(answer, { isDisplayMode })}
@@ -184,18 +184,21 @@ export function Media({ slide, source, ctx, drawThis = (source || slide).drawThi
     <div className={`relative w-full h-full bg-white dark:bg-slate-800 shadow-sm flex flex-col items-center justify-center overflow-hidden group transition-all ${isDisplayMode ? 'rounded-[2rem]' : 'rounded-2xl lg:rounded-[2rem]'} ${drawThis ? 'border-[3px] lg:border-[4px] border-[#ffc800]' : 'border-2 border-slate-200 dark:border-slate-700'} ${className}`}>
       {drawThis && (
         <div className={`absolute top-0 right-0 bg-[#ffc800] text-amber-950 font-black uppercase tracking-widest rounded-bl-2xl lg:rounded-bl-3xl z-20 shadow-sm flex items-center border-b-2 border-l-2 border-[#cca000] ${isDisplayMode ? 'text-[clamp(0.75rem,1vw,1.1rem)] px-5 py-2.5' : 'text-[9px] sm:text-xs px-3 lg:px-4 py-1.5 lg:py-2'}`}>
-          <Pencil className={isDisplayMode ? 'w-4 h-4 mr-2' : 'w-3 h-3 lg:w-4 lg:h-4 mr-1.5 lg:mr-2'} strokeWidth={3} />
-          {tr(lang, 'Draw This', 'Vẽ Hình Này', 'À dessiner')}
+          <Pencil className={isDisplayMode ? 'w-4 h-4 me-2' : 'w-3 h-3 lg:w-4 lg:h-4 me-1.5 lg:me-2'} strokeWidth={3} />
+          {tr(lang, 'Draw This', 'Vẽ Hình Này', 'À dessiner', 'ציירו')}
         </div>
       )}
+      {/* dir="ltr": on a right-to-left (Hebrew) slide the picture and the
+          widget's stage keep their left-to-right layout; a widget turns its
+          own Hebrew text right to left where it draws it. */}
       {hasWidget ? (
-        <div className={`w-full h-full flex items-center justify-center ${isDisplayMode ? 'p-6' : 'p-2 sm:p-4'}`}>
+        <div dir="ltr" className={`w-full h-full flex items-center justify-center ${isDisplayMode ? 'p-6' : 'p-2 sm:p-4'}`}>
           <WidgetErrorBoundary><WidgetRenderer config={src.widget} lang={lang} isDisplayMode={isDisplayMode} /></WidgetErrorBoundary>
         </div>
       ) : hasSvg ? (
         // text-slate-* matters: diagram labels use fill="currentColor", which
         // would otherwise inherit near-black and vanish on a dark panel.
-        <div className={`w-full h-full flex items-center justify-center text-slate-800 dark:text-slate-100 ${isDisplayMode ? 'p-6' : 'p-3 sm:p-4'}`} dangerouslySetInnerHTML={{ __html: src.inlineSvg }} />
+        <div dir="ltr" className={`w-full h-full flex items-center justify-center text-slate-800 dark:text-slate-100 ${isDisplayMode ? 'p-6' : 'p-3 sm:p-4'}`} dangerouslySetInnerHTML={{ __html: src.inlineSvg }} />
       ) : (
         <img src={src.image} alt={title || 'Diagram'} className={`w-full h-full object-contain ${isDisplayMode ? 'p-4' : 'p-2 sm:p-3'}`} draggable={false} />
       )}
@@ -214,7 +217,7 @@ export function HeaderBar({ title, icon = 'BookOpen', accent = '#1cb0f6', eyebro
   return (
     <div className={`text-white flex items-center relative overflow-hidden flex-shrink-0 border-b-4 border-black/10 ${isDisplayMode ? 'p-2 sm:p-3 lg:p-4' : 'p-4 lg:p-6'}`}
       style={{ backgroundColor: accent }}>
-      <div className={`bg-white/20 rounded-xl mr-3 sm:mr-4 shadow-inner border border-white/30 z-10 ${isDisplayMode ? 'p-2' : 'p-2.5 lg:p-3'}`}>
+      <div className={`bg-white/20 rounded-xl me-3 sm:me-4 shadow-inner border border-white/30 z-10 ${isDisplayMode ? 'p-2' : 'p-2.5 lg:p-3'}`}>
         <Ic name={icon} className={`drop-shadow-sm ${isDisplayMode ? 'w-6 h-6' : 'w-5 h-5 lg:w-8 lg:h-8'}`} strokeWidth={2.5} />
       </div>
       <div className="z-10 min-w-0">

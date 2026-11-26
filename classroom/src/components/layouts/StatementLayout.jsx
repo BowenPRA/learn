@@ -7,11 +7,11 @@ import { parseInlineText, renderContent, toHex } from './helpers.jsx'
 export default function StatementLayout({ slide: s, ctx }) {
   const { pick, lang, isDisplayMode } = ctx
   const accent = toHex(s.accent || s.color, '#3b82f6')
-  const eyebrow = pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr)
-  const title = pick(s.title, s.titleVn, s.titleFr)
-  const text = pick(s.text ?? s.content, s.textVn ?? s.contentVn, s.textFr ?? s.contentFr)
-  const sub = pick(s.sub, s.subVn, s.subFr)
-  const label = pick(s.label, s.labelVn, s.labelFr)
+  const eyebrow = pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr, s.eyebrowHe)
+  const title = pick(s.title, s.titleVn, s.titleFr, s.titleHe)
+  const text = pick(s.text ?? s.content, s.textVn ?? s.contentVn, s.textFr ?? s.contentFr, s.textHe ?? s.contentHe)
+  const sub = pick(s.sub, s.subVn, s.subFr, s.subHe)
+  const label = pick(s.label, s.labelVn, s.labelFr, s.labelHe)
 
   return (
     <div className={`flex-1 flex flex-col items-center justify-center overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-slate-900 min-h-0 ${isDisplayMode ? 'p-[clamp(2rem,5vw,5rem)]' : 'p-6 sm:p-8 lg:p-10'}`}>
@@ -29,7 +29,7 @@ export default function StatementLayout({ slide: s, ctx }) {
         )}
 
         <div className="relative w-full rounded-[1.75rem] bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm"
-          style={{ borderLeftWidth: 8, borderLeftColor: accent }}>
+          style={{ borderInlineStartWidth: 8, borderInlineStartColor: accent }}>
           <div className={isDisplayMode ? 'p-[clamp(1.75rem,3.5vw,3.5rem)]' : 'p-6 sm:p-10'}>
             {label && (
               <div className={`inline-flex items-center gap-1.5 rounded-full text-white font-black uppercase tracking-widest mb-4 shadow-sm ${isDisplayMode ? 'text-[clamp(0.65rem,1vw,1rem)] px-4 py-1.5' : 'text-[10px] sm:text-xs px-3 py-1'}`} style={{ backgroundColor: accent }}>
@@ -47,13 +47,13 @@ export default function StatementLayout({ slide: s, ctx }) {
         </div>
 
         {s.content && s.text && (
-          <div className="w-full text-left max-w-3xl">{renderContent(pick(s.content, s.contentVn, s.contentFr), { isDisplayMode })}</div>
+          <div className="w-full text-start max-w-3xl">{renderContent(pick(s.content, s.contentVn, s.contentFr, s.contentHe), { isDisplayMode })}</div>
         )}
 
         {s.reveal && <div className="w-full max-w-3xl"><Reveal reveal={s.reveal} lang={lang} accent={accent} isDisplayMode={isDisplayMode} /></div>}
 
         {s.notes?.length > 0 && (
-          <div className="w-full max-w-3xl space-y-3 text-left">
+          <div className="w-full max-w-3xl space-y-3 text-start">
             {s.notes.map((note, i) => <Note key={i} note={note} lang={lang} isDisplayMode={isDisplayMode} />)}
           </div>
         )}

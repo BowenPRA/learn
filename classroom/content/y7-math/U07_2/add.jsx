@@ -18,12 +18,11 @@
 // its own `sums`.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw, SkipForward } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { mixedWidth } from '../U07_1a/measure.js'
 import { Btn, Frac, Mixed, FONT, INK, KEY, MUTED, RULE, BLUE, GREEN_DARK, GREEN_T, CRUST, CHEESE, SAUCE } from '../U07_1a/parts.jsx'
 import { M, work } from './frac.js'
+import { t, pick3, svgText, say } from './words.js'
 
-const t = (lang, en, fr) => tr(lang, en, null, fr)
 const BASIL = '#3f8f3a'
 const R = 60
 const PIE_Y = 330
@@ -82,14 +81,15 @@ function movesFor(s) {
   return m
 }
 
+// [English, French, Hebrew]: the move the next press makes.
 const BUTTON = {
-  split: ['Split it', 'Sépare'],
-  wholes: ['Add the wholes', 'Ajoute les entiers'],
-  cut: ['Same denominator', 'Même dénominateur'],
-  parts: ['Add the fractions', 'Ajoute les fractions'],
-  carry: ['A new whole', 'Un nouvel entier'],
-  simplify: ['Simplest form', 'Simplifie'],
-  answer: ['Put them together', 'Assemble'],
+  split: ['Split it', 'Sépare', 'הפרידו'],
+  wholes: ['Add the wholes', 'Ajoute les entiers', 'חברו את השלמים'],
+  cut: ['Same denominator', 'Même dénominateur', 'מכנה משותף'],
+  parts: ['Add the fractions', 'Ajoute les fractions', 'חברו את השברים'],
+  carry: ['A new whole', 'Un nouvel entier', 'שלם חדש'],
+  simplify: ['Simplest form', 'Simplifie', 'צמצמו'],
+  answer: ['Put them together', 'Assemble', 'צרפו יחד'],
 }
 
 // Where every pizza is after move k, and what it holds.
@@ -170,7 +170,7 @@ export function AddThemUp({ lang = 'en', isDisplayMode = false, sums = [] }) {
         <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
           <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
           {sums.length > 1 && (
-            <text x="28" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED}>{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`)}</text>
+            <text x="28" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED} {...svgText(lang)}>{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`, `תרגיל ${si + 1} מתוך ${sums.length}`)}</text>
           )}
 
           {/* the sum */}
@@ -192,10 +192,10 @@ export function AddThemUp({ lang = 'en', isDisplayMode = false, sums = [] }) {
           {/* the two panels */}
           <g style={{ opacity: L.split ? 1 : 0, transition: 'opacity 0.5s' }}>
             <rect x="20" y="166" width="840" height="340" rx="18" fill="#f3f8fb" stroke="#c9dbe6" strokeWidth="3" />
-            <text x="44" y="210" fontFamily={FONT} fontSize="30" fontWeight="900" fill={INK}>{t(lang, 'Wholes', 'Entiers')}</text>
+            <text x="44" y="210" fontFamily={FONT} fontSize="30" fontWeight="900" fill={INK} {...svgText(lang)}>{t(lang, 'Wholes', 'Entiers', 'שלמים')}</text>
             {showWholes && <text x="836" y="212" fontFamily={FONT} fontSize="40" fontWeight="900" fill={INK} textAnchor="end">{wholesText}</text>}
             <rect x="880" y="166" width="600" height="340" rx="18" fill="#fbf6ee" stroke="#e6d6bd" strokeWidth="3" />
-            <text x="904" y="210" fontFamily={FONT} fontSize="30" fontWeight="900" fill={INK}>{t(lang, 'Fractions', 'Fractions')}</text>
+            <text x="904" y="210" fontFamily={FONT} fontSize="30" fontWeight="900" fill={INK} {...svgText(lang)}>{t(lang, 'Fractions', 'Fractions', 'שברים')}</text>
           </g>
 
           {/* the pizzas */}
@@ -225,14 +225,14 @@ export function AddThemUp({ lang = 'en', isDisplayMode = false, sums = [] }) {
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={done} onClick={() => setK((v) => Math.min(last, v + 1))}>
-          {done ? t(lang, 'Done', 'Fini') : t(lang, BUTTON[moves[k + 1]][0], BUTTON[moves[k + 1]][1])}
+          {say(lang, done ? t(lang, 'Done', 'Fini', 'סיום') : pick3(lang, BUTTON[moves[k + 1]]))}
         </Btn>
         {sums.length > 1 && (
-          <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{t(lang, 'Next sum', 'Calcul suivant')}</Btn>
+          <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{say(lang, t(lang, 'Next sum', 'Calcul suivant', 'התרגיל הבא'))}</Btn>
         )}
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

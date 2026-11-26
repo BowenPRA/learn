@@ -13,11 +13,9 @@
 // Mr Bowen is the shared cartoon (src/lib/mrBowen.js), as in 7.1's party.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { MrBowen } from '../../y7-science/U03_coffee/dating.jsx'
 import { Btn, Pie, FONT, INK, RULE, TEAL, BLUE, CRUST, CHEESE, SAUCE } from '../U07_1a/parts.jsx'
-
-const t = (lang, en, fr) => tr(lang, en, null, fr)
+import { t, pick3, svgText, say, ltr } from './words.js'
 
 const PANEL_W = 380
 const PANEL_H = 400
@@ -29,12 +27,12 @@ const BOX = '#e9d3a6'
 const BOX_EDGE = '#a9864f'
 const BOWEN = 0.5
 
-// [English lines, French lines] under each panel
+// [English, French, Hebrew] lines under each panel
 const CAPTIONS = [
-  [['Friday: another party.', '(Nobody comes. Again.)'], ['Vendredi : une autre fête.', '(Personne ne vient. Encore.)']],
-  [['1¾ pizzas are left.', '(He keeps them.)'], ['Il reste 1¾ pizza.', '(Il les garde.)']],
-  [['Saturday: another party.', '(Nobody. 1¾ pizzas left.)'], ['Samedi : une autre fête.', '(Personne. Il reste 1¾ pizza.)']],
-  [['He puts the slices together.', '(Fewer boxes in the fridge.)'], ['Il rassemble les parts.', '(Moins de boîtes au frigo.)']],
+  [['Friday: another party.', '(Nobody comes. Again.)'], ['Vendredi : une autre fête.', '(Personne ne vient. Encore.)'], ['שישי: עוד מסיבה.', '(אף אחד לא בא. שוב.)']],
+  [['1¾ pizzas are left.', '(He keeps them.)'], ['Il reste 1¾ pizza.', '(Il les garde.)'], [`נשארו ${ltr('1¾')} פיצות.`, '(הוא שומר אותן.)']],
+  [['Saturday: another party.', '(Nobody. 1¾ pizzas left.)'], ['Samedi : une autre fête.', '(Personne. Il reste 1¾ pizza.)'], ['שבת: עוד מסיבה.', `(אף אחד. נשארו ${ltr('1¾')} פיצות.)`]],
+  [['He puts the slices together.', '(Fewer boxes in the fridge.)'], ['Il rassemble les parts.', '(Moins de boîtes au frigo.)'], ['הוא מאחד את החתיכות.', '(פחות קופסאות במקרר.)']],
 ]
 const LAST = 4 // panels 0-3, then the clue
 
@@ -155,7 +153,7 @@ const PANELS = [Party, LeftOver, Again, Together]
 export function LeftoversStory({ lang = 'en', isDisplayMode = false }) {
   const [k, setK] = useState(0) // panels 0..k are shown; k = 4 adds the clue
   const big = isDisplayMode
-  const L = (pair) => (lang === 'fr' ? pair[1] : pair[0])
+  const L = (row) => pick3(lang, row)
   const asked = k >= 3
 
   return (
@@ -188,8 +186,8 @@ export function LeftoversStory({ lang = 'en', isDisplayMode = false }) {
                 <text x={x + 32} y={TOP + 41} fontFamily={FONT} fontSize="28" fontWeight="900" fill="#ffffff" textAnchor="middle">{i + 1}</text>
                 {shown && (
                   <g>
-                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 40} fontFamily={FONT} fontSize="28" fontWeight="900" fill={INK} textAnchor="middle">{L(CAPTIONS[i])[0]}</text>
-                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 74} fontFamily={FONT} fontSize="28" fontWeight="700" fill={INK} textAnchor="middle">{L(CAPTIONS[i])[1]}</text>
+                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 40} fontFamily={FONT} fontSize="28" fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{L(CAPTIONS[i])[0]}</text>
+                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 74} fontFamily={FONT} fontSize="28" fontWeight="700" fill={INK} {...svgText(lang, 'middle')}>{L(CAPTIONS[i])[1]}</text>
                   </g>
                 )}
               </g>
@@ -198,12 +196,12 @@ export function LeftoversStory({ lang = 'en', isDisplayMode = false }) {
           {asked && (
             <g>
               <rect x="30" y="510" width="1580" height="94" rx="16" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-              <text x="820" y={k >= LAST ? 548 : 568} fontFamily={FONT} fontSize="32" fontWeight="900" fill={INK} textAnchor="middle">
-                {t(lang, 'How many pizzas does Mr Bowen have now?', 'Combien de pizzas M. Bowen a-t-il maintenant ?')}
+              <text x="820" y={k >= LAST ? 548 : 568} fontFamily={FONT} fontSize="32" fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>
+                {t(lang, 'How many pizzas does Mr Bowen have now?', 'Combien de pizzas M. Bowen a-t-il maintenant ?', 'כמה פיצות יש עכשיו למר בואן?')}
               </text>
               {k >= LAST && (
-                <text x="820" y="590" fontFamily={FONT} fontSize="30" fontWeight="900" fill={TEAL} textAnchor="middle">
-                  {t(lang, 'A clue: 4 slices fill 1 box.', 'Un indice : 4 parts remplissent 1 boîte.')}
+                <text x="820" y="590" fontFamily={FONT} fontSize="30" fontWeight="900" fill={TEAL} {...svgText(lang, 'middle')}>
+                  {t(lang, 'A clue: 4 slices fill 1 box.', 'Un indice : 4 parts remplissent 1 boîte.', 'רמז: 4 חתיכות ממלאות קופסה אחת.')}
                 </text>
               )}
             </g>
@@ -211,11 +209,11 @@ export function LeftoversStory({ lang = 'en', isDisplayMode = false }) {
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={() => setK((v) => Math.min(LAST, v + 1))}>
-          {k === LAST - 1 ? t(lang, 'A clue', 'Un indice') : t(lang, 'What happens next?', 'Et ensuite ?')}
+          {say(lang, k === LAST - 1 ? t(lang, 'A clue', 'Un indice', 'רמז') : t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}
         </Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

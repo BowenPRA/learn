@@ -291,6 +291,35 @@ and touch only String tokens; check every SVG attribute afterwards.
 Fine in body text and SVG labels. Fix: real `<sub>` markup for big formulae (Science 2.6's
 `Formula` in `classroom/content/y7-science/U02_6/`).
 
+## Hebrew (right to left)
+
+Only Maths 7.2 Parts 1 and 2 have Hebrew (`U07_2` since 25 Nov 2026, `U07_2a` since
+26 Nov). Each of these looked fine
+to every check and was wrong on the slide.
+
+**Maths in a Hebrew sentence lays out backwards.** The bidi algorithm reverses runs
+of numbers and operators: "2/4 + 1/4 = 3/4" shows as "3/4 = 1/4 + 2/4", and "1¾"
+shows "¾1" (¾ is a neutral character). KaTeX spans are isolated left to right by
+`index.css`; plain-text maths in a widget is not. Fix: wrap it in Unicode isolates,
+`ltr()` in `U07_2/words.js`, and look at the slide.
+
+**A Hebrew SVG label with the wrong base direction puts its punctuation on the wrong
+end,** and `direction="rtl"` alone moves the label: `text-anchor` start and end swap
+with the direction, so a left-anchored label runs off the left edge. Fix: `svgText()`
+in `U07_2/words.js` sets the direction and flips the anchor so the label keeps its
+edge. Measure every widget state's `getBBox()` in Hebrew.
+
+**Physical classes mirror wrongly.** `mr-3`, `border-l-*`, `text-left` and
+`borderLeftWidth` stay on their physical side in a right-to-left slide, so an icon
+loses its gap and the reveal's accent bar sits on the far side. The shared layouts
+now use logical classes (`me-3`, `border-s-*`, `text-start`, `borderInlineStart…`),
+which render the same in left to right. Fix: never add a physical left/right class
+to a layout.
+
+**The Write and Edit tools turn `\u2066` into an invisible character,** as they do
+`\u00a0` (below). The isolates then work but cannot be seen in the source. Fix: put
+the escapes in from a script (`chr(92)`), as for the no-break space.
+
 ## Windows and tools
 
 **A Bash heredoc collapses `\\` to `\`.** It happens in the tool's transport, so quoting the

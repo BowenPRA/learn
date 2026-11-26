@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, createElement, lazy,
 import { useNavigate } from 'react-router-dom'
 
 import { dashboardUnitUrl } from '../lib/dashboardLink.js'
-import { deckLangs, tr } from '../lib/lang.js'
+import { deckLangs, isRtl, tr } from '../lib/lang.js'
 import { useStudentPicker } from '../lib/useStudentPicker.js'
 import { useDarkMode } from '../lib/useDarkMode.js'
 import { useDisplayMode } from '../lib/useDisplayMode.js'
@@ -200,7 +200,7 @@ export default function Deck({ lesson, course, remoteButton = true }) {
 
   const s = resolveSlide(slides[currentIndex])
   const LayoutComp = getLayout(s.layout)
-  const pick = (en, vn, fr) => tr(lang, en, vn, fr)
+  const pick = (en, vn, fr, he) => tr(lang, en, vn, fr, he)
   const ctx = { lang, pick, isDisplayMode, bilingual, onZoom: setZoomedImage }
   const selfStudyUrl = dashboardUnitUrl(lesson.dashboard)
 
@@ -234,6 +234,12 @@ export default function Deck({ lesson, course, remoteButton = true }) {
             <GameRemoteContext.Provider value={gameChannel}>
               <div
                 key={currentIndex}
+                // Hebrew reads right to left: the slide's text and layout
+                // mirror. Media (Media in primitives.jsx) and KaTeX (index.css)
+                // turn back to left to right, so diagrams, widget stages and
+                // maths never mirror. The bars around the slide stay as they are.
+                dir={isRtl(lang) ? 'rtl' : undefined}
+                lang={isRtl(lang) ? lang : undefined}
                 className={`w-full h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden animate-in fade-in zoom-in-[0.98] duration-500 ${isDisplayMode ? 'max-w-none' : 'max-w-7xl rounded-2xl sm:rounded-3xl lg:rounded-[2rem] shadow-sm border-2 border-slate-200 dark:border-slate-800'}`}
               >
                 {LayoutComp

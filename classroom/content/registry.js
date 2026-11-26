@@ -44,6 +44,9 @@ function shape(path, mod) {
     // `vietnamese: false` takes VN off the switch. The Year 7 lessons are
     // English and French from Unit 4 (15 October 2026); older decks keep VN.
     vietnamese: meta.vietnamese !== false,
+    // `hebrew: true` adds HE (right to left) — set it once every string in the
+    // lesson, widgets included, has its `…He` twin (Maths 7.2 Parts 1 and 2, Nov 2026).
+    hebrew: meta.hebrew === true,
     // `enFr: true` (with `french: true`) adds EN+FR to the switch: English with
     // the French underneath, for a widget that prints both (Jeopardy). Everything
     // else in the deck reads 'en+fr' as English.

@@ -80,11 +80,11 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
   const flush = () => {
     if (bumpers.length) {
       elements.push(
-        <div key={`bump-${elements.length}`} className={`my-4 bg-[#fdf1e3] dark:bg-amber-950/30 border-2 border-[#e8c9a6] dark:border-amber-800/50 border-l-[7px] border-l-[#c25e12] dark:border-l-[#e0842a] p-4 sm:p-5 rounded-r-xl relative animate-in fade-in ${isDisplayMode ? 'ml-[clamp(1rem,1.5vw,1.5rem)]' : 'ml-0'}`}>
-          <div className={`absolute ${isDisplayMode ? '-left-[19px]' : '-left-[15px]'} top-4 p-1.5 bg-[#c25e12] text-white rounded-full shadow-sm border-2 border-white dark:border-slate-900 z-10`}>
+        <div key={`bump-${elements.length}`} className={`my-4 bg-[#fdf1e3] dark:bg-amber-950/30 border-2 border-[#e8c9a6] dark:border-amber-800/50 border-s-[7px] border-s-[#c25e12] dark:border-s-[#e0842a] p-4 sm:p-5 rounded-e-xl relative animate-in fade-in ${isDisplayMode ? 'ms-[clamp(1rem,1.5vw,1.5rem)]' : 'ms-0'}`}>
+          <div className={`absolute ${isDisplayMode ? '-start-[19px]' : '-start-[15px]'} top-4 p-1.5 bg-[#c25e12] text-white rounded-full shadow-sm border-2 border-white dark:border-slate-900 z-10`}>
             <Pencil className={isDisplayMode ? 'w-5 h-5' : 'w-4 h-4'} strokeWidth={3} />
           </div>
-          <div className="space-y-3 ml-3">
+          <div className="space-y-3 ms-3">
             {bumpers.map((line, idx) => (
               <p key={idx} className={`text-slate-800 dark:text-amber-50 font-semibold leading-relaxed ${isDisplayMode ? 'text-[clamp(1.15rem,1.8vw,1.6rem)]' : 'text-sm sm:text-base lg:text-lg'}`}>
                 {parseInlineText(line, { strongClass: BUMPER_STRONG })}
@@ -138,7 +138,7 @@ export const NOTE_TONES = {
     border: 'border-[#e8c9a6] dark:border-amber-800/60',
     text: 'text-slate-800 dark:text-amber-50',
     strong: 'font-black text-[#b4530c] dark:text-amber-300',
-    icon: 'Pencil', label: 'Write This Down', labelVn: 'Chép vào vở', labelFr: 'À recopier',
+    icon: 'Pencil', label: 'Write This Down', labelVn: 'Chép vào vở', labelFr: 'À recopier', labelHe: 'העתיקו למחברת',
   },
   task: {
     accent: '#5c2483',
@@ -146,7 +146,7 @@ export const NOTE_TONES = {
     border: 'border-[#d3c1e2] dark:border-violet-800/60',
     text: 'text-slate-800 dark:text-violet-50',
     strong: 'font-black text-[#5c2483] dark:text-violet-300',
-    icon: 'Hourglass', label: 'Starter Task', labelVn: 'Nhiệm vụ khởi động', labelFr: 'Pour commencer',
+    icon: 'Hourglass', label: 'Starter Task', labelVn: 'Nhiệm vụ khởi động', labelFr: 'Pour commencer', labelHe: 'משימת פתיחה',
   },
   plant: {
     accent: '#4a8b23',
@@ -154,7 +154,7 @@ export const NOTE_TONES = {
     border: 'border-[#c4dcae] dark:border-green-800/60',
     text: 'text-slate-800 dark:text-green-50',
     strong: 'font-black text-[#3d731c] dark:text-green-300',
-    icon: 'Leaf', label: 'Plant Only', labelVn: 'Chỉ ở thực vật', labelFr: 'Seulement chez les plantes',
+    icon: 'Leaf', label: 'Plant Only', labelVn: 'Chỉ ở thực vật', labelFr: 'Seulement chez les plantes', labelHe: 'רק בצמחים',
   },
   homework: {
     accent: '#c8102e',
@@ -162,7 +162,7 @@ export const NOTE_TONES = {
     border: 'border-[#f0bcc3] dark:border-rose-800/60',
     text: 'text-slate-800 dark:text-rose-50',
     strong: 'font-black text-[#c8102e] dark:text-rose-300',
-    icon: 'Home', label: 'Homework', labelVn: 'Bài tập về nhà', labelFr: 'Devoirs',
+    icon: 'Home', label: 'Homework', labelVn: 'Bài tập về nhà', labelFr: 'Devoirs', labelHe: 'שיעורי בית',
   },
   theory: {
     accent: '#1a5fa8',
@@ -170,7 +170,7 @@ export const NOTE_TONES = {
     border: 'border-[#bcd3ea] dark:border-blue-800/60',
     text: 'text-slate-800 dark:text-blue-50',
     strong: 'font-black text-[#1a5fa8] dark:text-blue-300',
-    icon: 'Sparkles', label: 'Think Deeper', labelVn: 'Suy nghĩ sâu hơn', labelFr: 'Pour aller plus loin',
+    icon: 'Sparkles', label: 'Think Deeper', labelVn: 'Suy nghĩ sâu hơn', labelFr: 'Pour aller plus loin', labelHe: 'חשבו לעומק',
   },
   info: {
     accent: '#0087a8',
@@ -178,7 +178,7 @@ export const NOTE_TONES = {
     border: 'border-[#b3d9e3] dark:border-cyan-800/60',
     text: 'text-slate-800 dark:text-cyan-50',
     strong: 'font-black text-[#00697f] dark:text-cyan-300',
-    icon: 'Info', label: 'Note', labelVn: 'Ghi chú', labelFr: 'Remarque',
+    icon: 'Info', label: 'Note', labelVn: 'Ghi chú', labelFr: 'Remarque', labelHe: 'הערה',
   },
 }
 

@@ -3,7 +3,7 @@
 The field-and-layout reference for the classroom decks: every layout, every field,
 the notes, the widgets and the plan. A deck is a folder of **data files** that the
 deck player in `classroom/src/` turns into a projected slide deck with a language
-switch (EN/FR, or EN/VN/FR on the older decks), KaTeX maths, interactive widgets,
+switch (EN/FR, or EN/VN/FR on the older decks, EN/FR/HE on Maths 7.2 Parts 1 and 2), KaTeX maths, interactive widgets,
 clean SVG diagrams, a **Full screen** projector mode, dark mode and a printable
 teacher's plan.
 
@@ -101,6 +101,20 @@ sets `french: true, vietnamese: false` and writes no `…Vn` twins; the decks be
 keep EN / VN / FR. (`deckLangs` in `classroom/src/lib/lang.js` decides the switch.)
 The Year 7 maths tasks (`T*` folders) are EN/VN only.
 
+`hebrew: true` adds HE, Hebrew, to the switch (Maths 7.2 Part 2, `U07_2`, since
+25 November 2026, and Part 1, `U07_2a`, since 26 November). Set it once every string, widgets included, has its `…He`
+twin (`slides-lint.mjs --he` checks). Hebrew is right to left: the deck puts
+`dir="rtl"` on the slide, so its text and layout mirror (a `split` puts the text
+on the right), while `Media` turns diagrams, pictures and widget stages back to
+left to right and `index.css` keeps KaTeX left to right. The shared layouts use
+logical classes (`ms-`, `me-`, `border-s-`, `text-start`, `borderInlineStart…`)
+so the same markup serves both directions; keep it that way when you edit them.
+A widget's own Hebrew needs three things, all in each lesson's `words.js` (`U07_2`): SVG `<text>`
+gets `direction="rtl"` with its anchor flipped so it keeps its edge (`svgText`),
+maths inside a Hebrew string goes in Unicode isolates (`ltr()`), or "1/2 + 1/4 =
+3/4" is laid out backwards and 1¾ prints its ¾ first, and an HTML button label
+goes in a `<span dir="rtl">` (`say()`).
+
 `classroom/content/registry.js` passes on only the `meta` fields it names. A new
 `meta.foo` is dropped before the deck sees it (see TRAPS.md).
 
@@ -119,11 +133,11 @@ A slide with neither renders a red "no layout" notice, not a blank card.)
 
 | `layout` | Shape | Key fields |
 |---|---|---|
-| `hero` | Full-colour opener/closer | `color` (`bg-[#hex]`), `brand`, `eyebrow`, `date`, `icon`, `title`, `objective` **or** `subtitle`, `card` (white callout: `{icon,badge,text}`), `reveal` |
+| `hero` | Full-colour opener/closer | `color` (`bg-[#hex]`), `brand`, `eyebrow`, `date` (twins allowed: `dateFr`, `dateHe`), `icon`, `title`, `objective` **or** `subtitle`, `card` (white callout: `{icon,badge,text}`), `reveal` |
 | `statement` | Big centred definition on a theme canvas | `accent` (hex), `eyebrow`, `title`, `label` (chip), `text` (the big line), `sub`, `reveal`, `notes` |
 | `split` | Text + media panel | `accent`, `icon`, `title`, `content`, `notes`, `example`+`exampleLabel`, media (`widget`/`inlineSvg`/`image`), `side` (`'left'`\|`'right'`), `ratio` (40/45/50/55/60), `reveal`, `drawThis` |
 | `showcase` | One media, edge-to-edge | `accent`, `icon`, `title`, `eyebrow`, media, `caption`, `drawThis` |
-| `compare` | Two (or three) themeable columns | `title`, `text` (optional big problem line above the columns: use it on vote slides), `columns: [{heading, accent, icon, content, notes, inlineSvg\|image, caption}]` |
+| `compare` | Two (or three) themeable columns | `title`, `text` (optional big problem line above the columns: use it on vote slides), `vote: true` (a left-hand / right-hand vote: in Hebrew the columns keep their sides, A on the left), `columns: [{heading, accent, icon, content, notes, inlineSvg\|image, caption}]` |
 | `stack` | Grid of note cards / checklist | `accent`, `icon`, `title`, `content`, `columns` (1\|2), `notes`, or `variant:'checklist'` + `items` |
 | `steps` | Numbered sequence | `accent`, `icon`, `title`, `content`, `steps: [{text}]`, optional side media, `reveal` |
 | `callout` | Single accent "glass" card | `accent`, `icon`, `eyebrow`, `title`, `content`, `notes`, `reveal` |
@@ -134,9 +148,9 @@ Not every layout reads every field: `showcase`, `compare` and `steps` drop a sli
 `notes`, and `showcase` and `compare` drop `reveal`, without an error. TRAPS.md
 ("Layouts and fields") has the full list.
 
-Any field can be suffixed `…Vn` for the Vietnamese version and `…Fr` for the French
-(e.g. `titleVn` / `titleFr`, `contentVn` / `contentFr`, and inside
-`notes`/`columns`/`card`/`reveal`: `textVn`, `headingFr`, `answerVn`, …). A missing
+Any field can be suffixed `…Vn` for the Vietnamese version, `…Fr` for the French
+and `…He` for the Hebrew (e.g. `titleVn` / `titleFr` / `titleHe`, and inside
+`notes`/`columns`/`card`/`reveal`: `textVn`, `headingFr`, `answerHe`, …). A missing
 twin falls back to English. The choosing is done by `tr` and `field` in
 `classroom/src/lib/lang.js`.
 
@@ -153,10 +167,11 @@ twin falls back to English. The choosing is done by `tr` and `field` in
   writing `**Cell:** the smallest…` prints the term the way the book does.
 - **`reveal`**: a click-to-reveal answer box: `{ label, prompt?, answer }`.
 - **widgets**: a `widget` component is rendered with the deck's current language as
-  a prop (`({ lang }) => …`, `'en' | 'vn' | 'fr'`), so its own buttons and labels
+  a prop (`({ lang }) => …`, `'en' | 'vn' | 'fr' | 'he'`), so its own buttons and labels
   follow the deck's language like the rest of the slide:
   `import { tr } from '../../../src/lib/lang.js'`, then `tr(lang, 'Back', null, 'Retour')`
-  on an EN/FR deck (`tr(lang, 'Back', 'Lùi', 'Retour')` on an older EN/VN/FR one).
+  on an EN/FR deck (`tr(lang, 'Back', 'Lùi', 'Retour')` on an older EN/VN/FR one,
+  `tr(lang, 'Back', null, 'Retour', 'אחורה')` with Hebrew).
   Every widget also receives `isDisplayMode` for HTML type sizes. Ignore the props if
   the widget has no text of its own.
 - **media**: `inlineSvg` (from `diagrams.js`), `widget` (a component), or `image`

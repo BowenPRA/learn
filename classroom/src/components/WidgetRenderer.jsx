@@ -9,9 +9,11 @@ import { Construction } from 'lucide-react'
  * stub for future generic, registry-based widgets.
  *
  * Every widget receives two props and may ignore either:
- *   `lang`           'en' | 'vn' | 'fr' — so its own interface text follows
- *                    the deck's language like the rest of a slide. Use
- *                    `tr(lang, en, vn, fr)` from src/lib/lang.js.
+ *   `lang`           'en' | 'vn' | 'fr' | 'he' — so its own interface text
+ *                    follows the deck's language like the rest of a slide. Use
+ *                    `tr(lang, en, vn, fr, he)` from src/lib/lang.js. The
+ *                    widget sits in a left-to-right box even on a Hebrew
+ *                    slide, so it turns its own Hebrew text right to left.
  *   `isDisplayMode`  true in full screen, where the layouts scale their type
  *                    up ~40%; a widget with HTML text can do the same.
  */

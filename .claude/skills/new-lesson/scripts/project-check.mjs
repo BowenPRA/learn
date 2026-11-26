@@ -7,7 +7,7 @@
  * front of the class, so this has to be checked separately: in every language the
  * deck offers, at the room's real resolution.
  *
- *   node .claude/skills/new-lesson/scripts/project-check.mjs "<lesson-url>" [vn|fr]
+ *   node .claude/skills/new-lesson/scripts/project-check.mjs "<lesson-url>" [vn|fr|he]
  *   WSIZE=1366,768 node .claude/skills/new-lesson/scripts/project-check.mjs "<lesson-url>" fr
  *   REVEALS=1 WSIZE=1366,768 node .claude/skills/new-lesson/scripts/project-check.mjs "<lesson-url>"
  *
@@ -41,10 +41,10 @@ import path from 'path'
 
 const [URL_ARG, ...flags] = process.argv.slice(2)
 if (!URL_ARG) {
-  console.error('usage: node project-check.mjs "<lesson-url>" [vn|fr]   (env: WSIZE=1920,1080, REVEALS=1, PORT, AS=student)')
+  console.error('usage: node project-check.mjs "<lesson-url>" [vn|fr|he]   (env: WSIZE=1920,1080, REVEALS=1, PORT, AS=student)')
   process.exit(2)
 }
-const LANG = flags.find((f) => f === 'vn' || f === 'fr') || 'en'
+const LANG = flags.find((f) => f === 'vn' || f === 'fr' || f === 'he') || 'en'
 const [VW, VH] = (process.env.WSIZE || '1920,1080').split(',').map(Number)
 // REVEALS=1 opens every reveal box before measuring, whatever its label
 // ("Answer", "Why?", "Check your answer"…): each one carries a chevron-down
