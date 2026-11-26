@@ -5,7 +5,9 @@
 // (unit/content/Y7_MATH/U07_1/); Fractions to decimals, the Bus Stop task on an open
 // board; the quiz. Every number is new: no Workbook question is copied.
 //
-// English and French only (meta.vietnamese: false), like the classroom deck.
+// English and French (meta.vietnamese: false), like the classroom deck, and Hebrew
+// (meta.hebrew, 26 November 2026, for Mr. Bowen's Hebrew-speaking student): every
+// string the tasks show has an …He twin. The Arcade's key words stay English/French.
 // Module properties written in full (`notes: notes,`), as in 5.3.
 import { notes } from './notes.js';
 import { assessment } from './assessment.js';
@@ -18,6 +20,7 @@ export const U07_1_DATA = {
     track: 'Y7_MATH',
     icon: 'LayoutGrid',
     vietnamese: false,
+    hebrew: true,
     audio: false,
     classroom: [{ course: 'y7-math', slug: 'U07_1a', title: 'Maths 7.1 · Fractions and Mixed Numbers' }],
   },
@@ -91,10 +94,11 @@ export const U07_1_DATA = {
   shortDiv: {
     title: 'Fractions to decimals',
     titleFr: 'Fractions en décimaux',
+    titleHe: 'משברים לעשרוניים',
     levels: {
-      1: { en: 'The top is smaller than the bottom', fr: 'Le haut est plus petit que le bas' },
-      2: { en: 'Bigger tops', fr: 'Des hauts plus grands' },
-      3: { en: 'Decimals that never stop', fr: 'Des décimaux sans fin' },
+      1: { en: 'The top is smaller than the bottom', fr: 'Le haut est plus petit que le bas', he: 'המונה קטן מהמכנה' },
+      2: { en: 'Bigger tops', fr: 'Des hauts plus grands', he: 'מונים גדולים יותר' },
+      3: { en: 'Decimals that never stop', fr: 'Des décimaux sans fin', he: 'עשרוניים שלא נגמרים' },
     },
     items: [
       { id: 'd1', level: 1, fraction: true, dividend: '1', divisor: 4 },

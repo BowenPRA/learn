@@ -144,14 +144,14 @@ export function Note({ note, lang = 'en', isDisplayMode = false }) {
             {badgeText}
           </div>
         )}
-        <div className={`relative bg-[#fffdf6] dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${size} leading-[1.75em] py-[0.15em] pr-4 pl-[3.2em]`}
+        <div className={`relative bg-[#fffdf6] dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${size} leading-[1.75em] py-[0.15em] pe-4 ps-[3.2em]`}
           style={{ backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.75em - 1px), rgba(100,116,139,0.22) calc(1.75em - 1px), rgba(100,116,139,0.22) 1.75em)', backgroundPositionY: '0.15em' }}>
-          <span aria-hidden className="absolute top-0 bottom-0 left-[2.4em] w-[2px] bg-rose-300/80 dark:bg-rose-500/40" />
+          <span aria-hidden className="absolute top-0 bottom-0 start-[2.4em] w-[2px] bg-rose-300/80 dark:bg-rose-500/40" />
           <p className="font-black underline decoration-2 underline-offset-[0.2em]" style={{ textDecorationColor: tone.accent }}>{parseInlineText(head)}</p>
           {lines.map((line, i) => <p key={i} className="font-semibold">{parseInlineText(line, { strongClass: tone.strong })}</p>)}
           {eg.map((line, i) => (
             <p key={`eg${i}`} className="font-semibold text-slate-600 dark:text-slate-300">
-              {i === 0 && <span className="mr-2 font-black italic" style={{ color: tone.accent }}>e.g.</span>}
+              {i === 0 && <span className="me-2 font-black italic" style={{ color: tone.accent }}>e.g.</span>}
               {parseInlineText(line)}
             </p>
           ))}
@@ -199,7 +199,7 @@ export function NoteStack({ notes = [], lang = 'en', isDisplayMode = false, colu
 export function Reveal({ reveal, lang = 'en', accent = '#8b5cf6', isDisplayMode = false }) {
   const [open, setOpen] = useState(false);
   if (!reveal) return null;
-  const label = field(reveal, 'label', lang) || tr(lang, 'Reveal the answer', 'Hiện đáp án', 'Voir la réponse');
+  const label = field(reveal, 'label', lang) || tr(lang, 'Reveal the answer', 'Hiện đáp án', 'Voir la réponse', 'הצגת התשובה');
   const prompt = field(reveal, 'prompt', lang);
   const answer = field(reveal, 'answer', lang);
 
@@ -220,7 +220,7 @@ export function Reveal({ reveal, lang = 'en', accent = '#8b5cf6', isDisplayMode 
         </button>
       ) : (
         <div className="rounded-2xl border-2 bg-slate-50 dark:bg-slate-800/60 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300"
-          style={{ borderColor: accent, borderLeftWidth: 6 }}>
+          style={{ borderColor: accent, borderInlineStartWidth: 6 }}>
           <div className={isDisplayMode ? 'p-[clamp(1.25rem,2vw,2rem)]' : 'p-4 sm:p-6'}>
             <div className={`font-bold text-slate-800 dark:text-slate-100 leading-relaxed ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.6rem)]' : 'text-base lg:text-xl'}`}>
               {renderContent(answer, { isDisplayMode })}
@@ -253,12 +253,13 @@ export function Media({ slide, source, ctx, drawThis = (source || slide).drawThi
     else onZoom({ type: 'img', src: src.image });
   };
 
+  // dir="ltr": a diagram, a widget or a photo never mirrors on a Hebrew slide.
   return (
-    <div className={`relative w-full h-full bg-white dark:bg-slate-800 shadow-sm flex flex-col items-center justify-center overflow-hidden group transition-all ${isDisplayMode ? 'rounded-[2rem]' : 'rounded-2xl lg:rounded-[2rem]'} ${drawThis ? 'border-[3px] lg:border-[4px] border-[#ffc800]' : 'border-2 border-slate-200 dark:border-slate-700'} ${className}`}>
+    <div dir="ltr" className={`relative w-full h-full bg-white dark:bg-slate-800 shadow-sm flex flex-col items-center justify-center overflow-hidden group transition-all ${isDisplayMode ? 'rounded-[2rem]' : 'rounded-2xl lg:rounded-[2rem]'} ${drawThis ? 'border-[3px] lg:border-[4px] border-[#ffc800]' : 'border-2 border-slate-200 dark:border-slate-700'} ${className}`}>
       {drawThis && (
         <div className={`absolute top-0 right-0 bg-[#ffc800] text-amber-950 font-black uppercase tracking-widest rounded-bl-2xl lg:rounded-bl-3xl z-20 shadow-sm flex items-center border-b-2 border-l-2 border-[#cca000] ${isDisplayMode ? 'text-[clamp(0.75rem,1vw,1.1rem)] px-5 py-2.5' : 'text-[9px] sm:text-xs px-3 lg:px-4 py-1.5 lg:py-2'}`}>
           <Pencil className={isDisplayMode ? 'w-4 h-4 mr-2' : 'w-3 h-3 lg:w-4 lg:h-4 mr-1.5 lg:mr-2'} strokeWidth={3} />
-          {tr(lang, 'Draw This', 'Vẽ Hình Này', 'À dessiner')}
+          {tr(lang, 'Draw This', 'Vẽ Hình Này', 'À dessiner', 'ציירו')}
         </div>
       )}
       {hasWidget ? (
@@ -290,7 +291,7 @@ export function HeaderBar({ title, icon = 'BookOpen', accent = '#1cb0f6', eyebro
     // Display mode (a TV across the room) keeps its own clamp() sizes.
     <div className={`text-white flex items-center relative overflow-hidden flex-shrink-0 border-b-4 border-black/10 ${isDisplayMode ? 'p-2 sm:p-3 lg:p-4' : 'px-4 py-3 lg:px-5 lg:py-3.5'}`}
       style={{ backgroundColor: accent }}>
-      <div className={`bg-white/20 rounded-xl mr-3 sm:mr-4 shadow-inner border border-white/30 z-10 ${isDisplayMode ? 'p-2' : 'p-2 lg:p-2.5'}`}>
+      <div className={`bg-white/20 rounded-xl me-3 sm:me-4 shadow-inner border border-white/30 z-10 ${isDisplayMode ? 'p-2' : 'p-2 lg:p-2.5'}`}>
         <Ic name={icon} className={`drop-shadow-sm ${isDisplayMode ? 'w-6 h-6' : 'w-5 h-5 lg:w-6 lg:h-6'}`} strokeWidth={2.5} />
       </div>
       <div className="z-10 min-w-0 flex-1">
@@ -299,7 +300,7 @@ export function HeaderBar({ title, icon = 'BookOpen', accent = '#1cb0f6', eyebro
         )}
         <h2 className={`font-black tracking-tight drop-shadow-md truncate ${isDisplayMode ? 'text-[clamp(1.25rem,2vw,2rem)]' : 'text-lg sm:text-xl lg:text-2xl'}`}>{title}</h2>
       </div>
-      {action && <div className="z-10 ml-3 flex-shrink-0">{action}</div>}
+      {action && <div className="z-10 ms-3 flex-shrink-0">{action}</div>}
     </div>
   );
 }

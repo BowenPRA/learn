@@ -45,7 +45,7 @@ export function QuestionCard({ ink, icon: Icon, head, doneText, levelWord, level
       <div className="px-4 py-2.5 text-white flex items-center gap-3" style={{ backgroundColor: ink }}>
         {Icon && <Icon className="w-5 h-5 shrink-0" strokeWidth={2.5} />}
         <div className="text-[11px] font-black uppercase tracking-widest opacity-90 truncate">{head}</div>
-        {doneText && <div className="ml-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{doneText}</div>}
+        {doneText && <div className="ms-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{doneText}</div>}
       </div>
       <div className="px-4 py-3 flex flex-col gap-2.5">
         {level != null && (
@@ -136,7 +136,7 @@ export function DoneCard({ ink, inkDark, helped, slipped, words, shown, isLast, 
           <button type="button" onClick={onNext}
             className="px-6 py-3 rounded-xl text-white text-sm font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all"
             style={{ backgroundColor: ink, borderColor: inkDark || ink }}>
-            {isLast ? words.finish : words.next} <ArrowRight className="w-4 h-4 inline ml-1 -mt-0.5" strokeWidth={3} />
+            {isLast ? words.finish : words.next} <ArrowRight className="w-4 h-4 inline ms-1 -mt-0.5 rtl:-scale-x-100" strokeWidth={3} />
           </button>
         </div>
       </div>

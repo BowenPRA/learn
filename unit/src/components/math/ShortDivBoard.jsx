@@ -219,8 +219,9 @@ export default function ShortDivBoard({
   // From `sm` the buttons sit beside the number; when the zeros have made the
   // number too long for that, they wrap onto a line of their own under it.
   // ("safe" keeps a board wider than the card scrollable from its left edge.)
+  // dir="ltr": a bus stop is written left to right in every language (Hebrew, 7.1).
   return (
-    <div className="w-full">
+    <div dir="ltr" className="w-full">
       <div className="w-full overflow-x-auto">
         <div className="flex flex-wrap items-end justify-center gap-x-3 gap-y-2 pt-1 pb-1 pr-1" style={{ justifyContent: 'safe center' }}>
           <div className="shrink-0 flex items-end">

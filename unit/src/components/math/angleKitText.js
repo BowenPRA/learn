@@ -48,4 +48,10 @@ KT.vn = {
   find: 'Tìm', onTheWay: 'trên đường', step: 'Bước', workOut: 'Tính',
   working: 'Bài làm của em', check: 'Kiểm tra', hint: 'Gợi ý', stuck: 'Chỉ cho em', newLine: 'mới',
 };
+// Hebrew for the step frame only: Maths 7.1's Bus Stop.
+KT.he = {
+  ...KT.en,
+  find: 'מצאו', onTheWay: 'בדרך', step: 'שלב', workOut: 'חשבו',
+  working: 'הדרך שלכם', because: 'כי', check: 'בדיקה', hint: 'רמז', stuck: 'הראו לי', newLine: 'חדש',
+};
 export const kt = (lang) => KT[lang] || KT.en;

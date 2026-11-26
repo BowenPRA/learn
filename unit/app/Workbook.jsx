@@ -20,7 +20,8 @@ export default function Workbook({ set, record, langs, title, onSave, onDone, on
       <TopBar onQuit={onQuit} modeTitle={title(lang)} current={pos[0]} total={pos[1]}
         lang={langs.length > 1 ? lang : undefined}
         onLangToggle={langs.length > 1 ? () => setLang(langs[(langs.indexOf(lang) + 1) % langs.length]) : undefined} />
-      <main className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+      {/* Hebrew (Maths 7.1) is right to left; the maths and the answer boxes stay left to right. */}
+      <main dir={lang === 'he' ? 'rtl' : undefined} lang={lang === 'he' ? 'he' : undefined} className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <StepPracticeSet set={set} lang={lang} saved={record?.saved || {}}
           onPos={(p, total) => setPos([p, total])}
           onSave={(summary) => save(summary, false)}

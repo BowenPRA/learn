@@ -13,7 +13,7 @@ import { tr } from '../../utils/lang';
  * hint, and the student has one more try. Then the answers show. Contract as for every
  * activity: `result` is the stored `{ done, correct, … }`; `onResult` is called once,
  * with done: true; `retry` (Fix my mistakes) keeps the boxes that were right.
- * English and French.
+ * English, French and Hebrew.
  */
 
 const T = {
@@ -25,8 +25,12 @@ const T = {
     check: 'Vérifier', fillAll: 'Remplis d’abord toutes les cases.', tryAgain: 'Encore un essai',
     correct: 'Correct !', notQuite: 'Pas tout à fait', box: 'Case réponse',
   },
+  he: {
+    check: 'בדיקה', fillAll: 'מלאו קודם את כל התיבות.', tryAgain: 'עוד ניסיון',
+    correct: 'נכון', notQuite: 'לא בדיוק', box: 'תיבת תשובה',
+  },
 };
-const said = (lang, m) => (m ? tr(lang, m.en, null, m.fr) : '');
+const said = (lang, m) => (m ? tr(lang, m.en, null, m.fr, m.he) : '');
 const letter = (i) => String.fromCharCode(97 + i);
 
 const primary = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]';
@@ -139,11 +143,11 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
   const check = () => {
     if (checked) return;
     const { marks: mk, blank, firstBad } = markFill(model, entries);
-    if (blank) { setMsg({ tone: 'nudge', en: T.en.fillAll, fr: T.fr.fillAll }); return; }
+    if (blank) { setMsg({ tone: 'nudge', en: T.en.fillAll, fr: T.fr.fillAll, he: T.he.fillAll }); return; }
     const n = tries + 1;
     if (firstBad == null) { onResult({ done: true, correct: true, entries, marks: mk, tries: n }); return; }
     const hint = fillHint(model.lines[firstBad]);
-    const why = model.lines.length > 1 ? { en: `${letter(firstBad)}: ${hint.en}`, fr: `${letter(firstBad)} : ${hint.fr}` } : hint;
+    const why = model.lines.length > 1 ? { en: `${letter(firstBad)}: ${hint.en}`, fr: `${letter(firstBad)} : ${hint.fr}`, he: `${letter(firstBad)}: ${hint.he}` } : hint;
     setTries(n);
     setMarks(mk);
     if (n >= 2) { onResult({ done: true, correct: false, entries, marks: mk, tries: n, why }); return; }
@@ -181,7 +185,8 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
 
   return (
     <div>
-      <div className={`grid gap-x-6 ${cols.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+      {/* dir="ltr": the fraction sentences read left to right on a Hebrew slide too. */}
+      <div dir="ltr" className={`grid gap-x-6 ${cols.length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {cols.map((col, ci) => (
           <div key={ci} className="flex flex-col">
             {col.map((line) => <Line key={at(line)} line={line} label={many ? letter(at(line)) : null} box={box} sign={sign} parseText={parseText} />)}
@@ -194,7 +199,7 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
           ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
           : 'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300'}`}>
           {msg.tone === 'nudge' ? <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={3} /> : <XCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={3} />}
-          <span>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</span>
+          <span>{msg.tone === 'bad' && <span className="me-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</span>
         </div>
       )}
       {!checked && <div className="mt-3 flex justify-end"><button type="button" onClick={check} className={primary}>{t.check}</button></div>}
@@ -202,7 +207,7 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
       {checked && (
         <div className={`rounded-xl border-2 mt-3 p-3 ${result.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
           <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
-            {result.correct ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
+            {result.correct ? <CheckCircle2 className="w-4 h-4 me-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 me-2" strokeWidth={3} />}
             {result.correct ? t.correct : t.notQuite}
           </div>
           {/* The boxes now show the answers (amber where they were wrong), so the

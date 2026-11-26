@@ -48,3 +48,46 @@
   .sp-layout.sp-board { grid-template-rows: auto 1fr auto; grid-template-areas: 'q' 'step' 'bar'; }
   .sp-layout.sp-board .sp-work { display: none; }
 }
+
+/* Hebrew (Maths 7.1, 26 November 2026; src/utils/lang.js). A task screen puts dir="rtl"
+   and lang="he" on its text. Maths stays left to right: without this, "1 + 2 = 3" inside
+   a Hebrew sentence is laid out as "3 = 2 + 1", and the isolate keeps a formula in one
+   piece between the Hebrew words around it. Diagrams, widgets and work boards sit in a
+   dir="ltr" box of their own. */
+[dir='rtl'] .katex {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Hebrew on Windows, as on the classroom decks (classroom/src/index.css): Segoe UI's
+   Black face (font-black, every title and **bold** run) has no Hebrew, so Chrome drew
+   those words in Times New Roman Bold. This family maps each weight to a Segoe UI face
+   that has the glyphs, one step down. Where Segoe UI is not installed the family
+   matches nothing and the next font serves. */
+@font-face {
+  font-family: 'Unit Hebrew';
+  src: local('Segoe UI'), local('SegoeUI');
+  font-weight: 100 450;
+}
+@font-face {
+  font-family: 'Unit Hebrew';
+  src: local('Segoe UI Semibold'), local('SegoeUI-Semibold');
+  font-weight: 451 750;
+}
+@font-face {
+  font-family: 'Unit Hebrew';
+  src: local('Segoe UI Bold'), local('SegoeUI-Bold');
+  font-weight: 751 1000;
+}
+[lang='he'] {
+  font-family: 'Unit Hebrew', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+[lang='he'] text[direction='rtl'] {
+  font-family: 'Unit Hebrew', Inter, 'Segoe UI', system-ui, sans-serif;
+}
+/* A score in Hebrew ("0 / 25 XP", "3 / 10") stays left to right; without this the
+   numbers swap sides around the slash. Every score on these pages is tabular-nums. */
+[dir='rtl'] span.tabular-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

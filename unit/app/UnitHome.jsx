@@ -18,10 +18,10 @@ import { taskLook } from './taskLook.js'
 
 // The steps a unit's tasks are grouped under, by kind (a task may name its own `step`).
 const STEPS = [
-  { id: 'learn', kinds: ['notes', 'words'], name: ['Learn', 'Apprendre'] },
-  { id: 'practice', kinds: ['engine', 'steps'], name: ['Practice', 'S’entraîner'] },
-  { id: 'quiz', kinds: ['quiz'], name: ['Quiz', 'Quiz'] },
-  { id: 'write', kinds: ['writing', 'paper'], name: ['Write', 'Écrire'] },
+  { id: 'learn', kinds: ['notes', 'words'], name: ['Learn', 'Apprendre', 'ללמוד'] },
+  { id: 'practice', kinds: ['engine', 'steps'], name: ['Practice', 'S’entraîner', 'לתרגל'] },
+  { id: 'quiz', kinds: ['quiz'], name: ['Quiz', 'Quiz', 'בוחן'] },
+  { id: 'write', kinds: ['writing', 'paper'], name: ['Write', 'Écrire', 'לכתוב'] },
 ]
 const stepOf = (task) => task.step || STEPS.find((s) => s.kinds.includes(task.kind))?.id || 'practice'
 
@@ -29,10 +29,10 @@ const stepOf = (task) => task.step || STEPS.find((s) => s.kinds.includes(task.ki
 function whyNote(next, records, lang) {
   const { task, why } = next
   const left = task.xp - taskXP(task, records[task.id])
-  if (why === 'start') return tr(lang, 'Start here', null, 'Commence ici')
-  if (why === 'continue') return tr(lang, 'Carry on where you stopped', null, 'Reprends où tu t’es arrêté')
-  if (why === 'next') return tr(lang, `Worth ${task.xp} XP`, null, `Vaut ${task.xp} XP`)
-  return tr(lang, `${left} more XP to win here`, null, `Encore ${left} XP à gagner ici`)
+  if (why === 'start') return tr(lang, 'Start here', null, 'Commence ici', 'התחילו כאן')
+  if (why === 'continue') return tr(lang, 'Carry on where you stopped', null, 'Reprends où tu t’es arrêté', 'המשיכו מאיפה שעצרתם')
+  if (why === 'next') return tr(lang, `Worth ${task.xp} XP`, null, `Vaut ${task.xp} XP`, `שווה ${task.xp} XP`)
+  return tr(lang, `${left} more XP to win here`, null, `Encore ${left} XP à gagner ici`, `עוד ${left} XP לזכות בהם כאן`)
 }
 
 function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen }) {
@@ -47,24 +47,24 @@ function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen }) {
       style={{ background: face, borderColor: edge }}>
       {isNext && (
         <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-950 shadow-sm">
-          <Play className="h-2.5 w-2.5 fill-current" strokeWidth={3} /> {tr(lang, 'Next', null, 'Ensuite')}
+          <Play className="h-2.5 w-2.5 fill-current" strokeWidth={3} /> {tr(lang, 'Next', null, 'Ensuite', 'הבא')}
         </span>
       )}
       {/* A finished task with something left to fix (a lesson's wrong answers, problems done with
           help, the quiz's wrong questions): it reopens one tap from redoing just those. */}
       {fix > 0 && !isNext && (
         <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-950 shadow-sm">
-          <Wrench className="h-3 w-3" strokeWidth={3} /> {tr(lang, `Fix ${fix}`, null, `Corriger ${fix}`)}
+          <Wrench className="h-3 w-3" strokeWidth={3} /> {tr(lang, `Fix ${fix}`, null, `Corriger ${fix}`, `לתקן ${fix}`)}
         </span>
       )}
       {full && (
-        <span className="absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-emerald-600 shadow-sm" title={tr(lang, 'Full marks', null, 'Tout juste')}>
+        <span className="absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-emerald-600 shadow-sm" title={tr(lang, 'Full marks', null, 'Tout juste', 'כל הנקודות')}>
           <Check className="h-3.5 w-3.5" strokeWidth={4} />
         </span>
       )}
       {half && !full && !isNext && !fix && (
         <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-slate-700 shadow-sm">
-          <History className="h-3 w-3" strokeWidth={3} /> {tr(lang, 'Continue', null, 'Continuer')}
+          <History className="h-3 w-3" strokeWidth={3} /> {tr(lang, 'Continue', null, 'Continuer', 'המשך')}
         </span>
       )}
       <span className="mt-4 flex flex-col items-center">
@@ -102,27 +102,27 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
   const full = sum.xp >= UNIT_XP
   const next = nextTaskOf(unit, records)
   const started = unit.tasks.some((t) => records[t.id])
-  const title = tr(lang, unit.title, null, unit.titleFr)
-  const subtitle = tr(lang, unit.subtitle, null, unit.subtitleFr)
+  const title = tr(lang, unit.title, null, unit.titleFr, unit.titleHe)
+  const subtitle = tr(lang, unit.subtitle, null, unit.subtitleFr, unit.subtitleHe)
   const quiz = unit.tasks.some((t) => t.kind === 'quiz')
   const steps = STEPS.map((s) => ({ ...s, tasks: unit.tasks.filter((t) => stepOf(t) === s.id) })).filter((s) => s.tasks.length)
-  const eyebrow = full ? tr(lang, 'Full marks', null, 'Tout juste')
-    : sum.done ? tr(lang, 'Unit finished', null, 'Unité terminée')
-      : started ? tr(lang, 'Continue where you left off', null, 'Reprends où tu en étais')
-        : tr(lang, 'New unit', null, 'Nouvelle unité')
+  const eyebrow = full ? tr(lang, 'Full marks', null, 'Tout juste', 'כל הנקודות')
+    : sum.done ? tr(lang, 'Unit finished', null, 'Unité terminée', 'היחידה הושלמה')
+      : started ? tr(lang, 'Continue where you left off', null, 'Reprends où tu en étais', 'המשיכו מאיפה שעצרתם')
+        : tr(lang, 'New unit', null, 'Nouvelle unité', 'יחידה חדשה')
   const must = mustFinishOf(unit).map((t) => `the ${taskTitle(t, lang).toLowerCase()}`)
   const finishNote = must.length
-    ? tr(lang, `Finished at ${UNIT_DONE_XP} XP with ${must.join(' and ')} done`, null, `Terminée à ${UNIT_DONE_XP} XP, ${must.join(' et ')} faits`)
+    ? tr(lang, `Finished at ${UNIT_DONE_XP} XP with ${must.join(' and ')} done`, null, `Terminée à ${UNIT_DONE_XP} XP, ${must.join(' et ')} faits`, `היחידה מסתיימת ב-${UNIT_DONE_XP} XP, אחרי המשימות שחייבים לעשות`)
     : quiz
-    ? tr(lang, `Finished at ${UNIT_DONE_XP} XP with the quiz done`, null, `Terminée à ${UNIT_DONE_XP} XP, quiz fait`)
-    : tr(lang, `Finished at ${UNIT_DONE_XP} XP`, null, `Terminée à ${UNIT_DONE_XP} XP`)
+    ? tr(lang, `Finished at ${UNIT_DONE_XP} XP with the quiz done`, null, `Terminée à ${UNIT_DONE_XP} XP, quiz fait`, `היחידה מסתיימת ב-${UNIT_DONE_XP} XP, אחרי הבוחן`)
+    : tr(lang, `Finished at ${UNIT_DONE_XP} XP`, null, `Terminée à ${UNIT_DONE_XP} XP`, `היחידה מסתיימת ב-${UNIT_DONE_XP} XP`)
 
   return (
     <div className="pra-ui relative min-h-screen overflow-hidden bg-[#F7FAFE] dark:bg-slate-950 transition-colors">
 
       <header className="sticky top-0 z-20 border-b-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div className="mx-auto flex h-14 sm:h-16 max-w-4xl items-center gap-3 px-3 sm:px-6">
-          <button type="button" onClick={onBack} aria-label={tr(lang, 'Back to the course', null, 'Retour au cours')} title={unit.groupLabel}
+          <button type="button" onClick={onBack} aria-label={tr(lang, 'Back to the course', null, 'Retour au cours', 'חזרה לקורס')} title={unit.groupLabel}
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 transition-all hover:bg-slate-100 dark:hover:bg-slate-700 active:translate-y-0.5 active:border-b-2">
             <ChevronLeft className="h-5 w-5" strokeWidth={3} />
           </button>
@@ -139,23 +139,24 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
             )}
           </span>
           {gold != null && (
-            <button type="button" onClick={onArcade} title={tr(lang, 'Arcade: play with your gold', null, 'Arcade : joue avec ton or')}
+            <button type="button" onClick={onArcade} title={tr(lang, 'Arcade: play with your gold', null, 'Arcade : joue avec ton or', 'ארקייד: שחקו עם הזהב שלכם')}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-b-[3px] border-amber-600 bg-amber-400 px-2.5 py-1.5 text-xs sm:text-sm font-black tabular-nums text-amber-950 transition-all hover:brightness-105 active:translate-y-0.5 active:border-b">
               <Coins className="h-4 w-4" strokeWidth={2.6} /> {gold}
             </button>
           )}
           {langs.length > 1 && (
             <button type="button" onClick={onLang} className="inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center rounded-xl border-2 border-slate-200 dark:border-slate-700 px-2.5 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-              {lang === 'fr' ? 'FR' : lang === 'vn' ? 'VN' : 'EN'}
+              {lang === 'fr' ? 'FR' : lang === 'vn' ? 'VN' : lang === 'he' ? 'HE' : 'EN'}
             </button>
           )}
-          <button type="button" onClick={toggleDark} aria-label={tr(lang, 'Light or dark', null, 'Clair ou sombre')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button type="button" onClick={toggleDark} aria-label={tr(lang, 'Light or dark', null, 'Clair ou sombre', 'בהיר או כהה')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
             {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5" />}
           </button>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-4xl px-3 sm:px-6 pb-16 pt-5 sm:pt-8">
+      {/* Hebrew (Maths 7.1) reads right to left below the bar. */}
+      <main dir={lang === 'he' ? 'rtl' : undefined} lang={lang === 'he' ? 'he' : undefined} className="relative z-10 mx-auto max-w-4xl px-3 sm:px-6 pb-16 pt-5 sm:pt-8">
         {/* The banner: the unit, its XP, and the one thing to do next. */}
         <section className="relative overflow-hidden rounded-3xl border-b-[6px] p-5 sm:p-7 text-white" style={{ background: theme.face, borderColor: theme.edge }}>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
@@ -164,7 +165,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                 {full ? <Star className="h-3.5 w-3.5 fill-current" /> : sum.done ? <Check className="h-3.5 w-3.5" strokeWidth={4} /> : null} {eyebrow}
               </p>
               <h1 className="mt-1 text-2xl sm:text-3xl font-black leading-tight tracking-tight">
-                <span className="mr-2 tabular-nums opacity-75">{unit.label}</span>{title}
+                <span className="me-2 tabular-nums opacity-75">{unit.label}</span>{title}
               </h1>
               {subtitle && <p className="mt-1.5 max-w-xl text-sm font-bold leading-snug text-white/85">{subtitle}</p>}
               <div className="mt-4 flex max-w-sm items-center gap-3">
@@ -189,7 +190,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                       </span>
                       <span className="truncate">{taskTitle(next.task, lang)}</span>
                     </button>
-                    <p className="text-center text-xs font-bold opacity-90 sm:text-right">{whyNote(next, records, lang)}</p>
+                    <p className="text-center text-xs font-bold opacity-90 sm:text-end">{whyNote(next, records, lang)}</p>
                   </div>
                 )
               })()}
@@ -208,12 +209,12 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
               const done = got >= max
               return (
                 <li key={step.id} className="relative">
-                  {i < steps.length - 1 && <span aria-hidden className="absolute left-4 top-10 -bottom-5 hidden w-0.5 -translate-x-1/2 rounded-full bg-slate-100 dark:bg-slate-800 sm:block" />}
+                  {i < steps.length - 1 && <span aria-hidden className="absolute start-4 top-10 -bottom-5 hidden w-0.5 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-slate-100 dark:bg-slate-800 sm:block" />}
                   <div className="mb-3 flex items-center gap-3">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black text-white" style={{ background: done ? '#10b981' : theme.face }}>
                       {done ? <Check className="h-4 w-4" strokeWidth={4} /> : i + 1}
                     </span>
-                    <h2 className="min-w-0 text-base sm:text-lg font-black tracking-tight text-slate-800 dark:text-slate-100">{tr(lang, step.name[0], null, step.name[1])}</h2>
+                    <h2 className="min-w-0 text-base sm:text-lg font-black tracking-tight text-slate-800 dark:text-slate-100">{tr(lang, step.name[0], null, step.name[1], step.name[2])}</h2>
                     <span className="flex-1" />
                     <span className={`whitespace-nowrap text-[11px] sm:text-xs font-black tabular-nums ${done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>{got} / {max} XP</span>
                   </div>
@@ -229,8 +230,8 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
 
           {unit.classroom && (
             <div className="mt-6 flex flex-wrap items-center gap-2 border-t-2 border-slate-100 dark:border-slate-800 pt-4">
-              <span className="mr-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                <MonitorPlay className="h-4 w-4" strokeWidth={2.5} /> {tr(lang, 'From the classroom', null, 'Vu en classe')}
+              <span className="me-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                <MonitorPlay className="h-4 w-4" strokeWidth={2.5} /> {tr(lang, 'From the classroom', null, 'Vu en classe', 'מהשיעור בכיתה')}
               </span>
               {/* One deck, or several (Maths 7.2 has two): each link then names its deck. */}
               {[].concat(unit.classroom).map((deck) => {
@@ -239,7 +240,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                 return (
                   <a key={deck.slug} href={classroomHref(deck, window.location.search)}
                     className="flex items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-black text-slate-600 dark:text-slate-300 transition-all hover:border-[#1cb0f6] hover:text-[#1899d6] active:translate-y-[1px] active:border-b-2">
-                    {named ? named.title : tr(lang, 'The slides from class', null, 'Les diapos du cours')}
+                    {named ? named.title : tr(lang, 'The slides from class', null, 'Les diapos du cours', 'השקפים מהשיעור')}
                   </a>
                 )
               })}

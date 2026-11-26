@@ -294,7 +294,8 @@ Fine in body text and SVG labels. Fix: real `<sub>` markup for big formulae (Sci
 ## Hebrew (right to left)
 
 Maths 7.2 Parts 1 and 2 and Science 5.4 have Hebrew (`U07_2` since 25 Nov 2026, `U07_2a`
-and `U05_4` since 26 Nov). In a screenshot it is easy to misjudge which way a Hebrew
+and `U05_4` since 26 Nov), and so do Maths 7.1 Part 1 (`U07_1a`) and the 7.1 unit on PRA
+Learn (26 Nov; `unit/src/utils/lang.js`). In a screenshot it is easy to misjudge which way a Hebrew
 line runs: measure word positions in the page (a Range's `getBoundingClientRect`, or
 `getStartPositionOfChar` in SVG) before "fixing" an order. Each of these looked fine
 to every check and was wrong on the slide.
@@ -310,6 +311,14 @@ end,** and `direction="rtl"` alone moves the label: `text-anchor` start and end 
 with the direction, so a left-anchored label runs off the left edge. Fix: `svgText()`
 in `U07_2/words.js` sets the direction and flips the anchor so the label keeps its
 edge. Measure every widget state's `getBBox()` in Hebrew.
+
+**A bare < or > in a Hebrew sentence is mirrored.** Right to left, the bidi algorithm draws
+"<" as ">", so a sign question in Hebrew shows the wrong sign. Fix: put the sign in maths
+(`$<$`), which stays left to right, as the 7.1 quiz and notes do.
+
+**Latin answer letters run together.** "**a** 2¼, **b** 2⅗" in a Hebrew line becomes one
+left-to-right run, and the last answer jumps to the far end. Fix: join the parts with ו-
+("**a** … ו-**b** …"), so each letter starts a run of its own.
 
 **Physical classes mirror wrongly.** `mr-3`, `border-l-*`, `text-left` and
 `borderLeftWidth` stay on their physical side in a right-to-left slide, so an icon

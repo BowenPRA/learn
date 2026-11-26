@@ -65,6 +65,22 @@ const REVIEW_T = {
     startOver: 'Recommencer',
     activity: 'Activité',
   },
+  he: {
+    lessonDone: 'השיעור הסתיים',
+    right: (r, n) => `${r} מתוך ${n} נכונות`,
+    fixIntro: (k) => `תקנו ${k === 1 ? 'את הטעות שלכם' : `את ${k} הטעויות שלכם`} כדי לקבל את כל הנקודות. עונים שוב רק על מה שהיה לא נכון, והתשובות הנכונות נשמרות.`,
+    allRight: 'כל הנקודות: כל השאלות נכונות.',
+    allFixed: 'הכול תוקן: כל הנקודות!',
+    fixAll: (k) => `תיקון הטעויות שלי (${k})`,
+    questions: 'שאלות',
+    slide: (n) => `שקופית ${n}`,
+    fixed: 'תוקן',
+    redo: 'שוב',
+    view: 'צפייה',
+    readAgain: 'לקרוא את השיעור שוב',
+    startOver: 'מההתחלה',
+    activity: 'פעילות',
+  },
 };
 
 const labelOf = ({ check, activity }, slide, lang) => {
@@ -140,7 +156,7 @@ export default function NotesReview({
               <li key={i}>
                 <button
                   onClick={() => (ok ? onView(i) : onFixOne(i))}
-                  className={`group w-full flex items-center gap-3 text-left rounded-xl border-2 border-b-[4px] px-3 py-2.5 transition-all active:border-b-2 active:translate-y-[2px]
+                  className={`group w-full flex items-center gap-3 text-start rounded-xl border-2 border-b-[4px] px-3 py-2.5 transition-all active:border-b-2 active:translate-y-[2px]
                     ${ok
                       ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                       : 'bg-[#fff5f5] dark:bg-rose-950/30 border-[#ffc1c1] dark:border-rose-900 hover:border-[#ea2b2b]'}`}

@@ -9,7 +9,7 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import TopBar from '../components/TopBar';
 import useLang from '../hooks/useLang';
-import { tr } from '../utils/lang';
+import { tr, heView, isRtl } from '../utils/lang';
 import { lastOf, sittingOf, blobOf, mergeResult } from '../utils/quizSave';
 
 // --- MATH & TEXT RENDERING UTILITIES ---
@@ -97,16 +97,16 @@ const MCQQuestion = ({ question, value, onChange, isReviewing }) => {
             key={opt.val}
             onClick={() => !isReviewing && onChange(opt.val)}
             disabled={isReviewing}
-            className={`relative w-full p-4 sm:p-5 rounded-2xl border-2 text-left transition-all duration-200 ease-out flex items-center group ${containerStyle}`}
+            className={`relative w-full p-4 sm:p-5 rounded-2xl border-2 text-start transition-all duration-200 ease-out flex items-center group ${containerStyle}`}
           >
-            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center mr-4 shrink-0 transition-colors shadow-sm ${markerStyle}`}>
+            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center me-4 shrink-0 transition-colors shadow-sm ${markerStyle}`}>
               <div className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-white transition-transform ${(isSelected || (isReviewing && isCorrectOption)) ? 'scale-100' : 'scale-0'}`} />
             </div>
             <div className={`font-bold text-base sm:text-lg lg:text-xl ${isReviewing && isCorrectOption ? 'text-[#3E7500] dark:text-[#a3e635]' : isReviewing && isSelected ? 'text-[#A32D23] dark:text-[#f87171]' : 'text-slate-700 dark:text-slate-200'}`}>
               {parseText(opt.text.replace(/^[A-D]\.\s*/, ''))}
             </div>
-            {isReviewing && isCorrectOption && <CheckCircle2 className="w-6 h-6 ml-auto text-[#58A700] shrink-0" strokeWidth={3} />}
-            {isReviewing && isSelected && !isCorrectOption && <XCircle className="w-6 h-6 ml-auto text-[#EA4335] shrink-0" strokeWidth={3} />}
+            {isReviewing && isCorrectOption && <CheckCircle2 className="w-6 h-6 ms-auto text-[#58A700] shrink-0" strokeWidth={3} />}
+            {isReviewing && isSelected && !isCorrectOption && <XCircle className="w-6 h-6 ms-auto text-[#EA4335] shrink-0" strokeWidth={3} />}
           </button>
         );
       })}
@@ -176,7 +176,7 @@ const InlineQuestion = ({ question, value, onChange, isReviewing }) => {
   );
 };
 
-const DndQuestion = ({ question, value, onChange, isReviewing }) => {
+const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) => {
   const [selectedBankItem, setSelectedBankItem] = useState(null);
   const [draggedItem, setDraggedItem] = useState(null);
   const placements = value || {}; 
@@ -227,12 +227,13 @@ const DndQuestion = ({ question, value, onChange, isReviewing }) => {
   };
 
   return (
-    <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    // dir="ltr": an order of size reads left to right, smallest first, in Hebrew too.
+    <div dir="ltr" className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       
       {!isReviewing && (
-        <div className="bg-[#1CB0F6]/10 border-2 border-[#1CB0F6]/30 rounded-xl p-3 flex items-center text-[#1899D6] text-xs sm:text-sm font-black uppercase tracking-widest shadow-sm">
-          <Target className="w-5 h-5 mr-3 shrink-0" strokeWidth={2.5} />
-          Drag an item or tap to select, then tap an empty box to place it.
+        <div dir={lang === 'he' ? 'rtl' : undefined} className="bg-[#1CB0F6]/10 border-2 border-[#1CB0F6]/30 rounded-xl p-3 flex items-center text-[#1899D6] text-xs sm:text-sm font-black uppercase tracking-widest shadow-sm">
+          <Target className="w-5 h-5 me-3 shrink-0" strokeWidth={2.5} />
+          {tr(lang, 'Drag an item or tap to select, then tap an empty box to place it.', null, null, 'גררו פריט, או לחצו עליו ואז על התיבה הריקה.')}
         </div>
       )}
 
@@ -290,11 +291,11 @@ const DndQuestion = ({ question, value, onChange, isReviewing }) => {
                 {placedVals.length === 0 && !isReviewing && (
                   <div className={`flex items-center justify-center w-full font-black uppercase tracking-widest transition-opacity text-sm ${isTargetActive ? 'text-[#1CB0F6] opacity-100 animate-pulse' : 'text-slate-300 dark:text-slate-600 opacity-50'}`}>
                     <CornerDownRight className="w-5 h-5 mr-2" />
-                    {isTargetActive ? 'Tap Here To Place' : 'Drop Items Here'}
+                    {isTargetActive ? tr(lang, 'Tap Here To Place', null, null, 'לחצו כאן כדי להניח') : tr(lang, 'Drop Items Here', null, null, 'הניחו כאן')}
                   </div>
                 )}
                 {placedVals.length === 0 && isReviewing && (
-                  <div className="text-rose-400 font-bold text-sm uppercase tracking-widest w-full text-center">Left Blank</div>
+                  <div className="text-rose-400 font-bold text-sm uppercase tracking-widest w-full text-center">{tr(lang, 'Left Blank', null, null, 'לא נענה')}</div>
                 )}
                 
                 {placedVals.map((val, idx) => {
@@ -340,7 +341,7 @@ const DndQuestion = ({ question, value, onChange, isReviewing }) => {
 const FillBlankQuestion = ({ question, value, onChange, isReviewing }) => {
   const currentAnswers = value || {};
   return (
-    <div className="text-slate-700 dark:text-slate-200 text-lg sm:text-xl lg:text-2xl font-medium leading-[2.5] bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div dir="ltr" className="text-slate-700 dark:text-slate-200 text-lg sm:text-xl lg:text-2xl font-medium leading-[2.5] bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
       {(question.textParts || []).map((part, i) => {
           const blankIndex = (i + 1).toString();
           const blankDef = question.blanks?.[blankIndex];
@@ -419,7 +420,8 @@ const passageParagraphs = (text) =>
 
 const tryWrong = (lang, n) => tr(lang,
   n === 1 ? 'Try the one I got wrong' : `Try the ${n} I got wrong`, null,
-  n === 1 ? 'Refaire celle que j’ai ratée' : `Refaire les ${n} que j’ai ratées`);
+  n === 1 ? 'Refaire celle que j’ai ratée' : `Refaire les ${n} que j’ai ratées`,
+  n === 1 ? 'לנסות שוב את השאלה שטעיתי בה' : `לנסות שוב את ${n} השאלות שטעיתי בהן`);
 
 export default function Assessment(props) {
   const { onComplete, onQuit } = props;
@@ -486,6 +488,13 @@ export default function Assessment(props) {
   const { lang, toggleLang } = useLang({ langs: props.langs, bilingual: props.bilingual });
   // A content twin in the current language — an empty or missing one shows English.
   const twin = (en, vn, fr) => tr(lang, en, vn || en, fr || en);
+  // Hebrew (Maths 7.1): the questions with their …He twins in the English fields
+  // (utils/lang.js heView); the screen is right to left, the maths left to right.
+  const rtl = isRtl(lang);
+  if (rtl) {
+    extractedQuestions = heView(extractedQuestions);
+    extractedPassages = heView(extractedPassages);
+  }
   
   const [scoreData, setScoreData] = useState(null);
   const [expandedReviewId, setExpandedReviewId] = useState(null);
@@ -691,7 +700,8 @@ export default function Assessment(props) {
       const ok = window.confirm(L.leave || tr(lang,
         'Leave the quiz? This attempt will not be saved.',
         'Thoát bài đánh giá? Lần làm này sẽ không được lưu.',
-        'Quitter le quiz ? Cette tentative ne sera pas enregistrée.'));
+        'Quitter le quiz ? Cette tentative ne sera pas enregistrée.',
+        'לצאת מהבוחן? הניסיון הזה לא יישמר.'));
       if (!ok) return;
     }
     if (typeof onQuit === 'function') onQuit();
@@ -749,7 +759,7 @@ export default function Assessment(props) {
       <TopBar 
         onQuit={phase === 'review' ? finishAndExit : quitTest}
         quitLabel={phase === 'testing' && !saving ? 'Exit' : 'Save & Quit'}
-        modeTitle={phase === 'review' ? tr(lang, 'Results', 'Kết Quả', 'Résultats') : (L.mode || tr(lang, 'Quiz', 'Bài Đánh Giá', 'Quiz'))}
+        modeTitle={phase === 'review' ? tr(lang, 'Results', 'Kết Quả', 'Résultats', 'תוצאות') : (L.mode || tr(lang, 'Quiz', 'Bài Đánh Giá', 'Quiz', 'בוחן'))}
         current={phase === 'review' ? scoreData?.correctCount : (phase === 'testing' ? currentIdx + 1 : undefined)}
         total={phase === 'setup' ? undefined : phase === 'review' ? allTotal : totalQuestions}
         progress={phase === 'testing' ? ((currentIdx) / totalQuestions) * 100 : (phase === 'review' ? 100 : undefined)}
@@ -758,7 +768,7 @@ export default function Assessment(props) {
         onLangToggle={toggleLang}
       />
 
-      <div className="flex-1 overflow-hidden flex flex-col relative min-h-0 w-full">
+      <div dir={rtl ? 'rtl' : undefined} lang={rtl ? 'he' : undefined} className="flex-1 overflow-hidden flex flex-col relative min-h-0 w-full">
         
         {phase === 'setup' && (
           <div className="h-full overflow-y-auto flex flex-col items-center justify-center p-6 max-w-3xl mx-auto w-full text-center">
@@ -767,18 +777,20 @@ export default function Assessment(props) {
             </div>
             
             <h1 className="text-4xl sm:text-5xl font-black mb-4 tracking-tight drop-shadow-sm text-slate-800 dark:text-white">
-              {L.ready || tr(lang, 'Ready?', 'Sẵn Sàng Chưa?', 'On commence ?')}
+              {L.ready || tr(lang, 'Ready?', 'Sẵn Sàng Chưa?', 'On commence ?', 'מוכנים?')}
             </h1>
 
             <p className="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 mb-10 max-w-xl leading-relaxed">
               {sitting ? tr(lang,
                 `You have answered ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} of ${sitting.ids.length}.${extractedTimeLimit ? ` ${formatTime(sitting.timeLeft)} left.` : ''}`, null,
-                `Tu as répondu à ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} sur ${sitting.ids.length}.${extractedTimeLimit ? ` Il reste ${formatTime(sitting.timeLeft)}.` : ''}`)
-                : lastRes?.wrong.length ? tr(lang, `Last time: ${lastRes.right.length} of ${allTotal} right.`, null, `La dernière fois : ${lastRes.right.length} sur ${allTotal} justes.`)
+                `Tu as répondu à ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} sur ${sitting.ids.length}.${extractedTimeLimit ? ` Il reste ${formatTime(sitting.timeLeft)}.` : ''}`,
+                `עניתם על ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} מתוך ${sitting.ids.length}.${extractedTimeLimit ? ` נשארו ${formatTime(sitting.timeLeft)}.` : ''}`)
+                : lastRes?.wrong.length ? tr(lang, `Last time: ${lastRes.right.length} of ${allTotal} right.`, null, `La dernière fois : ${lastRes.right.length} sur ${allTotal} justes.`, `בפעם הקודמת: ${lastRes.right.length} מתוך ${allTotal} נכונות.`)
                   : L.blurb || tr(lang,
                     'Answer every question, then see what you got right.',
                     'Kiểm tra kiến thức của bạn. Trả lời cẩn thận và xem lại kết quả chi tiết ở cuối bài.',
-                    'Réponds à chaque question, puis regarde ce que tu as juste.')}
+                    'Réponds à chaque question, puis regarde ce que tu as juste.',
+                    'ענו על כל השאלות, ואז תראו מה עניתם נכון.')}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-12 w-full justify-center">
@@ -788,7 +800,7 @@ export default function Assessment(props) {
                 </div>
                 <div className="text-left">
                   <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">
-                    {tr(lang, 'Total Questions', 'Tổng câu hỏi', 'Nombre de questions')}
+                    {tr(lang, 'Total Questions', 'Tổng câu hỏi', 'Nombre de questions', 'מספר השאלות')}
                   </div>
                   <div className="text-3xl font-black text-slate-700 dark:text-white">{totalQuestions}</div>
                 </div>
@@ -800,7 +812,7 @@ export default function Assessment(props) {
                 </div>
                 <div className="text-left">
                   <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">
-                    {tr(lang, 'Time Limit', 'Thời gian', 'Temps limite')}
+                    {tr(lang, 'Time Limit', 'Thời gian', 'Temps limite', 'זמן')}
                   </div>
                   <div className="text-3xl font-black font-mono text-slate-700 dark:text-white">
                     {extractedTimeLimit ? formatTime(extractedTimeLimit) : 'None'}
@@ -814,12 +826,12 @@ export default function Assessment(props) {
                   onClick={onQuit}
                   className="px-8 py-4 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all border-b-[6px] active:border-b-[2px] active:translate-y-[4px] shadow-sm"
               >
-                {tr(lang, 'Later', 'Thoát', 'Plus tard')}
+                {tr(lang, 'Later', 'Thoát', 'Plus tard', 'אחר כך')}
               </button>
               {!sitting && lastRes?.wrong.length > 0 && (
                 <button onClick={startAll}
                   className="px-8 py-4 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all border-b-[6px] active:border-b-[2px] active:translate-y-[4px] shadow-sm">
-                  {tr(lang, 'The whole quiz again', null, 'Tout le quiz')}
+                  {tr(lang, 'The whole quiz again', null, 'Tout le quiz', 'כל הבוחן שוב')}
                 </button>
               )}
               <button
@@ -827,9 +839,9 @@ export default function Assessment(props) {
                   className={`px-12 py-4 ${!sitting && lastRes?.wrong.length ? 'sm:order-first sm:basis-full bg-[#FF9600] border-[#CC7800] hover:bg-[#e68700]' : 'bg-[#58CC02] border-[#46A802] hover:bg-[#46A802]'} text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center`}
               >
                 {!sitting && lastRes?.wrong.length ? <RefreshCcw className="w-7 h-7 mr-3" /> : <PlayCircle className="w-7 h-7 mr-3" />}
-                {sitting ? tr(lang, 'Carry on', null, 'Continuer')
+                {sitting ? tr(lang, 'Carry on', null, 'Continuer', 'להמשיך')
                   : lastRes?.wrong.length ? tryWrong(lang, lastRes.wrong.length)
-                    : L.start || tr(lang, 'Start the quiz', 'Bắt Đầu', 'Commencer')}
+                    : L.start || tr(lang, 'Start the quiz', 'Bắt Đầu', 'Commencer', 'להתחיל את הבוחן')}
               </button>
             </div>
           </div>
@@ -842,7 +854,7 @@ export default function Assessment(props) {
               <div className="shrink-0 px-3 pt-3 pb-2 flex flex-col items-center gap-2 bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800">
                 {round?.kind === 'fix' && (
                   <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1 text-xs font-black uppercase tracking-widest">
-                    <RefreshCcw className="w-3.5 h-3.5" strokeWidth={3} /> {tr(lang, 'Putting right what you got wrong', null, 'Tu corriges tes erreurs')}
+                    <RefreshCcw className="w-3.5 h-3.5" strokeWidth={3} /> {tr(lang, 'Putting right what you got wrong', null, 'Tu corriges tes erreurs', 'מתקנים את מה שטעיתם בו')}
                   </div>
                 )}
                 <ol className="flex flex-wrap justify-center gap-1.5" aria-label="questions">
@@ -907,7 +919,7 @@ export default function Assessment(props) {
                     {currentQ.type === 'mcq' && <MCQQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
                     {currentQ.type === 'inline' && <InlineQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
                     {currentQ.type === 'fill_blank' && <FillBlankQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
-                    {(currentQ.type === 'dnd' || currentQ.type === 'order') && <DndQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
+                    {(currentQ.type === 'dnd' || currentQ.type === 'order') && <DndQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} lang={lang} />}
                     {currentQ.type === 'hot_spot' && <HotSpotQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
                   </div>
                 </div>
@@ -920,7 +932,7 @@ export default function Assessment(props) {
                 disabled={currentIdx === 0}
                 className="px-6 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-black text-slate-400 uppercase tracking-widest text-base hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
               >
-                {tr(lang, 'Previous', 'Quay Lại', 'Précédent')}
+                {tr(lang, 'Previous', 'Quay Lại', 'Précédent', 'הקודמת')}
               </button>
 
               <button 
@@ -934,12 +946,12 @@ export default function Assessment(props) {
                 `}
               >
                 <span className="hidden sm:inline">
-                  {currentIdx === totalQuestions - 1 ? tr(lang, 'Submit', 'Nộp Bài', 'Valider') : tr(lang, 'Continue', 'Tiếp Theo', 'Continuer')}
+                  {currentIdx === totalQuestions - 1 ? tr(lang, 'Submit', 'Nộp Bài', 'Valider', 'הגשה') : tr(lang, 'Continue', 'Tiếp Theo', 'Continuer', 'המשך')}
                 </span>
                 <span className="sm:hidden">
                   {currentIdx === totalQuestions - 1 ? 'Submit' : 'Next'}
                 </span>
-                {currentIdx !== totalQuestions - 1 && <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 ml-2 -mr-2" strokeWidth={3} />}
+                {currentIdx !== totalQuestions - 1 && <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 ms-2 -me-2 rtl:-scale-x-100" strokeWidth={3} />}
               </button>
             </div>
           </div>
@@ -953,19 +965,19 @@ export default function Assessment(props) {
                   {(scoreData.correctCount / scoreTotal) >= 0.7 ? <Award className="w-12 h-12" strokeWidth={2.5} /> : <RefreshCcw className="w-12 h-12" strokeWidth={2.5} />}
                 </div>
                 <h1 className="text-4xl sm:text-6xl font-black mb-3 tracking-tight drop-shadow-md">
-                  {(scoreData.correctCount / scoreTotal) >= 0.7 ? tr(lang, 'Outstanding!', 'Tuyệt Vời!', 'Excellent !') : tr(lang, 'Keep Practicing', 'Cần Cố Gắng', 'Encore un effort')}
+                  {(scoreData.correctCount / scoreTotal) >= 0.7 ? tr(lang, 'Outstanding!', 'Tuyệt Vời!', 'Excellent !', 'מצוין!') : tr(lang, 'Keep Practicing', 'Cần Cố Gắng', 'Encore un effort', 'תמשיכו לתרגל')}
                 </h1>
                 <div className="inline-flex items-center bg-black/10 px-6 py-2.5 rounded-2xl font-black text-xl sm:text-3xl mt-2 border border-white/20 shadow-sm">
-                  <span className="opacity-90 mr-3">{tr(lang, 'Score:', 'Điểm:', 'Score :')}</span>
+                  <span className="opacity-90 me-3">{tr(lang, 'Score:', 'Điểm:', 'Score :', 'ציון:')}</span>
                   <span>{scoreData.correctCount} / {scoreTotal}</span>
                 </div>
                 {round?.kind === 'fix' && (
-                  <p className="mt-4 font-bold text-white/90">{tr(lang, `You put right ${scoreData.roundCorrect} of ${totalQuestions}.`, null, `Tu en as corrigé ${scoreData.roundCorrect} sur ${totalQuestions}.`)}</p>
+                  <p className="mt-4 font-bold text-white/90">{tr(lang, `You put right ${scoreData.roundCorrect} of ${totalQuestions}.`, null, `Tu en as corrigé ${scoreData.roundCorrect} sur ${totalQuestions}.`, `תיקנתם ${scoreData.roundCorrect} מתוך ${totalQuestions}.`)}</p>
                 )}
               </div>
 
               <div className="p-4 sm:p-8 max-w-5xl mx-auto w-full space-y-4">
-                {scoreData.results.map((res, i) => (
+                {scoreData.results.map((r0) => ({ ...(extractedQuestions.find((q) => q.id === r0.id) || r0), isCorrect: r0.isCorrect, userAns: r0.userAns })).map((res, i) => (
                   <div key={res.id} className={`bg-white dark:bg-slate-900 border-2 rounded-3xl overflow-hidden shadow-sm transition-all ${res.isCorrect ? 'border-slate-200 dark:border-slate-800' : 'border-rose-200 dark:border-rose-900/50'}`}>
                       <button 
                         onClick={() => setExpandedReviewId(expandedReviewId === res.id ? null : res.id)}
@@ -976,7 +988,7 @@ export default function Assessment(props) {
                         </div>
                         <div className="flex-1">
                           <div className="font-black text-xs sm:text-sm text-slate-400 uppercase tracking-widest mb-1">
-                            {tr(lang, 'Question', 'Câu hỏi', 'Question')} {extractedQuestions.findIndex((q) => q.id === res.id) + 1 || i + 1}
+                            {tr(lang, 'Question', 'Câu hỏi', 'Question', 'שאלה')} {extractedQuestions.findIndex((q) => q.id === res.id) + 1 || i + 1}
                           </div>
                           <div className="font-bold text-lg sm:text-xl text-slate-700 dark:text-slate-200 leading-relaxed">
                             {parseText(res.title)}
@@ -1003,14 +1015,14 @@ export default function Assessment(props) {
                             {res.type === 'mcq' && <MCQQuestion question={res} value={res.userAns} isReviewing={true} />}
                             {res.type === 'inline' && <InlineQuestion question={res} value={res.userAns} isReviewing={true} />}
                             {res.type === 'fill_blank' && <FillBlankQuestion question={res} value={res.userAns} isReviewing={true} />}
-                            {(res.type === 'dnd' || res.type === 'order') && <DndQuestion question={res} value={res.userAns} isReviewing={true} />}
+                            {(res.type === 'dnd' || res.type === 'order') && <DndQuestion question={res} value={res.userAns} isReviewing={true} lang={lang} />}
                           </div>
 
                           {twin(res.expEn, res.expVn, res.expFr) && (
                             <div className="max-w-3xl mx-auto bg-[#1CB0F6]/10 border-2 border-[#1CB0F6]/30 rounded-3xl p-6 sm:p-8 text-[#1899D6] dark:text-[#38bdf8] shadow-sm">
                               <div className="flex items-center font-black uppercase tracking-widest text-sm mb-4">
                                 <BookOpen className="w-6 h-6 mr-3" strokeWidth={3} />
-                                {tr(lang, 'Explanation', 'Giải Thích', 'Explication')}
+                                {tr(lang, 'Explanation', 'Giải Thích', 'Explication', 'הסבר')}
                               </div>
                               <div className="font-bold text-lg sm:text-xl leading-relaxed text-slate-800 dark:text-slate-200">
                                 {parseText(twin(res.expEn, res.expVn, res.expFr))}
@@ -1035,7 +1047,7 @@ export default function Assessment(props) {
                 onClick={finishAndExit}
                 className="w-full sm:w-auto px-12 py-5 bg-[#1CB0F6] border-[#1899D6] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#159BD9] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center"
               >
-                {tr(lang, 'Finish & Continue', 'Hoàn Thành', 'Terminer')} <ArrowRight className="w-7 h-7 ml-3" strokeWidth={3} />
+                {tr(lang, 'Finish & Continue', 'Hoàn Thành', 'Terminer', 'סיום והמשך')} <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />
               </button>
             </div>
           </div>

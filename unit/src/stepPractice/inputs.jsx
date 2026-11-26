@@ -20,7 +20,8 @@ function TypedBox({ input, lang, value, onChange, onEnter, big, signed, numeric 
   const t = words(lang);
   const width = Math.max(4, Math.min(14, Number(input.width) || (numeric ? 5 : 8)));
   return (
-    <div className={`flex flex-wrap items-center gap-2 font-bold text-slate-800 dark:text-slate-100 ${big ? 'text-2xl' : 'text-lg sm:text-xl'}`}>
+    // dir="ltr": "11 ÷ 4 = [ ]" keeps its box after the = sign on a Hebrew screen too.
+    <div dir="ltr" className={`flex flex-wrap items-center gap-2 font-bold text-slate-800 dark:text-slate-100 ${big ? 'text-2xl' : 'text-lg sm:text-xl'}`}>
       {input.before && <StepText text={txt(input, 'before', lang)} />}
       <input value={value ?? ''} onChange={(e) => onChange(e.target.value)} onKeyDown={keyStop(onEnter)} autoFocus
         inputMode={numeric && !signed ? 'decimal' : 'text'} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}

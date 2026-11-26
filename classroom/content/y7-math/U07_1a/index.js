@@ -6,7 +6,8 @@
 // request (16 November 2026); this is the first. Numerator and denominator,
 // saying fractions in English, equivalent fractions (multiply, never add), and
 // improper fractions as mixed numbers and back. Part 2 (U07_1b, ordering) is
-// the next period. English and French.
+// the next period. English, French and Hebrew (Hebrew added 26 November for
+// his Hebrew-speaking student, as in 7.2; right to left).
 import { slides } from './slides.js'
 import { plan } from './plan.js'
 
@@ -24,6 +25,7 @@ export default {
     order: 22,
     french: true,
     vietnamese: false,
+    hebrew: true,
   },
   slides,
   plan,

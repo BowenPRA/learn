@@ -41,7 +41,7 @@ export function Stepper({ steps, ink, big = false }) {
         return (
           <li key={s.key} className="flex items-center gap-1" aria-current={now ? 'step' : undefined}>
             {i > 0 && <span className={`w-3 h-0.5 rounded ${done || now ? 'bg-slate-300 dark:bg-slate-600' : 'bg-slate-200 dark:bg-slate-800'}`} />}
-            <span className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border-2 font-black ${big ? 'text-sm' : 'text-xs'} ${pill}`}
+            <span className={`inline-flex items-center gap-1.5 ps-1 pe-2.5 py-0.5 rounded-full border-2 font-black ${big ? 'text-sm' : 'text-xs'} ${pill}`}
               style={now ? { backgroundColor: ink, borderColor: ink } : undefined}>
               <span className={`inline-grid place-items-center w-5 h-5 rounded-full text-[11px] ${done ? 'bg-white/70 dark:bg-black/20' : now ? 'bg-white' : 'bg-slate-100 dark:bg-slate-800'}`} style={now ? { color: ink } : undefined}>
                 {done && s.state !== 'look' ? <Check className="w-3 h-3" strokeWidth={4} /> : i + 1}
@@ -119,7 +119,7 @@ export function Figure({ item, lang, big = false, roomy = false }) {
             {(t.caption || t.captionVn) && <caption className="pb-1 text-xs font-black uppercase tracking-widest text-slate-500"><StepText text={lang === 'vn' ? t.captionVn || t.caption : lang === 'fr' ? t.captionFr || t.caption : t.caption} /></caption>}
             {t.head && (
               <thead><tr>{(lang === 'vn' && t.headVn ? t.headVn : lang === 'fr' && t.headFr ? t.headFr : t.head).map((h, i) => (
-                <th key={i} className="px-3 py-1.5 border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-left"><StepText text={h} /></th>
+                <th key={i} className="px-3 py-1.5 border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-start"><StepText text={h} /></th>
               ))}</tr></thead>
             )}
             <tbody>{t.rows.map((r, i) => (
@@ -142,7 +142,7 @@ export function QuestionCard({ item, lang, prompt, how, done, doneText, big = fa
       <div className="px-4 py-2.5 text-white flex items-center gap-2.5" style={{ backgroundColor: ink }}>
         <Icon className="w-5 h-5 shrink-0" strokeWidth={2.5} />
         <div className={`font-black uppercase tracking-widest ${big ? 'text-sm' : 'text-[11px]'}`}>{t.levels[item.level]}</div>
-        {doneText && <div className="ml-auto text-[11px] font-black uppercase tracking-widest opacity-85 whitespace-nowrap">{doneText}</div>}
+        {doneText && <div className="ms-auto text-[11px] font-black uppercase tracking-widest opacity-85 whitespace-nowrap">{doneText}</div>}
       </div>
       <div className="px-4 py-3 flex flex-col gap-3">
         <p className={`font-bold text-slate-800 dark:text-slate-100 leading-snug ${big ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'}`}><StepText text={prompt} done={done} /></p>
@@ -166,8 +166,9 @@ export function Notebook({ lines, lang, bare = false, big = false, todo = [], ti
     <ol className="flex flex-col gap-1">
       {lines.map((l, i) => (
         <li key={l.key} className={`flex items-start gap-2.5 rounded-xl px-2 py-1 ${l.fresh ? 'bg-[#effbe5] dark:bg-lime-950/30 animate-in fade-in slide-in-from-left-2 duration-300' : ''}`}>
-          <span className="shrink-0 w-6 text-right font-black text-slate-300 dark:text-slate-600 tabular-nums">{i + 1}</span>
-          <span className={`min-w-0 flex-1 text-slate-800 dark:text-slate-100 font-bold leading-snug ${big ? 'text-xl' : 'text-base sm:text-lg'} ${l.tag === 'head' ? 'opacity-70' : ''}`}><StepText text={l.text} /></span>
+          <span className="shrink-0 w-6 text-end font-black text-slate-300 dark:text-slate-600 tabular-nums">{i + 1}</span>
+          {/* dir="auto" in Hebrew: a line of working that starts with maths reads left to right. */}
+          <span dir={lang === 'he' ? 'auto' : undefined} className={`min-w-0 flex-1 text-slate-800 dark:text-slate-100 font-bold leading-snug ${big ? 'text-xl' : 'text-base sm:text-lg'} ${l.tag === 'head' ? 'opacity-70' : ''}`}><StepText text={l.text} /></span>
           {l.tag === 'head' && <span className="shrink-0 text-[10px] font-black uppercase tracking-widest text-slate-500 bg-slate-100 dark:bg-slate-800 rounded px-1.5 py-0.5 mt-1">{t.inHead}</span>}
           {l.tag === 'shown' && <Lightbulb className="shrink-0 w-4 h-4 text-amber-500 mt-1" strokeWidth={2.5} />}
           {l.fresh && <Sparkles className="shrink-0 w-4 h-4 text-[#58a700] mt-1" strokeWidth={2.5} />}
@@ -175,7 +176,7 @@ export function Notebook({ lines, lang, bare = false, big = false, todo = [], ti
       ))}
       {todo.map((d, i) => (
         <li key={`todo-${d.key}`} className="flex items-start gap-2.5 px-2 py-1.5 border-b-2 border-dashed border-slate-200 dark:border-slate-700">
-          <span className="shrink-0 w-6 text-right font-black text-slate-200 dark:text-slate-700 tabular-nums">{lines.length + i + 1}</span>
+          <span className="shrink-0 w-6 text-end font-black text-slate-200 dark:text-slate-700 tabular-nums">{lines.length + i + 1}</span>
           <span className={`min-w-0 flex-1 font-bold leading-snug text-slate-300 dark:text-slate-600 ${big ? 'text-lg' : 'text-sm sm:text-base'}`}><StepText text={d.label || ''} /></span>
         </li>
       ))}
@@ -244,7 +245,7 @@ export function ActionBar({ lang, onHint, onShowMe, onCheck, checkDisabled, chec
       {next && (
         <button type="button" onClick={next.onClick} autoFocus
           className={`${barBtn(large)} flex-1 text-white`} style={{ backgroundColor: next.ink, borderColor: 'rgba(0,0,0,0.25)' }}>
-          {next.label} <ArrowRight className="w-4 h-4" strokeWidth={3} />
+          {next.label} <ArrowRight className="w-4 h-4 rtl:-scale-x-100" strokeWidth={3} />
         </button>
       )}
     </div>
@@ -263,7 +264,7 @@ export function ResultCard({ lang, result, shown, big = false }) {
         <div className={`font-black ${big ? 'text-xl' : ''}`}>{result.helped ? t.helped : result.slipped ? t.slipped : t.clean}</div>
       </div>
       <div className="flex-1 p-3 sm:p-5 flex flex-col items-center justify-center gap-3 text-center">
-        {shown && <div className="self-stretch text-left"><PrevNote note={{ tone: 'shown', text: shown }} big={big} /></div>}
+        {shown && <div className="self-stretch text-start"><PrevNote note={{ tone: 'shown', text: shown }} big={big} /></div>}
         <div className={`grid place-items-center rounded-full ${big ? 'w-20 h-20' : 'w-14 h-14'}`} style={{ backgroundColor: `${colour}22`, color: colour }}>
           <Icon className={big ? 'w-10 h-10' : 'w-7 h-7'} strokeWidth={2.5} />
         </div>

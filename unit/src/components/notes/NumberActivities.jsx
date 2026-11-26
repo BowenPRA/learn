@@ -38,14 +38,14 @@ import {
  */
 
 const pickL = tr;
-const said = (lang, m) => (m ? pickL(lang, m.en, m.vn, m.fr) : '');
+const said = (lang, m) => (m ? pickL(lang, m.en, m.vn, m.fr, m.he) : '');
 /** One message in all three languages, from a key of T (or INEQ_T) and its arguments. */
 const msgOf = (table, key, ...args) => {
-  const at = (l) => (typeof table[l][key] === 'function' ? table[l][key](...args) : table[l][key]);
-  return { en: at('en'), vn: at('vn'), fr: at('fr') };
+  const at = (l) => (typeof table[l]?.[key] === 'function' ? table[l][key](...args) : table[l]?.[key]);
+  return { en: at('en'), vn: at('vn'), fr: at('fr'), he: at('he') };
 };
 /** An engine's verdict, every language it carries. */
-const verdictOf = (d) => ({ en: d.en, vn: d.vn, fr: d.fr });
+const verdictOf = (d) => ({ en: d.en, vn: d.vn, fr: d.fr, he: d.he });
 /** A rounding place for "rounded to …": French has the "à" built in (`frTo`). */
 const toPlace = (p) => ({ en: p.en, vn: p.vn, fr: p.frTo ?? p.fr });
 
@@ -120,6 +120,17 @@ const T = {
     dp: 'déc.',
   },
 };
+// Hebrew (Maths 7.1's bus stop on the notes); any key not here stays English.
+T.he = {
+  ...T.en,
+  check: 'בדיקה', answer: 'תשובה', tryAgain: 'עוד ניסיון', typeHere: 'כתבו את התשובה',
+  fillAll: 'מלאו קודם כל תיבה: ספרה מעל כל עמודה, וכל שארית בתיבה הקטנה שלה.',
+  fillRound: 'עכשיו כתבו את התשובה המעוגלת בתיבה למטה.',
+  notDone: 'עוד לא סיימתם.', addZero: 'הוספת אפס', removeZero: 'מחיקת האפס האחרון',
+  rounded: 'מעוגל', top: 'ספרה למעלה, עמודה', carry: 'שארית שעוברת לספרה',
+  extra: 'היו לכם יותר אפסים ממה שצריך: האפסים המיותרים נמחקו.',
+  dp: 'ספרות אחרי הנקודה',
+};
 
 const btn = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
 const primary = `${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`;
@@ -132,8 +143,8 @@ function Verdict({ ok, lang, children }) {
   return (
     <div className={`rounded-xl border-2 mt-3 p-3 ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
       <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
-        {ok ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
-        {ok ? tr(lang, 'Correct', 'Chính xác', 'Correct !') : tr(lang, 'Not quite', 'Chưa đúng', 'Pas tout à fait')}
+        {ok ? <CheckCircle2 className="w-4 h-4 me-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 me-2" strokeWidth={3} />}
+        {ok ? tr(lang, 'Correct', 'Chính xác', 'Correct !', 'נכון') : tr(lang, 'Not quite', 'Chưa đúng', 'Pas tout à fait', 'לא בדיוק')}
       </div>
       <div className={`font-bold leading-relaxed text-sm lg:text-base ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>{children}</div>
     </div>
@@ -437,13 +448,13 @@ export function BusStopActivity({ activity, lang, result, onResult, parseText, r
           <span className="text-xs font-bold text-slate-400">({model.dp} {t.dp})</span>
         </div>
       )}
-      {hasRound && !checked && <p className="mt-1 text-center text-[11px] font-bold text-slate-400">{pickL(lang, `correct to ${want.en}`, `chính xác đến ${want.vn}`, `arrondi ${toPlace(want).fr ?? want.en}`)}</p>}
-      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
+      {hasRound && !checked && <p className="mt-1 text-center text-[11px] font-bold text-slate-400">{pickL(lang, `correct to ${want.en}`, `chính xác đến ${want.vn}`, `arrondi ${toPlace(want).fr ?? want.en}`, `בעיגול ל-${want.he}`)}</p>}
+      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="me-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
       {!checked && <div className="mt-3 flex justify-end"><button onClick={check} className={primary}>{t.check}</button></div>}
       {checked && (
         <Verdict ok={result.correct} lang={lang}>
           {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}
-          <div className="mb-1 text-lg overflow-x-auto"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={answerTex} /></div>
+          <div className="mb-1 text-lg overflow-x-auto"><span className="text-[10px] uppercase tracking-widest me-2">{t.answer}</span><SafeInlineMath math={answerTex} /></div>
           {parseText(pickL(lang, activity.explain, activity.explainVn, activity.explainFr))}
         </Verdict>
       )}

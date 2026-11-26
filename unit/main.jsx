@@ -96,7 +96,13 @@ function UnitRoute() {
   const [gained, setGained] = useState(0)
   const [gold, setGold] = useState(null)
   const [error, setError] = useState(null)   // an Error from unitProgress, with its code
-  const [lang, setLang] = useState('en')
+  // The unit page's language, remembered on this device; the tasks open in it (Hebrew on
+  // Maths 7.1 would otherwise mean two presses of the switch in every task).
+  const [lang, setLangState] = useState(() => { try { return localStorage.getItem('pra-unit-lang') || 'en' } catch { return 'en' } })
+  const setLang = (v) => {
+    setLangState(v)
+    try { localStorage.setItem('pra-unit-lang', v) } catch { /* private mode: not remembered */ }
+  }
   const [paper, setPaper] = useState(undefined)   // the unit's writing on paper: undefined loading, null none
   const key = u ? unitKey(u) : ''
 
@@ -143,19 +149,22 @@ function UnitRoute() {
   // Year 7 is English and French; Upper Secondary English is English only (an English class,
   // not one adapted for Vietnamese learners: Bowen, 15 November 2026), and so is Upper
   // Secondary Maths (21 November 2026).
-  const langs = langsFor(track.startsWith('UPPER_') ? { bilingual: false } : { bilingual: true, french: track.startsWith('Y7_') }, data)
+  const offered = langsFor(track.startsWith('UPPER_') ? { bilingual: false } : { bilingual: true, french: track.startsWith('Y7_') }, data)
+  // The language the page shows (one this unit offers), and the tasks' languages with it first.
+  const uiLang = offered.includes(lang) ? lang : offered[0]
+  const langs = [uiLang, ...offered.filter((l) => l !== uiLang)]
   const view = { ...u, groupLabel: className(u.classKey, 'en') }
   // A lesson task's slides: the data's `notes`, or the field the task names (Maths 7.2's
   // second lesson reads `notes2`).
   const notesOf = (t) => data[t.notes || 'notes']
   // What is in each task, in a word or two, for its tile.
-  const count = (n, en, fr) => (n ? (lang === 'fr' ? `${n} ${fr}` : `${n} ${en}`) : '')
+  const count = (n, en, fr, he) => (n ? (uiLang === 'fr' ? `${n} ${fr}` : uiLang === 'he' ? `${n} ${he}` : `${n} ${en}`) : '')
   const notes = Object.fromEntries(u.tasks.map((t) => [t.id,
-    (lang === 'fr' ? t.noteFr || t.note : lang === 'vn' ? t.noteVn || t.note : t.note)
-    || (t.kind === 'notes' ? count(notesOf(t)?.length, 'slides', 'diapos')
-      : t.kind === 'words' ? count((data.realWords || []).filter((w) => w.isReal !== false).length, 'words', 'mots')
-        : t.kind === 'quiz' ? count(data.assessment?.questions?.length, 'questions', 'questions')
-          : t.kind === 'steps' ? count(got.sets[t.id]?.items?.length, 'questions', 'questions') : '')]))
+    (uiLang === 'fr' ? t.noteFr || t.note : uiLang === 'vn' ? t.noteVn || t.note : uiLang === 'he' ? t.noteHe || t.note : t.note)
+    || (t.kind === 'notes' ? count(notesOf(t)?.length, 'slides', 'diapos', 'שקופיות')
+      : t.kind === 'words' ? count((data.realWords || []).filter((w) => w.isReal !== false).length, 'words', 'mots', 'מילים')
+        : t.kind === 'quiz' ? count(data.assessment?.questions?.length, 'questions', 'questions', 'שאלות')
+          : t.kind === 'steps' ? count(got.sets[t.id]?.items?.length, 'questions', 'questions', 'שאלות') : '')]))
   // A save is kept on this device at once (live: unitProgress's outbox) and sent in order;
   // going back to the unit waits for the sends, so the unit page shows the XP just earned.
   const save = (id, patch) => {
@@ -163,8 +172,8 @@ function UnitRoute() {
     queueSave(() => sent)
   }
   const errorText = !error ? ''
-    : error.code === 'offline' ? (lang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Il sera envoyé quand tu seras de nouveau en ligne.' : error.message)
-      : error.code === 'signedout' ? (lang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Reconnecte-toi pour l’envoyer.' : error.message)
+    : error.code === 'offline' ? (uiLang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Il sera envoyé quand tu seras de nouveau en ligne.' : uiLang === 'he' ? 'העבודה שלכם שמורה במכשיר הזה. היא תישלח כשתחזרו להיות מחוברים.' : error.message)
+      : error.code === 'signedout' ? (uiLang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Reconnecte-toi pour l’envoyer.' : uiLang === 'he' ? 'העבודה שלכם שמורה במכשיר הזה. התחברו שוב כדי לשלוח אותה.' : error.message)
         : error.message
   // What a finished task still has to fix, for its tile ("Fix 3"): a lesson's wrong
   // answers, a step set's or the Bus Stop's problems done with help, the quiz's wrong
@@ -208,8 +217,8 @@ function UnitRoute() {
 
   if (!taskId) {
     return (
-      <UnitHome unit={view} records={records} notes={notes} fixes={fixes} marks={marks} gold={gold} onArcade={() => navigate('/arcade')} gained={gained} onGainSeen={clearGain} lang={lang} langs={langs} error={errorText}
-        onLang={() => setLang((l) => langs[(langs.indexOf(l) + 1) % langs.length] || 'en')}
+      <UnitHome unit={view} records={records} notes={notes} fixes={fixes} marks={marks} gold={gold} onArcade={() => navigate('/arcade')} gained={gained} onGainSeen={clearGain} lang={uiLang} langs={offered} error={errorText}
+        onLang={() => setLang(offered[(offered.indexOf(uiLang) + 1) % offered.length] || 'en')}
         onOpen={(id) => navigate(`/${track}/${unitId}/${id}`)} onBack={() => navigate(`/${track}`)} />
     )
   }

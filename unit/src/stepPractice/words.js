@@ -1,4 +1,5 @@
-// The step-practice screen's own words, in English, Vietnamese and French.
+// The step-practice screen's own words, in English, Vietnamese, French and Hebrew
+// (Hebrew for Maths 7.1, 26 November 2026; the screen is right to left in Hebrew).
 // Item text comes from the data; these are the frame around it.
 
 export const LEVEL_INK = { focus: '#1c6ed6', practice: '#6741d9', challenge: '#a61e4d' };
@@ -94,6 +95,36 @@ export const W = {
     redo: (n) => (n === 1 ? 'Refaire celle où j’ai eu de l’aide' : `Refaire les ${n} où j’ai eu de l’aide`),
     back: 'Retour à l’unité', again: 'Recommencer',
     redoing: 'À refaire', resumed: 'Tu reprends où tu en étais.', ofN: (i, n) => `${i} sur ${n}`,
+  },
+  he: {
+    levels: { focus: 'בסיס', practice: 'תרגול', challenge: 'אתגר' },
+    how: {
+      focus: ['קראו את השאלה', 'ענו על כל שלב', 'העתיקו את הדרך'],
+      practice: ['עשו את השלבים העיקריים', 'תשובה לא נכונה פותחת את השלבים', 'העתיקו את הדרך'],
+      challenge: ['פתרו על דף', 'כתבו את התשובה', 'טעות פותחת את השלבים'],
+    },
+    howBig: {
+      focus: ['קראו', 'שלב אחרי שלב', 'העתיקו'],
+      practice: ['שלבים עיקריים', 'עזרה אם טעיתם', 'העתיקו'],
+      challenge: ['פתרו', 'תשובה', 'עזרה אם טעיתם'],
+    },
+    question: 'שאלה', step: 'שלב', answer: 'תשובה', check: 'בדיקה', hint: 'רמז', showMe: 'הראו לי',
+    working: 'הדרך שלכם', inHead: 'בראש', shownTag: 'הוצג',
+    bookCopy: 'העתיקו את זה למחברת', next: 'לשאלה הבאה', finish: 'סיום',
+    clean: 'נכון כבר בפעם הראשונה.', slipped: 'סיימתם. טעות אחת, ותיקנתם אותה בעצמכם.', helped: 'סיימתם, עם שלב אחד שהוצג לכם.',
+    notYet: 'עוד לא. נסו שוב.', opened: 'בואו נעשה את זה שלב אחרי שלב.',
+    shown: (a) => `התשובה היא ${a}.`, why: 'למה?', look: 'הסתכלו שוב על השלב הזה.',
+    nudge: { empty: 'קודם ענו, ואז בדיקה.', comma: 'השתמשו בנקודה במספר עשרוני, למשל 2.5.', order: 'קודם סדרו את כל הכרטיסים.', gaps: 'קודם מלאו כל מקום ריק.' },
+    subs: {
+      number: 'כתבו את המספר.', text: 'כתבו את המילה.', choice: 'בחרו אחת.', multi: 'בחרו את כל הנכונות, ואז בדיקה.',
+      order: 'לחצו לפי הסדר. לחיצה נוספת מבטלת.', gap: 'מלאו את המקום הריק.', tap: 'לחצו על המילה.', tapMany: 'לחצו על המילים, ואז בדיקה.',
+    },
+    solved: 'נפתרו', setDone: 'סיימתם את הסדרה', setDoneSub: (c, n) => `${c} מתוך ${n} נכונות בלי עזרה.`,
+    youWrote: (v) => `התשובה שלכם הייתה ${v}.`, noItems: 'עוד אין שאלות', minus: 'להפוך לשלילי',
+    endSub: (c, h) => `${c} נכונות בפעם הראשונה · ${h} עם עזרה`, allClean: (n) => `כל ה-${n} נכונות בפעם הראשונה.`,
+    redo: (n) => (n === 1 ? 'לפתור שוב את השאלה שבה קיבלתי עזרה' : `לפתור שוב את ${n} השאלות שבהן קיבלתי עזרה`),
+    back: 'חזרה ליחידה', again: 'לתרגל שוב',
+    redoing: 'שוב', resumed: 'ממשיכים מאיפה שעצרתם.', ofN: (i, n) => `${i} מתוך ${n}`,
   },
 };
 

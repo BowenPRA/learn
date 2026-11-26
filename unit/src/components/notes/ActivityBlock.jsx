@@ -144,6 +144,12 @@ const T = {
     close: 'Presque !', wayOff: 'Trop loin', spotOn: 'Pile !',
   },
 };
+// Hebrew (Maths 7.1: its order activity and the shared frame); any key not here stays English.
+T.he = {
+  ...T.en,
+  check: 'בדיקה', done: 'סיום', correct: 'נכון', notQuite: 'לא בדיוק', answer: 'תשובה',
+  shouldBe: 'צריך להיות', choose: 'בחרו אחת', up: 'למעלה', down: 'למטה',
+};
 
 // ── shared chrome ────────────────────────────────────────────────────────────
 
@@ -151,8 +157,8 @@ function Header({ activity, lang, parseText, isDisplayMode, badge }) {
   return (
     <>
       <div className={`flex flex-wrap items-center gap-y-1 text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest mb-2 ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[10px] lg:text-xs'}`}>
-        <MousePointerClick className="w-4 h-4 mr-2" strokeWidth={3} />
-        {tr(lang, 'Try it', 'Hoạt động', 'À toi de jouer')}
+        <MousePointerClick className="w-4 h-4 me-2" strokeWidth={3} />
+        {tr(lang, 'Try it', 'Hoạt động', 'À toi de jouer', 'נסו בעצמכם')}
         {badge}
       </div>
       <div className={`font-black text-slate-800 dark:text-slate-100 leading-snug mb-3 ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.5rem)]' : 'text-[15px] sm:text-base lg:text-lg'}`}>
@@ -167,7 +173,7 @@ function Verdict({ ok, lang, children }) {
   return (
     <div className={`rounded-xl border-2 mt-3 p-3 ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
       <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
-        {ok ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
+        {ok ? <CheckCircle2 className="w-4 h-4 me-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 me-2" strokeWidth={3} />}
         {ok ? t.correct : t.notQuite}
       </div>
       <div className={`font-bold leading-relaxed text-sm lg:text-base ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>{children}</div>

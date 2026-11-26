@@ -60,6 +60,8 @@ import { readDec, sameValue } from '../utils/decimal';
  * English and French (Year 7). English stands in for Vietnamese.
  * ------------------------------------------------------------------ */
 
+// Maths inside a Hebrew sentence, kept left to right (Unicode isolates).
+const iso = (s) => `\u2066${s}\u2069`;
 const INK = '#7c3aed';
 const INK_DARK = '#5b21b6';
 const UID = 'busstop';
@@ -126,12 +128,43 @@ const T = {
     dp: 'déc.',
     yourAnswers: 'Tes réponses', resumed: 'Tu reprends où tu en étais.', redoing: 'À refaire', ofN: (i, n) => `${i} sur ${n}`,
   },
+  // Hebrew (Maths 7.1, 26 November 2026). Plain-text maths sits in isolates (iso).
+  he: {
+    title: 'חילוק bus stop',
+    check: 'בדיקה', next: 'לשאלה הבאה', finish: 'סיום',
+    solved: 'נפתרו', level: 'רמה',
+    clean: 'כל התיבות נכונות כבר בפעם הראשונה.',
+    slipped: 'סיימתם: טעות אחת, ומצאתם אותה בעצמכם.',
+    helped: 'סיימתם, עם שלב או שניים שהוצגו לכם.',
+    bookCopy: 'העתיקו את זה למחברת', answer: 'תשובה',
+    headExact: 'חלקו', headRound: 'חלקו, ואז עגלו', headFraction: 'משבר למספר עשרוני',
+    write: 'כתבו את', asDecimal: 'כמספר עשרוני',
+    toPlaces: (want) => `כמספר עשרוני, בעיגול ל-${want}`,
+    topOverBottom: 'שבר הוא חילוק: המונה ÷ המכנה.',
+    doTitle: 'חלקו בשיטת ה-bus stop. אחר כך כתבו את התשובה.',
+    doTitleRem: 'חלקו בשיטת ה-bus stop. מה שנשאר נכתב אחרי ה-r.',
+    doSubRound: (dp) => `חשבו ${dp + 1} ספרות אחרי הנקודה, ואז עגלו ל-${dp}.`,
+    typeAnswer: 'ה-bus stop נכון. עכשיו כתבו את התשובה בתיבה שמתחתיו.',
+    readTop: 'קראו את התשובה מלמעלה, ספרה אחרי ספרה.',
+    noPoint: 'הספרות נכונות, אבל הנקודה לא. היא עולה ישר למעלה מהנקודה שבמספר.',
+    answerShown: (a) => `מולא: התשובה היא ${iso(a)}.`,
+    shownNone: (s, q) => `מולא: ${iso(`${s} = ${q}`)}, לא נשאר כלום.`,
+    shownCarry: (s, q, r) => `מולא: ${iso(`${s} = ${q}`)} שארית ${r}: ${q} למעלה, ${r} עובר הלאה.`,
+    shownR: (s, q, r) => `מולא: ${iso(`${s} = ${q}`)} שארית ${r}: ${q} למעלה, ${r} אחרי ה-r.`,
+    maxZeros: 'זה המספר הכי גדול של אפסים שנכנס בדף.',
+    addZero: 'הוספת אפס', addZeroTip: 'הוספת אפס אחרי הנקודה', removeZero: 'מחיקת האפס האחרון',
+    top: 'ספרה למעלה, עמודה', carry: 'שארית שעוברת לספרה', remainder: 'שארית',
+    typeHere: 'התשובה',
+    noItems: 'עוד אין שאלות', back: 'חזרה',
+    dp: 'ספרות אחרי הנקודה',
+    yourAnswers: 'התשובות שלכם', resumed: 'ממשיכים מאיפה שעצרתם.', redoing: 'שוב', ofN: (i, n) => `${i} מתוך ${n}`,
+  },
 };
 
-/** A T entry in both languages at once: `{ en, fr }`. */
+/** A T entry in every language at once: `{ en, fr, he }`. */
 const inAll = (key, ...args) => {
   const one = (l) => (typeof T[l][key] === 'function' ? T[l][key](...args) : T[l][key]);
-  return { en: one('en'), fr: one('fr') };
+  return { en: one('en'), fr: one('fr'), he: one('he') };
 };
 
 const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
@@ -248,8 +281,9 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
 
   // Open with the cursor in the first box.
   useEffect(() => { focusBox(UID, 'q0'); }, []);
-  const pick = (en, fr) => tr(lang, en, en, fr || en);
-  const say = (m) => (m ? pick(m.en, m.fr) : '');
+  const pick = (en, fr, he) => tr(lang, en, en, fr || en, he || en);
+  const say = (m) => (m ? pick(m.en, m.fr, m.he) : '');
+  const rtl = lang === 'he';
 
   /* ---------------------------------------------------------- saving */
   const summary = (res) => {
@@ -335,14 +369,14 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
     key: it.id, n: i + 1,
     state: it.id === nowId ? 'now' : results[it.id]?.score === 1 ? 'clean' : results[it.id] ? 'help' : 'todo',
   }));
-  const title = pick(pool?.title, pool?.titleFr) || t.title;
+  const title = pick(pool?.title, pool?.titleFr, pool?.titleHe) || t.title;
   if (!go) {
     const clean = items.filter((it) => results[it.id]?.score === 1).length;
     const half = items.filter((it) => results[it.id] && results[it.id].score < 1).length;
     return (
       <div className="h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950 font-sans">
         <TopBar onQuit={quit} modeTitle={title} current={items.length} total={items.length} lang={toggleLang ? lang : undefined} onLangToggle={toggleLang} />
-        <main className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        <main dir={rtl ? 'rtl' : undefined} lang={rtl ? 'he' : undefined} className="flex-1 min-h-0 overflow-y-auto flex flex-col">
           <EndCard lang={lang} large={large} states={chipStates(null)} clean={clean} helped={half} total={items.length}
             onRedo={() => startGo(items.filter((it) => results[it.id] && results[it.id].score < 1), 'redo')}
             onAgain={() => startGo(items, 'again')}
@@ -489,7 +523,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
     if (p) { setMsg({ tone: 'info', ...p.hint }); if (p.id) focusBox(UID, p.id); return; }
     if (rem) return;
     const v = answer.trim() ? answerVerdict(model, answer) : null;
-    setMsg({ tone: 'info', ...(v && !v.ok ? { en: v.en, fr: v.fr } : inAll('typeAnswer')) });
+    setMsg({ tone: 'info', ...(v && !v.ok ? { en: v.en, fr: v.fr, he: v.he } : inAll('typeAnswer')) });
     document.getElementById(ANSWER_ID)?.focus();
   };
   const showMe = () => {
@@ -506,9 +540,9 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
   const cleared = items.reduce((s, it) => s + (results[it.id]?.score || 0), 0);
   const isLast = go.pos === go.ids.length - 1;
   const levelRaw = item.level ? pool?.levels?.[item.level] : null;
-  const levelName = typeof levelRaw === 'string' ? levelRaw : pick(levelRaw?.en, levelRaw?.fr);
+  const levelName = typeof levelRaw === 'string' ? levelRaw : pick(levelRaw?.en, levelRaw?.fr, levelRaw?.he);
   const q = questionText(model);
-  const context = item.context ? pick(item.context, item.contextFr) : null;
+  const context = item.context ? pick(item.context, item.contextFr, item.contextHe) : null;
   const want = hasRound ? placeName(model.dp) : null;
   const fracTex = item.fraction ? `\\dfrac{${model.dividendText}}{${model.divisor}}` : null;
   const lhs = fracTex || `${model.dividendText} \\div ${model.divisor}`;
@@ -518,7 +552,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
     : `${sum} = ${model.answerText}${rem && model.finalRemainder ? `\\text{ r }${model.finalRemainder}` : ''}`;
   // A fraction item asks "Write 13/8 as a decimal" and shows the division under it.
   const fracQuestion = fracTex && (
-    <span>{t.write} <SafeInlineMath math={fracTex} /> {hasRound ? t.toPlaces(pick(want.en, want.frTo)) : t.asDecimal}.</span>
+    <span>{t.write} <SafeInlineMath math={fracTex} /> {hasRound ? t.toPlaces(pick(want.en, want.frTo, want.he)) : t.asDecimal}.</span>
   );
   const fracBig = fracTex && (
     <div className="flex flex-col items-center gap-1">
@@ -533,7 +567,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
         : 'border-violet-300 dark:border-violet-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100';
   const labels = { addZero: t.addZero, addZeroTip: t.addZeroTip, removeZero: t.removeZero, top: t.top, carry: t.carry, remainder: t.remainder };
   // The kit reads English or French; a message is handed over already chosen.
-  const kitMsg = msg && say(msg) ? { tone: msg.tone, en: say(msg), vn: say(msg), fr: say(msg) } : null;
+  const kitMsg = msg && say(msg) ? { tone: msg.tone, en: say(msg), vn: say(msg), fr: say(msg), he: say(msg) } : null;
   const noteLine = note && (
     <p className="text-center text-sm font-bold text-[#0087a8] dark:text-cyan-300 leading-snug">{say(note)}</p>
   );
@@ -555,7 +589,8 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
         lang={toggleLang ? lang : undefined}
         onLangToggle={toggleLang} />
 
-      <main className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+      {/* Hebrew is right to left; the board and the answer line stay left to right. */}
+      <main dir={rtl ? 'rtl' : undefined} lang={rtl ? 'he' : undefined} className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <div className="px-3 pt-3 sm:pt-4 flex flex-col items-center gap-2">
           {go.kind === 'redo' && (
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1 text-xs font-black uppercase tracking-widest">
@@ -576,7 +611,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
             <QuestionCard ink={INK} icon={Divide} head={fracTex ? t.headFraction : hasRound ? t.headRound : t.headExact}
               doneText={`${cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / ${items.length} ${t.solved}`}
               levelWord={t.level} level={item.level || null} levelName={levelName}
-              context={context} question={fracQuestion || pick(q.en, q.fr)} big={fracBig} />
+              context={context} question={fracQuestion || pick(q.en, q.fr, q.he)} big={fracBig} />
           </div>
 
           {/* the open bus stop, or how the finished one went */}
@@ -596,7 +631,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
                     {noteLine}
 
                     {!rem && (
-                      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-2xl sm:text-3xl text-slate-900 dark:text-slate-100" style={boardZoom}>
+                      <div dir="ltr" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-2xl sm:text-3xl text-slate-900 dark:text-slate-100" style={boardZoom}>
                         <SafeInlineMath math={`${lhs} ${hasRound ? '\\approx' : '='}`} />
                         <input
                           id={ANSWER_ID}

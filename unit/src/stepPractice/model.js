@@ -28,11 +28,11 @@ export const LEVELS = ['focus', 'practice', 'challenge'];
 export const INPUT_TYPES = ['number', 'text', 'choice', 'multi', 'order', 'gap', 'tap', 'formula'];
 const formulaOk = (input, typed, want) => !!markTyped(typed, want, { target: input.target, letters: input.letters }).ok;
 
-/** Pick one of three strings for `lang` ('en' | 'vn' | 'fr'), English when the twin is missing. */
-export const tr = (lang, en, vn, fr) => (lang === 'vn' ? vn ?? en : lang === 'fr' ? fr ?? en : en);
+/** Pick one of the strings for `lang` ('en' | 'vn' | 'fr' | 'he'), English when the twin is missing. */
+export const tr = (lang, en, vn, fr, he) => (lang === 'vn' ? vn ?? en : lang === 'fr' ? fr ?? en : lang === 'he' ? he ?? en : en);
 
-/** A string field in `lang`: `obj.key`, `obj.keyVn`, `obj.keyFr`, English when the twin is missing. */
-export const txt = (obj, key, lang) => (obj ? tr(lang, obj[key], obj[`${key}Vn`], obj[`${key}Fr`]) : undefined);
+/** A string field in `lang`: `obj.key`, `obj.keyVn`, `obj.keyFr`, `obj.keyHe`, English when the twin is missing. */
+export const txt = (obj, key, lang) => (obj ? tr(lang, obj[key], obj[`${key}Vn`], obj[`${key}Fr`], obj[`${key}He`]) : undefined);
 
 /** The step indices asked first, by level. */
 export function askedSteps(item) {

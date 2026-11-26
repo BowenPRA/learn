@@ -30,19 +30,20 @@ export const UNIT_DONE_XP = 80
 
 // What a kind is called when the task has no title of its own.
 const KIND_TITLES = {
-  notes: ['Lesson', 'Bài học', 'Leçon'],
-  words: ['Key words', 'Từ vựng', 'Mots clés'],
-  engine: ['Practice', 'Luyện tập', 'Entraînement'],
-  steps: ['Workbook', 'Bài tập', 'Cahier'],
-  quiz: ['Quiz', 'Kiểm tra', 'Quiz'],
-  writing: ['Timed writing', 'Viết có giờ', 'Écriture chronométrée'],
-  paper: ['Writing on paper', 'Viết trên giấy', 'Écriture sur papier'],
+  notes: ['Lesson', 'Bài học', 'Leçon', 'שיעור'],
+  words: ['Key words', 'Từ vựng', 'Mots clés', 'מילות מפתח'],
+  engine: ['Practice', 'Luyện tập', 'Entraînement', 'תרגול'],
+  steps: ['Workbook', 'Bài tập', 'Cahier', 'חוברת עבודה'],
+  quiz: ['Quiz', 'Kiểm tra', 'Quiz', 'בוחן'],
+  writing: ['Timed writing', 'Viết có giờ', 'Écriture chronométrée', 'כתיבה בזמן'],
+  paper: ['Writing on paper', 'Viết trên giấy', 'Écriture sur papier', 'כתיבה על דף'],
 }
 
 /** A task's name in a language (`en`, `vn`, `fr`); its own title first, then its kind's. */
 export function taskTitle(task, lang = 'en') {
-  const [en, vn, fr] = KIND_TITLES[task.kind] || [task.id, task.id, task.id]
+  const [en, vn, fr, he] = KIND_TITLES[task.kind] || [task.id, task.id, task.id, task.id]
   if (lang === 'fr') return task.titleFr || task.title || fr
+  if (lang === 'he') return task.titleHe || task.title || he
   if (lang === 'vn') return task.titleVn || task.title || vn
   return task.title || en
 }
@@ -101,15 +102,17 @@ export const UNITS = [
     // 110 XP on offer (Bowen, the same day: 5 more each for the notes and the quiz); the
     // unit's XP still stops at 100.
     track: 'Y7_MATH', unit: 'U07_1', classKey: 'math:Year 7', label: '7.1', teacher: 'Mr. Bowen',
-    title: 'Ordering Fractions', titleFr: 'Ordonner des fractions',
+    title: 'Ordering Fractions', titleFr: 'Ordonner des fractions', titleHe: 'סידור שברים',
     subtitle: 'Mixed numbers and improper fractions, which fraction is bigger, and fractions as decimals by bus stop division.',
     subtitleFr: 'Nombres mixtes et fractions impropres, quelle fraction est la plus grande, et les fractions en nombres décimaux par la division en bus stop.',
+    // Hebrew too (26 November 2026, for Mr. Bowen's Hebrew-speaking student): the data's meta.hebrew.
+    subtitleHe: 'מספרים מעורבים ושברים מדומים, איזה שבר גדול יותר, ושברים כמספרים עשרוניים בחילוק bus stop.',
     classroom: { course: 'y7-math', slug: 'U07_1a' },
     tasks: [
       { id: 'lesson', kind: 'notes', xp: 25 },
-      { id: 'mixed', kind: 'steps', set: 'mixed', xp: 20, title: 'Mixed ↔ improper', titleFr: 'Mixte ↔ impropre', icon: 'ArrowLeftRight', tone: 'orange', note: '10 problems', noteFr: '10 problèmes' },
-      { id: 'bigger', kind: 'steps', set: 'bigger', xp: 20, title: 'Which is bigger?', titleFr: 'Laquelle est la plus grande ?', icon: 'Scale', tone: 'violet', note: '10 problems', noteFr: '10 problèmes' },
-      { id: 'decimals', kind: 'engine', engine: 'BusStop', xp: 25, title: 'Fractions to decimals', titleFr: 'Fractions en décimaux', icon: 'Divide', tone: 'sky', note: 'Bus stop', noteFr: 'Bus stop' },
+      { id: 'mixed', kind: 'steps', set: 'mixed', xp: 20, title: 'Mixed ↔ improper', titleFr: 'Mixte ↔ impropre', titleHe: 'מעורב ↔ מדומה', icon: 'ArrowLeftRight', tone: 'orange', note: '10 problems', noteFr: '10 problèmes', noteHe: '10 תרגילים' },
+      { id: 'bigger', kind: 'steps', set: 'bigger', xp: 20, title: 'Which is bigger?', titleFr: 'Laquelle est la plus grande ?', titleHe: 'מה גדול יותר?', icon: 'Scale', tone: 'violet', note: '10 problems', noteFr: '10 problèmes', noteHe: '10 תרגילים' },
+      { id: 'decimals', kind: 'engine', engine: 'BusStop', xp: 25, title: 'Fractions to decimals', titleFr: 'Fractions en décimaux', titleHe: 'משברים לעשרוניים', icon: 'Divide', tone: 'sky', note: 'Bus stop', noteFr: 'Bus stop', noteHe: 'Bus stop' },
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },

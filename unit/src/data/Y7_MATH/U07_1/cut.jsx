@@ -1,4 +1,4 @@
-// unit/src/data/Y7_MATH/U07_1/cut.jsx — copied from classroom/content/y7-math/U07_1a on 20 November 2026 for the self-study notes; edited here since.
+// unit/src/data/Y7_MATH/U07_1/cut.jsx — copied from classroom/content/y7-math/U07_1a on 20 November 2026 for the self-study notes; Hebrew added from the deck's copy on 26 November.
 // SAY IT FIRST — Cut Every Piece, the stepper for the starter. Mr Bowen eats 3
 // pieces of 4: three quarters, shaded on a bar and on a pizza. One press cuts
 // EACH QUARTER into one more piece (2, 3, 4, 5), in orange, so the picture
@@ -11,10 +11,9 @@
 // Btn, so the phone remote can press them.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
-import { tr } from '../../../utils/lang.js'
 import { Btn, Frac, Bar, Pie, FONT, INK, KEY, MUTED, TEAL } from './parts.jsx'
+import { t, svgText, say } from './words.js'
 
-const t = (lang, en, fr) => tr(lang, en, null, fr)
 const LAST = 5 // each quarter cut into 1 … 5 pieces
 
 // A curved arrow from (x1, y) to (x2, y), bulging by `bend` (negative = up).
@@ -54,8 +53,8 @@ export function CutEveryPiece({ lang = 'en', isDisplayMode = false }) {
             </g>
           )}
           {!cut && (
-            <text x={300} y={214} fontFamily={FONT} fontSize="32" fontWeight="800" fill={MUTED}>
-              {t(lang, '3 pieces of 4', '3 morceaux sur 4')}
+            <text x={300} y={214} fontFamily={FONT} fontSize="32" fontWeight="800" fill={MUTED} {...svgText(lang)}>
+              {t(lang, '3 pieces of 4', '3 morceaux sur 4', '3 חתיכות מתוך 4')}
             </text>
           )}
 
@@ -67,11 +66,11 @@ export function CutEveryPiece({ lang = 'en', isDisplayMode = false }) {
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 1} onClick={() => setK((v) => Math.max(1, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 1} onClick={() => setK((v) => Math.max(1, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={() => setK((v) => Math.min(LAST, v + 1))}>
-          {t(lang, `Cut each quarter into ${Math.min(LAST, k + 1)}`, `Coupe chaque quart en ${Math.min(LAST, k + 1)}`)}
+          {say(lang, t(lang, `Cut each quarter into ${Math.min(LAST, k + 1)}`, `Coupe chaque quart en ${Math.min(LAST, k + 1)}`, `חתכו כל רבע ל-${Math.min(LAST, k + 1)}`))}
         </Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 1} onClick={() => setK(1)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 1} onClick={() => setK(1)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

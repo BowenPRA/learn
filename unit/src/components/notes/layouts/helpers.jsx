@@ -115,7 +115,7 @@ export function renderStrip(line, key, { isDisplayMode = false, tight = false } 
       <div className={`flex-1 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.65rem)]' : 'text-[15px] sm:text-base lg:text-[17px]'}`}>
         <span className="font-semibold text-slate-800 dark:text-slate-100 leading-snug">{parseInlineText(body, { strongClass: look.strong })}</span>
         {tag && (
-          <span className={`ml-auto shrink-0 rounded-md px-2 py-0.5 font-black uppercase tracking-wider ${look.tag} ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)]' : 'text-[10px] sm:text-[11px]'}`}>{tag}</span>
+          <span className={`ms-auto shrink-0 rounded-md px-2 py-0.5 font-black uppercase tracking-wider ${look.tag} ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)]' : 'text-[10px] sm:text-[11px]'}`}>{tag}</span>
         )}
       </div>
     </div>
@@ -136,11 +136,11 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
   const flush = () => {
     if (bumpers.length) {
       elements.push(
-        <div key={`bump-${elements.length}`} className={`my-4 bg-[#fdf1e3] dark:bg-amber-950/30 border-2 border-[#e8c9a6] dark:border-amber-800/50 border-l-[7px] border-l-[#c25e12] dark:border-l-[#e0842a] p-4 sm:p-5 rounded-r-xl relative animate-in fade-in ${isDisplayMode ? 'ml-[clamp(1rem,1.5vw,1.5rem)]' : 'ml-0'}`}>
-          <div className={`absolute ${isDisplayMode ? '-left-[19px]' : '-left-[15px]'} top-4 p-1.5 bg-[#c25e12] text-white rounded-full shadow-sm border-2 border-white dark:border-slate-900 z-10`}>
+        <div key={`bump-${elements.length}`} className={`my-4 bg-[#fdf1e3] dark:bg-amber-950/30 border-2 border-[#e8c9a6] dark:border-amber-800/50 border-s-[7px] border-s-[#c25e12] dark:border-s-[#e0842a] p-4 sm:p-5 rounded-e-xl relative animate-in fade-in ${isDisplayMode ? 'ms-[clamp(1rem,1.5vw,1.5rem)]' : 'ms-0'}`}>
+          <div className={`absolute ${isDisplayMode ? '-start-[19px]' : '-start-[15px]'} top-4 p-1.5 bg-[#c25e12] text-white rounded-full shadow-sm border-2 border-white dark:border-slate-900 z-10`}>
             <Pencil className={isDisplayMode ? 'w-5 h-5' : 'w-4 h-4'} strokeWidth={3} />
           </div>
-          <div className="space-y-3 ml-3">
+          <div className="space-y-3 ms-3">
             {bumpers.map((line, idx) => (
               <p key={idx} className={`text-slate-800 dark:text-amber-50 font-semibold leading-relaxed ${isDisplayMode ? 'text-[clamp(1.15rem,1.8vw,1.6rem)]' : 'text-sm sm:text-base lg:text-lg'}`}>
                 {parseInlineText(line, { strongClass: BUMPER_STRONG })}
@@ -197,7 +197,7 @@ export const NOTE_TONES = {
     border: 'border-[#e8c9a6] dark:border-amber-800/60',
     text: 'text-slate-800 dark:text-amber-50',
     strong: 'font-black text-[#b4530c] dark:text-amber-300',
-    icon: 'Pencil', label: 'Write This Down', labelVn: 'Chép vào vở', labelFr: 'À recopier',
+    icon: 'Pencil', label: 'Write This Down', labelVn: 'Chép vào vở', labelFr: 'À recopier', labelHe: 'העתיקו למחברת',
   },
   task: {
     accent: '#5c2483',
@@ -205,7 +205,7 @@ export const NOTE_TONES = {
     border: 'border-[#d3c1e2] dark:border-violet-800/60',
     text: 'text-slate-800 dark:text-violet-50',
     strong: 'font-black text-[#5c2483] dark:text-violet-300',
-    icon: 'Hourglass', label: 'Try This', labelVn: 'Thử làm', labelFr: 'À toi de jouer',
+    icon: 'Hourglass', label: 'Try This', labelVn: 'Thử làm', labelFr: 'À toi de jouer', labelHe: 'נסו בעצמכם',
   },
   plant: {
     accent: '#4a8b23',
@@ -213,7 +213,7 @@ export const NOTE_TONES = {
     border: 'border-[#c4dcae] dark:border-green-800/60',
     text: 'text-slate-800 dark:text-green-50',
     strong: 'font-black text-[#3d731c] dark:text-green-300',
-    icon: 'Leaf', label: 'Remember', labelVn: 'Ghi nhớ', labelFr: 'À retenir',
+    icon: 'Leaf', label: 'Remember', labelVn: 'Ghi nhớ', labelFr: 'À retenir', labelHe: 'זכרו',
   },
   homework: {
     accent: '#c8102e',
@@ -221,7 +221,7 @@ export const NOTE_TONES = {
     border: 'border-[#f0bcc3] dark:border-rose-800/60',
     text: 'text-slate-800 dark:text-rose-50',
     strong: 'font-black text-[#c8102e] dark:text-rose-300',
-    icon: 'AlertTriangle', label: 'Watch Out', labelVn: 'Cẩn thận', labelFr: 'Attention',
+    icon: 'AlertTriangle', label: 'Watch Out', labelVn: 'Cẩn thận', labelFr: 'Attention', labelHe: 'שימו לב',
   },
   theory: {
     accent: '#1a5fa8',
@@ -229,7 +229,7 @@ export const NOTE_TONES = {
     border: 'border-[#bcd3ea] dark:border-blue-800/60',
     text: 'text-slate-800 dark:text-blue-50',
     strong: 'font-black text-[#1a5fa8] dark:text-blue-300',
-    icon: 'Sparkles', label: 'Think Deeper', labelVn: 'Suy nghĩ sâu hơn', labelFr: 'Pour aller plus loin',
+    icon: 'Sparkles', label: 'Think Deeper', labelVn: 'Suy nghĩ sâu hơn', labelFr: 'Pour aller plus loin', labelHe: 'חשבו לעומק',
   },
   // A quiet reminder: a list or a tip worth keeping, but not a warning and not
   // the thing to copy. Lets "Watch Out" mean a real trap (English track).
@@ -239,7 +239,7 @@ export const NOTE_TONES = {
     border: 'border-[#bcd3ea] dark:border-blue-800/60',
     text: 'text-slate-800 dark:text-blue-50',
     strong: 'font-black text-[#1a5fa8] dark:text-blue-300',
-    icon: 'Lightbulb', label: 'Remember', labelVn: 'Ghi nhớ', labelFr: 'À retenir',
+    icon: 'Lightbulb', label: 'Remember', labelVn: 'Ghi nhớ', labelFr: 'À retenir', labelHe: 'זכרו',
   },
   info: {
     accent: '#0087a8',
@@ -247,7 +247,7 @@ export const NOTE_TONES = {
     border: 'border-[#b3d9e3] dark:border-cyan-800/60',
     text: 'text-slate-800 dark:text-cyan-50',
     strong: 'font-black text-[#00697f] dark:text-cyan-300',
-    icon: 'Info', label: 'Note', labelVn: 'Ghi chú', labelFr: 'Remarque',
+    icon: 'Info', label: 'Note', labelVn: 'Ghi chú', labelFr: 'Remarque', labelHe: 'הערה',
   },
 };
 

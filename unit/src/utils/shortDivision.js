@@ -30,6 +30,10 @@
 import { dec, decText, canon, roundTo } from './decimal.js';
 import { roundModel, placeName } from './rounding.js';
 
+// Maths inside a Hebrew sentence, kept left to right (Unicode isolates), or
+// "7 − 4 × 1 = ?" is laid out backwards.
+const iso = (s) => `\u2066${s}\u2069`;
+
 export const MAX_ZEROS = 5;     // zeros a student can add after the point
 export const MAX_COLS = 10;     // columns under the bus stop
 export const DIVISOR_RANGE = [2, 25];
@@ -170,12 +174,14 @@ export function qHint(model, col) {
       en: `Is ${col.current} as big as ${d}? If ${d} does not go into ${col.current}, the digit on top is 0 — and the whole ${col.current} is carried.`,
       vn: `${col.current} có lớn bằng ${d} không? Nếu ${col.current} không chia được cho ${d}, chữ số ở trên là 0 — và cả ${col.current} được nhớ sang.`,
       fr: `Est-ce que ${col.current} est aussi grand que ${d} ? Si ${d} ne va pas dans ${col.current}, le chiffre du haut est 0 — et tout le ${col.current} est reporté.`,
+      he: `האם ${d} נכנס ב-${col.current}? אם לא, הספרה למעלה היא 0, וכל ה-${col.current} עובר הלאה.`,
     };
   }
   return {
     en: `How many whole ${d}s go into ${col.current}? Count up in ${d}s and stop before you go past ${col.current}.`,
     vn: `${col.current} chứa được bao nhiêu lần ${d} trọn vẹn? Đếm thêm từng ${d} một và dừng lại trước khi vượt quá ${col.current}.`,
     fr: `En ${col.current}, combien de fois ${d} ? Compte de ${d} en ${d} et arrête-toi avant de dépasser ${col.current}.`,
+    he: `כמה פעמים ${d} שלם נכנס ב-${col.current}? ספרו בקפיצות של ${d} ועצרו לפני שאתם עוברים את ${col.current}.`,
   };
 }
 
@@ -186,6 +192,7 @@ export function carryHint(model, col) {
     en: `What is left over? ${col.current} − ${d} × ${col.q} = ? That remainder goes in the small box, up and to the left of the next digit.`,
     vn: `Còn dư bao nhiêu? ${col.current} − ${d} × ${col.q} = ? Số dư đó được viết vào ô nhỏ, ở phía trên bên trái của chữ số tiếp theo.`,
     fr: `Que reste-t-il ? ${col.current} − ${d} × ${col.q} = ? Ce reste va dans la petite case, en haut à gauche du chiffre suivant.`,
+    he: `מה נשאר? ${iso(`${col.current} − ${d} × ${col.q} = ?`)} את השארית כותבים בתיבה הקטנה, למעלה משמאל לספרה הבאה.`,
   };
 }
 
@@ -196,6 +203,7 @@ export function remHint(model, col) {
     en: `What is left over? ${col.current} − ${d} × ${col.q} = ? There is no next digit to carry it onto, so it is the remainder — write it after the r.`,
     vn: `Còn dư bao nhiêu? ${col.current} − ${d} × ${col.q} = ? Không còn chữ số nào để nhớ sang, nên đó là số dư — viết nó sau chữ r.`,
     fr: `Que reste-t-il ? ${col.current} − ${d} × ${col.q} = ? Il n'y a plus de chiffre où le reporter, donc c'est le reste — écris-le après le r.`,
+    he: `מה נשאר? ${iso(`${col.current} − ${d} × ${col.q} = ?`)} אין ספרה הבאה להעביר אליה, אז זו השארית: כתבו אותה אחרי ה-r.`,
   };
 }
 
@@ -223,6 +231,7 @@ export function needZeroHint(model, col) {
       en: `The remainder is ${col.carryOut}, not 0 — so it is not finished. Add a zero after the point (+0) and carry the ${col.carryOut} onto it.`,
       vn: `Số dư là ${col.carryOut}, chưa phải 0 — nên phép chia chưa xong. Thêm một số 0 sau dấu thập phân (+0) và nhớ ${col.carryOut} sang nó.`,
       fr: `Le reste est ${col.carryOut}, pas 0 — donc ce n'est pas fini. Ajoute un zéro après le point (+0) et reporte le ${col.carryOut} dessus.`,
+      he: `השארית היא ${col.carryOut}, לא 0, אז עוד לא סיימתם. הוסיפו אפס אחרי הנקודה ${iso('(+0)')} והעבירו אליו את ה-${col.carryOut}.`,
     };
   }
   const want = placeName(model.dp);
@@ -230,6 +239,7 @@ export function needZeroHint(model, col) {
     en: `To round to ${want.en} you need one place further — ${model.dp + 1} decimal places. Add a zero after the point (+0) and carry the remainder onto it.`,
     vn: `Để làm tròn đến ${want.vn}, em cần tính thêm một cột — ${model.dp + 1} chữ số thập phân. Thêm một số 0 sau dấu thập phân (+0) và nhớ số dư sang nó.`,
     fr: `Pour arrondir ${want.frTo}, il te faut un rang de plus — ${model.dp + 1} décimales. Ajoute un zéro après le point (+0) et reporte le reste dessus.`,
+    he: `כדי לעגל ל-${want.he} צריך עוד מקום אחד: ${model.dp + 1} ספרות אחרי הנקודה. הוסיפו אפס אחרי הנקודה ${iso('(+0)')} והעבירו אליו את השארית.`,
   };
 }
 
@@ -240,22 +250,24 @@ export function extraZeroNote(model) {
       en: 'The remainder is 0, so it has finished. More zeros would only put 0s on the end — the extra ones are taken away.',
       vn: 'Số dư bằng 0, nên phép chia đã xong. Thêm số 0 nữa chỉ tạo ra các số 0 ở cuối — những số 0 thừa được bỏ đi.',
       fr: "Le reste est 0, donc c'est fini. D'autres zéros ne mettraient que des 0 à la fin — ceux en trop sont retirés.",
+      he: 'השארית היא 0, אז סיימתם. עוד אפסים רק יוסיפו אפסים בסוף, ולכן האפסים המיותרים נמחקים.',
     };
   }
   return {
     en: `${model.dp + 1} decimal places is enough: one more than the ${model.dp} you are rounding to. The extra zeros are taken away.`,
     vn: `${model.dp + 1} chữ số thập phân là đủ: nhiều hơn một so với ${model.dp} chữ số em cần làm tròn. Những số 0 thừa được bỏ đi.`,
     fr: `${model.dp + 1} décimales suffisent : une de plus que pour arrondir ${placeName(model.dp).frTo}. Les zéros en trop sont retirés.`,
+    he: `${model.dp + 1} ספרות אחרי הנקודה מספיקות: אחת יותר מה-${model.dp} שמעגלים אליהן. האפסים המיותרים נמחקים.`,
   };
 }
 
 /** The question as a sentence. */
 export function questionText(model) {
   const s = `${model.dividendText} ÷ ${model.divisor}`;
-  if (model.remainderMode) return { en: `Work out ${s}. Is there a remainder?`, vn: `Tính ${s}. Có số dư không?`, fr: `Calcule ${s}. Y a-t-il un reste ?` };
-  if (model.dp == null) return { en: `Work out ${s}.`, vn: `Tính ${s}.`, fr: `Calcule ${s}.` };
+  if (model.remainderMode) return { en: `Work out ${s}. Is there a remainder?`, vn: `Tính ${s}. Có số dư không?`, fr: `Calcule ${s}. Y a-t-il un reste ?`, he: `חשבו ${iso(s)}. יש שארית?` };
+  if (model.dp == null) return { en: `Work out ${s}.`, vn: `Tính ${s}.`, fr: `Calcule ${s}.`, he: `חשבו ${iso(s)}.` };
   const want = placeName(model.dp);
-  return { en: `Work out ${s}, correct to ${want.en}.`, vn: `Tính ${s}, chính xác đến ${want.vn}.`, fr: `Calcule ${s}, arrondi ${want.frTo}.` };
+  return { en: `Work out ${s}, correct to ${want.en}.`, vn: `Tính ${s}, chính xác đến ${want.vn}.`, fr: `Calcule ${s}, arrondi ${want.frTo}.`, he: `חשבו ${iso(s)}, בעיגול ל-${want.he}.` };
 }
 
 /** Problems with a unit's `shortDiv.items`, as strings. */

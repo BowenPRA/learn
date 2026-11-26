@@ -58,7 +58,7 @@ export default function HeroLayout({ slide: s, ctx }) {
 
       {objective ? (
         <div className={`bg-white/15 backdrop-blur-sm rounded-2xl border-2 border-white/25 shadow-inner max-w-3xl mx-auto ${isDisplayMode ? 'px-8 py-6' : tight ? 'px-5 py-3' : 'px-5 py-4'}`}>
-          <div className={`font-black uppercase tracking-[0.2em] opacity-80 mb-1.5 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.1rem)]' : 'text-[10px] sm:text-xs'}`}>{tr(lang, 'Objective', 'Mục tiêu', 'Objectif')}</div>
+          <div className={`font-black uppercase tracking-[0.2em] opacity-80 mb-1.5 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.1rem)]' : 'text-[10px] sm:text-xs'}`}>{tr(lang, 'Objective', 'Mục tiêu', 'Objectif', 'מטרה')}</div>
           <p className={`font-bold opacity-95 drop-shadow-sm leading-snug ${isDisplayMode ? 'text-[clamp(1.4rem,2.6vw,2.6rem)]' : 'text-lg lg:text-2xl'}`}>{objective}</p>
         </div>
       ) : subtitle ? (
@@ -79,10 +79,10 @@ export default function HeroLayout({ slide: s, ctx }) {
       )}
 
       {cardText && (
-        <div className={`bg-white rounded-2xl shadow-xl border-2 border-white/60 text-left max-w-3xl mx-auto ${isDisplayMode ? 'mt-8 px-8 py-6' : tight ? 'mt-4 px-5 py-3.5' : 'mt-6 px-5 py-4'}`}>
+        <div className={`bg-white rounded-2xl shadow-xl border-2 border-white/60 text-start max-w-3xl mx-auto ${isDisplayMode ? 'mt-8 px-8 py-6' : tight ? 'mt-4 px-5 py-3.5' : 'mt-6 px-5 py-4'}`}>
           <div className={`flex items-center gap-2 font-black uppercase tracking-[0.15em] mb-2 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.15rem)]' : 'text-[11px] sm:text-xs'}`} style={{ color: accent }}>
             <Ic name={card.icon || 'Pencil'} className={isDisplayMode ? 'w-5 h-5' : 'w-4 h-4'} strokeWidth={3} />
-            {cardBadge || tr(lang, 'Task', 'Nhiệm vụ', 'Activité')}
+            {cardBadge || tr(lang, 'Task', 'Nhiệm vụ', 'Activité', 'משימה')}
           </div>
           <div className={`font-bold text-slate-800 leading-snug ${isDisplayMode ? 'text-[clamp(1.3rem,2.4vw,2.4rem)]' : 'text-lg lg:text-2xl'}`}>{parseInlineText(cardText, { strongClass: STRONG_ON_CARD })}</div>
         </div>

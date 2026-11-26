@@ -7,19 +7,17 @@
 // 1/3, 2/3 and 3/4. One state at a time: the wall itself is always readable.
 import { useState } from 'react'
 import { Eraser } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { Btn, Frac, FONT, INK, KEY, MUTED, SHADE } from './parts.jsx'
-
-const t = (lang, en, fr) => tr(lang, en, null, fr)
+import { t, svgText, say, ltr } from './words.js'
 
 const ROWS = [
-  [1, 'one whole', 'un entier'],
-  [2, 'halves', 'demis'],
-  [3, 'thirds', 'tiers'],
-  [4, 'quarters', 'quarts'],
-  [6, 'sixths', 'sixièmes'],
-  [8, 'eighths', 'huitièmes'],
-  [12, 'twelfths', 'douzièmes'],
+  [1, 'one whole', 'un entier', 'שלם אחד'],
+  [2, 'halves', 'demis', 'חצאים'],
+  [3, 'thirds', 'tiers', 'שלישים'],
+  [4, 'quarters', 'quarts', 'רבעים'],
+  [6, 'sixths', 'sixièmes', 'שישיות'],
+  [8, 'eighths', 'huitièmes', 'שמיניות'],
+  [12, 'twelfths', 'douzièmes', 'חלקי שנים עשר'],
 ]
 const LINES = [[1, 2], [1, 3], [2, 3], [3, 4]] // the four buttons
 const X0 = 230
@@ -40,7 +38,7 @@ export function FractionWall({ lang = 'en', isDisplayMode = false }) {
         <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
           <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
 
-          {ROWS.map(([n, en, fr], r) => {
+          {ROWS.map(([n, en, fr, he], r) => {
             const y = Y0 + r * (RH + GAP)
             const hit = target && n % target[1] === 0
             const upTo = hit ? (n / target[1]) * target[0] : 0
@@ -48,7 +46,7 @@ export function FractionWall({ lang = 'en', isDisplayMode = false }) {
             const pw = W / n
             return (
               <g key={n}>
-                <text x={X0 - 18} y={y + RH / 2 + 10} fontFamily={FONT} fontSize="28" fontWeight="800" fill={grey ? '#a7b1ba' : MUTED} textAnchor="end">{t(lang, en, fr)}</text>
+                <text x={X0 - 18} y={y + RH / 2 + 10} fontFamily={FONT} fontSize="28" fontWeight="800" fill={grey ? '#a7b1ba' : MUTED} {...svgText(lang, 'end')}>{t(lang, en, fr, he)}</text>
                 {Array.from({ length: n }, (_, i) => (
                   <rect key={i} x={X0 + i * pw} y={y} width={pw} height={RH}
                     fill={i < upTo ? SHADE : grey ? '#f1f3f5' : '#ffffff'}
@@ -67,8 +65,8 @@ export function FractionWall({ lang = 'en', isDisplayMode = false }) {
           <rect x="1180" y="26" width="296" height="468" rx="18" fill="#f8fafb" stroke="#dfe5ea" strokeWidth="2" />
           {!target && (
             <g>
-              <text x="1328" y="236" fontFamily={FONT} fontSize="30" fontWeight="900" fill={MUTED} textAnchor="middle">{t(lang, 'Find them', 'Trouve-les')}</text>
-              <text x="1328" y="276" fontFamily={FONT} fontSize="30" fontWeight="900" fill={MUTED} textAnchor="middle">{t(lang, 'first.', 'd’abord.')}</text>
+              <text x="1328" y="236" fontFamily={FONT} fontSize="30" fontWeight="900" fill={MUTED} {...svgText(lang, 'middle')}>{t(lang, 'Find them', 'Trouve-les', 'מצאו אותם')}</text>
+              <text x="1328" y="276" fontFamily={FONT} fontSize="30" fontWeight="900" fill={MUTED} {...svgText(lang, 'middle')}>{t(lang, 'first.', 'd’abord.', 'קודם.')}</text>
             </g>
           )}
           {target && hits.filter(([n]) => n !== target[1]).map(([n], i) => {
@@ -88,10 +86,10 @@ export function FractionWall({ lang = 'en', isDisplayMode = false }) {
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
         {LINES.map(([a, b], i) => (
           <Btn key={i} big={big} tone={line === i ? 'orange' : 'blue'} onClick={() => setLine(i)}>
-            {t(lang, `Line at ${a}/${b}`, `Ligne à ${a}/${b}`)}
+            {say(lang, t(lang, `Line at ${a}/${b}`, `Ligne à ${a}/${b}`, `קו ב-${ltr(`${a}/${b}`)}`))}
           </Btn>
         ))}
-        <Btn big={big} tone="slate" icon={Eraser} disabled={line == null} onClick={() => setLine(null)}>{t(lang, 'Clear', 'Effacer')}</Btn>
+        <Btn big={big} tone="slate" icon={Eraser} disabled={line == null} onClick={() => setLine(null)}>{say(lang, t(lang, 'Clear', 'Effacer', 'ניקוי'))}</Btn>
       </div>
     </div>
   )

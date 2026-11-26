@@ -42,6 +42,10 @@
 import { parseEquation, sub, div, frEq, frText, fr, isZero } from './linearEquation.js';
 import { solveFormula, markTyped, moveWords, symbolsOf, evalSide, numText, checkRearrange, formulaLatex } from './formula.js';
 
+// Maths inside a Hebrew sentence, kept left to right (Unicode isolates), or
+// "7 − 4 × 1 = ?" is laid out backwards.
+const iso = (s) => `\u2066${s}\u2069`;
+
 export const FILL_SIGNS = ['=', '≠', '<', '>'];
 const MAX_LINES = 8;
 
@@ -182,7 +186,7 @@ export const signChoices = (answer) => (answer === '=' || answer === '≠' ? ['=
 export function fillModel(activity) {
   const src = activity?.lines || [];
   const lines = src.map((line, i) => {
-    const hint = typeof line === 'object' && line?.hint ? { en: line.hint, fr: line.hintFr || line.hint } : null;
+    const hint = typeof line === 'object' && line?.hint ? { en: line.hint, fr: line.hintFr || line.hint, he: line.hintHe || line.hint } : null;
     if (line?.solve) {
       const { eq, answer } = solveLine(line.solve);
       return { solve: line.solve, eq, tex: line.tex || line.solve, v: eq.v, terms: [], boxes: [{ id: `${i}.0`, kind: 'sol', answer: frText(answer) }], hint };
@@ -284,12 +288,13 @@ export function fillHint(line) {
       return {
         en: 'Did the top and the bottom change by the same × or ÷? If you have to add, they are not equal.',
         fr: 'Le haut et le bas ont-ils changé avec le même × ou ÷ ? S’il faut ajouter, elles ne sont pas égales.',
+        he: 'האם המונה והמכנה השתנו באותו כפל או חילוק? אם צריך לחבר, הם לא שווים.',
       };
     }
     const same = vals.every(frac) && vals[0].bottom.value === vals[1].bottom.value;
     return same
-      ? { en: 'The bottoms are the same: compare the tops.', fr: 'Les bas sont les mêmes : compare les hauts.' }
-      : { en: 'Change them to the same bottom first. Then compare the tops.', fr: 'Mets-les d’abord sur le même bas. Puis compare les hauts.' };
+      ? { en: 'The bottoms are the same: compare the tops.', fr: 'Les bas sont les mêmes : compare les hauts.', he: 'המכנים זהים: השוו את המונים.' }
+      : { en: 'Change them to the same bottom first. Then compare the tops.', fr: 'Mets-les d’abord sur le même bas. Puis compare les hauts.', he: 'קודם הביאו אותם לאותו מכנה. אחר כך השוו את המונים.' };
   }
   if (vals.length === 2 && sign && !sign.box && sign.sign === '=') {
     const [a, b] = vals;
@@ -298,10 +303,10 @@ export function fillHint(line) {
       const G = given(a.top) && given(a.bottom) ? a : b;
       const X = G === a ? b : a;
       const [gk, xk, other] = given(X.bottom) ? [G.bottom.value, X.bottom.value, 'top'] : [G.top.value, X.top.value, 'bottom'];
-      const part = other === 'top' ? { en: 'The bottom', fr: 'En bas' } : { en: 'The top', fr: 'En haut' };
-      const todo = other === 'top' ? { en: 'Do the same to the top.', fr: 'Fais pareil en haut.' } : { en: 'Do the same to the bottom.', fr: 'Fais pareil en bas.' };
+      const part = other === 'top' ? { en: 'The bottom', fr: 'En bas', he: 'המכנה' } : { en: 'The top', fr: 'En haut', he: 'המונה' };
+      const todo = other === 'top' ? { en: 'Do the same to the top.', fr: 'Fais pareil en haut.', he: 'עשו אותו דבר למונה.' } : { en: 'Do the same to the bottom.', fr: 'Fais pareil en bas.', he: 'עשו אותו דבר למכנה.' };
       const step = xk % gk === 0 ? `${gk} × ${xk / gk} = ${xk}` : gk % xk === 0 ? `${gk} ÷ ${gk / xk} = ${xk}` : null;
-      if (step) return { en: `${part.en}: ${step}. ${todo.en}`, fr: `${part.fr} : ${step}. ${todo.fr}` };
+      if (step) return { en: `${part.en}: ${step}. ${todo.en}`, fr: `${part.fr} : ${step}. ${todo.fr}`, he: `${part.he}: ${iso(step)}. ${todo.he}` };
     }
     // improper → mixed: a given fraction, boxes in the mixed number
     if (frac(a) && given(a.top) && given(a.bottom) && b.whole && b.top) {
@@ -309,6 +314,7 @@ export function fillHint(line) {
       return {
         en: `Divide: ${s}. The answer is the whole number. The remainder goes on top.`,
         fr: `Divise : ${s}. La réponse est le nombre entier. Le reste va en haut.`,
+        he: `חלקו: ${iso(s)}. התוצאה היא המספר השלם. השארית נכתבת במונה.`,
       };
     }
     // mixed → improper: a given mixed number, a box on top of the fraction
@@ -319,10 +325,11 @@ export function fillHint(line) {
       return {
         en: `Multiply first: ${w} × ${d}. Then add the top, ${t}. The bottom stays ${d}.`,
         fr: `Multiplie d’abord : ${w} × ${d}. Puis ajoute le haut, ${t}. Le bas reste ${d}.`,
+        he: `קודם כפלו: ${iso(`${w} × ${d}`)}. אחר כך הוסיפו את המונה, ${t}. המכנה נשאר ${d}.`,
       };
     }
   }
-  return { en: 'Look at that box again and work it out step by step.', fr: 'Regarde encore cette case et calcule étape par étape.' };
+  return { en: 'Look at that box again and work it out step by step.', fr: 'Regarde encore cette case et calcule étape par étape.', he: 'הסתכלו שוב על התיבה הזאת ופתרו שלב אחרי שלב.' };
 }
 
 /**

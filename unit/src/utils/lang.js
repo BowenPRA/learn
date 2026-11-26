@@ -6,6 +6,14 @@
 //   vn  Vietnamese  every track, unless it declares `bilingual: false` — and
 //                   not in a unit whose meta says `vietnamese: false`
 //   fr  French      tracks that declare `french: true` (Y7_MATH, Y7_SCI)
+//   he  Hebrew      a unit whose meta says `hebrew: true` (Maths 7.1, 26 November
+//                   2026, for Mr. Bowen's Hebrew-speaking student, as on the 7.2
+//                   classroom decks). Right to left: a screen puts dir="rtl" on its
+//                   text (isRtl), while maths, diagrams and work boards stay left to
+//                   right (unit.css). Its strings are `…He` twins beside the French;
+//                   a screen hands its data through heView() so the layouts that
+//                   pick by position read the Hebrew, and interface text takes it as
+//                   tr()'s fifth argument.
 //
 // Year 7 is English and French from Maths Unit 4 and Science Unit 3 (October
 // 2026), as the classroom decks are: those units set `meta.vietnamese: false`,
@@ -30,8 +38,12 @@
 export function langsFor(cfg, unit) {
   if (cfg?.bilingual === false) return ['en'];
   const langs = cfg?.french ? ['en', 'vn', 'fr'] : ['en', 'vn'];
-  return isEnFr(unit) && langs.includes('fr') ? langs.filter((l) => l !== 'vn') : langs;
+  const out = isEnFr(unit) && langs.includes('fr') ? langs.filter((l) => l !== 'vn') : langs;
+  return unit?.meta?.hebrew ? [...out, 'he'] : out;
 }
+
+/** Whether `lang` is written right to left (Hebrew). */
+export const isRtl = (lang) => lang === 'he';
 
 /** An English / French unit: `meta.vietnamese: false` — it has no Vietnamese. */
 export const isEnFr = (unit) => unit?.meta?.vietnamese === false;
@@ -57,10 +69,12 @@ export function nextLang(langs, lang) {
   return langs[(i + 1) % langs.length] || 'en';
 }
 
-/** Choose one of three strings for `lang`, falling back to English. */
-export function tr(lang, en, vn, fr) {
+/** Choose one of the strings for `lang`, falling back to English. Hebrew comes
+ *  last, so every three-language call still works. */
+export function tr(lang, en, vn, fr, he) {
   if (lang === 'vn') return vn ?? en;
   if (lang === 'fr') return fr ?? en;
+  if (lang === 'he') return he ?? en;
   return en;
 }
 
@@ -71,14 +85,52 @@ export function frKeyOf(vnKey) {
   return null;
 }
 
+/** The Hebrew twin's key for a Vietnamese key: `textVn` → `textHe`, `vnDef` → `heDef`. */
+export function heKeyOf(vnKey) {
+  if (/Vn$/.test(vnKey)) return vnKey.replace(/Vn$/, 'He');
+  if (/^vn(?=[A-Z]|$)/.test(vnKey)) return vnKey.replace(/^vn/, 'he');
+  return null;
+}
+
 /**
- * The `key` field of `obj` in `lang` — `obj.keyVn` / `obj.keyFr`, else `obj.key`.
+ * The `key` field of `obj` in `lang` — `obj.keyVn` / `obj.keyFr` / `obj.keyHe`, else `obj.key`.
  * For a prefix-style twin pass the Vietnamese key as well:
  * `field(word, 'def', lang, 'vnDef')` reads `vnDef` / `frDef`.
  */
 export function field(obj, key, lang, vnKey = `${key}Vn`) {
   if (!obj) return undefined;
-  return tr(lang, obj[key], obj[vnKey], obj[frKeyOf(vnKey)]);
+  return tr(lang, obj[key], obj[vnKey], obj[frKeyOf(vnKey)], obj[heKeyOf(vnKey)]);
+}
+
+/**
+ * The same data with every Hebrew twin in its English field: `title` takes
+ * `titleHe`, `expEn` takes `expHe`, at any depth. A screen showing Hebrew hands
+ * its data through this, so code that picks by position (`pick(s.title,
+ * s.titleVn, s.titleFr)`, which shows the English field for 'he') shows the
+ * Hebrew, and a string with no Hebrew twin stays English. Plain objects and
+ * arrays only; components, images and the rest pass through. Cached, so the
+ * same data gives the same object.
+ */
+const HE_CACHE = new WeakMap();
+export function heView(x) {
+  if (!x || typeof x !== 'object') return x;
+  const plain = Array.isArray(x) || Object.getPrototypeOf(x) === Object.prototype;
+  if (!plain) return x;
+  if (HE_CACHE.has(x)) return HE_CACHE.get(x);
+  let out;
+  if (Array.isArray(x)) {
+    out = x.map(heView);
+  } else {
+    out = {};
+    for (const [k, v] of Object.entries(x)) out[k] = heView(v);
+    for (const [k, v] of Object.entries(x)) {
+      const m = /^(.+)He$/.exec(k);
+      if (!m || v == null) continue;
+      out[`${m[1]}En` in x ? `${m[1]}En` : m[1]] = heView(v);
+    }
+  }
+  HE_CACHE.set(x, out);
+  return out;
 }
 
 /** A `{ en, vn, fr }` table's entry for `lang`, English when it has none. */

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, Component } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Component } from 'react';
 import {
   ChevronRight, ChevronLeft, BookOpen, Scale, Target,
   MessageSquare, ShieldCheck, CheckCircle2, Construction,
@@ -19,7 +19,7 @@ import { isLayout } from '../components/notes/layouts/helpers.jsx';
 import { SafeInlineMath, SafeBlockMath } from '../components/notes/SafeMath.jsx';
 import { splitInlineMath } from '../components/notes/splitInlineMath.js';
 import useLang from '../hooks/useLang';
-import { tr, field } from '../utils/lang';
+import { tr, field, heView, isRtl } from '../utils/lang';
 
 const IconMap = {
   BookOpen, Scale, Target, MessageSquare, ShieldCheck,
@@ -85,8 +85,8 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
         {/* "Question 3 of 5": where this question sits among the deck's
             scored items, so a student knows how many are left. */}
         {number
-          ? tr(lang, `Question ${number.n} of ${number.of}`, `Câu hỏi ${number.n} / ${number.of}`, `Question ${number.n} sur ${number.of}`)
-          : tr(lang, 'Quick Check', 'Kiểm tra nhanh', 'Vérification rapide')}
+          ? tr(lang, `Question ${number.n} of ${number.of}`, `Câu hỏi ${number.n} / ${number.of}`, `Question ${number.n} sur ${number.of}`, `שאלה ${number.n} מתוך ${number.of}`)
+          : tr(lang, 'Quick Check', 'Kiểm tra nhanh', 'Vérification rapide', 'בדיקה מהירה')}
         {badge}
       </div>
 
@@ -127,8 +127,8 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
         <div className={`rounded-xl border-2 ${compact ? 'mt-2.5' : 'mt-4'} ${answer.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'} ${isDisplayMode ? 'p-[clamp(1rem,1.5vw,1.5rem)]' : (compact ? 'p-3' : 'p-4')}`}>
           <div className={`flex items-center font-black uppercase tracking-widest mb-1.5 ${answer.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'} ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[10px] lg:text-xs'}`}>
             {answer.correct
-              ? <><CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} />{tr(lang, 'Correct', 'Chính xác', 'Correct !')}</>
-              : <><AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />{tr(lang, 'Not quite', 'Chưa đúng', 'Pas tout à fait')}</>}
+              ? <><CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} />{tr(lang, 'Correct', 'Chính xác', 'Correct !', 'נכון')}</>
+              : <><AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />{tr(lang, 'Not quite', 'Chưa đúng', 'Pas tout à fait', 'לא בדיוק')}</>}
           </div>
           <div className={`font-bold leading-relaxed ${answer.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'} ${isDisplayMode ? 'text-[clamp(1rem,1.5vw,1.3rem)]' : 'text-sm lg:text-base'}`}>
             {parseText(explanation)}
@@ -239,15 +239,37 @@ const FIX_T = {
     modeFix: 'Corriger mes erreurs',
     modeResults: 'Résultats de la leçon',
   },
+  he: {
+    fixLater: 'אין בעיה, אפשר לתקן את זה בסוף השיעור.',
+    tryAgain: 'נסו שוב',
+    again: 'עוד ניסיון',
+    kept: 'התשובות הנכונות שלכם נשמרות',
+    wasRight: 'עניתם נכון על השאלה הזאת.',
+    wasWrong: 'בפעם הקודמת התשובה שלכם הייתה לא נכונה.',
+    fixing: (p, n) => `תיקון טעויות · ${p} מתוך ${n}`,
+    finishedBar: (r, n) => `השיעור הסתיים · ${r} מתוך ${n} נכונות`,
+    results: 'תוצאות',
+    skip: 'דלגו',
+    next: 'הבא',
+    finish: 'סיום',
+    startOver: 'מההתחלה',
+    restartTitle: 'להתחיל את השיעור מחדש?',
+    restartBody: 'התשובות שלכם יימחקו ותחזרו לשקופית 1. הציון הכי טוב שלכם נשאר שמור.',
+    restartHint: 'לא צריך להתחיל מחדש כדי לתקן טעות. בסוף השיעור אפשר לענות שוב על כל שאלה שטעיתם בה, והתשובות הנכונות נשמרות.',
+    restartHintDone: 'לא צריך להתחיל מחדש כדי לתקן טעויות. "תיקון הטעויות שלי" עונה שוב רק על השאלות שטעיתם בהן, והתשובות הנכונות נשמרות.',
+    keep: 'לשמור את התשובות שלי',
+    modeFix: 'תיקון טעויות',
+    modeResults: 'תוצאות השיעור',
+  },
 };
 
-export default function Notes({ slides, onComplete, onProgress, onQuit, savedData, itemLog, bilingual = true, langs }) {
+export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit, savedData, itemLog, bilingual = true, langs }) {
   // Resume where the student left off. Students routinely close a deck part
   // way through (the tablet sleeps, the lesson ends, they tap the X), and
   // before this every slide read and every check answered was thrown away.
   // A finished deck keeps its answers too (utils/notesReview.js), so it can
   // reopen on its results with the wrong ones ready to fix.
-  const [restored] = useState(() => restoreNotes(savedData, slides, itemLog));
+  const [restored] = useState(() => restoreNotes(savedData, slidesIn, itemLog));
 
   const [currentIndex, setCurrentIndex] = useState(restored.slide);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -255,6 +277,10 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
   // EN / VN, plus FR on Year 7 (`langs` from the host); English alone on an
   // English-only track. Both switches below render one button per language.
   const { lang, setLang, langs: offered } = useLang({ langs, bilingual });
+  // Hebrew (Maths 7.1): the slides with their …He twins in the English fields, so the
+  // layouts, which pick by position, show the Hebrew (utils/lang.js heView).
+  const slides = useMemo(() => (lang === 'he' ? heView(slidesIn) : slidesIn), [slidesIn, lang]);
+  const rtl = isRtl(lang);
   const [isDisplayMode, setIsDisplayMode] = useState(false);
   const [isIdle, setIsIdle] = useState(false);
   const [checkAnswers, setCheckAnswers] = useState(restored.checks); // slide index -> result
@@ -266,7 +292,7 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
   const [finished, setFinished] = useState(restored.finished);
   // 'deck' (the slides) or 'review' (the results). A finished deck with
   // mistakes left opens on its results: that is what the student came back for.
-  const [view, setView] = useState(() => (restored.finished && mistakesOf(slides, restored.checks).length ? 'review' : 'deck'));
+  const [view, setView] = useState(() => (restored.finished && mistakesOf(slidesIn, restored.checks).length ? 'review' : 'deck'));
   // "Fix my mistakes": the wrong items' slides, walked in order.
   const [fixing, setFixing] = useState(null); // { queue: [slideIndex], pos }
   // Slides whose check or activity is open again for another go. The old
@@ -732,7 +758,7 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
   // "Have another go" beside the check's or activity's heading while it is
   // reopened — with a promise that the right parts are kept, where they are.
   const retryBadge = (activity = null) => (slideRetrying ? (
-    <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 normal-case tracking-normal font-black text-[11px] leading-tight">
+    <span className="ms-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 normal-case tracking-normal font-black text-[11px] leading-tight">
       <RotateCcw className="w-3 h-3 shrink-0" strokeWidth={3} />
       {t.again}{activity && retryKeepsParts(activity) && slideStored && !slideStored.restored ? ` · ${t.kept}` : ''}
     </span>
@@ -882,6 +908,7 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
         {/* The results, in place of the slide: what was right, what was
             wrong, and the way back into the wrong ones. */}
         {view === 'review' ? (
+          <div dir={rtl ? 'rtl' : undefined} lang={rtl ? 'he' : undefined} className="contents">
           <NotesReview
             slides={slides}
             checks={checkAnswers}
@@ -893,9 +920,12 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
             onReadAgain={() => showSlide(0, false)}
             onStartOver={() => setConfirmRestart(true)}
           />
+          </div>
         ) : (
         <div
           key={`${session}:${currentIndex}`}
+          dir={rtl ? 'rtl' : undefined}
+          lang={rtl ? 'he' : undefined}
           className={`w-full max-h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden transition-all duration-500 animate-in fade-in zoom-in-[0.98]
           ${sidePanel ? 'lg:flex-row' : ''}
           ${isDisplayMode
@@ -919,7 +949,7 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
                   wider than a check's — a sort has bins, a plot has a grid. */}
               {slideCheck && (
                 <div className={`shrink-0 max-h-[50%] overflow-y-auto custom-scrollbar border-t-2 border-[#1cb0f6]/30 bg-[#1cb0f6]/[0.05] dark:bg-[#1cb0f6]/[0.08] px-4 sm:px-6 py-3
-                  lg:max-h-none lg:h-auto lg:w-[34%] lg:max-w-[26rem] lg:border-t-0 lg:border-l-2 lg:px-5 lg:py-5 lg:flex lg:flex-col`}>
+                  lg:max-h-none lg:h-auto lg:w-[34%] lg:max-w-[26rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col`}>
                   {/* my-auto, not justify-center: centring a scroll box's
                       content clips its top once it overflows. */}
                   <div className="w-full lg:my-auto">
@@ -941,7 +971,7 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
               )}
               {slideActivity && (
                 <div className={`shrink-0 max-h-[55%] overflow-y-auto custom-scrollbar border-t-2 border-[#1cb0f6]/30 bg-[#1cb0f6]/[0.05] dark:bg-[#1cb0f6]/[0.08] px-4 sm:px-6 py-3
-                  ${sidePanel ? 'lg:max-h-none lg:h-auto lg:w-[42%] lg:max-w-[34rem] lg:border-t-0 lg:border-l-2 lg:px-5 lg:py-5 lg:flex lg:flex-col' : 'lg:px-8'}`}>
+                  ${sidePanel ? 'lg:max-h-none lg:h-auto lg:w-[42%] lg:max-w-[34rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col' : 'lg:px-8'}`}>
                   <div className="w-full lg:my-auto">
                     {slideAnswer?.restored ? restoredActivity(slideActivity, slideAnswer) : (
                       // Keyed by the retry count: reopening remounts it, so no
@@ -1315,7 +1345,8 @@ export default function Notes({ slides, onComplete, onProgress, onQuit, savedDat
                 {tr(lang,
                   `Picked up where you left off — slide ${resumedAt + 1} of ${slides.length}`,
                   `Tiếp tục từ slide ${resumedAt + 1} / ${slides.length}`,
-                  `On reprend où tu en étais — diapo ${resumedAt + 1} sur ${slides.length}`)}
+                  `On reprend où tu en étais — diapo ${resumedAt + 1} sur ${slides.length}`,
+                  `ממשיכים מאיפה שעצרתם: שקופית ${resumedAt + 1} מתוך ${slides.length}`)}
               </span>
               <button
                 onClick={() => setConfirmRestart(true)}

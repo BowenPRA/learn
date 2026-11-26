@@ -13,11 +13,9 @@
 // Mr Bowen is the shared cartoon (src/lib/mrBowen.js), as in 5.2's bookshelf.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { MrBowen } from '../../y7-science/U03_coffee/dating.jsx'
 import { Btn, Pie, FONT, INK, RULE, TEAL, BLUE, CRUST, SAUCE } from './parts.jsx'
-
-const t = (lang, en, fr) => tr(lang, en, null, fr)
+import { t, pick3, svgText, say } from './words.js'
 
 const PANEL_W = 380
 const PANEL_H = 400
@@ -29,12 +27,12 @@ const BOX = '#e9d3a6'
 const BOX_EDGE = '#a9864f'
 const BOWEN = 0.5
 
-// [English lines, French lines] under each panel
+// [English, French, Hebrew] lines under each panel
 const CAPTIONS = [
-  [['Mr Bowen has a party.', 'He orders 3 pizzas.'], ['M. Bowen fait une fête.', 'Il commande 3 pizzas.']],
-  [['Each pizza: 4 slices.', '(He counts them.)'], ['Chaque pizza : 4 parts.', '(Il les compte.)']],
-  [['Nobody comes.', '(He waits 3 hours.)'], ['Personne ne vient.', '(Il attend 3 heures.)']],
-  [['He eats 11 slices.', '(Not very hungry.)'], ['Il mange 11 parts.', '(Pas très faim.)']],
+  [['Mr Bowen has a party.', 'He orders 3 pizzas.'], ['M. Bowen fait une fête.', 'Il commande 3 pizzas.'], ['מר בואן עושה מסיבה.', 'הוא מזמין 3 פיצות.']],
+  [['Each pizza: 4 slices.', '(He counts them.)'], ['Chaque pizza : 4 parts.', '(Il les compte.)'], ['בכל פיצה: 4 חתיכות.', '(הוא סופר אותן.)']],
+  [['Nobody comes.', '(He waits 3 hours.)'], ['Personne ne vient.', '(Il attend 3 heures.)'], ['אף אחד לא בא.', '(הוא מחכה 3 שעות.)']],
+  [['He eats 11 slices.', '(Not very hungry.)'], ['Il mange 11 parts.', '(Pas très faim.)'], ['הוא אוכל 11 חתיכות.', '(לא כל כך רעב.)']],
 ]
 const LAST = 4 // panels 0-3, then the clue
 
@@ -153,7 +151,7 @@ const PANELS = [Order, FourSlices, Waiting, Eaten]
 export function PartyStory({ lang = 'en', isDisplayMode = false }) {
   const [k, setK] = useState(0) // panels 0..k are shown; k = 4 adds the clue
   const big = isDisplayMode
-  const L = (pair) => (lang === 'fr' ? pair[1] : pair[0])
+  const L = (row) => pick3(lang, row)
   const asked = k >= 3
 
   return (
@@ -186,8 +184,8 @@ export function PartyStory({ lang = 'en', isDisplayMode = false }) {
                 <text x={x + 32} y={TOP + 41} fontFamily={FONT} fontSize="26" fontWeight="900" fill="#ffffff" textAnchor="middle">{i + 1}</text>
                 {shown && (
                   <g>
-                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 40} fontFamily={FONT} fontSize="28" fontWeight="900" fill={INK} textAnchor="middle">{L(CAPTIONS[i])[0]}</text>
-                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 74} fontFamily={FONT} fontSize="28" fontWeight="700" fill={INK} textAnchor="middle">{L(CAPTIONS[i])[1]}</text>
+                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 40} fontFamily={FONT} fontSize="28" fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{L(CAPTIONS[i])[0]}</text>
+                    <text x={x + PANEL_W / 2} y={TOP + PANEL_H + 74} fontFamily={FONT} fontSize="28" fontWeight="700" fill={INK} {...svgText(lang, 'middle')}>{L(CAPTIONS[i])[1]}</text>
                   </g>
                 )}
               </g>
@@ -196,12 +194,12 @@ export function PartyStory({ lang = 'en', isDisplayMode = false }) {
           {asked && (
             <g>
               <rect x="30" y="510" width="1580" height="94" rx="16" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-              <text x="820" y={k >= LAST ? 548 : 568} fontFamily={FONT} fontSize="32" fontWeight="900" fill={INK} textAnchor="middle">
-                {t(lang, 'How many pizzas did Mr Bowen eat?', 'Combien de pizzas M. Bowen a-t-il mangées ?')}
+              <text x="820" y={k >= LAST ? 548 : 568} fontFamily={FONT} fontSize="32" fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>
+                {t(lang, 'How many pizzas did Mr Bowen eat?', 'Combien de pizzas M. Bowen a-t-il mangées ?', 'כמה פיצות אכל מר בואן?')}
               </text>
               {k >= LAST && (
-                <text x="820" y="590" fontFamily={FONT} fontSize="30" fontWeight="900" fill={TEAL} textAnchor="middle">
-                  {t(lang, 'A clue: 4 slices make 1 whole pizza.', 'Un indice : 4 parts font 1 pizza entière.')}
+                <text x="820" y="590" fontFamily={FONT} fontSize="30" fontWeight="900" fill={TEAL} {...svgText(lang, 'middle')}>
+                  {t(lang, 'A clue: 4 slices make 1 whole pizza.', 'Un indice : 4 parts font 1 pizza entière.', 'רמז: 4 חתיכות הן פיצה שלמה אחת.')}
                 </text>
               )}
             </g>
@@ -209,11 +207,11 @@ export function PartyStory({ lang = 'en', isDisplayMode = false }) {
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={() => setK((v) => Math.min(LAST, v + 1))}>
-          {k === LAST - 1 ? t(lang, 'A clue', 'Un indice') : t(lang, 'What happens next?', 'Et ensuite ?')}
+          {say(lang, k === LAST - 1 ? t(lang, 'A clue', 'Un indice', 'רמז') : t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}
         </Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

@@ -9,12 +9,11 @@
 // given round number.
 import { useState } from 'react'
 import { ChevronRight, Eye, RotateCcw } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { ArmsFigure } from '../../y7-science/U03_4/bodies.jsx'
 import { mixedWidth } from './measure.js'
 import { Btn, Frac, Mixed, FONT, INK, KEY, MUTED, RULE, BLUE, GREEN_DARK, GREEN_T, RED } from './parts.jsx'
+import { t, svgText, say, ltr } from './words.js'
 
-const t = (lang, en, fr) => tr(lang, en, null, fr)
 const A_FILL = '#9cc3ea'
 const B_FILL = '#f3b98a'
 
@@ -25,15 +24,23 @@ const top = (v) => (v.w || 0) * v.d + v.n // the numerator as an improper fracti
 const txt = (v) => (v.w ? `${v.w} ${v.n}/${v.d}` : `${v.n}/${v.d}`)
 
 const NBSP = '\u00a0' // a no-break space, for the French colon
-const ADD = ['Adding 1 to the top and the bottom changes the amount.', 'Ajouter 1 en haut et en bas change la quantité.']
-const times = (a, b, k, op = '×') => [`${txt(a)} = ${txt(b)}: ${op} ${k} top and bottom.`, `${txt(a)} = ${txt(b)}${NBSP}: ${op} ${k} en haut et en bas.`]
+// Each reason is [English, French, Hebrew]. In Hebrew the plain-text maths sits
+// in isolates (ltr), or 9/4 = 2 1/4 would print backwards.
+const ADD = ['Adding 1 to the top and the bottom changes the amount.', 'Ajouter 1 en haut et en bas change la quantité.', 'הוספת 1 למונה ולמכנה משנה את הכמות.']
+const times = (a, b, k, op = '×') => [
+  `${txt(a)} = ${txt(b)}: ${op} ${k} top and bottom.`,
+  `${txt(a)} = ${txt(b)}${NBSP}: ${op} ${k} en haut et en bas.`,
+  `${ltr(`${txt(a)} = ${txt(b)}`)}: ${op === '÷' ? 'חלקו' : 'כפלו'} את המונה ואת המכנה ב-${k}.`,
+]
 const divide = (imp, m, wrong) => {
   const w = Math.floor(imp.n / imp.d)
   const r = imp.n % imp.d
   const right = M(w, r, imp.d)
   return wrong
-    ? [`${imp.n} ÷ ${imp.d} = ${w} remainder ${r}, so ${txt(imp)} = ${txt(right)}, not ${txt(m)}.`, `${imp.n} ÷ ${imp.d} = ${w} reste ${r}, donc ${txt(imp)} = ${txt(right)}, pas ${txt(m)}.`]
-    : [`${imp.n} ÷ ${imp.d} = ${w} remainder ${r}, so ${txt(imp)} = ${txt(m)}.`, `${imp.n} ÷ ${imp.d} = ${w} reste ${r}, donc ${txt(imp)} = ${txt(m)}.`]
+    ? [`${imp.n} ÷ ${imp.d} = ${w} remainder ${r}, so ${txt(imp)} = ${txt(right)}, not ${txt(m)}.`, `${imp.n} ÷ ${imp.d} = ${w} reste ${r}, donc ${txt(imp)} = ${txt(right)}, pas ${txt(m)}.`,
+      `${ltr(`${imp.n} ÷ ${imp.d} = ${w}`)} שארית ${r}, ולכן ${ltr(`${txt(imp)} = ${txt(right)}`)}, ולא ${ltr(txt(m))}.`]
+    : [`${imp.n} ÷ ${imp.d} = ${w} remainder ${r}, so ${txt(imp)} = ${txt(m)}.`, `${imp.n} ÷ ${imp.d} = ${w} reste ${r}, donc ${txt(imp)} = ${txt(m)}.`,
+      `${ltr(`${imp.n} ÷ ${imp.d} = ${w}`)} שארית ${r}, ולכן ${ltr(`${txt(imp)} = ${txt(m)}`)}.`]
 }
 
 const FIXED = [
@@ -132,8 +139,8 @@ export function SameOrNot({ lang = 'en', isDisplayMode = false }) {
       <g opacity={fade ? 0.3 : 1}>
         <rect x={x} y="40" width="340" height="262" rx="20" fill={right ? GREEN_T : '#f7fafc'} stroke={right ? GREEN_DARK : RULE} strokeWidth={right ? 6 : 3} />
         <ArmsFigure x={x + 170} y={150} up={up} color={up ? BLUE : KEY} s={0.95} />
-        <text x={x + 170} y="244" fontFamily={FONT} fontSize="30" fontWeight="900" fill={up ? BLUE : KEY} textAnchor="middle">{up ? t(lang, 'ARMS UP', 'BRAS EN HAUT') : t(lang, 'ARMS DOWN', 'BRAS EN BAS')}</text>
-        <text x={x + 170} y="282" fontFamily={FONT} fontSize="26" fontWeight="700" fill={INK} textAnchor="middle">{up ? t(lang, 'the same', 'pareil') : t(lang, 'not the same', 'pas pareil')}</text>
+        <text x={x + 170} y="244" fontFamily={FONT} fontSize="30" fontWeight="900" fill={up ? BLUE : KEY} {...svgText(lang, 'middle')}>{up ? t(lang, 'ARMS UP', 'BRAS EN HAUT', 'ידיים למעלה') : t(lang, 'ARMS DOWN', 'BRAS EN BAS', 'ידיים למטה')}</text>
+        <text x={x + 170} y="282" fontFamily={FONT} fontSize="26" fontWeight="700" fill={INK} {...svgText(lang, 'middle')}>{up ? t(lang, 'the same', 'pareil', 'אותה כמות') : t(lang, 'not the same', 'pas pareil', 'לא אותה כמות')}</text>
         {right && (
           <g>
             <circle cx={x + 306} cy="74" r="22" fill={GREEN_DARK} />
@@ -151,8 +158,8 @@ export function SameOrNot({ lang = 'en', isDisplayMode = false }) {
           <rect x="0" y="0" width="1500" height="560" rx="16" fill="#ffffff" />
 
           {/* the question */}
-          <text x="40" y="54" fontFamily={FONT} fontSize="26" fontWeight="800" fill={MUTED}>{t(lang, `Round ${n + 1}`, `Manche ${n + 1}`)}</text>
-          <text x="40" y="100" fontFamily={FONT} fontSize="34" fontWeight="900" fill={INK}>{t(lang, 'The same amount?', 'La même quantité ?')}</text>
+          <text x="40" y="54" fontFamily={FONT} fontSize="26" fontWeight="800" fill={MUTED} {...svgText(lang)}>{t(lang, `Round ${n + 1}`, `Manche ${n + 1}`, `סיבוב ${n + 1}`)}</text>
+          <text x="40" y="100" fontFamily={FONT} fontSize="34" fontWeight="900" fill={INK} {...svgText(lang)}>{t(lang, 'The same amount?', 'La même quantité ?', 'אותה כמות?')}</text>
           <Value v={r.a} cx={190} y={214} fill={BLUE} />
           <text x="370" y="248" fontFamily={FONT} fontSize="96" fontWeight="900" fill={shown ? verdict : MUTED} textAnchor="middle">{shown ? (yes ? '=' : '≠') : '?'}</text>
           <Value v={r.b} cx={550} y={214} fill={KEY} />
@@ -166,19 +173,19 @@ export function SameOrNot({ lang = 'en', isDisplayMode = false }) {
               <ScaleBar v={r.a} x0={60} y={336} unit={unit} fill={A_FILL} />
               <ScaleBar v={r.b} x0={60} y={396} unit={unit} fill={B_FILL} />
               <line x1={endA} y1="324" x2={endA} y2="452" stroke={INK} strokeWidth="4" strokeDasharray="10 7" />
-              <text x="60" y="510" fontFamily={FONT} fontSize="28" fontWeight="900" fill={verdict}>{t(lang, r.why[0], r.why[1])}</text>
+              <text x="60" y="510" fontFamily={FONT} fontSize="28" fontWeight="900" fill={verdict} {...svgText(lang)}>{t(lang, r.why[0], r.why[1], r.why[2])}</text>
             </g>
           ) : (
-            <text x="60" y="420" fontFamily={FONT} fontSize="28" fontWeight="900" fill={MUTED}>
-              {t(lang, 'Everyone answers at once. Wrong? Sit down.', 'Tout le monde répond en même temps. Faux ? Assieds-toi.')}
+            <text x="60" y="420" fontFamily={FONT} fontSize="28" fontWeight="900" fill={MUTED} {...svgText(lang)}>
+              {t(lang, 'Everyone answers at once. Wrong? Sit down.', 'Tout le monde répond en même temps. Faux ? Assieds-toi.', 'כולם עונים יחד. טעיתם? שבו.')}
             </text>
           )}
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="teal" icon={Eye} disabled={shown} onClick={() => setShown(true)}>{t(lang, 'Show the answer', 'Montrer la réponse')}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} onClick={next}>{t(lang, 'Next round', 'Manche suivante')}</Btn>
-        <Btn big={big} tone="slate" icon={RotateCcw} disabled={n === 0 && !shown} onClick={() => { setN(0); setShown(false) }}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={Eye} disabled={shown} onClick={() => setShown(true)}>{say(lang, t(lang, 'Show the answer', 'Montrer la réponse', 'הצגת התשובה'))}</Btn>
+        <Btn big={big} tone="orange" icon={ChevronRight} onClick={next}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'לסיבוב הבא'))}</Btn>
+        <Btn big={big} tone="slate" icon={RotateCcw} disabled={n === 0 && !shown} onClick={() => { setN(0); setShown(false) }}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

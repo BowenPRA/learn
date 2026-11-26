@@ -1,4 +1,4 @@
-// unit/src/data/Y7_MATH/U07_1/slices.jsx — copied from classroom/content/y7-math/U07_1a on 20 November 2026 for the self-study notes; edited here since.
+// unit/src/data/Y7_MATH/U07_1/slices.jsx — copied from classroom/content/y7-math/U07_1a on 20 November 2026 for the self-study notes; Hebrew added from the deck's copy on 26 November.
 // SLICE BY SLICE — the answer to Mr Bowen's party, one press at a time. The 11
 // slices he ate are put back together into pizzas: one quarter a press, from
 // 1/4 to 11/4. The class says the next one before each press, in two ways:
@@ -10,13 +10,19 @@
 // numbers together.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
-import { tr } from '../../../utils/lang.js'
 import { Btn, Frac, Mixed, Pie, FONT, INK, KEY, MUTED, TEAL, BLUE } from './parts.jsx'
+import { t, svgText, say } from './words.js'
 
-const t = (lang, en, fr) => tr(lang, en, null, fr)
 const LAST = 11
 const EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven']
 const FR = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze']
+// Hebrew: a quarter (רבע) is masculine, so it takes masculine numbers, with
+// "two" in its construct form (שני רבעים); one quarter is the noun alone. The
+// whole number of a mixed number is said as a plain count, in the feminine
+// (אחת ורבע, שתיים ושלושה רבעים).
+const HE = ['אפס', 'אחד', 'שני', 'שלושה', 'ארבעה', 'חמישה', 'שישה', 'שבעה', 'שמונה', 'תשעה', 'עשרה', 'אחד עשר']
+const HE_WHOLE = ['אפס', 'אחת', 'שתיים', 'שלוש']
+const heQuarters = (n) => (n === 1 ? 'רבע' : `${HE[n]} רבעים`)
 const X0 = 120 // the number line: 0 at X0, a whole every UNIT
 const UNIT = 440
 const LINE_Y = 440
@@ -24,10 +30,10 @@ const LINE_Y = 440
 function said(lang, n) {
   const q = Math.floor(n / 4)
   const r = n % 4
-  const first = t(lang, `${EN[n]} ${n === 1 ? 'quarter' : 'quarters'}`, `${FR[n]} ${n === 1 ? 'quart' : 'quarts'}`)
+  const first = t(lang, `${EN[n]} ${n === 1 ? 'quarter' : 'quarters'}`, `${FR[n]} ${n === 1 ? 'quart' : 'quarts'}`, heQuarters(n))
   if (n < 4) return [first, null]
-  if (r === 0) return [first, t(lang, q === 1 ? '= one whole pizza' : '= two whole pizzas', q === 1 ? '= une pizza entière' : '= deux pizzas entières')]
-  return [first, t(lang, `= ${EN[q]} and ${r === 1 ? 'a quarter' : `${EN[r]} quarters`}`, `= ${FR[q]} et ${FR[r]} ${r === 1 ? 'quart' : 'quarts'}`)]
+  if (r === 0) return [first, t(lang, q === 1 ? '= one whole pizza' : '= two whole pizzas', q === 1 ? '= une pizza entière' : '= deux pizzas entières', q === 1 ? '= פיצה שלמה אחת' : '= שתי פיצות שלמות')]
+  return [first, t(lang, `= ${EN[q]} and ${r === 1 ? 'a quarter' : `${EN[r]} quarters`}`, `= ${FR[q]} et ${FR[r]} ${r === 1 ? 'quart' : 'quarts'}`, `= ${HE_WHOLE[q]} ו${heQuarters(r)}`)]
 }
 
 export function SliceBySlice({ lang = 'en', isDisplayMode = false }) {
@@ -56,8 +62,8 @@ export function SliceBySlice({ lang = 'en', isDisplayMode = false }) {
               )}
             </g>
           )}
-          <text x={40} y={330} fontFamily={FONT} fontSize="32" fontWeight="800" fill={MUTED}>{line1}</text>
-          {line2 && <text x={40} y={374} fontFamily={FONT} fontSize="32" fontWeight="900" fill={TEAL}>{line2}</text>}
+          <text x={40} y={330} fontFamily={FONT} fontSize="32" fontWeight="800" fill={MUTED} {...svgText(lang)}>{line1}</text>
+          {line2 && <text x={40} y={374} fontFamily={FONT} fontSize="32" fontWeight="900" fill={TEAL} {...svgText(lang)}>{line2}</text>}
 
           {/* the slices put back together */}
           {[0, 1, 2].map((i) => {
@@ -66,8 +72,8 @@ export function SliceBySlice({ lang = 'en', isDisplayMode = false }) {
               <g key={i}>
                 <Pie cx={760 + i * 270} cy={168} r={116} n={4} k={k} style="pizza" />
                 {k === 4 && (
-                  <text x={760 + i * 270} y={322} fontFamily={FONT} fontSize="26" fontWeight="900" fill={TEAL} textAnchor="middle">
-                    {t(lang, '1 whole', '1 entière')}
+                  <text x={760 + i * 270} y={322} fontFamily={FONT} fontSize="26" fontWeight="900" fill={TEAL} {...svgText(lang, 'middle')}>
+                    {t(lang, '1 whole', '1 entière', 'פיצה שלמה')}
                   </text>
                 )}
               </g>
@@ -89,9 +95,9 @@ export function SliceBySlice({ lang = 'en', isDisplayMode = false }) {
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={n === 1} onClick={() => setN((v) => Math.max(1, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} disabled={n === LAST} onClick={() => setN((v) => Math.min(LAST, v + 1))}>{t(lang, 'One more slice', 'Une part de plus')}</Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={n === 1} onClick={() => setN(1)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={n === 1} onClick={() => setN((v) => Math.max(1, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
+        <Btn big={big} tone="orange" icon={ChevronRight} disabled={n === LAST} onClick={() => setN((v) => Math.min(LAST, v + 1))}>{say(lang, t(lang, 'One more slice', 'Une part de plus', 'עוד חתיכה'))}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={n === 1} onClick={() => setN(1)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )
