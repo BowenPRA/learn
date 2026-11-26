@@ -579,7 +579,7 @@ export const DIAGRAMS = {
     <text x="166.1" y="107.9" font-family="${FONT}" font-size="34.7" font-weight="900" fill="#2b2b2b" text-anchor="middle">8</text>
     <text x="229.2" y="100" font-family="${FONT}" font-size="56" font-weight="900" fill="#2b2b2b" text-anchor="middle">+</text>
     <text x="277.2" y="107.2" font-family="${FONT}" font-size="81.2" font-weight="900" fill="#2b2b2b" text-anchor="start">3</text>
-    <text x="343.2" y="70.4" font-family="${FONT}" font-size="34.7" font-weight="900" fill="#2b2b2b" text-anchor="middle">5</text>
+    <text x="343.2" y="70.4" font-family="${FONT}" font-size="34.7" font-weight="900" fill="#2b2b2b" text-anchor="middle">1</text>
     <line x1="328.1" y1="78" x2="358.3" y2="78" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/>
     <text x="343.2" y="107.9" font-family="${FONT}" font-size="34.7" font-weight="900" fill="#2b2b2b" text-anchor="middle">8</text>
     <text x="406.3" y="100" font-family="${FONT}" font-size="56" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
