@@ -13,12 +13,11 @@
 // (24) works but is not the lowest: the 12 is found first and a line says so.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw, SkipForward } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { fracWidth } from '../U07_1a/measure.js'
 import { Btn, Frac, FONT, INK, KEY, MUTED, RULE, TEAL, BLUE, GREEN_DARK, GREEN_T, SHADE } from '../U07_1a/parts.jsx'
 import { F, add } from './frac.js'
+import { t, pick3, svgText, say, ltr } from './words.js'
 
-const t = (lang, en, fr) => tr(lang, en, null, fr)
 const NBSP = ' '
 const SB = '#f3b98a'
 const CELL = 80
@@ -55,10 +54,11 @@ function movesFor(s) {
   return ['start', ...Array.from({ length: cols }, () => 'multiple'), 'change', 'add']
 }
 
+// [English, French, Hebrew]: the move the next press makes.
 const BUTTON = {
-  multiple: ['Next multiple', 'Multiple suivant'],
-  change: ['Change both', 'Change les deux'],
-  add: ['Add the numerators', 'Ajoute les numérateurs'],
+  multiple: ['Next multiple', 'Multiple suivant', 'הכפולה הבאה'],
+  change: ['Change both', 'Change les deux', 'שנו את שניהם'],
+  add: ['Add the numerators', 'Ajoute les numérateurs', 'חברו את המונים'],
 }
 
 export function FindTheBottom({ lang = 'en', isDisplayMode = false, sums = [] }) {
@@ -83,8 +83,8 @@ export function FindTheBottom({ lang = 'en', isDisplayMode = false, sums = [] })
 
   const row = (d, r) => (
     <g key={r}>
-      <text x="30" y={ROW_Y[r] + 50} fontFamily={FONT} fontSize="28" fontWeight="900" fill={r ? KEY : BLUE}>
-        {t(lang, `Multiples of ${d}`, `Multiples de ${d}`)}
+      <text x="30" y={ROW_Y[r] + 50} fontFamily={FONT} fontSize="28" fontWeight="900" fill={r ? KEY : BLUE} {...svgText(lang)}>
+        {t(lang, `Multiples of ${d}`, `Multiples de ${d}`, `הכפולות של ${d}`)}
       </text>
       {Array.from({ length: moves.lastIndexOf('multiple') }, (_, i) => {
         const v = d * (i + 1)
@@ -108,7 +108,7 @@ export function FindTheBottom({ lang = 'en', isDisplayMode = false, sums = [] })
         <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
           <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
           {sums.length > 1 && (
-            <text x="28" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED}>{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`)}</text>
+            <text x="28" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED} {...svgText(lang)}>{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`, `תרגיל ${si + 1} מתוך ${sums.length}`)}</text>
           )}
 
           {/* the sum */}
@@ -130,12 +130,13 @@ export function FindTheBottom({ lang = 'en', isDisplayMode = false, sums = [] })
           {row(b.d, 1)}
           {found && (
             <g>
-              <text x="30" y="448" fontFamily={FONT} fontSize="30" fontWeight="900" fill={TEAL}>
-                {t(lang, `Lowest common multiple: ${w.D}`, `Plus petit commun multiple${NBSP}: ${w.D}`)}
+              <text x="30" y="448" fontFamily={FONT} fontSize="30" fontWeight="900" fill={TEAL} {...svgText(lang)}>
+                {t(lang, `Lowest common multiple: ${w.D}`, `Plus petit commun multiple${NBSP}: ${w.D}`, `הכפולה המשותפת הקטנה ביותר: ${w.D}`)}
               </text>
               {a.d * b.d !== w.D && (
-                <text x="30" y="492" fontFamily={FONT} fontSize="26" fontWeight="700" fill={MUTED}>
-                  {t(lang, `${a.d} × ${b.d} = ${a.d * b.d} works too. ${w.D} is smaller.`, `${a.d} × ${b.d} = ${a.d * b.d} marche aussi. ${w.D} est plus petit.`)}
+                <text x="30" y="492" fontFamily={FONT} fontSize="26" fontWeight="700" fill={MUTED} {...svgText(lang)}>
+                  {t(lang, `${a.d} × ${b.d} = ${a.d * b.d} works too. ${w.D} is smaller.`, `${a.d} × ${b.d} = ${a.d * b.d} marche aussi. ${w.D} est plus petit.`,
+                    `גם ${ltr(`${a.d} × ${b.d} = ${a.d * b.d}`)} מתאים. ${w.D} קטן יותר.`)}
                 </text>
               )}
             </g>
@@ -166,14 +167,14 @@ export function FindTheBottom({ lang = 'en', isDisplayMode = false, sums = [] })
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === last} onClick={() => setK((v) => Math.min(last, v + 1))}>
-          {k === last ? t(lang, 'Done', 'Fini') : t(lang, BUTTON[moves[k + 1]][0], BUTTON[moves[k + 1]][1])}
+          {say(lang, k === last ? t(lang, 'Done', 'Fini', 'סיום') : pick3(lang, BUTTON[moves[k + 1]]))}
         </Btn>
         {sums.length > 1 && (
-          <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{t(lang, 'Next sum', 'Calcul suivant')}</Btn>
+          <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{say(lang, t(lang, 'Next sum', 'Calcul suivant', 'התרגיל הבא'))}</Btn>
         )}
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

@@ -9,13 +9,12 @@
 // each time for a given round number. No round adds up to exactly 1.
 import { useState } from 'react'
 import { ChevronRight, Eye, RotateCcw } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { ArmsFigure } from '../../y7-science/U03_4/bodies.jsx'
 import { fracWidth, mixedWidth } from '../U07_1a/measure.js'
 import { Btn, Frac, Mixed, FONT, INK, KEY, MUTED, RULE, BLUE, GREEN_DARK, GREEN_T, RED, SHADE } from '../U07_1a/parts.jsx'
 import { F, add, gcd, lcm } from './frac.js'
+import { t, svgText, say, ltr } from './words.js'
 
-const t = (lang, en, fr) => tr(lang, en, null, fr)
 const NBSP = ' '
 const SB = '#f3b98a'
 
@@ -58,11 +57,12 @@ const roundAt = (i) => (i < FIXED.length ? FIXED[i] : randomRound(i))
 
 function why(a, b, w, lang) {
   const more = w.N > w.D
-  if (2 * a.n > a.d && 2 * b.n > b.d) return t(lang, 'Both are more than a half, so more than 1.', `Les deux sont plus grands qu’un demi${NBSP}: plus de 1.`)
-  if (2 * a.n < a.d && 2 * b.n < b.d) return t(lang, 'Both are less than a half, so less than 1.', `Les deux sont plus petits qu’un demi${NBSP}: moins de 1.`)
+  if (2 * a.n > a.d && 2 * b.n > b.d) return t(lang, 'Both are more than a half, so more than 1.', `Les deux sont plus grands qu’un demi${NBSP}: plus de 1.`, 'שניהם גדולים מחצי, ולכן יותר מ-1.')
+  if (2 * a.n < a.d && 2 * b.n < b.d) return t(lang, 'Both are less than a half, so less than 1.', `Les deux sont plus petits qu’un demi${NBSP}: moins de 1.`, 'שניהם קטנים מחצי, ולכן פחות מ-1.')
+  // In Hebrew the fractions sit in isolates (ltr), or 11/12 would print as 12/11.
   return more
-    ? t(lang, `${w.N}/${w.D} is more than ${w.D}/${w.D}.`, `${w.N}/${w.D}, c’est plus que ${w.D}/${w.D}.`)
-    : t(lang, `${w.N}/${w.D} is less than ${w.D}/${w.D}.`, `${w.N}/${w.D}, c’est moins que ${w.D}/${w.D}.`)
+    ? t(lang, `${w.N}/${w.D} is more than ${w.D}/${w.D}.`, `${w.N}/${w.D}, c’est plus que ${w.D}/${w.D}.`, `${ltr(`${w.N}/${w.D}`)} זה יותר מ-${ltr(`${w.D}/${w.D}`)}.`)
+    : t(lang, `${w.N}/${w.D} is less than ${w.D}/${w.D}.`, `${w.N}/${w.D}, c’est moins que ${w.D}/${w.D}.`, `${ltr(`${w.N}/${w.D}`)} זה פחות מ-${ltr(`${w.D}/${w.D}`)}.`)
 }
 
 // The answer in its simplest form: a fraction, or a mixed number.
@@ -154,8 +154,8 @@ export function MoreThanOne({ lang = 'en', isDisplayMode = false }) {
       <g opacity={fade ? 0.3 : 1}>
         <rect x={x} y="30" width="340" height="262" rx="20" fill={right ? GREEN_T : '#f7fafc'} stroke={right ? GREEN_DARK : RULE} strokeWidth={right ? 6 : 3} />
         <ArmsFigure x={x + 170} y={140} up={up} color={up ? BLUE : KEY} s={0.95} />
-        <text x={x + 170} y="234" fontFamily={FONT} fontSize="30" fontWeight="900" fill={up ? BLUE : KEY} textAnchor="middle">{up ? t(lang, 'ARMS UP', 'BRAS EN HAUT') : t(lang, 'ARMS DOWN', 'BRAS EN BAS')}</text>
-        <text x={x + 170} y="272" fontFamily={FONT} fontSize="28" fontWeight="800" fill={INK} textAnchor="middle">{up ? t(lang, 'more than 1', 'plus de 1') : t(lang, 'less than 1', 'moins de 1')}</text>
+        <text x={x + 170} y="234" fontFamily={FONT} fontSize="30" fontWeight="900" fill={up ? BLUE : KEY} {...svgText(lang, 'middle')}>{up ? t(lang, 'ARMS UP', 'BRAS EN HAUT', 'ידיים למעלה') : t(lang, 'ARMS DOWN', 'BRAS EN BAS', 'ידיים למטה')}</text>
+        <text x={x + 170} y="272" fontFamily={FONT} fontSize="28" fontWeight="800" fill={INK} {...svgText(lang, 'middle')}>{up ? t(lang, 'more than 1', 'plus de 1', 'יותר מ-1') : t(lang, 'less than 1', 'moins de 1', 'פחות מ-1')}</text>
         {right && (
           <g>
             <circle cx={x + 306} cy="64" r="22" fill={GREEN_DARK} />
@@ -173,7 +173,7 @@ export function MoreThanOne({ lang = 'en', isDisplayMode = false }) {
           <rect x="0" y="0" width="1500" height="560" rx="16" fill="#ffffff" />
 
           {/* the question */}
-          <text x="40" y="52" fontFamily={FONT} fontSize="26" fontWeight="800" fill={MUTED}>{t(lang, `Round ${n + 1}`, `Manche ${n + 1}`)}</text>
+          <text x="40" y="52" fontFamily={FONT} fontSize="26" fontWeight="800" fill={MUTED} {...svgText(lang)}>{t(lang, `Round ${n + 1}`, `Manche ${n + 1}`, `סיבוב ${n + 1}`)}</text>
           <Frac x={x0 + wa / 2} y={168} top={a.n} bottom={a.d} size={SZ} fill={BLUE} />
           <text x={cPlus} y="196" fontFamily={FONT} fontSize="76" fontWeight="900" fill={INK} textAnchor="middle">+</text>
           <Frac x={xb + wb / 2} y={168} top={b.n} bottom={b.d} size={SZ} fill={KEY} />
@@ -189,20 +189,20 @@ export function MoreThanOne({ lang = 'en', isDisplayMode = false }) {
           {shown ? (
             <Working a={a} b={b} w={w} y={328} />
           ) : (
-            <text x="40" y="340" fontFamily={FONT} fontSize="30" fontWeight="900" fill={MUTED}>
-              {t(lang, 'Everyone answers at once. Wrong? Sit down.', `Tout le monde répond en même temps. Faux${NBSP}? Assieds-toi.`)}
+            <text x="40" y="340" fontFamily={FONT} fontSize="30" fontWeight="900" fill={MUTED} {...svgText(lang)}>
+              {t(lang, 'Everyone answers at once. Wrong? Sit down.', `Tout le monde répond en même temps. Faux${NBSP}? Assieds-toi.`, 'כולם עונים יחד. טעיתם? שבו.')}
             </text>
           )}
           <NumberLine w={w} shown={shown} />
           {shown && (
-            <text x="40" y="546" fontFamily={FONT} fontSize="30" fontWeight="900" fill={verdict}>{why(a, b, w, lang)}</text>
+            <text x="40" y="546" fontFamily={FONT} fontSize="30" fontWeight="900" fill={verdict} {...svgText(lang)}>{why(a, b, w, lang)}</text>
           )}
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="teal" icon={Eye} disabled={shown} onClick={() => setShown(true)}>{t(lang, 'Show the answer', 'Montrer la réponse')}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} onClick={next}>{t(lang, 'Next round', 'Manche suivante')}</Btn>
-        <Btn big={big} tone="slate" icon={RotateCcw} disabled={n === 0 && !shown} onClick={() => { setN(0); setShown(false) }}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={Eye} disabled={shown} onClick={() => setShown(true)}>{say(lang, t(lang, 'Show the answer', 'Montrer la réponse', 'הצגת התשובה'))}</Btn>
+        <Btn big={big} tone="orange" icon={ChevronRight} onClick={next}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'לסיבוב הבא'))}</Btn>
+        <Btn big={big} tone="slate" icon={RotateCcw} disabled={n === 0 && !shown} onClick={() => { setN(0); setShown(false) }}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

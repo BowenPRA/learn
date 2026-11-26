@@ -6,7 +6,9 @@
 // (25 November): the fundamentals of adding plain fractions first. The same
 // denominator (add the numerators: the denominator names the piece), the
 // simplest form by the HCF, answers more than 1 as mixed numbers, and different
-// denominators through a common denominator from the LCM. English and French.
+// denominators through a common denominator from the LCM. English, French and
+// Hebrew (Hebrew added 26 November for his Hebrew-speaking students; right to
+// left).
 import { slides } from './slides.js'
 import { plan } from './plan.js'
 
@@ -24,6 +26,7 @@ export default {
     order: 23,
     french: true,
     vietnamese: false,
+    hebrew: true,
   },
   slides,
   plan,

@@ -9,16 +9,16 @@
 //
 // The slices from the first fraction have a red topping and those from the
 // second a green one, as in 7.2 Part 2. The answer stays "?" until the class has
-// counted, and its bottom stays "?" until the last press. In French the English
-// words stay, with the French under them: the English is what is being taught.
+// counted, and its bottom stays "?" until the last press. In French and Hebrew
+// the English words stay, with the translation under them: the English is what
+// is being taught.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw, SkipForward } from 'lucide-react'
-import { tr } from '../../../src/lib/lang.js'
 import { fracWidth } from '../U07_1a/measure.js'
 import { Btn, Frac, FONT, INK, KEY, MUTED, RULE, BLUE, GREEN_DARK, GREEN_T, CRUST, CHEESE, SAUCE } from '../U07_1a/parts.jsx'
-import { F, say } from './frac.js'
+import { F, say as aloud } from './frac.js'
+import { t, pick3, svgText, say } from './words.js'
 
-const t = (lang, en, fr) => tr(lang, en, null, fr)
 const BASIL = '#3f8f3a'
 const R = 78
 const PIE_Y = 404
@@ -56,21 +56,22 @@ function Pizza({ slices }) {
 }
 
 const MOVES = ['start', 'say', 'together', 'count', 'name']
+// [English, French, Hebrew]: the move the next press makes.
 const BUTTON = {
-  say: ['Say it', 'Dis-le'],
-  together: ['Put them together', 'Rassemble-les'],
-  count: ['Count the slices', 'Compte les parts'],
-  name: ['Name the slices', 'Nomme les parts'],
+  say: ['Say it', 'Dis-le', 'אמרו בקול'],
+  together: ['Put them together', 'Rassemble-les', 'צרפו יחד'],
+  count: ['Count the slices', 'Compte les parts', 'ספרו את החתיכות'],
+  name: ['Name the slices', 'Nomme les parts', 'תנו שם לחתיכות'],
 }
 const LAST = MOVES.length - 1
 
-// The words under a fraction: English, and in French the French under it.
+// The words under a fraction: English, and in French or Hebrew the translation under it.
 function Words({ x, n, d, lang, fill = INK, show }) {
   if (!show) return null
   return (
     <g>
-      <text x={x} y="252" fontFamily={FONT} fontSize="34" fontWeight="900" fill={fill} textAnchor="middle">{say(n, d, 'en')}</text>
-      {lang === 'fr' && <text x={x} y="288" fontFamily={FONT} fontSize="26" fontWeight="700" fill={MUTED} textAnchor="middle">{say(n, d, 'fr')}</text>}
+      <text x={x} y="252" fontFamily={FONT} fontSize="34" fontWeight="900" fill={fill} textAnchor="middle">{aloud(n, d, 'en')}</text>
+      {(lang === 'fr' || lang === 'he') && <text x={x} y="288" fontFamily={FONT} fontSize="26" fontWeight="700" fill={MUTED} {...svgText(lang, 'middle')}>{aloud(n, d, lang)}</text>}
     </g>
   )
 }
@@ -101,7 +102,7 @@ export function CountThePieces({ lang = 'en', isDisplayMode = false, sums = [] }
         <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
           <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
           {sums.length > 1 && (
-            <text x="28" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED}>{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`)}</text>
+            <text x="28" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED} {...svgText(lang)}>{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`, `תרגיל ${si + 1} מתוך ${sums.length}`)}</text>
           )}
 
           {/* the sum */}
@@ -144,14 +145,14 @@ export function CountThePieces({ lang = 'en', isDisplayMode = false, sums = [] }
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={() => setK((v) => Math.min(LAST, v + 1))}>
-          {k === LAST ? t(lang, 'Done', 'Fini') : t(lang, BUTTON[MOVES[k + 1]][0], BUTTON[MOVES[k + 1]][1])}
+          {say(lang, k === LAST ? t(lang, 'Done', 'Fini', 'סיום') : pick3(lang, BUTTON[MOVES[k + 1]]))}
         </Btn>
         {sums.length > 1 && (
-          <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{t(lang, 'Next sum', 'Calcul suivant')}</Btn>
+          <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{say(lang, t(lang, 'Next sum', 'Calcul suivant', 'התרגיל הבא'))}</Btn>
         )}
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )
