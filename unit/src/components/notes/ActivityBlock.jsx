@@ -144,11 +144,16 @@ const T = {
     close: 'Presque !', wayOff: 'Trop loin', spotOn: 'Pile !',
   },
 };
-// Hebrew (Maths 7.1: its order activity and the shared frame); any key not here stays English.
+// Hebrew (Maths 7.1: its order activity and the shared frame; Year 12 Maths 1, 27 November
+// 2026: predict, sort and hotspot); any key not here stays English.
 T.he = {
   ...T.en,
   check: 'בדיקה', done: 'סיום', correct: 'נכון', notQuite: 'לא בדיוק', answer: 'תשובה',
   shouldBe: 'צריך להיות', choose: 'בחרו אחת', up: 'למעלה', down: 'למטה',
+  tapCard: 'הקישו על כרטיס, ואז על התא שלו', dropHere: 'הקישו כדי להניח', allPlaced: 'הכול במקום',
+  lockIn: 'לנעול את הניחוש', yourGuess: 'הניחוש שלכם', tapPart: 'הקישו על השרטוט',
+  tries: 'נסו שוב: עוד ניסיון אחד', missed: 'לא על חלק', reveal: 'לראות מה קורה',
+  close: 'קרוב!', wayOff: 'לא קרוב', spotOn: 'בול',
 };
 
 // ── shared chrome ────────────────────────────────────────────────────────────

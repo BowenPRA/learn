@@ -148,7 +148,8 @@ function UnitRoute() {
   const data = got.data
   // Year 7 is English and French; Upper Secondary English is English only (an English class,
   // not one adapted for Vietnamese learners: Bowen, 15 November 2026), and so is Upper
-  // Secondary Maths (21 November 2026).
+  // Secondary Maths (21 November 2026). Year 12 Maths is English and Hebrew (27 November
+  // 2026): its units say vietnamese: false and hebrew: true.
   const offered = langsFor(track.startsWith('UPPER_') ? { bilingual: false } : { bilingual: true, french: track.startsWith('Y7_') }, data)
   // The language the page shows (one this unit offers), and the tasks' languages with it first.
   const uiLang = offered.includes(lang) ? lang : offered[0]

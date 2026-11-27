@@ -3,7 +3,7 @@
 // score. Review is never scored.
 //
 // The words are the Dashboard unit's own (`realWords`: word, fr, def, frDef, sent,
-// frSent) with its recorded audio (public/audio/<track>/<unit>/word_…, def_…, sentence_…).
+// frSent; or he, heDef, heSent on a Hebrew unit) with its recorded audio (public/audio/<track>/<unit>/word_…, def_…, sentence_…).
 // It wears the Dashboard tasks' top bar and buttons, so it looks like them.
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Play, RotateCcw, Timer, Trophy, Volume2, X } from 'lucide-react'
@@ -70,33 +70,36 @@ function Review({ words, track, unitId, sound, lang, onLang, onDone }) {
   }, [words.length])
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
-      <TopBar onQuit={onDone} quitLabel={tr(lang, 'Back', null, 'Retour')} modeTitle={tr(lang, 'Review the words', null, 'Revoir les mots')} current={i + 1} total={words.length} lang={onLang ? lang : undefined} onLangToggle={onLang} />
+      <TopBar onQuit={onDone} quitLabel={tr(lang, 'Back', null, 'Retour', 'חזרה')} modeTitle={tr(lang, 'Review the words', null, 'Revoir les mots', 'חזרה על המילים')} current={i + 1} total={words.length} lang={onLang ? lang : undefined} onLangToggle={onLang} />
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8">
         <div key={w.word} className="w-full max-w-2xl rounded-3xl border-2 border-b-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm animate-in fade-in zoom-in-95 duration-300">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-4xl sm:text-5xl font-black text-slate-800 dark:text-slate-100">{w.word}</h2>
             {sound && (
-              <button type="button" onClick={() => play(audioUrl(track, unitId, 'word', w.word))} aria-label={tr(lang, 'Listen', null, 'Écouter')}
+              <button type="button" onClick={() => play(audioUrl(track, unitId, 'word', w.word))} aria-label={tr(lang, 'Listen', null, 'Écouter', 'האזנה')}
                 className="shrink-0 rounded-2xl border-2 border-b-4 border-[#1899d6] bg-[#1cb0f6] p-3 text-white active:translate-y-1 active:border-b-2">
                 <Volume2 className="h-6 w-6" />
               </button>
             )}
           </div>
           {lang === 'fr' && w.fr && <p className="mt-1 text-lg font-bold text-[#1cb0f6]">{w.fr}</p>}
+          {lang === 'he' && w.he && <p dir="rtl" lang="he" className="mt-1 text-lg font-bold text-[#1cb0f6]">{w.he}</p>}
           <div className="mt-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-4">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr(lang, 'Meaning', null, 'Sens')}</p>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr(lang, 'Meaning', null, 'Sens', 'משמעות')}</p>
             <p className="mt-1 text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200">{w.def}</p>
             {lang === 'fr' && w.frDef && <p className="mt-1 font-semibold italic text-slate-500 dark:text-slate-400">{w.frDef}</p>}
+            {lang === 'he' && w.heDef && <p dir="rtl" lang="he" className="mt-1 font-semibold text-slate-500 dark:text-slate-400">{w.heDef}</p>}
           </div>
           {w.sent && (
             <div className="mt-3 flex items-start gap-3 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 p-4">
               {sound && (
-                <button type="button" onClick={() => play(audioUrl(track, unitId, 'sentence', w.word))} aria-label={tr(lang, 'Listen to the sentence', null, 'Écouter la phrase')}
+                <button type="button" onClick={() => play(audioUrl(track, unitId, 'sentence', w.word))} aria-label={tr(lang, 'Listen to the sentence', null, 'Écouter la phrase', 'האזנה למשפט')}
                   className="mt-0.5 shrink-0 text-[#1cb0f6]"><Volume2 className="h-5 w-5" /></button>
               )}
               <div>
                 <p className="font-semibold text-slate-700 dark:text-slate-200">{w.sent}</p>
                 {lang === 'fr' && w.frSent && <p className="mt-1 text-sm italic text-slate-500 dark:text-slate-400">{w.frSent}</p>}
+                {lang === 'he' && w.heSent && <p dir="rtl" lang="he" className="mt-1 text-sm text-slate-500 dark:text-slate-400">{w.heSent}</p>}
               </div>
             </div>
           )}
@@ -111,7 +114,7 @@ function Review({ words, track, unitId, sound, lang, onLang, onDone }) {
           </div>
           {i < words.length - 1
             ? <Btn tone="blue" onClick={() => setI(i + 1)}><ArrowRight className="h-5 w-5" /></Btn>
-            : <Btn tone="green" onClick={onDone}><Check className="h-5 w-5" /> {tr(lang, 'Done', null, 'Fini')}</Btn>}
+            : <Btn tone="green" onClick={onDone}><Check className="h-5 w-5" /> {tr(lang, 'Done', null, 'Fini', 'סיום')}</Btn>}
         </div>
       </main>
     </div>
@@ -166,14 +169,14 @@ function Quiz({ words, track, unitId, sound, lang, timed, onFinish, onQuit }) {
   })
 
   const prompt = q.kind === 'meaning'
-    ? { ask: tr(lang, 'What does this word mean?', null, 'Que veut dire ce mot ?'), big: q.w.word, audio: audioUrl(track, unitId, 'word', q.w.word) }
+    ? { ask: tr(lang, 'What does this word mean?', null, 'Que veut dire ce mot ?', 'מה פירוש המילה?'), big: q.w.word, audio: audioUrl(track, unitId, 'word', q.w.word) }
     : q.kind === 'gap'
-      ? { ask: tr(lang, 'Which word goes in the gap?', null, 'Quel mot va dans le trou ?'), text: q.gap }
-      : { ask: tr(lang, 'Which word means this?', null, 'Quel mot veut dire cela ?'), text: q.w.def, audio: audioUrl(track, unitId, 'def', q.w.word) }
+      ? { ask: tr(lang, 'Which word goes in the gap?', null, 'Quel mot va dans le trou ?', 'איזו מילה חסרה?'), text: q.gap }
+      : { ask: tr(lang, 'Which word means this?', null, 'Quel mot veut dire cela ?', 'איזו מילה פירושה זה?'), text: q.w.def, audio: audioUrl(track, unitId, 'def', q.w.word) }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
-      <TopBar onQuit={onQuit} quitLabel={tr(lang, 'Exit', null, 'Quitter')} modeTitle={timed ? tr(lang, 'Vocab quiz · timed', null, 'Quiz de vocabulaire · chronométré') : tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire')} current={n + (answered ? 1 : 0)} total={questions.length} timeLeft={timed ? left : undefined} />
+      <TopBar onQuit={onQuit} quitLabel={tr(lang, 'Exit', null, 'Quitter', 'יציאה')} modeTitle={timed ? tr(lang, 'Vocab quiz · timed', null, 'Quiz de vocabulaire · chronométré', 'בוחן מילים · עם שעון') : tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire', 'בוחן מילים')} current={n + (answered ? 1 : 0)} total={questions.length} timeLeft={timed ? left : undefined} />
       {timed && (
         <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800">
           <div className={`h-full transition-all duration-1000 ease-linear ${left <= 3 ? 'bg-[#ff4b4b]' : 'bg-[#ffc800]'}`} style={{ width: `${(left / SECONDS) * 100}%` }} />
@@ -187,7 +190,7 @@ function Quiz({ words, track, unitId, sound, lang, timed, onFinish, onQuit }) {
               ? <span className="text-4xl sm:text-5xl font-black text-slate-800 dark:text-slate-100">{prompt.big}</span>
               : <span className="text-xl sm:text-2xl font-bold leading-snug text-slate-700 dark:text-slate-200">{prompt.text}</span>}
             {sound && prompt.audio && (
-              <button type="button" onClick={() => play(prompt.audio)} aria-label={tr(lang, 'Listen', null, 'Écouter')} className="shrink-0 text-[#1cb0f6]"><Volume2 className="h-7 w-7" /></button>
+              <button type="button" onClick={() => play(prompt.audio)} aria-label={tr(lang, 'Listen', null, 'Écouter', 'האזנה')} className="shrink-0 text-[#1cb0f6]"><Volume2 className="h-7 w-7" /></button>
             )}
           </div>
           <div className={`mt-5 grid gap-3 ${q.kind === 'meaning' ? '' : 'sm:grid-cols-2'}`}>
@@ -214,10 +217,10 @@ function Quiz({ words, track, unitId, sound, lang, timed, onFinish, onQuit }) {
           {answered && (
             <div className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 animate-in fade-in slide-in-from-bottom-2 ${picked === q.w.word ? 'bg-[#d7ffb8] dark:bg-green-900/30' : 'bg-[#ffdfe0] dark:bg-red-900/30'}`}>
               <p className={`font-black ${picked === q.w.word ? 'text-[#3c8a00] dark:text-green-300' : 'text-[#c03030] dark:text-red-300'}`}>
-                {picked === q.w.word ? tr(lang, 'Correct!', null, 'Juste !')
-                  : `${picked === '' ? tr(lang, 'Time is up! ', null, 'Temps écoulé ! ') : ''}${tr(lang, 'The answer is', null, 'La réponse est')} “${q.w.word}”.`}
+                {picked === q.w.word ? tr(lang, 'Correct!', null, 'Juste !', 'נכון!')
+                  : `${picked === '' ? tr(lang, 'Time is up! ', null, 'Temps écoulé ! ', 'נגמר הזמן! ') : ''}${tr(lang, 'The answer is', null, 'La réponse est', 'התשובה היא')} “${q.w.word}”.`}
               </p>
-              <Btn tone={picked === q.w.word ? 'green' : 'blue'} onClick={next}>{n + 1 >= questions.length ? tr(lang, 'See my score', null, 'Voir mon score') : tr(lang, 'Next', null, 'Suivant')} <ArrowRight className="h-4 w-4" /></Btn>
+              <Btn tone={picked === q.w.word ? 'green' : 'blue'} onClick={next}>{n + 1 >= questions.length ? tr(lang, 'See my score', null, 'Voir mon score', 'לציון שלי') : tr(lang, 'Next', null, 'Suivant', 'הבא')} <ArrowRight className="h-4 w-4" /></Btn>
             </div>
           )}
         </div>
@@ -233,14 +236,14 @@ function Result({ result, timed, task, lang, onAgain, onReview, onBack }) {
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 sm:p-8">
       <div className="w-full max-w-xl rounded-3xl border-2 border-b-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 text-center animate-in fade-in zoom-in-95">
         <Trophy className={`mx-auto h-14 w-14 ${pct >= BONUS_AT ? 'text-[#ffc800]' : 'text-slate-300'}`} strokeWidth={2.2} />
-        <p className="mt-3 text-sm font-black uppercase tracking-widest text-slate-400">{timed ? tr(lang, 'Timed vocab quiz', null, 'Quiz de vocabulaire chronométré') : tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire')}</p>
+        <p className="mt-3 text-sm font-black uppercase tracking-widest text-slate-400">{timed ? tr(lang, 'Timed vocab quiz', null, 'Quiz de vocabulaire chronométré', 'בוחן מילים עם שעון') : tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire', 'בוחן מילים')}</p>
         <p className="mt-1 text-5xl font-black text-slate-800 dark:text-slate-100">{result.right} / {result.total}</p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span className="rounded-full bg-[#ddf4ff] dark:bg-sky-900/40 px-4 py-1.5 font-black text-[#1899d6]">+{xp} XP</span>
         </div>
         {result.missed.length > 0 && (
           <div className="mt-6 text-left">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr(lang, 'Words to look at again', null, 'Mots à revoir')}</p>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr(lang, 'Words to look at again', null, 'Mots à revoir', 'מילים לחזור עליהן')}</p>
             <ul className="mt-2 space-y-2">
               {result.missed.map((w) => (
                 <li key={w.word} className="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-2">
@@ -252,9 +255,9 @@ function Result({ result, timed, task, lang, onAgain, onReview, onBack }) {
           </div>
         )}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Btn tone="white" onClick={onReview}><BookOpen className="h-4 w-4" /> {tr(lang, 'Review', null, 'Revoir')}</Btn>
-          <Btn tone="blue" onClick={onAgain}><RotateCcw className="h-4 w-4" /> {tr(lang, 'Try again', null, 'Réessayer')}</Btn>
-          <Btn tone="green" onClick={onBack}>{tr(lang, 'Back to the unit', null, 'Retour à l’unité')}</Btn>
+          <Btn tone="white" onClick={onReview}><BookOpen className="h-4 w-4" /> {tr(lang, 'Review', null, 'Revoir', 'חזרה')}</Btn>
+          <Btn tone="blue" onClick={onAgain}><RotateCcw className="h-4 w-4" /> {tr(lang, 'Try again', null, 'Réessayer', 'שוב')}</Btn>
+          <Btn tone="green" onClick={onBack}>{tr(lang, 'Back to the unit', null, 'Retour à l’unité', 'חזרה ליחידה')}</Btn>
         </div>
       </div>
     </div>
@@ -272,12 +275,12 @@ export default function Words({ unit, track, unitId, task, record, onSave, onQui
   const [result, setResult] = useState(null)
   const [run, setRun] = useState(0)
   const [lang, setLang] = useState('en')
-  const toggleLang = () => setLang((l) => (l === 'en' ? 'fr' : 'en'))
   // A unit with no recordings (meta.audio: false) shows no Listen buttons.
   const sound = unit.meta?.audio !== false
-  // Words with no French (the Upper Secondary tracks) get no EN/FR switch and no "and French".
-  const french = words.some((w) => w.fr)
-  const onLang = french ? toggleLang : undefined
+  // The language beside the English: French (Year 7), Hebrew (Year 12 Maths, 27 November
+  // 2026), or none (the Upper Secondary tracks): no switch and no "and French".
+  const second = words.some((w) => w.fr) ? 'fr' : words.some((w) => w.he) ? 'he' : null
+  const onLang = second ? () => setLang((l) => (l === 'en' ? second : 'en')) : undefined
 
   if (view === 'review') return <Review words={words} track={track} unitId={unitId} sound={sound} lang={lang} onLang={onLang} onDone={() => setView('menu')} />
   if (view === 'quiz') {
@@ -299,11 +302,11 @@ export default function Words({ unit, track, unitId, task, record, onSave, onQui
   const best = record?.best ? Math.round(record.best * words.length) : null
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
-      <TopBar onQuit={onQuit} quitLabel={tr(lang, 'Back', null, 'Retour')} modeTitle={tr(lang, 'Key words', null, 'Mots clés')} current={best ?? 0} total={words.length} lang={french ? lang : undefined} onLangToggle={onLang} />
+      <TopBar onQuit={onQuit} quitLabel={tr(lang, 'Back', null, 'Retour', 'חזרה')} modeTitle={tr(lang, 'Key words', null, 'Mots clés', 'מילות מפתח')} current={best ?? 0} total={words.length} lang={second ? lang : undefined} onLangToggle={onLang} />
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl text-center">
-          <p className="text-sm font-black uppercase tracking-widest text-[#58a700]">{words.length} {tr(lang, 'words', null, 'mots')}</p>
-          <h1 className="mt-1 text-3xl sm:text-4xl font-black text-slate-800 dark:text-slate-100">{tr(lang, 'Learn the words, then take the quiz', null, 'Apprends les mots, puis fais le quiz')}</h1>
+          <p className="text-sm font-black uppercase tracking-widest text-[#58a700]">{words.length} {tr(lang, 'words', null, 'mots', 'מילים')}</p>
+          <h1 className="mt-1 text-3xl sm:text-4xl font-black text-slate-800 dark:text-slate-100">{tr(lang, 'Learn the words, then take the quiz', null, 'Apprends les mots, puis fais le quiz', 'למדו את המילים, ואז עשו את הבוחן')}</h1>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {words.map((w) => <span key={w.word} className="rounded-full bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3 py-1 text-sm font-bold text-slate-600 dark:text-slate-300">{w.word}</span>)}
           </div>
@@ -311,31 +314,31 @@ export default function Words({ unit, track, unitId, task, record, onSave, onQui
             <button type="button" onClick={() => setView('review')}
               className="group rounded-3xl border-2 border-b-4 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 text-left transition-all hover:border-[#1cb0f6] active:translate-y-1 active:border-b-2">
               <BookOpen className="h-9 w-9 text-[#1cb0f6]" strokeWidth={2.4} />
-              <p className="mt-3 text-xl font-black text-slate-800 dark:text-slate-100">{tr(lang, 'Review the words', null, 'Revoir les mots')}</p>
-              <p className="mt-1 font-semibold text-slate-500 dark:text-slate-400">{tr(lang, `Meanings${french ? ', examples and French' : ' and examples'}.${sound ? ' Listen to each one.' : ''} No score.`, null, `Sens, exemples et français.${sound ? ' Écoute chaque mot.' : ''} Sans score.`)}</p>
+              <p className="mt-3 text-xl font-black text-slate-800 dark:text-slate-100">{tr(lang, 'Review the words', null, 'Revoir les mots', 'חזרה על המילים')}</p>
+              <p className="mt-1 font-semibold text-slate-500 dark:text-slate-400">{tr(lang, `Meanings${second === 'fr' ? ', examples and French' : second === 'he' ? ', examples and Hebrew' : ' and examples'}.${sound ? ' Listen to each one.' : ''} No score.`, null, `Sens, exemples et français.${sound ? ' Écoute chaque mot.' : ''} Sans score.`, `משמעויות, דוגמאות ועברית.${sound ? ' האזינו לכל מילה.' : ''} בלי ציון.`)}</p>
             </button>
             <div className="rounded-3xl border-2 border-b-4 border-[#58a700] bg-[#58cc02] p-6 text-left text-white">
               <Trophy className="h-9 w-9" strokeWidth={2.4} />
-              <p className="mt-3 text-xl font-black">{tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire')}</p>
-              <p className="mt-1 font-semibold text-white/90">{tr(lang, `${words.length} questions. Your best score gives up to ${task.xp} XP.`, null, `${words.length} questions. Ton meilleur score donne jusqu’à ${task.xp} XP.`)}</p>
+              <p className="mt-3 text-xl font-black">{tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire', 'בוחן מילים')}</p>
+              <p className="mt-1 font-semibold text-white/90">{tr(lang, `${words.length} questions. Your best score gives up to ${task.xp} XP.`, null, `${words.length} questions. Ton meilleur score donne jusqu’à ${task.xp} XP.`, `${words.length} שאלות. הציון הכי טוב שלכם נותן עד ${task.xp} XP.`)}</p>
               <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-black/10 p-1">
-                {[[false, tr(lang, 'No clock', null, 'Sans chrono'), Clock], [true, tr(lang, 'Timed', null, 'Chrono'), Timer]].map(([t, label, Icon]) => (
+                {[[false, tr(lang, 'No clock', null, 'Sans chrono', 'בלי שעון'), Clock], [true, tr(lang, 'Timed', null, 'Chrono', 'עם שעון'), Timer]].map(([t, label, Icon]) => (
                   <button key={label} type="button" onClick={() => setTimed(t)} aria-pressed={timed === t}
                     className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-black uppercase tracking-wider transition ${timed === t ? 'bg-white text-[#58a700]' : 'text-white/90'}`}>
                     <Icon className="h-4 w-4" /> {label}
                   </button>
                 ))}
               </div>
-              <p className="mt-2 text-xs font-bold text-white/90">{timed ? tr(lang, `${SECONDS} seconds a question.`, null, `${SECONDS} secondes par question.`) : tr(lang, 'Take your time.', null, 'Prends ton temps.')}</p>
+              <p className="mt-2 text-xs font-bold text-white/90">{timed ? tr(lang, `${SECONDS} seconds a question.`, null, `${SECONDS} secondes par question.`, `${SECONDS} שניות לשאלה.`) : tr(lang, 'Take your time.', null, 'Prends ton temps.', 'קחו את הזמן.')}</p>
               <button type="button" onClick={() => { setRun(run + 1); setView('quiz') }}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-5 py-3 font-black uppercase tracking-widest text-[#58a700] active:translate-y-1 active:border-b-2">
-                <Play className="h-4 w-4" /> {tr(lang, 'Start', null, 'Commencer')}
+                <Play className="h-4 w-4" /> {tr(lang, 'Start', null, 'Commencer', 'התחלה')}
               </button>
             </div>
           </div>
           {record?.runs > 0 && (
             <p className="mt-5 font-bold text-slate-500 dark:text-slate-400">
-              {tr(lang, 'Best so far', null, 'Meilleur score')}: {best} / {words.length}
+              {tr(lang, 'Best so far', null, 'Meilleur score', 'הכי טוב עד עכשיו')}: {best} / {words.length}
             </p>
           )}
         </div>

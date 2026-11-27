@@ -151,7 +151,7 @@ export function Note({ note, lang = 'en', isDisplayMode = false }) {
           {lines.map((line, i) => <p key={i} className="font-semibold">{parseInlineText(line, { strongClass: tone.strong })}</p>)}
           {eg.map((line, i) => (
             <p key={`eg${i}`} className="font-semibold text-slate-600 dark:text-slate-300">
-              {i === 0 && <span className="me-2 font-black italic" style={{ color: tone.accent }}>e.g.</span>}
+              {i === 0 && <span className="me-2 font-black italic" style={{ color: tone.accent }}>{lang === 'he' ? 'לדוגמה' : 'e.g.'}</span>}
               {parseInlineText(line)}
             </p>
           ))}

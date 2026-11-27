@@ -13,7 +13,8 @@ import { tr } from '../../utils/lang';
  * hint, and the student has one more try. Then the answers show. Contract as for every
  * activity: `result` is the stored `{ done, correct, … }`; `onResult` is called once,
  * with done: true; `retry` (Fix my mistakes) keeps the boxes that were right.
- * English, French and Hebrew.
+ * English, French and Hebrew. Log lines (Year 12 Maths 1) are drawn as
+ * "log₈(4√2) = [ ]", "2 log₃ 5 + log₃ 4 = log₃ [ ] = [ ]" and "lg 0.72 = [ ]".
  */
 
 const T = {
@@ -102,6 +103,18 @@ function Line({ line, label, box, sign, parseText }) {
           </span>
         </div>
       )}
+      {line.logKind && (
+        // A log (Year 12 Maths 1): its value, one log then its value, or an answer in p and q.
+        // A short line stays on one row; a long sum may wrap after its question.
+        <div className={`flex items-center gap-x-2 gap-y-1 ${line.logKind === 'combine' ? 'flex-wrap' : 'flex-nowrap whitespace-nowrap'} font-black text-xl sm:text-2xl ${INK}`}>
+          <span>{parseText(`$${line.tex}$`)}</span>
+          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            <span>{parseText(line.logKind === 'combine' ? `$= ${line.name}$` : '$=$')}</span>
+            {box(line.boxes[0])}
+            {line.boxes[1] && <><span>{parseText('$=$')}</span>{box(line.boxes[1])}</>}
+          </span>
+        </div>
+      )}
       <div className="flex items-center gap-1.5 flex-wrap">
         {line.terms.map((t, k) => {
           if (t.kind === 'sign') return t.box ? <span key={k}>{sign(t)}</span> : <span key={k} className={`px-1 font-black text-2xl ${INK}`}>{t.sign}</span>;
@@ -170,7 +183,7 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
   const valueOf = (id) => (checked ? boxAnswer(id) : entries[id]);
   const box = (p) => (
     <NumBox key={p.id} id={p.id} uid={uid} value={valueOf(p.id)} tone={toneOf(p.id)} locked={checked || marks[p.id] === 'good'}
-      onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol' || p.kind === 'value'} expr={p.kind === 'expr'} />
+      onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol' || p.kind === 'value' || p.kind === 'rat'} expr={p.kind === 'expr'} />
   );
   const sign = (s) => (
     <SignBox choices={signChoices(s.sign)} value={valueOf(s.id)} tone={toneOf(s.id)} locked={checked || marks[s.id] === 'good'}

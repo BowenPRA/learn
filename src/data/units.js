@@ -234,6 +234,26 @@ export const UNITS = [
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },
+  {
+    // Year 12 Maths 1 (Bowen, 27 November 2026: "a challeneging unit taking the material we
+    // already have on the dashboard and making it for my israli student who has finished her
+    // year 11 ... hebrew too"; plan approved first). The Dashboard's Additional Maths 5A, made
+    // harder, in English and Hebrew. A student sees it once The Current puts her in Year 12;
+    // until then it opens by its address. 135 XP on offer; the unit stops at 100.
+    track: 'Y12_MATH', unit: 'U01', classKey: 'math:Year 12', label: '1', teacher: 'Mr. Bowen',
+    title: 'Logarithms', titleHe: 'לוגריתמים',
+    subtitle: 'What a log is and when it exists, exact values, domains, and the three laws of logs.',
+    subtitleHe: 'מה זה לוג ומתי הוא קיים, ערכים מדויקים, תחומי הגדרה, ושלושת חוקי הלוגריתמים.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'simplify', kind: 'engine', engine: 'LogSimplify', xp: 30, title: 'Log Simplifier', titleHe: 'מפשט הלוגים', icon: 'Superscript', tone: 'sky', note: '20 questions', noteHe: '20 שאלות' },
+      { id: 'domains', kind: 'steps', set: 'domains', xp: 20, title: 'Domains', titleHe: 'תחומי הגדרה', icon: 'Target', tone: 'teal' },
+      { id: 'mistake', kind: 'steps', set: 'mistake', xp: 15, title: 'Find the mistake', titleHe: 'מצאו את הטעות', icon: 'Search', tone: 'rose' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 25, title: 'Challenge problems', titleHe: 'בעיות אתגר', icon: 'Flame', tone: 'violet' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
 ]
 
 export const unitKey = (u) => `${u.track}/${u.unit}`

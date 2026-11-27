@@ -118,11 +118,12 @@ export function Figure({ item, lang, big = false, roomy = false }) {
           <table className={`mx-auto border-collapse font-bold text-slate-800 dark:text-slate-100 ${big ? 'text-lg' : 'text-[15px]'}`}>
             {(t.caption || t.captionVn) && <caption className="pb-1 text-xs font-black uppercase tracking-widest text-slate-500"><StepText text={lang === 'vn' ? t.captionVn || t.caption : lang === 'fr' ? t.captionFr || t.caption : t.caption} /></caption>}
             {t.head && (
-              <thead><tr>{(lang === 'vn' && t.headVn ? t.headVn : lang === 'fr' && t.headFr ? t.headFr : t.head).map((h, i) => (
+              <thead><tr>{(lang === 'vn' && t.headVn ? t.headVn : lang === 'fr' && t.headFr ? t.headFr : lang === 'he' && t.headHe ? t.headHe : t.head).map((h, i) => (
                 <th key={i} className="px-3 py-1.5 border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-start"><StepText text={h} /></th>
               ))}</tr></thead>
             )}
-            <tbody>{t.rows.map((r, i) => (
+            {/* rowsHe (Year 12 Maths 1): a table whose cells have words reads them in Hebrew. */}
+            <tbody>{(lang === 'he' && t.rowsHe ? t.rowsHe : t.rows).map((r, i) => (
               <tr key={i}>{r.map((c, j) => <td key={j} className="px-3 py-1.5 border-2 border-slate-200 dark:border-slate-700 tabular-nums"><StepText text={String(c)} /></td>)}</tr>
             ))}</tbody>
           </table>

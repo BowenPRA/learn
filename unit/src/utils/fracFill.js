@@ -39,8 +39,13 @@
 //                                                `find` may be any letter, so it is
 //                                                rearranged first when it is not the subject
 // Both take `tex` for how the formula is drawn. The answers come from utils/formula.js.
+//
+// And logs (Year 12 Maths 1, Logarithms, 27 November 2026): `{ log: [8, '4√2'] }`,
+// `{ combine: { base, terms, number } }`, `{ pq: '0.72' }` and `{ rel: { k, base, arg } }`,
+// read and worked out by utils/logFill.js, where they are described.
 import { parseEquation, sub, div, frEq, frText, fr, isZero } from './linearEquation.js';
 import { solveFormula, markTyped, moveWords, symbolsOf, evalSide, numText, checkRearrange, formulaLatex } from './formula.js';
+import { logValueLine, combineLine, pqLine, relLine, sameRational, answerText, logHint, combineHint, pqHint, relHint, checkLogLine } from './logFill.js';
 
 // Maths inside a Hebrew sentence, kept left to right (Unicode isolates), or
 // "7 − 4 × 1 = ?" is laid out backwards.
@@ -49,7 +54,14 @@ const iso = (s) => `\u2066${s}\u2069`;
 export const FILL_SIGNS = ['=', '≠', '<', '>'];
 const MAX_LINES = 8;
 
-const lineSrc = (line) => (typeof line === 'string' ? line : line?.q ?? line?.solve ?? line?.rearrange ?? line?.use);
+const LOG_KINDS = ['log', 'combine', 'pq', 'rel'];
+const logKindOf = (line) => (line && typeof line === 'object' ? LOG_KINDS.find((k) => line[k] !== undefined) : undefined);
+const lineSrc = (line) => {
+  if (typeof line === 'string') return line;
+  const k = logKindOf(line);
+  if (k) return `${k} ${JSON.stringify(line[k])}`;
+  return line?.q ?? line?.solve ?? line?.rearrange ?? line?.use;
+};
 
 /** A `rearrange` or `use` line worked out: { formula, target, latex, plain, letters, value? }. */
 export function formulaLine(line) {
@@ -191,6 +203,25 @@ export function fillModel(activity) {
       const { eq, answer } = solveLine(line.solve);
       return { solve: line.solve, eq, tex: line.tex || line.solve, v: eq.v, terms: [], boxes: [{ id: `${i}.0`, kind: 'sol', answer: frText(answer) }], hint };
     }
+    const lk = logKindOf(line);
+    if (lk === 'log') {
+      const l = logValueLine(line.log);
+      return { logKind: lk, tex: l.tex, info: l, terms: [], boxes: [{ id: `${i}.0`, kind: 'rat', answer: answerText(l.answer) }], hint };
+    }
+    if (lk === 'combine') {
+      const c = combineLine(line.combine);
+      const boxes = [{ id: `${i}.0`, kind: 'rat', answer: answerText(c.model.value) }];
+      if (c.model.evaluates) boxes.push({ id: `${i}.1`, kind: 'rat', answer: answerText(c.model.exponent) });
+      return { logKind: lk, tex: c.tex, name: c.name, info: c, terms: [], boxes, hint };
+    }
+    if (lk === 'pq') {
+      const q = pqLine(line.pq);
+      return { logKind: lk, tex: q.tex, info: q, terms: [], boxes: [{ id: `${i}.0`, kind: 'expr', answer: q.plain, letters: q.letters }], hint };
+    }
+    if (lk === 'rel') {
+      const r = relLine(line.rel);
+      return { logKind: lk, tex: r.tex, info: r, terms: [], boxes: [{ id: `${i}.0`, kind: 'rat', answer: answerText(r.answer) }], hint };
+    }
     if (line?.rearrange || line?.use) {
       const f = formulaLine(line);
       const given = line.use ? Object.entries(line.with).map(([k, v]) => `${k} = ${v}`).join(',\\ ') : '';
@@ -204,7 +235,8 @@ export function fillModel(activity) {
     return { terms, boxes: boxesOf(terms), hint };
   });
   // Equations to solve are wide: one column unless the slide says otherwise.
-  const split = Number.isInteger(activity?.split) ? activity.split : lines.some((l) => l.solve || l.formula) ? lines.length : Math.ceil(lines.length / 2);
+  const wide = (l) => l.solve || l.formula || (l.logKind && l.logKind !== 'log');
+  const split = Number.isInteger(activity?.split) ? activity.split : lines.some(wide) ? lines.length : Math.ceil(lines.length / 2);
   return { lines, boxes: lines.flatMap((l) => l.boxes), split };
 }
 
@@ -217,6 +249,7 @@ export function boxOk(box, typed) {
     const t = s.replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^[a-z]=/i, '');
     return /^-?\d+(\.\d+)?$/.test(t) && Math.abs(Number(t) - Number(box.answer)) < 0.005;
   }
+  if (box.kind === 'rat') return sameRational(s, box.answer);
   if (box.kind === 'sol') {
     const got = typedValue(s);
     return !!got && frEq(got, typedValue(box.answer));
@@ -230,6 +263,10 @@ export function boxOk(box, typed) {
  */
 export function fillHint(line) {
   if (line.hint) return line.hint;
+  if (line.logKind) {
+    const h = line.logKind === 'log' ? logHint(line.info) : line.logKind === 'combine' ? combineHint(line.info) : line.logKind === 'pq' ? pqHint(line.info) : relHint(line.info);
+    return { en: h.en, fr: h.en, he: h.he };
+  }
   if (line.formula) {
     // Name the first move from the taught strategy, and never the answer.
     const { target, w } = line.formula;
@@ -362,6 +399,10 @@ export function checkFillActivity(a) {
     if (typeof line === 'object' && line.hint && !line.hintFr) out.push(`${at}: hint needs hintFr`);
     if (line?.solve) {
       try { solveLine(line.solve); } catch (e) { out.push(`${at}: ${e.message}`); }
+      return;
+    }
+    if (logKindOf(line)) {
+      out.push(...checkLogLine(line).map((m) => `${at}: ${m}`));
       return;
     }
     if (line?.rearrange || line?.use) {

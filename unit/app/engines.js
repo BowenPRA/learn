@@ -114,6 +114,15 @@ export const ENGINES = {
     pool: (u) => u.isolate || [],
     props: usual,
   },
+  // Year 12 Maths 1 (27 November 2026): the Dashboard's Log Simplifier (Additional Maths
+  // 5A), in English and Hebrew. The laws of logs one move at a time on a ladder of levels;
+  // every answer derived by utils/logs.js. The unit's `logSimplify`: { title, levels, items }.
+  LogSimplify: {
+    nativeMax: 10,
+    component: task('LogSimplify'),
+    pool: (u) => u.logSimplify,
+    props: usual,
+  },
   // Upper Secondary English: find the mistakes in a passage and type the fixes.
   FindFix: {
     nativeMax: 10,

@@ -9,10 +9,15 @@
 // draws a formula being rearranged (math/FormulaWorking.jsx), and `work: [a, b]` two
 // workings side by side with one Next step. `aside: true` puts the notes beside the
 // working on a laptop, for a tall working (fractions) that leaves no room under it.
+//
+// Year 12 Maths 1 (Logarithms, 27 November 2026): `work: { log: { base, terms, number } }`
+// simplifies logs to one log, a line a move (math/LogWorking.jsx); `work: [{ log }, { log }]`
+// puts two side by side.
 import { Note, HeaderBar, Reveal } from './primitives.jsx';
 import { renderContent, toHex } from './helpers.jsx';
 import NotebookWorking, { TermGroups, ExpandArrows } from '../../math/NotebookWorking.jsx';
 import FormulaWorking, { FormulaPair } from '../../math/FormulaWorking.jsx';
+import LogWorking, { LogPair } from '../../math/LogWorking.jsx';
 
 export default function WorkLayout({ slide: s, ctx }) {
   const { pick, lang, isDisplayMode } = ctx;
@@ -28,8 +33,10 @@ export default function WorkLayout({ slide: s, ctx }) {
   const room = 440 - (content ? 42 : 0) - (s.notes?.length && !s.aside ? 125 : 0) - 24;
   const working = s.work && (
     <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm px-3 py-3 sm:px-5 min-w-0">
-      {Array.isArray(s.work) ? <FormulaPair specs={s.work} isDisplayMode={isDisplayMode} room={room} />
-        : s.work.formula ? <FormulaWorking spec={s.work} isDisplayMode={isDisplayMode} room={room} />
+      {Array.isArray(s.work) && s.work.every((w) => w.log) ? <LogPair specs={s.work} lang={lang} isDisplayMode={isDisplayMode} />
+        : Array.isArray(s.work) ? <FormulaPair specs={s.work} isDisplayMode={isDisplayMode} room={room} />
+          : s.work.log ? <LogWorking spec={s.work} lang={lang} isDisplayMode={isDisplayMode} />
+            : s.work.formula ? <FormulaWorking spec={s.work} isDisplayMode={isDisplayMode} room={room} />
           : <NotebookWorking spec={s.work} isDisplayMode={isDisplayMode} />}
     </div>
   );

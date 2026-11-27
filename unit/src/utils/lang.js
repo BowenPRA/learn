@@ -33,12 +33,13 @@
 /**
  * The languages a unit offers, in toggle order. `cfg` is its track's registry
  * entry; `unit` (optional) is the unit's data, whose `meta.vietnamese: false`
- * takes VN off an EN / VN / FR track.
+ * takes VN off: an EN / VN / FR track becomes EN / FR, and an EN / VN track English
+ * alone, or EN / HE with `meta.hebrew` (Year 12 Maths, 27 November 2026).
  */
 export function langsFor(cfg, unit) {
   if (cfg?.bilingual === false) return ['en'];
   const langs = cfg?.french ? ['en', 'vn', 'fr'] : ['en', 'vn'];
-  const out = isEnFr(unit) && langs.includes('fr') ? langs.filter((l) => l !== 'vn') : langs;
+  const out = isEnFr(unit) ? langs.filter((l) => l !== 'vn') : langs;
   return unit?.meta?.hebrew ? [...out, 'he'] : out;
 }
 
