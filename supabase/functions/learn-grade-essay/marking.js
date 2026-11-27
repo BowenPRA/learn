@@ -85,6 +85,41 @@ export function usableRevisions(raw, text) {
   return out.sort((a, b) => text.indexOf(a.quote) - text.indexOf(b.quote))
 }
 
+const tokens = (s) => String(s || '').replace(/[‘’]/g, "'").split(/\s+/)
+  .map((w) => w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, '')).filter(Boolean)
+
+/** The words of `from` that `to` no longer has (as a multiset), lower-cased when `fold`. */
+function removedWords(from, to, fold) {
+  const key = (w) => (fold ? w.toLowerCase() : w)
+  const left = new Map()
+  for (const w of tokens(to)) left.set(key(w), (left.get(key(w)) || 0) + 1)
+  const out = []
+  for (const w of tokens(from)) {
+    const k = key(w)
+    if (left.get(k)) left.set(k, left.get(k) - 1)
+    else out.push(k)
+  }
+  return out.sort()
+}
+
+const sentenceEnds = (s) => (String(s || '').match(/[.!?;]/g) || []).length
+
+/**
+ * What a correction fixes, so the same slip made again is known as one: its kind and the
+ * words it replaces ("intresting" twice, "i'm" for "I'm" three times). A correction that
+ * only ends a sentence (every comma splice, every run-on) is the same slip each time.
+ */
+export function slipKey(r) {
+  const kind = String(r?.kind || '').trim().toLowerCase()
+  const changed = removedWords(r?.quote, r?.correction, true)
+  if (changed.length) return `${kind}|${changed.join(' ')}`
+  if (sentenceEnds(r?.correction) > sentenceEnds(r?.quote)) return kind
+  return `${kind}|${removedWords(r?.quote, r?.correction, false).join(' ')}`
+}
+
+/** The different mistakes in a list of corrections, a repeated slip counted once. */
+export const differentMistakes = (revisions = []) => new Set(revisions.map(slipKey)).size
+
 const clamp = (v, max = TRAIT_MAX) => {
   const n = Math.round(Number(v))
   return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0
@@ -113,7 +148,12 @@ export function buildReport(ai, text, prompt = {}, counts = measure(text, prompt
   const wantParas = Number(prompt.paragraphs) || 1
   const traits = { ideas: clamp(ai?.ideas), organisation: clamp(ai?.organisation), language: clamp(ai?.language) }
   const revisions = usableRevisions(ai?.revisions, String(text || ''))
+  // Every mistake counts towards a pattern (language at most 2); only different mistakes
+  // count towards language at most 1, so one slip made five times does not sink a clear
+  // essay (27 November 2026: 9 of one Unit 2 essay's 15 corrections were 4 slips repeated).
   const density = wordCount ? (revisions.length / wordCount) * 100 : 0
+  const different = differentMistakes(revisions)
+  const differentDensity = wordCount ? (different / wordCount) * 100 : 0
   const notes = []
   const cap = (key, max, why) => { if (traits[key] > max) { traits[key] = max; notes.push(why) } }
 
@@ -124,7 +164,7 @@ export function buildReport(ai, text, prompt = {}, counts = measure(text, prompt
   if (paragraphs < wantParas) {
     cap('organisation', 2, `Organisation is at most 2: this task asks for ${wantParas} paragraphs and there ${paragraphs === 1 ? 'is 1' : `are ${paragraphs}`}.`)
   }
-  if (density >= 6) cap('language', 1, `Language is at most 1: ${revisions.length} mistakes in ${wordCount} words.`)
+  if (differentDensity >= 6) cap('language', 1, `Language is at most 1: ${different} different mistakes in ${wordCount} words.`)
   else if (density >= 3 || revisions.length >= 10) cap('language', 2, `Language is at most 2: ${revisions.length} mistakes in ${wordCount} words is enough for a reader to notice.`)
   if (copied >= PART_COPIED && copied < COPIED) {
     cap('ideas', 2, `Ideas is at most 2: about ${Math.round(copied * 100)}% of this is copied from the task. Marks are for your own words.`)
@@ -156,6 +196,27 @@ export function buildReport(ai, text, prompt = {}, counts = measure(text, prompt
     scoreNotes: notes,
     notMarked,
     harmful: Boolean(ai?.harmful),
+  }
+}
+
+/**
+ * A marked essay marked again (staff asked for it after the marker changed: index.ts): the
+ * fresh report, with the old mark kept beside it for the record. `essay` is the saved row
+ * ({ report, marked_at, revision }); its corrections were against the old report, so they
+ * start again and only their count is kept here.
+ */
+export function markedAgain(fresh, essay = {}, at = new Date().toISOString()) {
+  const old = essay.report || {}
+  const rev = essay.revision
+  return {
+    ...fresh,
+    remarkedAt: at,
+    previous: {
+      total: old.total ?? null,
+      traits: old.traits || null,
+      markedAt: essay.marked_at || null,
+      corrections: rev ? { fixed: rev.fixed ?? null, total: rev.total ?? null } : null,
+    },
   }
 }
 

@@ -23,9 +23,10 @@ IDEAS: does it do what the task asked?
   0  Does not answer the task.
 
 ORGANISATION: can a reader follow it?
-  4  A clear beginning, middle and end, in the paragraphs the task asks for. Each
-     paragraph has one job and a sentence that says what it is. Linking words
-     (first, then, however, because of this, finally) join the ideas smoothly.
+  4  A clear beginning, middle and end, in at least as many paragraphs as the task
+     asks for (more is fine). Each paragraph has one job and a sentence that says
+     what it is. Linking words (first, then, however, because of this, finally)
+     join the ideas smoothly.
   3  Clear paragraphs in a sensible order; a beginning and an end. Linking words are
      used, a little mechanically.
   2  Some paragraphing, but ideas are out of order or an ending is missing. Few linking words.
@@ -56,14 +57,18 @@ export const asData = (text) => `<<<ESSAY\n${String(text ?? '').replace(/<<<|>>>
 export function promptFor(p = {}, text = '', counts = {}, minutes = 30) {
   const g = (p.guidelines || []).filter(Boolean)
   const focus = p.focus?.label ? `${p.focus.label}${p.focus.look ? ` (${p.focus.look})` : ''}` : ''
+  const paras = p.paragraphs || 1
+  // The guideline lines are the plan shown to the student, and some carry the unit's grammar
+  // ("use he / she + -s"). Read as requirements, they cost Unit 2's writers ideas marks and
+  // turned correct past tenses into "mistakes" (27 November 2026): they are help, not rules.
   return `
 KIND OF WRITING: ${p.type || 'writing'}
 THE TASK THE STUDENT WAS GIVEN:
 ${p.task || '(none)'}
-${g.length ? `\nTHE STUDENT WAS ASKED TO:\n${g.map((x, i) => `  ${i + 1}. ${x}`).join('\n')}\n` : ''}
-Asked for: at least ${p.minWords || 150} words in ${p.paragraphs || 1} paragraph${(p.paragraphs || 1) === 1 ? '' : 's'}.
+${g.length ? `\nA PLAN SHOWN TO THE STUDENT (help, not a list of requirements):\n${g.map((x, i) => `  ${i + 1}. ${x}`).join('\n')}\n` : ''}
+Asked for: at least ${p.minWords || 150} words in at least ${paras} paragraph${paras === 1 ? '' : 's'}.${paras > 1 ? ' More paragraphs are fine; they never lower a mark.' : ''}
 Written in ${minutes} minutes. Judge it as a timed first draft; that does not raise a band.
-${p.practice ? `\nTHIS IS A SHORT PRACTICE PARAGRAPH, not an essay. Judge it as one paragraph: a topic sentence that says the main idea, details that stay on it, and a closing sentence. Do not ask for a beginning, middle and end in separate paragraphs.\n` : ''}${focus ? `\nTHIS UNIT TAUGHT: ${focus}. Look hard for these.\n` : ''}
+${g.length ? `\nTHE PLAN IS HELP, NOT RULES. Judge ideas on THE TASK above, every part of it. The plan's grammar hints (for example "use the past tense", "use he / she + -s", "use there is / there are") say what this unit practises. Never lower ideas or organisation because a part is written in another tense or form, or in another order, from the plan's.\n` : ''}${p.practice ? `\nTHIS IS A SHORT PRACTICE PARAGRAPH, not an essay. Judge it as one paragraph: a topic sentence that says the main idea, details that stay on it, and a closing sentence. Do not ask for a beginning, middle and end in separate paragraphs.\n` : ''}${focus ? `\nTHIS UNIT TAUGHT: ${focus}. Look hard for mistakes in these; they count under language like any other mistake. Not using them is not a mistake.\n` : ''}
 THE STUDENT'S WRITING (${counts.wordCount ?? '?'} words, ${counts.paragraphs ?? '?'} paragraph${counts.paragraphs === 1 ? '' : 's'}):
 ${asData(text)}
 
@@ -87,8 +92,12 @@ STEP 1: find what is on the page before you think of a mark.
     rule        the rule to remember, at most 10 words.
     focus       true if this mistake is one of the things this unit taught${focus ? '' : ' (false if none)'}.
   Real mistakes only. No style preferences. Clean English gives an empty list.
+  Correct English is never a mistake, even where the plan or this unit suggested another
+  form: "Every summer my aunt cooked for us", about summers long ago, is correct, not a
+  tense error.
 
 STEP 2: mark ideas, organisation and language 0-4 with the rubric, using STEP 1.
+  Ideas is about every part of THE TASK; the plan is not part of the task.
   Language is at most 2 if the revisions show a pattern (the same kind three times or more).
 
 STEP 3: explain. ideasFeedback, organisationFeedback, languageFeedback: at most three

@@ -6,18 +6,27 @@
 //
 // Who may call it: the student who wrote the essay, signed in to PRA Learn. Each student
 // can have 8 essays marked in 24 hours; an essay is tried at most 4 times.
+//
+// POST { essay_id, again: true }  -> { remarked, before, after }
+//
+// Marking again, after the marker changed (27 November 2026). Staff ask for it in the SQL
+// editor, essay by essay, by setting report.remark on a marked essay:
+//   update learn_essays set report = report || '{"remark": true}' where id = '…';
+// Then anyone may make this call for that essay, once: the fresh report replaces the
+// request. Students cannot write report, so they cannot ask for it. The old mark is kept
+// in report.previous, the corrections start again, and the unit's XP only ever goes up.
 // Secrets: GEMINI_API_KEY (Bowen adds it: Edge Functions > Secrets). GEMINI_MODEL is
 // optional. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set by Supabase.
 // Setup: README.md here.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { buildReport, measure } from './marking.js'
+import { buildReport, essayScore, markedAgain, measure } from './marking.js'
 import { INJECTION_GUARD, SCHEMA, SYSTEM, promptFor } from './rubric.js'
 
 const ORIGINS = ['https://learn.pra.edu.vn', 'http://localhost:5201', 'http://localhost:5173']
 const DAILY = 8
 const TRIES = 4
-const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.6-flash'
+const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash'
 
 class Problem extends Error {
   status: number
@@ -53,6 +62,45 @@ async function askGemini(prompt: string) {
   }
 }
 
+// deno-lint-ignore no-explicit-any
+type Admin = any
+// deno-lint-ignore no-explicit-any
+type Essay = any
+
+/** The report for one essay: classmates' essays on the same task (to flag a match), the counts, Gemini, the rules. */
+async function markIt(admin: Admin, essay: Essay) {
+  const { data: others } = await admin.from('learn_essays').select('body')
+    .eq('class_key', essay.class_key).eq('unit_key', essay.unit_key).eq('prompt_id', essay.prompt_id)
+    .neq('student_id', essay.student_id).in('status', ['submitted', 'marked']).limit(80)
+  const counts = measure(essay.body, essay.prompt, (others || []).map((o: { body: string }) => o.body))
+  const ai = await askGemini(promptFor(essay.prompt, essay.body, counts, essay.minutes_allowed))
+  return buildReport(ai, essay.body, essay.prompt, counts)
+}
+
+/** Marking again an essay staff asked for (report.remark): see the top of this file. */
+async function markAgain(admin: Admin, essayId: string) {
+  const { data: essay, error } = await admin.from('learn_essays').select('*').eq('id', essayId).maybeSingle()
+  if (error) throw new Problem(`Could not read the essay: ${error.message}`, 500)
+  if (!essay || essay.status !== 'marked' || essay.report?.remark !== true) throw new Problem('Nobody asked for this essay to be marked again.', 403)
+
+  const report = { ...markedAgain(await markIt(admin, essay), essay), model: MODEL }
+  const { error: saveError } = await admin.from('learn_essays').update({
+    report, score: report.total, revision: null, updated_at: new Date().toISOString(),
+  }).eq('id', essayId).eq('status', 'marked')
+  if (saveError) throw new Problem(`Could not save the mark: ${saveError.message}`, 500)
+
+  // The unit's XP only goes up: a higher mark raises the task's best, a lower one leaves it.
+  const share = essayScore(report, null)
+  const { data: progress } = await admin.from('learn_unit_progress').select('best')
+    .eq('student_id', essay.student_id).eq('unit_key', essay.unit_key).eq('part', essay.task_id).maybeSingle()
+  if (progress && share > Number(progress.best)) {
+    await admin.from('learn_unit_progress').update({ best: Math.round(share * 10000) / 10000, updated_at: new Date().toISOString() })
+      .eq('student_id', essay.student_id).eq('unit_key', essay.unit_key).eq('part', essay.task_id)
+  }
+  console.log(`marked again ${essayId}: ${essay.report?.total}/12 -> ${report.total}/12`)
+  return { remarked: true, before: essay.report?.total ?? null, after: report.total }
+}
+
 Deno.serve(async (req) => {
   const cors = corsFor(req.headers.get('origin') || '')
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
@@ -62,15 +110,16 @@ Deno.serve(async (req) => {
   let essayId = ''
   try {
     if (req.method !== 'POST') throw new Problem('Use POST.', 405)
+    const body = await req.json().catch(() => ({}))
+    essayId = String(body?.essay_id || '')
+    if (!/^[0-9a-f-]{36}$/i.test(essayId)) throw new Problem('No essay given.')
+    if (body?.again === true) return reply(await markAgain(admin, essayId))
+
     const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
     if (!jwt) throw new Problem('Sign in first.', 401)
     const { data: who, error: whoError } = await admin.auth.getUser(jwt)
     const studentId = who?.user?.app_metadata?.student_id
     if (whoError || !who?.user || !studentId) throw new Problem('Only a student can hand in writing.', 401)
-
-    const body = await req.json().catch(() => ({}))
-    essayId = String(body?.essay_id || '')
-    if (!/^[0-9a-f-]{36}$/i.test(essayId)) throw new Problem('No essay given.')
 
     const { data: essay, error } = await admin.from('learn_essays').select('*').eq('id', essayId).maybeSingle()
     if (error) throw new Problem(`Could not read the essay: ${error.message}`, 500)
@@ -86,13 +135,7 @@ Deno.serve(async (req) => {
 
     await admin.from('learn_essays').update({ grade_tries: essay.grade_tries + 1 }).eq('id', essayId)
 
-    // Classmates' essays on the same task, to flag writing that matches one of them.
-    const { data: others } = await admin.from('learn_essays').select('body')
-      .eq('class_key', essay.class_key).eq('unit_key', essay.unit_key).eq('prompt_id', essay.prompt_id)
-      .neq('student_id', studentId).in('status', ['submitted', 'marked']).limit(80)
-    const counts = measure(essay.body, essay.prompt, (others || []).map((o: { body: string }) => o.body))
-    const ai = await askGemini(promptFor(essay.prompt, essay.body, counts, essay.minutes_allowed))
-    const report = buildReport(ai, essay.body, essay.prompt, counts)
+    const report = await markIt(admin, essay)
 
     const { data: done, error: saveError } = await admin.from('learn_essays').update({
       status: 'marked', report, score: report.total, marked_at: new Date().toISOString(), error: null, updated_at: new Date().toISOString(),

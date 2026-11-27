@@ -7,7 +7,8 @@ import { test, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
-import { buildReport, essayScore, findVerbatim, measure, usableRevisions } from '../supabase/functions/learn-grade-essay/marking.js'
+import { buildReport, differentMistakes, essayScore, findVerbatim, markedAgain, measure, slipKey, usableRevisions } from '../supabase/functions/learn-grade-essay/marking.js'
+import { promptFor } from '../supabase/functions/learn-grade-essay/rubric.js'
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 let db
@@ -149,6 +150,87 @@ test('the code caps what the model gives: too short, too few paragraphs, too man
   assert.deepEqual(r.traits, { ideas: 2, organisation: 2, language: 2 })
   assert.equal(r.focus.count, 1)
   assert.ok(r.scoreNotes.length >= 3)
+})
+
+test('the same slip made again is one mistake; a sentence end added each time is one slip', () => {
+  const key = (quote, correction, kind) => slipKey({ quote, correction, kind })
+  assert.equal(key('intresting texture', 'interesting texture', 'Spelling'), key('too intresting.', 'too interesting.', 'Spelling'))
+  assert.equal(key('Whenever i\'m swimming', 'Whenever I\'m swimming', 'Capital letter'), key('i\'m either wet', 'I\'m either wet', 'Capital letter'))
+  assert.notEqual(key('i\'m either wet', 'I\'m either wet', 'Capital letter'), key('in italy.', 'in Italy.', 'Capital letter'))
+  assert.equal(key('summer, there is', 'summer. There is', 'Comma splice'), key('calm, my dad', 'calm. My dad', 'Comma splice'))
+  assert.equal(key('me and my dad go', 'my dad and I go', 'Pronoun'), key('After me and my dad finish', 'After my dad and I finish', 'Pronoun'))
+  assert.notEqual(key('so its not', 'so it\'s not', 'Apostrophe'), key('like im being', 'like I\'m being', 'Apostrophe'))
+  assert.equal(differentMistakes([
+    { quote: 'so its not', correction: 'so it\'s not', kind: 'Apostrophe' },
+    { quote: 'like im being', correction: 'like I\'m being', kind: 'Apostrophe' },
+    { quote: 'or im sleeping', correction: 'or I\'m sleeping', kind: 'Apostrophe' },
+  ]), 2)
+})
+
+const park = [
+  'Every weekend i\'m at the park near my house with my dad and my little sister.',
+  'The park is very intresting. There are tall trees, a small lake and a long path for bikes.',
+  'Whenever i\'m there I feed the ducks, they are always hungry and very loud in the morning.',
+  'The old bridge over the lake is intresting too, because it is made of dark wood and stone.',
+  'In the afternoon we sit under a tree, we eat the sandwiches my dad makes for us.',
+  'When the sun goes down i\'m tired, but I am always happy on the walk home with my family.',
+].join(' ')
+const fix = (quote, correction, kind) => ({ quote, correction, kind, why: '', rule: '', focus: false })
+
+test('slips repeated in a clear essay: language at most 2, not 1', () => {
+  const revisions = [
+    fix('Every weekend i\'m at', 'Every weekend I\'m at', 'Capital letter'),
+    fix('park is very intresting', 'park is very interesting', 'Spelling'),
+    fix('Whenever i\'m there', 'Whenever I\'m there', 'Capital letter'),
+    fix('the ducks, they are', 'the ducks. They are', 'Comma splice'),
+    fix('lake is intresting too', 'lake is interesting too', 'Spelling'),
+    fix('a tree, we eat', 'a tree. We eat', 'Comma splice'),
+    fix('down i\'m tired', 'down I\'m tired', 'Capital letter'),
+  ]
+  const r = buildReport({ ideas: 3, organisation: 3, language: 3, revisions }, park, { minWords: 100, paragraphs: 1 })
+  assert.equal(r.revisions.length, 7)
+  assert.ok(r.revisions.length / r.wordCount >= 0.06, 'seven corrections are 6 in every 100 words')
+  assert.equal(r.traits.language, 2)
+  assert.match(r.scoreNotes.join(' '), /at most 2: 7 mistakes/)
+})
+
+test('many different mistakes: language at most 1', () => {
+  const revisions = [
+    fix('Every weekend i\'m at', 'Every weekend I\'m at', 'Capital letter'),
+    fix('park is very intresting', 'park is very interesting', 'Spelling'),
+    fix('the ducks, they are', 'the ducks. They are', 'Comma splice'),
+    fix('my little sister', 'my younger sister', 'Word choice'),
+    fix('a long path for bikes', 'a long path for cycling', 'Word choice'),
+    fix('made of dark wood', 'made from dark wood', 'Preposition'),
+    fix('on the walk home', 'during the walk home', 'Preposition'),
+  ]
+  const r = buildReport({ ideas: 3, organisation: 3, language: 3, revisions }, park, { minWords: 100, paragraphs: 1 })
+  assert.equal(r.traits.language, 1)
+  assert.match(r.scoreNotes.join(' '), /at most 1: 7 different mistakes/)
+})
+
+test('the marker is told the plan is help, and that more paragraphs are fine', () => {
+  const task = { task: 'Describe a place you know well.', guidelines: ['Paragraph 2: a normal day there. Use he / she + -s.'], minWords: 150, paragraphs: 3, focus: { label: 'The verb in every sentence' } }
+  const text = promptFor(task, 'An essay.', { wordCount: 2, paragraphs: 1 })
+  assert.match(text, /A PLAN SHOWN TO THE STUDENT \(help, not a list of requirements\)/)
+  assert.match(text, /at least 150 words in at least 3 paragraphs\. More paragraphs are fine/)
+  assert.match(text, /Never lower ideas or organisation because a part is written in another tense/)
+  assert.match(text, /Not using them is not a mistake/)
+  assert.doesNotMatch(text, /THE STUDENT WAS ASKED TO/)
+  const one = promptFor({ task: 'Write one paragraph.', paragraphs: 1, practice: true }, 'x', {})
+  assert.match(one, /in at least 1 paragraph\./)
+  assert.doesNotMatch(one, /More paragraphs|THE PLAN IS HELP/)
+})
+
+test('marked again: the fresh report, the old mark kept beside it, the request gone', () => {
+  const fresh = buildReport({ ideas: 3, organisation: 3, language: 2, revisions: [] }, park, { minWords: 100, paragraphs: 1 })
+  const essay = { report: { total: 5, traits: { ideas: 2, organisation: 2, language: 1 }, remark: true }, marked_at: '2026-11-25T07:40:00Z', revision: { fixed: 7, total: 7, revisedText: 'x' } }
+  const r = markedAgain(fresh, essay, '2026-11-27T05:00:00Z')
+  assert.equal(r.total, 8)
+  assert.equal(r.remark, undefined)
+  assert.equal(r.remarkedAt, '2026-11-27T05:00:00Z')
+  assert.deepEqual(r.previous, { total: 5, traits: { ideas: 2, organisation: 2, language: 1 }, markedAt: '2026-11-25T07:40:00Z', corrections: { fixed: 7, total: 7 } })
+  assert.equal(markedAgain(fresh, { report: { total: 4 } }).previous.corrections, null)
 })
 
 test('too short or copied from the task is not marked', () => {

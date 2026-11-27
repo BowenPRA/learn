@@ -199,7 +199,7 @@ runs; nothing in this repo runs SQL against the live database.
 - **learn-names-2026-11-06.sql**: login name rule `^[a-z0-9]{2,20}$` (nicknames). `supabase/learn-names-2026-11-06.sql`
 - **learn-units.sql**: learn_unit_progress, `learn_unit_save`, `learn_unit_progress_class`; upgrades the 6 Nov version. `supabase/learn-units.sql`
 - **learn-essays.sql**: learn_essays (every attempt kept), `learn_essay_save` (server clock, late hand-in), `learn_essay_revise`, `learn_essay_note`. `supabase/learn-essays.sql`
-- **learn-grade-essay function**: the AI marker; writes the mark itself; needs the GEMINI_API_KEY secret. `supabase/functions/learn-grade-essay/`
+- **learn-grade-essay function**: the AI marker (gemini-3.8-flash); writes the mark itself; needs the GEMINI_API_KEY secret; marks a piece again when staff ask in SQL (report.remark), keeping the old mark in report.previous. `supabase/functions/learn-grade-essay/`
 - **learn-arcade.sql**: learn_arcade_wallet, learn_arcade_scores, `learn_arcade_spend`, `learn_arcade_score`, `learn_arcade_board`. `supabase/learn-arcade.sql`
 - **learn-games.sql**: learn_game_sets (a classroom game's edited list), `learn_game_set`, `learn_save_game_set`, `learn_game_staff` (office, head or on the Teachers page). Tested in `tests/games.test.mjs`. `supabase/learn-games.sql`
 - **Test stand-ins**: fake Supabase and The Current for PGlite; first units version. `tests/sql/stubs.sql`, `tests/sql/learn-units-v1.sql`
