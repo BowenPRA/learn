@@ -4,7 +4,7 @@
 // and the Mixed Numbers step set.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addModel, checkAddItem, finishOptions, simplifyOk, mixedOk, toMixed, simplest, formOf, workingTex } from '../unit/src/utils/addFractions.js'
+import { addModel, checkAddItem, finishOptions, simplifyOk, mixedOk, toMixed, simplest, formOf, workingTex, soloSlip } from '../unit/src/utils/addFractions.js'
 import { checkFillActivity, parseFillLine, sidesOf, fillModel, fillHint } from '../unit/src/utils/fracFill.js'
 import { checkStepPractice } from '../unit/src/stepPractice/check.js'
 import { SUMS } from '../unit/src/data/Y7_MATH/U07_2/sums.js'
@@ -46,8 +46,37 @@ test('every Same Denominator and Make Them Match problem fits the screen', () =>
     for (const it of pool.items) assert.deepEqual(checkAddItem(it, mode), [], `${key} ${it.id}`)
     for (const lv of new Set(pool.items.map((it) => it.level))) assert.ok(pool.levels[lv]?.he, `${key}: level ${lv} needs its Hebrew`)
   }
-  assert.equal(SUMS.same.items.length, 10)
-  assert.equal(SUMS.match.items.length, 12)
+  // Trimmed 27 November 2026: 6 and 9, each kept problem with its old id so done work still counts.
+  assert.equal(SUMS.same.items.length, 6)
+  assert.equal(SUMS.match.items.length, 9)
+  for (const [key, was] of [['same', 10], ['match', 12]]) {
+    const prefix = key === 'same' ? 's' : 'm'
+    for (const it of SUMS[key].items) assert.ok(Number(it.id.slice(1)) <= was && it.id[0] === prefix, `${key} ${it.id}: a new id`)
+    for (const lv of [1, 2, 3]) assert.ok(SUMS[key].items.filter((it) => it.level === lv).length >= 2, `${key}: level ${lv} needs two problems`)
+  }
+  for (const it of SUMS.match.items.filter((x) => x.context)) {
+    assert.ok(it.contextFr && it.contextHe, `${it.id}: the story needs French and Hebrew`)
+    for (const [n, d] of [it.a, it.b]) for (const c of [it.context, it.contextFr, it.contextHe]) assert.ok(c.includes(`\\dfrac{${n}}{${d}}`), `${it.id}: the story says ${n}/${d}`)
+  }
+})
+
+test('on your own (level 3): the finished answer, and the slip a wrong one shows', () => {
+  const m = addModel({ a: [5, 8], b: [5, 6] }) // 15/24 + 20/24 = 35/24 = 1 11/24
+  assert.equal(soloSlip(m, 1, 11, 24), 'right')
+  assert.equal(soloSlip(m, 0, 35, 24), 'unfinished', 'the right amount, not a mixed number')
+  assert.equal(soloSlip(m, 0, 11, 24), 'whole', 'the whole lost')
+  assert.equal(soloSlip(m, 0, 10, 14), 'bottoms', '5 + 5 over 8 + 6')
+  assert.equal(soloSlip(m, 0, 5, 7), 'bottoms', 'the bottoms added, then simplified')
+  assert.equal(soloSlip(m, 1, 1, 24), 'other')
+  const s = addModel({ a: [9, 10], b: [3, 10] }) // 12/10 = 1 2/10 = 1 1/5
+  assert.equal(soloSlip(s, 1, 1, 5), 'right')
+  assert.equal(soloSlip(s, 1, 2, 10), 'unfinished', 'not in its simplest form')
+  assert.equal(soloSlip(s, 0, 6, 5), 'unfinished')
+  assert.equal(soloSlip(s, 0, 12, 20), 'bottoms')
+  for (const it of [...SUMS.same.items, ...SUMS.match.items].filter((x) => x.level === 3)) {
+    const f = addModel(it).final
+    assert.equal(soloSlip(addModel(it), f.w, f.n, f.d), 'right', it.id)
+  }
 })
 
 test('a fill-in line adds: sums on either side of =, and a chain of =', () => {

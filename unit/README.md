@@ -160,8 +160,18 @@ XP and a mock-up of Make Them Match approved first; English, French and Hebrew):
   then "Is it finished?" (Yes / it can be simpler / it is 1 or more) until it is, any
   common factor accepted, either order. Same denominator starts at adding. Hint and Show me
   on request; a second wrong Check at a stage shows it; anything shown pays half. Saved as
-  it is typed (`_now`), with the Bus Stop's redo screen. 10 and 12 problems in three levels;
+  it is typed (`_now`), with the Bus Stop's redo screen. 6 and 9 problems in three levels;
   every one new (`tests/add-fractions.test.mjs` checks each fits the screen).
+- **Less of the same** (27 November 2026; Mr. Bowen: students found the unit long, and it
+  should "feel less monotonous", without lowering anyone's XP; plan and mock-up approved
+  first). Same denominator 10 → 6 and Make them match 12 → 9: the problems kept keep their
+  ids, every task keeps its XP, and a task's best never goes down, so no XP is lost. Each
+  level works differently: level 1 taps the common denominator, level 2 types it (Hint
+  brings the number line back), level 3 is the finished answer alone, worked in the book
+  ("Check your book against this" over the working), and a wrong one opens the stages at
+  its slip (`soloSlip` in `addFractions.js`). One problem a level of Make them match has a
+  sentence of story (a wall, cat food, a jug). The lessons, Mixed numbers and the quiz are
+  unchanged: students were in them, and a lesson with a new slide count starts again.
 - **Mixed numbers** (`content/Y7_MATH/U07_2/mixed.js`): 10 problems in Workbook 7.2's and
   Homework 14's question types: estimate first (between which two?), wholes then fractions,
   the simplest form, a new whole, one or both denominators changing, a word problem in km,

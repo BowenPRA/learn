@@ -7,8 +7,9 @@ import { tr } from '../utils/lang';
 import { SafeInlineMath } from '../components/notes/SafeMath.jsx';
 import { QuestionCard, StepPanel } from '../components/math/StepKit.jsx';
 import { ProgressChips, ActionBar, EndCard } from '../stepPractice/parts.jsx';
+import StepText from '../stepPractice/StepText.jsx';
 import {
-  addModel, finishOptions, formOf, toMixed, simplest, simplifyOk, mixedOk, hcfOf, texOf,
+  addModel, finishOptions, formOf, toMixed, simplest, simplifyOk, mixedOk, hcfOf, texOf, soloSlip,
 } from '../utils/addFractions';
 
 /* ------------------------------------------------------------------ *
@@ -35,6 +36,17 @@ import {
  *   4 Finish: "Is it finished?" until it is: 1 or more → a mixed number; a common
  *     factor → divide both (any common factor: 18/12 → 9/6 → 3/2 is fine); else Yes.
  *
+ * Each level works differently (27 November 2026; Mr. Bowen: the unit should "feel less
+ * monotonous"; plan and mock-up approved first):
+ *   level 1  as above: tap the common denominator on the number line.
+ *   level 2  type it ("Common denominator ▢"); Hint brings the number line back.
+ *   level 3  on your own: the student works it out in the book and types the finished
+ *            answer (▢ ▢/▢). Right first time ends the problem; a wrong answer opens the
+ *            stages at its slip (utils/addFractions.js soloSlip): not finished → Finish,
+ *            the whole lost → Finish, the bottoms added or anything else → the first
+ *            stage. Show me opens the stages from the start. Fixed alone, it pays in full.
+ * An item may carry one sentence of story (`context`, `contextFr`, `contextHe`).
+ *
  * Help as on the Bus Stop: Hint says what to do and marks nothing; Show me does the
  * stage in hand; a second wrong Check at a stage does it too. A problem with anything
  * shown pays half; fixed alone it pays in full. Saved after every change:
@@ -58,8 +70,19 @@ const T = {
   en: {
     title: 'Make Them Match', headSame: 'Same denominator', headDiff: 'Different denominators',
     question: 'Add. Then finish the answer.',
-    stage: { find: 'Common bottom', change: 'Change', add: 'Add', finish: 'Finish' },
+    stage: { solo: 'Answer', find: 'Common bottom', change: 'Change', add: 'Add', finish: 'Finish' },
     findTitle: 'Find the common denominator.', findSub: 'Tap the first number that is in both times tables.',
+    findSubTyped: 'Type the first number that is in both times tables.', lcmLabel: 'Common denominator',
+    lcmAddedBottoms: (v, a, b) => `${v} is ${a} + ${b}. A common denominator is in both times tables.`,
+    soloTitle: 'On your own.', soloSub: 'Work it out in your book. Then type the answer.',
+    hintSoloDiff: (a, b) => `Start with the common denominator: the first number in the ${a} and the ${b} times tables.`,
+    hintSoloSame: 'Add the tops and keep the bottom. Then finish it: a mixed number, in its simplest form.',
+    soloUnfinished: 'The right amount, but not finished. Finish it here.',
+    soloWhole: 'The fractions make more than 1. Where did the whole go? Finish it here.',
+    soloBottoms: 'You added the bottoms. First make the pieces the same size. Do it a step at a time.',
+    soloOther: 'Not quite. Do it a step at a time.',
+    soloSteps: 'Here are the steps. Do them one at a time.',
+    bookCheck: 'Check your book against this',
     changeTitle: 'Change each fraction.', changeSub: 'Whatever you do to the bottom, do to the top.',
     addTitle: 'Add the tops.', addSubSame: 'The pieces are the same size.', addSubDiff: 'Now the pieces are all the same size.',
     finishTitle: 'Is it finished?', finishSub: 'Less than 1, and in its simplest form?',
@@ -112,8 +135,19 @@ const T = {
   fr: {
     title: 'Même taille', headSame: 'Même dénominateur', headDiff: 'Dénominateurs différents',
     question: 'Additionne. Puis termine la réponse.',
-    stage: { find: 'Bas commun', change: 'Transformer', add: 'Additionner', finish: 'Terminer' },
+    stage: { solo: 'Réponse', find: 'Bas commun', change: 'Transformer', add: 'Additionner', finish: 'Terminer' },
     findTitle: 'Trouve le dénominateur commun.', findSub: 'Touche le premier nombre qui est dans les deux tables.',
+    findSubTyped: 'Écris le premier nombre qui est dans les deux tables.', lcmLabel: 'Dénominateur commun',
+    lcmAddedBottoms: (v, a, b) => `${v}, c’est ${a} + ${b}. Un dénominateur commun est dans les deux tables.`,
+    soloTitle: 'À toi de jouer.', soloSub: 'Fais le calcul dans ton cahier. Puis écris la réponse.',
+    hintSoloDiff: (a, b) => `Commence par le dénominateur commun : le premier nombre dans les tables de ${a} et de ${b}.`,
+    hintSoloSame: 'Additionne les hauts et garde le bas. Puis termine : un nombre mixte, sous sa forme la plus simple.',
+    soloUnfinished: 'La bonne quantité, mais pas terminée. Termine ici.',
+    soloWhole: 'Les fractions font plus de 1. Où est passé l’entier ? Termine ici.',
+    soloBottoms: 'Tu as additionné les bas. D’abord, des parts de même taille. Fais-le étape par étape.',
+    soloOther: 'Pas tout à fait. Fais-le étape par étape.',
+    soloSteps: 'Voici les étapes. Fais-les une par une.',
+    bookCheck: 'Compare avec ton cahier',
     changeTitle: 'Transforme chaque fraction.', changeSub: 'Ce que tu fais en bas, fais-le en haut.',
     addTitle: 'Additionne les hauts.', addSubSame: 'Les parts ont la même taille.', addSubDiff: 'Maintenant, toutes les parts ont la même taille.',
     finishTitle: 'Est-ce terminé ?', finishSub: 'Moins de 1, et sous sa forme la plus simple ?',
@@ -166,8 +200,19 @@ const T = {
   he: {
     title: 'מכנה משותף', headSame: 'אותו מכנה', headDiff: 'מכנים שונים',
     question: 'חברו. אחר כך סיימו את התשובה.',
-    stage: { find: 'מכנה משותף', change: 'הרחבה', add: 'חיבור', finish: 'סיום' },
+    stage: { solo: 'תשובה', find: 'מכנה משותף', change: 'הרחבה', add: 'חיבור', finish: 'סיום' },
     findTitle: 'מצאו את המכנה המשותף.', findSub: 'לחצו על המספר הראשון שנמצא בשני לוחות הכפל.',
+    findSubTyped: 'כתבו את המספר הראשון שנמצא בשני לוחות הכפל.', lcmLabel: 'מכנה משותף',
+    lcmAddedBottoms: (v, a, b) => `${v} זה ${iso(`${a} + ${b}`)}. מכנה משותף נמצא בשני לוחות הכפל.`,
+    soloTitle: 'פותרים לבד.', soloSub: 'פתרו במחברת. אחר כך כתבו את התשובה.',
+    hintSoloDiff: (a, b) => `התחילו במכנה המשותף: המספר הראשון בלוח הכפל של ${a} ושל ${b}.`,
+    hintSoloSame: 'חברו את המונים, המכנה נשאר. אחר כך סיימו: מספר מעורב, בצורה המצומצמת.',
+    soloUnfinished: 'הכמות נכונה, אבל התשובה לא גמורה. סיימו כאן.',
+    soloWhole: 'השברים יחד יותר מ-1. לאן נעלם השלם? סיימו כאן.',
+    soloBottoms: 'חיברתם את המכנים. קודם צריך חתיכות באותו גודל. עשו את זה שלב אחרי שלב.',
+    soloOther: 'לא בדיוק. עשו את זה שלב אחרי שלב.',
+    soloSteps: 'הנה השלבים. עשו אותם אחד אחד.',
+    bookCheck: 'השוו למחברת שלכם',
     changeTitle: 'הרחיבו כל שבר.', changeSub: 'מה שעושים למכנה, עושים גם למונה.',
     addTitle: 'חברו את המונים.', addSubSame: 'החתיכות באותו גודל.', addSubDiff: 'עכשיו כל החתיכות באותו גודל.',
     finishTitle: 'סיימתם?', finishSub: 'פחות מ-1, ובצורה המצומצמת?',
@@ -231,8 +276,12 @@ const num = (s) => { const t = String(s ?? '').trim(); return /^\d{1,4}$/.test(t
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const safeModel = (item) => { try { return addModel(item); } catch { return null; } };
 const sigOf = (item) => JSON.stringify([item.a, item.b, item.c || null]);
-const stagesOf = (model) => (model.same ? ['add', 'finish'] : ['find', 'change', 'add', 'finish']);
-const blankState = (model) => ({ stage: stagesOf(model)[0], entries: {}, marks: {}, wrongs: {}, chain: [], pick: null, tapped: null, helped: false, slipped: false, msg: null });
+/** The level's way of working: level 3 answers on its own first; from level 2 the common denominator is typed. */
+const soloOf = (item) => Number(item?.level) >= 3;
+const typedFindOf = (model, item) => !model.same && Number(item?.level) >= 2;
+const guidedOf = (model) => (model.same ? ['add', 'finish'] : ['find', 'change', 'add', 'finish']);
+const stagesOf = (model, item) => (soloOf(item) ? ['solo', ...guidedOf(model)] : guidedOf(model));
+const blankState = (model, item) => ({ stage: stagesOf(model, item)[0], entries: {}, marks: {}, wrongs: {}, chain: [], pick: null, tapped: null, helped: false, slipped: false, line: false, solo: false, msg: null });
 const scoresOf = (saved) => Object.fromEntries(Object.entries(obj(saved))
   .filter(([id, v]) => !id.startsWith('_') && Number(v) > 0).map(([id, v]) => [id, Math.min(1, Number(v))]));
 const validForm = (f) => f && Number.isInteger(f.n) && Number.isInteger(f.d) && f.d > 0 && Number.isInteger(f.w);
@@ -240,14 +289,15 @@ const validForm = (f) => f && Number.isInteger(f.n) && Number.isInteger(f.d) && 
 function stateOf(now, item, model) {
   if (!now || !item || !model || now.id !== item.id || now.sig !== sigOf(item)) return null;
   const s = obj(now.s);
-  const stages = stagesOf(model);
+  // A problem saved part way before 27 November 2026 is still in one of these stages.
+  const stages = stagesOf(model, item);
   if (!stages.includes(s.stage)) return null;
   const chain = Array.isArray(s.chain) ? s.chain.filter(validForm) : [];
   if ((s.stage === 'finish') !== (chain.length > 0)) return null;
   return {
     stage: s.stage, entries: obj(s.entries), marks: obj(s.marks), wrongs: obj(s.wrongs), chain,
     pick: s.pick === 'mixed' || s.pick === 'simplify' ? s.pick : null, tapped: Number.isInteger(s.tapped) ? s.tapped : null,
-    helped: !!s.helped, slipped: !!s.slipped, msg: s.msg || null,
+    helped: !!s.helped, slipped: !!s.slipped, line: !!s.line, solo: false, msg: s.msg || null,
   };
 }
 
@@ -293,7 +343,7 @@ function NumBox({ id, value, mark, locked, onChange, onEnter, label, wide = fals
   return (
     <input id={`${UID}-${id}`} value={value ?? ''} readOnly={locked}
       onChange={(e) => onChange(e.target.value.replace(/[^\d]/g, '').slice(0, 3))}
-      onKeyDown={(e) => { if (e.key === 'Enter') onEnter?.(); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter?.(); } }}
       inputMode="numeric" autoComplete="off" spellCheck={false} aria-label={label} placeholder="?"
       className={`${wide ? 'w-16' : 'w-14'} h-12 sm:h-14 rounded-xl border-2 border-b-[4px] text-center font-black text-2xl sm:text-3xl tabular-nums placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-600 ${tone}`} />
   );
@@ -435,7 +485,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   });
   const item = go ? items.find((it) => it.id === go.ids[go.pos]) : null;
   const model = useMemo(() => (item ? safeModel(item) : null), [item]);
-  const [S, setS] = useState(() => (item && model ? (go?.resumed && stateOf(obj(savedData)._now, item, model)) || blankState(model) : null));
+  const [S, setS] = useState(() => (item && model ? (go?.resumed && stateOf(obj(savedData)._now, item, model)) || blankState(model, item) : null));
   const [ended, setEnded] = useState(false);
   const set = (patch) => setS((s) => ({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }));
 
@@ -447,7 +497,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     const log = items.map((it) => ({ itemId: it.id, correct: res[it.id]?.score === 1 }));
     return { raw, blob, log };
   };
-  const started = S && (S.stage !== stagesOf(model || { same: true })[0] || Object.values(S.entries).some((v) => String(v ?? '').trim()) || S.tapped != null || S.slipped);
+  const started = S && (S.stage !== stagesOf(model || { same: true }, item)[0] || Object.values(S.entries).some((v) => String(v ?? '').trim()) || S.tapped != null || S.slipped);
   const blobNow = () => {
     const { raw, blob, log } = summary(results);
     if (!item || !S || S.stage === 'done' || !started) return { raw, blob, log };
@@ -470,6 +520,8 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   }, []);
 
   const focus = (id) => setTimeout(() => document.getElementById(`${UID}-${id}`)?.focus(), 30);
+  // Enter from one answer box to the next: the box is already there, so at once.
+  const focusNow = (id) => document.getElementById(`${UID}-${id}`)?.focus();
 
   if (!items.length || (go && (!model || !S))) {
     return (
@@ -497,21 +549,21 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   };
   const answered = results !== openedWith && Object.keys(results).length;
   const quit = () => { if (answered) { finish(); return; } flush(); onQuit?.(); };
-  const firstBox = (m) => (m.same ? 'st' : null);
+  const firstBox = (m, it) => (soloOf(it) ? 'aw' : m.same ? 'st' : typedFindOf(m, it) ? 'lcm' : null);
   const begin = (list, kind) => {
     if (!list.length) return;
     const m = safeModel(list[0]);
-    setS(blankState(m));
+    setS(blankState(m, list[0]));
     setGo({ ids: list.map((it) => it.id), pos: 0, kind, resumed: false });
-    if (firstBox(m)) focus(firstBox(m));
+    if (firstBox(m, list[0])) focus(firstBox(m, list[0]));
   };
   const goNext = () => {
     if (go.pos >= go.ids.length - 1) { setGo(null); return; }
     const nextItem = items.find((it) => it.id === go.ids[go.pos + 1]);
     const m = safeModel(nextItem);
-    setS(blankState(m));
+    setS(blankState(m, nextItem));
     setGo({ ...go, pos: go.pos + 1, resumed: false });
-    if (firstBox(m)) focus(firstBox(m));
+    if (firstBox(m, nextItem)) focus(firstBox(m, nextItem));
   };
 
   const chipStates = (nowId) => items.map((it, i) => ({
@@ -539,8 +591,9 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
 
   /* ---------------------------------------------------------- one problem */
   const { fracs, L, mults, tops, sumTop, same } = model;
-  const stages = stagesOf(model);
+  const stages = stagesOf(model, item);
   const at = stages.indexOf(S.stage);
+  const typedFind = typedFindOf(model, item);
   const done = S.stage === 'done';
   const reached = (k) => done || at > stages.indexOf(k);
   const cur = S.chain[S.chain.length - 1] || null;
@@ -559,8 +612,53 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   const toStage = (stage, patch = {}) => set((s) => ({ stage, pick: null, ...patch, marks: { ...s.marks, ...(patch.marks || {}) } }));
   const end = (patch = {}) => { const helped = patch.helped ?? S.helped; set({ ...patch, stage: 'done', pick: null }); completeItem(helped); };
 
-  // Stage 1: the common denominator.
-  const showFind = (extra = {}) => { toStage('change', { msg: { tone: 'shown', ...inAll('shownFind', L) }, helped: true, slipped: true, tapped: L, ...extra }); focus(`m${toChange[0]}`); };
+  // Level 3: the answer on its own. Right ends the problem; a slip opens the stages.
+  const openSteps = (k) => {
+    const key = { unfinished: 'soloUnfinished', whole: 'soloWhole', bottoms: 'soloBottoms', other: 'soloOther', steps: 'soloSteps' }[k];
+    // Above the stage (the 'shown' place), so it is in view however tall the bars are.
+    const msg = { tone: 'shown', ...(k === 'bottoms' && same ? inAll('bottomAdded', L) : inAll(key)) };
+    const slipped = k !== 'steps' || S.slipped;
+    if (k === 'unfinished' || k === 'whole') {
+      // Everything before Finish was right: the working shows it, and Finish starts from the sum.
+      const entries = { ...S.entries, st: String(sumTop), sb: String(L), lcm: String(L) };
+      for (const i of toChange) { entries[`m${i}`] = String(mults[i]); entries[`t${i}`] = String(tops[i]); }
+      toStage('finish', { entries, chain: [model.sum], tapped: same ? null : L, slipped, msg });
+      return;
+    }
+    const first = guidedOf(model)[0];
+    toStage(first, { slipped, msg });
+    focus(first === 'add' ? 'st' : 'lcm');
+  };
+  const checkSolo = () => {
+    const blankWhole = String(S.entries.aw ?? '').trim() === '';
+    const w = blankWhole ? 0 : num(S.entries.aw);
+    const n = num(S.entries.an);
+    const d = num(S.entries.ad);
+    if (w == null || n == null || d == null) { set({ msg: { tone: 'info', ...inAll('fillAll') } }); return; }
+    const k = soloSlip(model, w, n, d);
+    if (k === 'right') { end({ chain: model.chain, entries: { ...S.entries, st: String(sumTop), sb: String(L) }, tapped: same ? null : L, solo: true, msg: null }); return; }
+    openSteps(k);
+  };
+
+  // Stage 1: the common denominator (tapped at level 1, typed from level 2).
+  const showFind = (extra = {}) => { toStage('change', { msg: { tone: 'shown', ...inAll('shownFind', L) }, helped: true, slipped: true, tapped: L, entries: { ...S.entries, lcm: String(L) }, marks: { lcm: 'shown' }, ...extra }); focus(`m${toChange[0]}`); };
+  const checkFind = () => {
+    const v = num(S.entries.lcm);
+    if (v == null) { set({ msg: { tone: 'info', ...inAll('fillAll') } }); return; }
+    const missing = fracs.find((f) => v === 0 || v % f.d !== 0);
+    if (!missing) {
+      if (v === L) { toStage('change', { marks: { lcm: 'good' }, tapped: L, msg: { tone: 'ok', ...inAll('found', L) } }); focus(`m${toChange[0]}`); return; }
+      // A later number in both is pointed out, not counted.
+      set({ msg: { tone: 'info', ...inAll('notLowest', v, L) } });
+      return;
+    }
+    const n = bump('find');
+    if (n >= 2) { showFind({ wrongs: { ...S.wrongs, find: n } }); return; }
+    const [a, b] = fracs.map((f) => f.d);
+    const why = v === a + b ? inAll('lcmAddedBottoms', v, a, b) : inAll('notBoth', v, missing.d);
+    set({ marks: { ...S.marks, lcm: 'bad' }, slipped: true, wrongs: { ...S.wrongs, find: n }, msg: { tone: 'bad', ...why } });
+    focus('lcm');
+  };
   const tap = (v) => {
     if (S.stage !== 'find') return;
     settle();
@@ -702,7 +800,8 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   const check = () => {
     if (done) return;
     settle();
-    if (S.stage === 'find') { set({ msg: { tone: 'info', ...inAll('tapFirst') } }); return; }
+    if (S.stage === 'solo') { checkSolo(); return; }
+    if (S.stage === 'find') { if (typedFind) checkFind(); else set({ msg: { tone: 'info', ...inAll('tapFirst') } }); return; }
     if (S.stage === 'change') { checkChange(); return; }
     if (S.stage === 'add') { checkAdd(); return; }
     if (S.stage === 'finish' && S.pick) checkForm();
@@ -711,9 +810,14 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     if (done) return;
     settle();
     let h;
-    if (S.stage === 'find') {
+    if (S.stage === 'solo') {
+      const [a, b] = fracs.map((f) => f.d);
+      h = same ? inAll('hintSoloSame') : inAll('hintSoloDiff', a, b);
+    } else if (S.stage === 'find') {
       const [a, b] = fracs.map((f) => f.d);
       h = inAll('findHint', Math.max(a, b), Math.min(a, b));
+      // Typed from level 2: the hint brings the number line back, to tap or to read.
+      if (typedFind) { set({ line: true, msg: { tone: 'info', ...h } }); return; }
     } else if (S.stage === 'change') {
       const i = toChange.find((k) => S.marks[`m${k}`] !== 'good' || S.marks[`t${k}`] !== 'good') ?? toChange[0];
       h = inAll('changeHint', fracs[i].d, L);
@@ -726,7 +830,8 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   const showMe = () => {
     if (done) return;
     settle();
-    if (S.stage === 'find') showFind();
+    if (S.stage === 'solo') openSteps('steps');
+    else if (S.stage === 'find') showFind();
     else if (S.stage === 'change') showChange();
     else if (S.stage === 'add') showAdd();
     else if (S.pick) showForm();
@@ -787,7 +892,8 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
       </div>
     </div>
   );
-  const showAnswerBar = !(S.stage === 'find' || S.stage === 'change');
+  // On your own, the answer bar would give its pieces away.
+  const showAnswerBar = !(S.stage === 'find' || S.stage === 'change' || S.stage === 'solo');
 
   const changeRow = (i) => {
     const f = fracs[i];
@@ -813,7 +919,35 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   let stageTitle = '';
   let stageSub = null;
   let body = null;
-  if (S.stage === 'find') {
+  if (S.stage === 'solo') {
+    stageTitle = t.soloTitle; stageSub = t.soloSub;
+    body = (
+      <div dir="ltr" className="flex flex-wrap items-center justify-center gap-3 text-3xl sm:text-4xl text-slate-900 dark:text-slate-100">
+        {fracs.map((f, i) => (
+          <span key={i} className="inline-flex items-center gap-3">
+            {i > 0 && <Sign size="lg">+</Sign>}
+            <Frac n={f.n} d={f.d} color={INKS[i]} size="lg" />
+          </span>
+        ))}
+        <Sign size="lg">=</Sign>
+        <NumBox id="aw" value={S.entries.aw} mark={S.marks.aw} onChange={(v) => edit('aw', v)} onEnter={() => focusNow('an')} label="whole number" />
+        <StackBox
+          top={<NumBox id="an" value={S.entries.an} mark={S.marks.an} onChange={(v) => edit('an', v)} onEnter={() => focusNow('ad')} label="top" />}
+          bottom={<NumBox id="ad" value={S.entries.ad} mark={S.marks.ad} onChange={(v) => edit('ad', v)} onEnter={check} label="bottom" />} />
+      </div>
+    );
+  } else if (S.stage === 'find' && typedFind) {
+    stageTitle = t.findTitle; stageSub = t.findSubTyped;
+    body = (
+      <div className="flex flex-col items-stretch gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <span className="text-xl sm:text-2xl font-black text-slate-700 dark:text-slate-200">{t.lcmLabel}</span>
+          <NumBox id="lcm" value={S.entries.lcm} mark={S.marks.lcm} onChange={(v) => edit('lcm', v)} onEnter={check} label="common denominator" wide />
+        </div>
+        {S.line && <NumberLine model={model} tapped={S.tapped} tappedBad={false} found={S.found || null} onTap={tap} t={t} />}
+      </div>
+    );
+  } else if (S.stage === 'find') {
     stageTitle = t.findTitle; stageSub = t.findSub;
     body = <NumberLine model={model} tapped={S.tapped} tappedBad={S.msg?.tone === 'bad'} found={S.found || null} onTap={tap} t={t} />;
   } else if (S.stage === 'change') {
@@ -883,7 +1017,11 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   }
 
   const kitMsg = S.msg && say(S.msg) ? { tone: S.msg.tone, en: say(S.msg), vn: say(S.msg), fr: say(S.msg), he: say(S.msg) } : null;
-  const stepPills = stages.map((k, i) => ({ key: k, label: t.stage[k], state: done || i < at ? 'done' : i === at ? 'now' : 'todo' }));
+  // On your own shows one pill; once the stages open, they show without it.
+  const pills = S.stage === 'solo' ? ['solo'] : stages.filter((k) => k !== 'solo');
+  const pillAt = pills.indexOf(S.stage);
+  const stepPills = pills.map((k, i) => ({ key: k, label: t.stage[k], state: done || i < pillAt ? 'done' : i === pillAt ? 'now' : 'todo' }));
+  const story = pick(item.context, item.contextFr, item.contextHe);
   const doneColour = S.helped ? '#f59e0b' : '#58cc02';
   const lineOf = (it) => {
     const m = safeModel(it);
@@ -914,6 +1052,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
             <QuestionCard ink={INK} icon={same ? ListChecks : Scissors} head={same ? t.headSame : t.headDiff}
               doneText={`${cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / ${items.length} ${t.solved}`}
               levelWord={t.level} level={item.level || null} levelName={levelName}
+              context={story ? <StepText text={story} /> : null}
               question={t.question} big={<div dir="ltr"><SafeInlineMath math={bigSum} /></div>}>
               {segs.length > 0 && (
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-700">
@@ -926,7 +1065,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
           <div className="sp-step">
             {!done ? (
               <div className="h-full rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-3 sm:p-5 flex flex-col gap-3">
-                <StepPanel plain ink={INK} lang={lang} steps={stepPills} n={at + 1} title={stageTitle} sub={stageSub} msg={kitMsg}>
+                <StepPanel plain ink={INK} lang={lang} steps={stepPills} n={pillAt + 1} title={stageTitle} sub={stageSub} msg={kitMsg}>
                   <div dir="ltr" className="flex flex-col gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 p-2.5 sm:p-3">
                     {fracs.map(fracBar)}
                     {showAnswerBar && answerBars}
@@ -947,7 +1086,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
                   </div>
                   {/* The label over the working it names. */}
                   <div>
-                    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest" style={{ color: INK }}><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
+                    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest" style={{ color: INK }}><Pencil className="w-4 h-4" strokeWidth={3} /> {S.solo ? t.bookCheck : t.bookCopy}</div>
                     <div className="flex items-center justify-center rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(14,116,144,0.07)' }}>
                       <div dir="ltr" className="text-xl sm:text-2xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={studentWorking} /></div>
                     </div>
@@ -977,7 +1116,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
           <div className="sp-bar">
             {!done ? (
               <ActionBar lang={lang} large={large} onHint={hint} onShowMe={showMe}
-                onCheck={S.stage === 'find' || (S.stage === 'finish' && !S.pick) ? undefined : check} checkLabel={t.check} />
+                onCheck={(S.stage === 'find' && !typedFind) || (S.stage === 'finish' && !S.pick) ? undefined : check} checkLabel={t.check} />
             ) : (
               <ActionBar lang={lang} large={large} next={{ label: isLast ? t.finish : t.next, ink: INK, onClick: goNext }} />
             )}

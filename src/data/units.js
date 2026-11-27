@@ -130,8 +130,8 @@ export const UNITS = [
     tasks: [
       { id: 'lesson', kind: 'notes', xp: 20, title: 'Lesson 1 · Fractions', titleFr: 'Leçon 1 · Fractions', titleHe: 'שיעור 1 · שברים' },
       { id: 'lesson2', kind: 'notes', notes: 'notes2', xp: 20, title: 'Lesson 2 · Mixed numbers', titleFr: 'Leçon 2 · Nombres mixtes', titleHe: 'שיעור 2 · מספרים מעורבים', icon: 'BookOpen' },
-      { id: 'same', kind: 'engine', engine: 'SameDenominator', xp: 15, title: 'Same denominator', titleFr: 'Même dénominateur', titleHe: 'אותו מכנה', icon: 'Plus', tone: 'teal', note: '10 sums', noteFr: '10 additions', noteHe: '10 תרגילים' },
-      { id: 'match', kind: 'engine', engine: 'MakeThemMatch', xp: 30, title: 'Make them match', titleFr: 'Même taille', titleHe: 'מכנה משותף', icon: 'Scissors', tone: 'orange', note: '12 sums', noteFr: '12 additions', noteHe: '12 תרגילים' },
+      { id: 'same', kind: 'engine', engine: 'SameDenominator', xp: 15, title: 'Same denominator', titleFr: 'Même dénominateur', titleHe: 'אותו מכנה', icon: 'Plus', tone: 'teal', note: '6 sums', noteFr: '6 additions', noteHe: '6 תרגילים' },
+      { id: 'match', kind: 'engine', engine: 'MakeThemMatch', xp: 30, title: 'Make them match', titleFr: 'Même taille', titleHe: 'מכנה משותף', icon: 'Scissors', tone: 'orange', note: '9 sums', noteFr: '9 additions', noteHe: '9 תרגילים' },
       { id: 'mixed', kind: 'steps', set: 'mixed', xp: 25, title: 'Mixed numbers', titleFr: 'Nombres mixtes', titleHe: 'מספרים מעורבים', icon: 'NotebookPen', tone: 'violet' },
       { id: 'quiz', kind: 'quiz', xp: 25 },
     ],

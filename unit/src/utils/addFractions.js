@@ -18,6 +18,7 @@
 //   finish  "Is it finished?" until it is: more than 1 → a mixed number, a common
 //           factor → divide the top and the bottom (any common factor, so 18/12 → 9/6 →
 //           3/2 is a fine road), else done. Either order works for 18/12.
+// Level 3 (27 November 2026) asks the finished answer first; soloSlip names a wrong one.
 
 export const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 export const lcm = (a, b) => (a / gcd(a, b)) * b;
@@ -80,6 +81,29 @@ export function simplifyOk(f, n2, d2) {
 export function mixedOk(f, w, r) {
   const m = toMixed(f);
   return w === m.w && r === m.n;
+}
+
+/**
+ * A typed answer at the on-your-own level (level 3 since 27 November 2026: the answer
+ * alone, worked out in the book), w r/d with w 0 when the whole box is left empty.
+ * 'right' only for the finished answer, a mixed number in its simplest form; otherwise
+ * the slip it shows, which decides where the steps open:
+ *   unfinished  the right amount, not finished (an improper fraction, or not simplest)
+ *   whole       one whole short: the fractions made more than 1 and it was lost
+ *   bottoms     the tops over the bottoms added, in any form
+ *   other       anything else
+ */
+export function soloSlip(model, w, n, d) {
+  const { final, fracs } = model;
+  if (w === final.w && n === final.n && d === final.d) return 'right';
+  if (!(Number.isInteger(w) && Number.isInteger(n) && Number.isInteger(d) && d > 0)) return 'other';
+  const top = w * d + n;
+  const is = (p, q) => top * q === p * d;
+  const tN = final.w * final.d + final.n;
+  if (is(tN, final.d)) return 'unfinished';
+  if (final.w >= 1 && is(tN - final.d, final.d)) return 'whole';
+  if (is(fracs.reduce((s, f) => s + f.n, 0), fracs.reduce((s, f) => s + f.d, 0))) return 'bottoms';
+  return 'other';
 }
 
 /** The common factor a student most likely divided by, for the hint: the HCF. */
