@@ -19,10 +19,17 @@ export const FREE_PLAY_RATIO = 0.8
 
 const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase()
 
-/** The units that count for someone: a student's year group's; staff and the demo, all. Never a hidden one. */
+/**
+ * The units that count for someone: a student's year group's and their extra classes'
+ * (learn_accounts.extra_classes, as unitsFor in src/components/UnitCards.jsx and saving);
+ * staff and the demo, all. Never a hidden one.
+ */
 export function unitsFor(me) {
   const shown = UNITS.filter((u) => !u.hidden)
-  return !DEMO && me?.kind === 'student' ? shown.filter((u) => norm(splitClass(u.classKey)[1]) === norm(me.year_group)) : shown
+  const extra = new Set((me?.extra_classes || []).map(norm))
+  return !DEMO && me?.kind === 'student'
+    ? shown.filter((u) => norm(splitClass(u.classKey)[1]) === norm(me.year_group) || extra.has(norm(u.classKey)))
+    : shown
 }
 
 /** Gold earned: the XP held across the units. `progress` = loadAllUnits()'s result. */

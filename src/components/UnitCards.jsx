@@ -9,11 +9,16 @@ import { className, splitClass, subjectName, subjectTone } from '../data/subject
 
 const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase()
 
-/** The units someone sees, newest first: a student, their year group's; staff and the demo, all. */
+/**
+ * The units someone sees, newest first: a student, their year group's and their extra
+ * classes' (learn_accounts.extra_classes, the same rule as saving: learn_in_class; Year 12
+ * Maths for an Upper Secondary student, 27 November 2026); staff and the demo, all.
+ */
 export function unitsFor(me) {
   const shown = UNITS.filter((u) => !u.hidden)
+  const extra = new Set((me?.extra_classes || []).map(norm))
   const list = !DEMO && me?.kind === 'student'
-    ? shown.filter((u) => norm(splitClass(u.classKey)[1]) === norm(me.year_group))
+    ? shown.filter((u) => norm(splitClass(u.classKey)[1]) === norm(me.year_group) || extra.has(norm(u.classKey)))
     : shown
   return [...list].reverse()
 }
