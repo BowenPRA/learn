@@ -1,1 +1,0 @@
-import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{Il as t}from"./vendor-XnA9nG7G.js";import{Et as n,Ot as r}from"./unit-jB9yS3B9.js";var i=e(t(),1);function a({langs:e,bilingual:t}={}){let a=r(e,t),[o,s]=(0,i.useState)(a[0]);return{lang:o,setLang:s,langs:a,toggleLang:a.length>1?()=>s(e=>n(a,e)):void 0}}export{a as t};
