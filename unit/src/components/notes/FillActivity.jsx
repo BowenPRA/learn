@@ -103,6 +103,22 @@ function Line({ line, label, box, sign, parseText }) {
           </span>
         </div>
       )}
+      {line.expKind && (
+        // An exponential (Year 12 Maths 2): an equation then "x = [ ]" (or two values of x),
+        // or an exact value with e and ln, "e^(−2 ln 5) = [ ]".
+        <div className={`flex items-center gap-x-2 gap-y-1 flex-wrap font-black text-xl sm:text-2xl ${INK}`}>
+          <span>{parseText(`$${line.tex}$`)}</span>
+          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            {line.v ? <><span className="px-1 text-slate-400">→</span><span>{parseText(`$${line.v} =$`)}</span></> : <span>{parseText('$=$')}</span>}
+            {line.boxes.map((b, n) => (
+              <span key={b.id} className="inline-flex items-center gap-2">
+                {n > 0 && <span>{parseText(`$,\\ ${line.v || ''} =$`)}</span>}
+                {box(b)}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
       {line.logKind && (
         // A log (Year 12 Maths 1): its value, one log then its value, or an answer in p and q.
         // A short line stays on one row; a long sum may wrap after its question.
@@ -183,7 +199,7 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
   const valueOf = (id) => (checked ? boxAnswer(id) : entries[id]);
   const box = (p) => (
     <NumBox key={p.id} id={p.id} uid={uid} value={valueOf(p.id)} tone={toneOf(p.id)} locked={checked || marks[p.id] === 'good'}
-      onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol' || p.kind === 'value' || p.kind === 'rat'} expr={p.kind === 'expr'} />
+      onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol' || p.kind === 'value' || p.kind === 'rat' || p.kind === 'sf'} expr={p.kind === 'expr'} />
   );
   const sign = (s) => (
     <SignBox choices={signChoices(s.sign)} value={valueOf(s.id)} tone={toneOf(s.id)} locked={checked || marks[s.id] === 'good'}

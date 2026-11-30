@@ -70,6 +70,8 @@ import { EnergySplitActivity } from './EnergySplitActivity.jsx';
 
 // Maths 7.1
 import { FillActivity } from './FillActivity.jsx';
+import CalcBadge from '../CalcBadge.jsx';
+import { fillCalc } from '../../utils/expFill';
 
 
 /**
@@ -164,6 +166,9 @@ function Header({ activity, lang, parseText, isDisplayMode, badge }) {
       <div className={`flex flex-wrap items-center gap-y-1 text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest mb-2 ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[10px] lg:text-xs'}`}>
         <MousePointerClick className="w-4 h-4 me-2" strokeWidth={3} />
         {tr(lang, 'Try it', 'Hoạt động', 'À toi de jouer', 'נסו בעצמכם')}
+        {/* Calculator / No calculator (Year 12 Maths 2): the activity's `calc`, or, for a
+            fill with exponential lines, worked out from the lines' answers. */}
+        <CalcBadge calc={activity.calc ?? (activity.type === 'fill' ? fillCalc(activity) : undefined)} lang={lang} />
         {badge}
       </div>
       <div className={`font-black text-slate-800 dark:text-slate-100 leading-snug mb-3 ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.5rem)]' : 'text-[15px] sm:text-base lg:text-lg'}`}>

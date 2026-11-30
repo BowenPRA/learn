@@ -254,6 +254,25 @@ export const UNITS = [
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },
+  {
+    // Year 12 Maths 2 (Bowen, 30 November 2026: plan, tasks and the calculator badge approved
+    // first, "Yes, build it"). The Dashboard's Additional Maths 5B, made harder, in English and
+    // Hebrew. Every question is marked Calculator or No calculator ("identify clearly which
+    // problems require calculators"); each task's note says which it mostly is. 135 XP on offer.
+    track: 'Y12_MATH', unit: 'U02', classKey: 'math:Year 12', label: '2', teacher: 'Mr. Bowen',
+    title: 'Exponential Equations, e and ln', titleHe: 'משוואות מעריכיות, e ו-ln',
+    subtitle: 'Take logs, hidden quadratics, e and ln, growth and decay. Every question says whether it needs a calculator.',
+    subtitleHe: 'הפעלת לוג, משוואות ריבועיות נסתרות, e ו-ln, גדילה ודעיכה. כל שאלה אומרת אם צריך מחשבון.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'logs', kind: 'engine', engine: 'TakeLogs', xp: 25, title: 'Take Logs', titleHe: 'הפעלת לוג', icon: 'Superscript', tone: 'violet', note: '20 questions · mostly calculator', noteHe: '20 שאלות · רובן עם מחשבון' },
+      { id: 'hidden', kind: 'engine', engine: 'HiddenQuad', xp: 25, title: 'Hidden Quadratic', titleHe: 'משוואה ריבועית נסתרת', icon: 'Puzzle', tone: 'rose', note: '21 questions · mostly no calculator', noteHe: '21 שאלות · רובן בלי מחשבון' },
+      { id: 'growth', kind: 'steps', set: 'growth', xp: 20, title: 'Growth and decay', titleHe: 'גדילה ודעיכה', icon: 'Calculator', tone: 'teal', note: '6 problems · calculator', noteHe: '6 בעיות · מחשבון' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 20, title: 'Challenge problems', titleHe: 'בעיות אתגר', icon: 'Flame', tone: 'orange', note: '7 problems · both', noteHe: '7 בעיות · שני הסוגים' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
 ]
 
 export const unitKey = (u) => `${u.track}/${u.unit}`

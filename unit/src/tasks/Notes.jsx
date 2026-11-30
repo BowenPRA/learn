@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import TopBar from '../components/TopBar';
+import CalcBadge from '../components/CalcBadge';
 import WidgetRenderer from '../components/WidgetRenderer';
 import { SlideLayout } from '../components/notes/layouts';
 import ActivityBlock from '../components/notes/ActivityBlock';
@@ -101,6 +102,7 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
         {number
           ? tr(lang, `Question ${number.n} of ${number.of}`, `Câu hỏi ${number.n} / ${number.of}`, `Question ${number.n} sur ${number.of}`, `שאלה ${number.n} מתוך ${number.of}`)
           : tr(lang, 'Quick Check', 'Kiểm tra nhanh', 'Vérification rapide', 'בדיקה מהירה')}
+        <CalcBadge calc={check.calc} lang={lang} />
         {badge}
       </div>
 

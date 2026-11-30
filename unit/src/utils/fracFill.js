@@ -43,9 +43,15 @@
 // And logs (Year 12 Maths 1, Logarithms, 27 November 2026): `{ log: [8, '4√2'] }`,
 // `{ combine: { base, terms, number } }`, `{ pq: '0.72' }` and `{ rel: { k, base, arg } }`,
 // read and worked out by utils/logFill.js, where they are described.
+//
+// And exponentials (Year 12 Maths 2, 30 November 2026): `{ sf: item }` (x to 3 significant
+// figures), `{ hidden: item }` (a hidden quadratic, every x exact, either order),
+// `{ undo: { terms } }`, `{ lnE: [3, '1/2'] }` and `{ meet: { a, b } }`, read and worked
+// out by utils/expFill.js, where they are described with their calculator rule.
 import { parseEquation, sub, div, frEq, frText, fr, isZero } from './linearEquation.js';
 import { solveFormula, markTyped, moveWords, symbolsOf, evalSide, numText, checkRearrange, formulaLatex } from './formula.js';
 import { logValueLine, combineLine, pqLine, relLine, sameRational, answerText, logHint, combineHint, pqHint, relHint, checkLogLine } from './logFill.js';
+import { expKindOf, expFillLine, sfOk, expHint, checkExpLine } from './expFill.js';
 
 // Maths inside a Hebrew sentence, kept left to right (Unicode isolates), or
 // "7 − 4 × 1 = ?" is laid out backwards.
@@ -58,7 +64,7 @@ const LOG_KINDS = ['log', 'combine', 'pq', 'rel'];
 const logKindOf = (line) => (line && typeof line === 'object' ? LOG_KINDS.find((k) => line[k] !== undefined) : undefined);
 const lineSrc = (line) => {
   if (typeof line === 'string') return line;
-  const k = logKindOf(line);
+  const k = logKindOf(line) || expKindOf(line);
   if (k) return `${k} ${JSON.stringify(line[k])}`;
   return line?.q ?? line?.solve ?? line?.rearrange ?? line?.use;
 };
@@ -203,6 +209,7 @@ export function fillModel(activity) {
       const { eq, answer } = solveLine(line.solve);
       return { solve: line.solve, eq, tex: line.tex || line.solve, v: eq.v, terms: [], boxes: [{ id: `${i}.0`, kind: 'sol', answer: frText(answer) }], hint };
     }
+    if (expKindOf(line)) return { ...expFillLine(line, i), terms: [], hint };
     const lk = logKindOf(line);
     if (lk === 'log') {
       const l = logValueLine(line.log);
@@ -235,7 +242,7 @@ export function fillModel(activity) {
     return { terms, boxes: boxesOf(terms), hint };
   });
   // Equations to solve are wide: one column unless the slide says otherwise.
-  const wide = (l) => l.solve || l.formula || (l.logKind && l.logKind !== 'log');
+  const wide = (l) => l.solve || l.formula || (l.logKind && l.logKind !== 'log') || l.expKind;
   const split = Number.isInteger(activity?.split) ? activity.split : lines.some(wide) ? lines.length : Math.ceil(lines.length / 2);
   return { lines, boxes: lines.flatMap((l) => l.boxes), split };
 }
@@ -250,6 +257,7 @@ export function boxOk(box, typed) {
     return /^-?\d+(\.\d+)?$/.test(t) && Math.abs(Number(t) - Number(box.answer)) < 0.005;
   }
   if (box.kind === 'rat') return sameRational(s, box.answer);
+  if (box.kind === 'sf') return sfOk(box, s);
   if (box.kind === 'sol') {
     const got = typedValue(s);
     return !!got && frEq(got, typedValue(box.answer));
@@ -263,6 +271,10 @@ export function boxOk(box, typed) {
  */
 export function fillHint(line) {
   if (line.hint) return line.hint;
+  if (line.expKind) {
+    const h = expHint(line);
+    return { en: h.en, fr: h.en, he: h.he };
+  }
   if (line.logKind) {
     const h = line.logKind === 'log' ? logHint(line.info) : line.logKind === 'combine' ? combineHint(line.info) : line.logKind === 'pq' ? pqHint(line.info) : relHint(line.info);
     return { en: h.en, fr: h.en, he: h.he };
@@ -378,10 +390,19 @@ export function markFill(model, entries) {
   let blank = false;
   let firstBad = null;
   model.lines.forEach((line, i) => {
+    // A hidden quadratic's values of x may be typed in either order: each box is right
+    // when it matches an answer no box before it has used.
+    const unused = line.anyOrder ? [...line.boxes] : null;
     for (const b of line.boxes) {
       const typed = String(entries?.[b.id] ?? '').trim();
       if (!typed) { blank = true; continue; }
-      marks[b.id] = boxOk(b, typed) ? 'good' : 'bad';
+      let ok;
+      if (unused) {
+        const k = unused.findIndex((u) => boxOk(u, typed));
+        ok = k !== -1;
+        if (ok) unused.splice(k, 1);
+      } else ok = boxOk(b, typed);
+      marks[b.id] = ok ? 'good' : 'bad';
       if (marks[b.id] === 'bad' && firstBad == null) firstBad = i;
     }
   });
@@ -403,6 +424,10 @@ export function checkFillActivity(a) {
     }
     if (logKindOf(line)) {
       out.push(...checkLogLine(line).map((m) => `${at}: ${m}`));
+      return;
+    }
+    if (expKindOf(line)) {
+      out.push(...checkExpLine(line).map((m) => `${at}: ${m}`));
       return;
     }
     if (line?.rearrange || line?.use) {

@@ -123,6 +123,23 @@ export const ENGINES = {
     pool: (u) => u.logSimplify,
     props: usual,
   },
+  // Year 12 Maths 2 (30 November 2026): the Dashboard's Exp Lab (Additional Maths 5B), in
+  // English and Hebrew, as two tasks on one screen. Take Logs: a^(px+q) = b, two bases,
+  // e^(…) = k, ln(…) = k. Hidden Quadratic: substitute y = aˣ, keep or reject each y, back
+  // to x. Every answer, and each item's Calculator / No calculator badge, derived by
+  // utils/expEquations.js. The unit's `takeLogs` / `hiddenQuad`: { title, levels, items }.
+  TakeLogs: {
+    nativeMax: 10,
+    component: task('ExpLab'),
+    pool: (u) => u.takeLogs,
+    props: (args) => ({ ...usual(args), mode: 'logs' }),
+  },
+  HiddenQuad: {
+    nativeMax: 10,
+    component: task('ExpLab'),
+    pool: (u) => u.hiddenQuad,
+    props: (args) => ({ ...usual(args), mode: 'quad' }),
+  },
   // Upper Secondary English: find the mistakes in a passage and type the fixes.
   FindFix: {
     nativeMax: 10,

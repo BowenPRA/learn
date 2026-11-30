@@ -8,6 +8,7 @@ import {
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import TopBar from '../components/TopBar';
+import CalcBadge from '../components/CalcBadge';
 import useLang from '../hooks/useLang';
 import { tr, heView, isRtl } from '../utils/lang';
 import { lastOf, sittingOf, blobOf, mergeResult } from '../utils/quizSave';
@@ -910,6 +911,8 @@ export default function Assessment(props) {
               <div className={`flex-1 overflow-y-auto custom-scrollbar flex justify-center bg-white dark:bg-slate-950 ${hasLHS ? 'lg:w-1/2' : 'w-full'}`}>
                 <div className={`w-full max-w-4xl p-6 sm:p-8 lg:p-14 flex flex-col min-h-full`}>
                   <div className="mb-8 lg:mb-12">
+                    {/* Calculator / No calculator (Year 12 Maths 2): only where the question sets `calc`. */}
+                    {(currentQ.calc === true || currentQ.calc === false) && <div className="mb-3 -ms-2"><CalcBadge calc={currentQ.calc} lang={lang} big /></div>}
                     <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-800 dark:text-white leading-snug tracking-tight">
                       {parseText(currentQ.title)}
                     </h2>

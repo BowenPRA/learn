@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import StepText from './StepText.jsx';
+import CalcBadge from '../components/CalcBadge.jsx';
 import StepInput from './inputs.jsx';
 import { Stepper, PrevNote, Feedback, Notebook, ActionBar, ResultCard } from './parts.jsx';
 import { initRun, submit, showMe, openHint, pillsOf, resultOf } from './run';
@@ -79,6 +80,8 @@ export default function ItemRunner({ item, lang, left, big = false, roomy = fals
               <p className={`font-black text-slate-700 dark:text-slate-200 flex items-baseline gap-2 ${size ? 'text-xl lg:text-2xl' : 'text-[15px]'}`}>
                 {s.visible.length > 1 && <span className={`shrink-0 uppercase tracking-widest dark:brightness-[1.9] ${size ? 'text-xs' : 'text-[11px]'}`} style={{ color: ink }}>{t.step} {n}</span>}
                 <StepText text={txt(step, 'title', lang)} />
+                {/* Calculator / No calculator (Year 12 Maths 2): a step's `calc`, else its item's. */}
+                <CalcBadge calc={step.calc ?? item.calc} lang={lang} big={size} />
               </p>
               {!big && <p className={`mt-0.5 font-semibold text-slate-500 dark:text-slate-400 leading-snug ${large ? 'text-base lg:text-lg' : 'text-sm'}`}><StepText text={subOf(step, lang)} /></p>}
             </div>
