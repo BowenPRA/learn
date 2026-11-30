@@ -1,0 +1,98 @@
+[
+  {
+    "name": "lime.jpg",
+    "title": "File:Lime-Whole-Split.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Lime-Whole-Split.jpg",
+    "license": "CC0",
+    "artist": "Evan-Amos",
+    "usage": "Acid: a whole lime and a cut lime (slide 4)"
+  },
+  {
+    "name": "hcl-bottle.jpg",
+    "title": "File:Chempur reagents.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Chempur_reagents.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Alekssobolewski",
+    "usage": "Corrosive: two bottles of hydrochloric acid 35-38 %, a strong acid (slide 7)"
+  },
+  {
+    "name": "naoh-cleaner.jpg",
+    "title": "File:Ravak Turbo cleaner GHS labelling.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Ravak_Turbo_cleaner_GHS_labelling.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Mormegil",
+    "usage": "Corrosive: the label of a sodium hydroxide drain cleaner, in Czech, with the corrosive sign (slide 7)"
+  },
+  {
+    "name": "antacid.jpg",
+    "title": "File:Antacid-L478.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Antacid-L478.jpg",
+    "license": "CC BY 2.5",
+    "artist": "Midnightcomm",
+    "usage": "Mr Bowen's stomach: antacid tablets (slide 18)"
+  },
+  {
+    "name": "ghs-explosive.svg",
+    "title": "File:GHS-pictogram-explos.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-explos.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The explosive hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  },
+  {
+    "name": "ghs-flammable.svg",
+    "title": "File:GHS-pictogram-flamme.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-flamme.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The flammable hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  },
+  {
+    "name": "ghs-oxidising.svg",
+    "title": "File:GHS-pictogram-rondflam.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-rondflam.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The oxidising hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  },
+  {
+    "name": "ghs-corrosive.svg",
+    "title": "File:GHS-pictogram-acid.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-acid.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The corrosive hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  },
+  {
+    "name": "ghs-toxic.svg",
+    "title": "File:GHS-pictogram-skull.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-skull.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The toxic hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  },
+  {
+    "name": "ghs-environment.svg",
+    "title": "File:GHS-pictogram-pollu.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-pollu.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The environment hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  },
+  {
+    "name": "ghs-health.svg",
+    "title": "File:GHS-pictogram-exclam.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-exclam.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The health hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  },
+  {
+    "name": "ghs-serious.svg",
+    "title": "File:GHS-pictogram-silhouette.svg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:GHS-pictogram-silhouette.svg",
+    "license": "Public domain",
+    "artist": "UNECE (GHS pictogram, from the UN's EPS file)",
+    "usage": "The serious hazard sign: goals picture, Dilute It, What Does It Mean?, the drawing, the game and the bench pictures (slides 2, 7-16)"
+  }
+]

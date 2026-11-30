@@ -329,6 +329,11 @@ export const CLASSROOM_LESSONS = [
     title: 'Separating Mixtures',
     subtitle: 'Spot, choose and stay safe: a property that is different, filter paper, the evaporating basin and the condenser',
   },
+  {
+    course: 'y7-science', slug: 'U05_5', classKey: 'science:Year 7', unit: '5.5', teacher: 'Mr. Bowen',
+    title: 'Acids and Alkalis',
+    subtitle: 'Spot, stay safe and read the signs: sour foods and cleaners, corrosive and harmful, and the eight hazard signs',
+  },
   // Upper Secondary English: Mr Bowen's class deck for each unit's notes (20 Nov 2026).
   // Staff only (Bowen: no new task for students; they follow on the unit's notes).
   {
