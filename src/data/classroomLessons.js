@@ -141,6 +141,11 @@ export const CLASSROOM_LESSONS = [
     subtitle: 'Wholes, then fractions: simplest form, a new whole, and making the bottoms the same',
   },
   {
+    course: 'y7-math', slug: 'U07_3', classKey: 'math:Year 7', unit: '7.3', teacher: 'Mr. Bowen',
+    title: 'Multiplying Fractions',
+    subtitle: 'A part of a part: of means times, tops times tops, bottoms times bottoms, then cancel',
+  },
+  {
     course: 'y7-science', slug: 'U00_1', classKey: 'science:Year 7', unit: 'Day 1', teacher: 'Mr. Bowen', hidden: true,
     title: 'Day One: Welcome to Year 7',
     subtitle: 'Homeroom · Science — Tue 4 Aug 2026',

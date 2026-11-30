@@ -1,0 +1,28 @@
+// A lesson module: default-exports { meta, slides, plan }. The registry
+// auto-discovers this file (content/<course>/<unit>/index.js).
+//
+// 7.3 Multiplying fractions: of means ×, multiply the tops and the bottoms,
+// cancel the answer to its simplest form, × a proper fraction makes it smaller,
+// area of a rectangle with fraction sides, and the Workbook's words (of, not,
+// the rest, product). English and French (Mr Bowen, 30 November 2026).
+import { slides } from './slides.js'
+import { plan } from './plan.js'
+
+export default {
+  meta: {
+    course: 'y7-math',
+    unit: '7.3',
+    id: 'U07_3',
+    title: 'Multiplying Fractions',
+    subtitle: 'A part of a part: of means times, tops times tops, bottoms times bottoms, then cancel',
+    objective:
+      'Find a fraction of a fraction (of means ×); multiply two proper fractions by multiplying the numerators and the denominators; ' +
+      'cancel the answer to its simplest form; know that multiplying by a proper fraction makes a number smaller; ' +
+      'and use fraction multiplication for areas and word problems.',
+    order: 25,
+    french: true,
+    vietnamese: false,
+  },
+  slides,
+  plan,
+}
