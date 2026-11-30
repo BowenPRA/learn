@@ -388,7 +388,7 @@ function expLogsModel(item, lang) {
       kind: 'choice',
       columns: 1,
       title: needIso ? L('Now take ln of both sides.', 'עכשיו הפעילו ln על שני האגפים.') : L('ln and e undo each other.', 'ln ו-e מבטלים זה את זה.'),
-      sub: L(`ln ${powS} is just the power, because ln e = 1. Which line is right?`, `${m(`ln ${powS}`)} הוא פשוט החזקה, כי ${m('ln e = 1')}. איזו שורה נכונה?`),
+      sub: L('Which line is right?', 'איזו שורה נכונה?'),
       show: [needIso ? `${powT} = ${Kt}` : `\\ln ${powT} = \\ln ${Kt}`],
       options: pickOptions({ id: 'right', tex: downRight }, [
         { id: 'noLog', tex: `${lin} = ${Kt}`, why: L('ln was taken of the left-hand side only. Whatever you do to one side, you do to the other.', 'הפעלתם ln רק על אגף שמאל. מה שעושים לאגף אחד, עושים גם לשני.') },
@@ -769,7 +769,7 @@ function lnLogsModel(item, lang) {
     kind: 'choice',
     columns: 2,
     title: needIso ? L('Now make each side a power of e.', 'עכשיו הפכו כל אגף לחזקה של e.') : L('e and ln undo each other.', 'e ו-ln מבטלים זה את זה.'),
-    sub: L(`e^(${lnS}) is just ${argS}. Which line is right?`, `${m(`e^(${lnS})`)} הוא פשוט ${m(argS)}. איזו שורה נכונה?`),
+    sub: L('Which line is right?', 'איזו שורה נכונה?'),
     show: [needIso ? `${lnT} = ${Kt}` : `e^{${lnT}} = e^{${Kt}}`],
     options: pickOptions({ id: 'right', tex: undoRight }, [
       Kv > 0 && { id: 'lnAgain', tex: `${arg} = \\ln ${Kt}`, why: L('That takes a log again. ln is undone by its inverse, e to the power.', 'זה מפעיל לוג שוב. את ln מבטל ההופכי שלו, e בחזקה.') },
@@ -1064,8 +1064,10 @@ export function quadModel(item, lang = 'en') {
       label: L('Clear 1/y', 'ביטול השבר'),
       kind: 'choice',
       columns: 1,
-      title: L(`${hintText(negTerm)}. How do you clear the fraction?`, `${m(hintText(negTerm))}. איך מבטלים את השבר?`),
-      show: [yEquation],
+      // The question, not the equation in y: writing that is the student's work (Bowen,
+      // 30 November 2026: "you give away the answer").
+      title: L(`A power has ${MINUS}x in it, so it becomes a fraction in y. How do you clear the fraction?`, `באחת החזקות יש ${m(`${MINUS}x`)}, ולכן היא הופכת לשבר ב-y. איך מבטלים את השבר?`),
+      show: [questionLatex],
       options: rotate([
         { id: 'mulY', text: L('Multiply every term by y', 'לכפול כל איבר ב-y'), ok: true },
         { id: 'mulInv', text: L('Multiply every term by 1/y', 'לכפול כל איבר ב-1/y'), why: L('That makes it worse: the fraction would become a number over y².', `זה מחמיר: השבר יהפוך למספר חלקי ${m('y²')}.`) },
@@ -1073,7 +1075,7 @@ export function quadModel(item, lang = 'en') {
         { id: 'square', text: L('Square both sides', 'להעלות את שני האגפים בריבוע'), why: L('Squaring leaves y underneath, and adds a cross term as well.', 'העלאה בריבוע משאירה את y במכנה, ומוסיפה גם איבר מעורב.') },
       ], `${item.id}multiply`),
       good: constTerm ? L(`Right. Every term, the plain ${ratText(rAbs(constTerm.c))} as well.`, `נכון. כל איבר, גם ה-${m(ratText(rAbs(constTerm.c)))} לבד.`) : L('Right. Every term on both sides.', 'נכון. כל איבר בשני האגפים.'),
-      lines: [yEquation, { text: L('Multiply every term by y.', 'כופלים כל איבר ב-y.') }],
+      lines: [{ text: L('Multiply every term by y.', 'כופלים כל איבר ב-y.') }],
     });
   }
 
@@ -1173,7 +1175,7 @@ export function quadModel(item, lang = 'en') {
       kind: 'typed',
       title: hasNeg ? L('Multiply through by y and collect. What is the quadratic?', 'כפלו הכול ב-y וכנסו. מהי המשוואה הריבועית?') : L('Write every term in y. What is the quadratic?', 'כתבו כל איבר בעזרת y. מהי המשוואה הריבועית?'),
       sub: L('Everything on the left, zero on the right. Type a minus sign for a negative number, and 0 for a term that is missing.', 'הכול באגף שמאל, אפס באגף ימין. למספר שלילי הקלידו מינוס, ולאיבר שחסר הקלידו 0.'),
-      show: [hasNeg ? yEquation : questionLatex],
+      show: [questionLatex],
       hints: stageHints,
       rows: [[{ box: 'A', width: 'w-16' }, { tex: 'y^2 +' }, { box: 'B', width: 'w-16' }, { tex: 'y +' }, { box: 'C', width: 'w-16' }, { tex: '= 0' }]],
       fill: { A: `${A}`, B: `${Bq}`, C: `${C}` },
@@ -1191,7 +1193,7 @@ export function quadModel(item, lang = 'en') {
         };
       },
       good: L('Right. That is the quadratic that was hiding in the equation.', 'נכון. זו המשוואה הריבועית שהסתתרה במשוואה.'),
-      lines: hasNeg || yEquation === quadTex ? [quadTex] : [yEquation, quadTex],
+      lines: yEquation === quadTex ? [quadTex] : [yEquation, quadTex],
     });
     const [r1, r2] = roots.length === 2 ? roots : [ZERO, ZERO];
     const fac = (r) => (r[0] === 0 ? 'y' : `(${linTex(r[1], -r[0], 'y')})`);

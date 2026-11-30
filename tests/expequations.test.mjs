@@ -159,6 +159,31 @@ test('Year 12 Maths 2: every lesson question, task item, step and quiz question 
     }
   }
   assert.ok(growth.items.every((it) => it.steps.some((s) => s.calc)), 'every growth problem uses a calculator somewhere')
+
+  // Nothing given away (Bowen, 30 November 2026: "you give away the answer"): no step's title,
+  // sub or the words before and after its box show the answer of that step or a later one.
+  const shown = (s) => [s.title, s.titleHe, s.sub, s.subHe, s.input.before, s.input.beforeHe, s.input.after].filter(Boolean).join(' ')
+  const answerOf = (s) => (s.input.type === 'choice' ? s.input.options.find((o) => o.id === s.input.answer).text.replace(/\$/g, '') : String(s.input.answer))
+  // Nor an intermediate result: a relation in that text is either followed by the box
+  // ("$2^x =$ [ ]") or is a definition ("$t = 0$", "Let $y = 2^x$").
+  const givesAway = (inner) => {
+    const t = inner.trim()
+    if (!/[=<>]|\\le|\\ge/.test(t)) return false
+    if (/[=<>]\s*$/.test(t)) return false
+    return !/^t = 0$/.test(t) && !/^y = [^=]*x[^=]*$/.test(t)
+  }
+  for (const set of [growth, challenge]) {
+    for (const item of set.items) {
+      item.steps.forEach((s, i) => {
+        for (const span of shown(s).match(/\$[^$]*\$/g) || []) assert.ok(!givesAway(span.slice(1, -1)), `${item.id} step ${i + 1} shows ${span}`)
+        for (const later of item.steps.slice(i)) {
+          const a = answerOf(later)
+          if (a.length < 3 && !/[=<>]/.test(a)) continue // a lone digit or two appears in ordinary words
+          assert.ok(!shown(s).replace(/\$/g, '').includes(a), `${item.id} step ${i + 1} shows "${a}"`)
+        }
+      })
+    }
+  }
   assert.deepEqual(answers, { c1x: '3', c2: '4.51', c4x: '7/2', c4y: '3/4', c6x: '1.39', c7: '4.42', ln4: '1.39' })
 
   // the quiz: ten questions, every one badged, five of each, in Hebrew
