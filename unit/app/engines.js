@@ -81,6 +81,20 @@ export const ENGINES = {
     pool: (u) => u.match,
     props: usual,
   },
+  // Maths 7.3 (30 November 2026): one screen, src/tasks/CrossCancel.jsx. Cross-cancel runs
+  // the stages every time; Multiply asks for the answer alone and opens them on a slip.
+  CrossCancel: {
+    nativeMax: 10,
+    component: task('CrossCancel'),
+    pool: (u) => u.cancel,
+    props: usual,
+  },
+  MultiplyFractions: {
+    nativeMax: 10,
+    component: task('CrossCancel'),
+    pool: (u) => u.multiply,
+    props: usual,
+  },
   // Upper Secondary English: choose the right form inside a short passage.
   GrammarEdit: {
     nativeMax: 20,

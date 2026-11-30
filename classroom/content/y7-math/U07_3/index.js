@@ -2,7 +2,8 @@
 // auto-discovers this file (content/<course>/<unit>/index.js).
 //
 // 7.3 Multiplying fractions: of means ×, multiply the tops and the bottoms,
-// cancel the answer to its simplest form, × a proper fraction makes it smaller,
+// cancel the answer to its simplest form, cross-cancel before multiplying (added
+// at Mr Bowen's request, 30 November 2026), × a proper fraction makes it smaller,
 // area of a rectangle with fraction sides, and the Workbook's words (of, not,
 // the rest, product). English and French (Mr Bowen, 30 November 2026).
 import { slides } from './slides.js'
@@ -17,7 +18,7 @@ export default {
     subtitle: 'A part of a part: of means times, tops times tops, bottoms times bottoms, then cancel',
     objective:
       'Find a fraction of a fraction (of means ×); multiply two proper fractions by multiplying the numerators and the denominators; ' +
-      'cancel the answer to its simplest form; know that multiplying by a proper fraction makes a number smaller; ' +
+      'cancel the answer to its simplest form, or cross-cancel before multiplying; know that multiplying by a proper fraction makes a number smaller; ' +
       'and use fraction multiplication for areas and word problems.',
     order: 25,
     french: true,

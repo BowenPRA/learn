@@ -15,6 +15,8 @@
 //       '5/6 {>} 7/9',                tap <, = or >
 //       '1/4 + 3/8 = [5]/8',          a sum: + adds the numbers beside it (Maths 7.2)
 //       '7/12 + 11/12 = [18]/12 = 1 [1]/2'   a chain: each side equals the next
+//       '2/3 × 3/8 = [6]/[24] = [1]/[4]'      a product: × multiplies (Maths 7.3)
+//       '1/2 of 1/8 = [1]/[16]'               "of" multiplies too, and is drawn as the word
 //       { q: '12/16 = [3]/4', hint: '…', hintFr: '…' },   an authored hint wins
 //     ],
 //     split: 4,                       optional: the line the second column starts at
@@ -125,6 +127,8 @@ export function parseFillLine(src, lineIndex = 0) {
     const tok = toks[i];
     // + adds the numbers either side of it (Maths 7.2: "3/8 + 2/8 = [5]/8"); it is never a box.
     if (tok === '+') { terms.push({ kind: 'sign', sign: '+', op: true, box: false, value: '+' }); continue; }
+    // × multiplies the numbers beside it, and so does "of" (Maths 7.3: "1/2 of 1/8 = [1]/[16]").
+    if (tok === '×' || tok === 'of') { terms.push({ kind: 'sign', sign: tok, op: true, mul: true, box: false, value: tok }); continue; }
     const signBox = /^\{(.)\}$/.exec(tok);
     if (FILL_SIGNS.includes(tok) || signBox) {
       const sign = signBox ? signBox[1] : tok;
@@ -181,11 +185,13 @@ export function sidesOf(terms) {
   const sides = [];
   const signs = [];
   let acc = null;
+  let mul = false;
   const add = ([a, b], [c, d]) => [a * d + c * b, b * d];
+  const times = ([a, b], [c, d]) => [a * c, b * d];
   terms.forEach((t, i) => {
-    if (t.kind === 'value') { acc = acc ? add(acc, ratioOf(t)) : ratioOf(t); return; }
-    if (t.op) return;
-    sides.push(acc); signs.push(terms[i]); acc = null;
+    if (t.kind === 'value') { acc = acc ? (mul ? times : add)(acc, ratioOf(t)) : ratioOf(t); mul = false; return; }
+    if (t.op) { mul = !!t.mul; return; }
+    sides.push(acc); signs.push(terms[i]); acc = null; mul = false;
   });
   sides.push(acc);
   return { sides, signs };
@@ -312,6 +318,15 @@ export function fillHint(line) {
   const sign = line.terms.find((t) => t.kind === 'sign');
   const frac = (t) => t.whole == null && t.top != null;
   const given = (p) => p && !p.box;
+  // A product (Maths 7.3): × or "of".
+  if (line.terms.some((t) => t.mul)) {
+    const of = line.terms.some((t) => t.sign === 'of');
+    return {
+      en: `${of ? 'Of means ×. ' : ''}Multiply the tops. Multiply the bottoms. Cancel if you can.`,
+      fr: `${of ? 'De (of) veut dire ×. ' : ''}Multiplie les hauts. Multiplie les bas. Simplifie si tu peux.`,
+      he: `${of ? 'of זה כפל. ' : ''}כופלים את המונים. כופלים את המכנים. מצמצמים אם אפשר.`,
+    };
+  }
   // A sum (Maths 7.2): the fractions before the first = with the same bottom, or not.
   if (line.terms.some((t) => t.op)) {
     const firstEq = line.terms.findIndex((t) => t.kind === 'sign' && !t.op);
@@ -452,6 +467,14 @@ export function checkFillActivity(a) {
     }
     const { sides, signs } = sidesOf(terms);
     if (!signs.length) out.push(`${at} needs =, ≠, < or >`);
+    // + and × in one side would be worked left to right, not × first: not allowed.
+    let side = [];
+    for (const t of [...terms, { kind: 'sign' }]) {
+      if (t.kind === 'sign' && !t.op) {
+        if (side.some((o) => o.mul) && side.some((o) => !o.mul)) out.push(`${at}: a side mixes + and ×`);
+        side = [];
+      } else if (t.op) side.push(t);
+    }
     signs.forEach((s, k) => {
       if (!holds(s.sign, sides[k], sides[k + 1])) out.push(`${at} is not true with its answers filled in`);
     });

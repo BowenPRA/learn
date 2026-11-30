@@ -9,9 +9,11 @@
 // deck). Every string has an …Fr twin and no …Vn twin; the diagrams stay in
 // English.
 //
-// CANCELLING (Mr Bowen, 30 November): the Workbook's way only. Multiply, then
-// cancel the answer to its simplest form. Cancelling before multiplying is not
-// taught.
+// CANCELLING (Mr Bowen, 30 November): the Workbook's way first. Multiply, then
+// cancel the answer to its simplest form (10–13). Then, at his later request the
+// same day, cross-cancelling (14–18): the same number on a top and a bottom
+// first (2/3 × 1/2, both 2s become 1), then a common factor (6/7 × 2/9, ÷ 3).
+// Either way is right; the answer is the same.
 //
 // THE ARC (the shape of Coffee, Carbon and Stars, 3.4 Tides, 5.2, 7.2):
 //   Of = ×       The cat eats half of the last slice (a guess, kept). Half of a
@@ -21,6 +23,9 @@
 //                Multiply the tops and the bottoms (write). Whiteboards.
 //   Cancel       Cancel (write). What happens next? Mr Bowen's cake and the cat.
 //                The cat's share (3/4 × 4/5 = 12/20 = 3/5). Whiteboards.
+//   Cross-cancel Cross It Out: the same number on a top and a bottom, one move
+//                a press. Cross-cancel (write). Whiteboards. A vote (can you
+//                cancel 6/7 × 2/9?) and its answer: Share a Factor.
 //   Smaller      A vote (5/6 or 5/6 × 3/4: which is bigger?). Proper fractions
 //                (write). True or False?, standing.
 //   The book     The table's area, asked first, then drawn on a 1 m square.
@@ -28,11 +33,12 @@
 //                deadpan word problems: the party, the pizza, the cat's bed.
 //                Predict a pattern.
 //
-// The goals slide (2) and the checklist (24) say the same things.
+// The goals slide (2) and the checklist (29) say the same things.
 //
-// COPY-DOWN: 4 written panels — of means × (4), multiplying fractions (8),
-// cancel (10), proper fraction (15) — and 1 drawing: the table on a 1 m square
-// (18). Each panel is the fact only; a line under it is read, not copied.
+// COPY-DOWN: 5 written panels — of means × (4), multiplying fractions (8),
+// cancel (10), cross-cancel (15), proper fraction (20) — and 1 drawing: the
+// table on a 1 m square (23). Each panel is the fact only; a line under it is
+// read, not copied.
 //
 // WRITING RULE (the 2.5 density): one hook line, short sentences, and the body
 // never repeats the write note, a label or the caption.
@@ -40,6 +46,7 @@ import { DIAGRAMS } from './diagrams.js'
 import { HalfSlice } from './slice.jsx'
 import { CutAndTake } from './cut.jsx'
 import { CakeStory } from './story.jsx'
+import { CrossItOut, ShareAFactor } from './cancel.jsx'
 import { TrueOrFalse } from './game.jsx'
 import cats from './images/cats.jpg'
 import pizza from './images/pizza.jpg'
@@ -76,7 +83,7 @@ export const slides = [
     },
   },
 
-  // 2. Today's goals (the checklist on slide 24 ticks off the same things)
+  // 2. Today's goals (the checklist on slide 29 ticks off the same things)
   {
     layout: 'compare',
     accent: TEAL,
@@ -349,10 +356,109 @@ export const slides = [
   },
 
   // ════════════════════════════════════════════════════════════════════════
+  // CROSS-CANCEL — cancel before you multiply (Mr Bowen, 30 November 2026)
+  // ════════════════════════════════════════════════════════════════════════
+
+  // 14. The stepper: the same number on a top and a bottom
+  {
+    layout: 'showcase',
+    accent: ORANGE,
+    icon: 'X',
+    eyebrow: 'A short cut · say it first',
+    eyebrowFr: 'Un raccourci · dis-le d’abord',
+    title: 'Cross It Out',
+    titleFr: 'Barre-les',
+    widget: CrossItOut,
+    caption: 'Cancel **before** you multiply. Before each press, say what happens next.',
+    captionFr: 'Simplifie **avant** de multiplier. Avant chaque clic, dis ce qui va se passer.',
+  },
+
+  // 15. Cross-cancel (write)
+  {
+    layout: 'split',
+    accent: ORANGE,
+    icon: 'X',
+    eyebrow: 'Key word',
+    eyebrowFr: 'Mot clé',
+    title: 'Cross-Cancel',
+    titleFr: 'Simplifier en croix',
+    ratio: 45,
+    inlineSvg: DIAGRAMS.CROSS_RULE,
+    content: 'Cancel first, and the numbers stay small.',
+    contentFr: 'Simplifie d’abord\u00a0: les nombres restent petits.',
+    notes: [
+      {
+        tone: 'write',
+        text: '**Cross-cancel:** divide a top and a bottom by the same number. Then multiply.',
+        textFr: '**Simplifier en croix (cross-cancel)\u00a0:** divise un numérateur et un dénominateur par le même nombre. Puis multiplie.',
+      },
+      {
+        tone: 'info',
+        badge: false,
+        text: 'A number ÷ itself = **1**, not 0.',
+        textFr: 'Un nombre ÷ lui-même = **1**, pas 0.',
+      },
+    ],
+  },
+
+  // 16. Whiteboards: the same number cancels
+  {
+    layout: 'split',
+    accent: ORANGE,
+    icon: 'PenLine',
+    eyebrow: 'Whiteboards',
+    eyebrowFr: 'Ardoises',
+    title: 'Cross Out, Then Multiply',
+    titleFr: 'Barre, puis multiplie',
+    ratio: 40,
+    inlineSvg: DIAGRAMS.SUMS_C,
+    content: 'Cross out a top and a bottom that are the same.\n\nThen multiply.',
+    contentFr: 'Barre un numérateur et un dénominateur égaux.\n\nPuis multiplie.',
+    reveal: {
+      label: 'Check your answers',
+      labelFr: 'Vérifie tes réponses',
+      answer: '**a** $\\dfrac{1}{6}$, **b** $\\dfrac{2}{11}$, **c** $\\dfrac{1}{11}$, **d** $\\dfrac{5}{9}$',
+      answerFr: '**a** $\\dfrac{1}{6}$, **b** $\\dfrac{2}{11}$, **c** $\\dfrac{1}{11}$, **d** $\\dfrac{5}{9}$',
+    },
+  },
+
+  // 17. Vote: can you cancel 6/7 × 2/9?
+  {
+    layout: 'compare',
+    accent: PURPLE,
+    icon: 'Hand',
+    vote: true,
+    eyebrow: 'Vote with one hand',
+    eyebrowFr: 'Vote avec une main',
+    title: 'Cancel First?',
+    titleFr: 'Simplifier d’abord\u00a0?',
+    text: 'Can you cancel before you multiply? $\\dfrac{6}{7} \\times \\dfrac{2}{9}$',
+    textFr: 'Peut-on simplifier avant de multiplier\u00a0? $\\dfrac{6}{7} \\times \\dfrac{2}{9}$',
+    columns: [
+      { heading: 'A · left hand up', headingFr: 'A · main gauche levée', accent: BLUE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_NO },
+      { heading: 'B · right hand up', headingFr: 'B · main droite levée', accent: ORANGE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_YES },
+    ],
+  },
+
+  // 18. Answer B: the stepper again, with a common factor
+  {
+    layout: 'showcase',
+    accent: ORANGE,
+    icon: 'Divide',
+    eyebrow: 'Answer: B · say it first',
+    eyebrowFr: 'Réponse\u00a0: B · dis-le d’abord',
+    title: 'Share a Factor',
+    titleFr: 'Un facteur commun',
+    widget: ShareAFactor,
+    caption: 'Not the same number? Divide both by a number that goes into both.',
+    captionFr: 'Pas le même nombre\u00a0? Divise les deux par un nombre qui va dans les deux.',
+  },
+
+  // ════════════════════════════════════════════════════════════════════════
   // SMALLER — proper fractions
   // ════════════════════════════════════════════════════════════════════════
 
-  // 14. Vote: which is bigger?
+  // 19. Vote: which is bigger?
   {
     layout: 'compare',
     accent: PURPLE,
@@ -370,7 +476,7 @@ export const slides = [
     ],
   },
 
-  // 15. Answer A: proper fractions (write)
+  // 20. Answer A: proper fractions (write)
   {
     layout: 'split',
     accent: TEAL,
@@ -398,7 +504,7 @@ export const slides = [
     ],
   },
 
-  // 16. True or False? The whole class, standing
+  // 21. True or False? The whole class, standing
   {
     layout: 'showcase',
     accent: GREEN,
@@ -416,7 +522,7 @@ export const slides = [
   // THE BOOK — area, its words, three word problems, a pattern
   // ════════════════════════════════════════════════════════════════════════
 
-  // 17. Ask first: the table's area (no working on this slide)
+  // 22. Ask first: the table's area (no working on this slide)
   {
     layout: 'statement',
     accent: PURPLE,
@@ -431,7 +537,7 @@ export const slides = [
     textFr: 'Une table fait $\\dfrac{4}{5}$ m sur $\\dfrac{2}{3}$ m. Quelle est son **aire** (area)\u00a0?',
   },
 
-  // 18. Put it together: draw the table on a 1 m square
+  // 23. Put it together: draw the table on a 1 m square
   {
     layout: 'split',
     accent: ORANGE,
@@ -447,7 +553,7 @@ export const slides = [
     contentFr: 'Dessine le carré de 1 m, coupé en 5 dans un sens et en 3 dans l’autre. Colorie la table. Puis écris\u00a0:\n\nAire $= \\dfrac{4}{5} \\times \\dfrac{2}{3} = \\dfrac{8}{15}$ m²',
   },
 
-  // 19. English check: the Workbook's fraction words
+  // 24. English check: the Workbook's fraction words
   {
     layout: 'split',
     accent: PURPLE,
@@ -468,7 +574,7 @@ export const slides = [
     },
   },
 
-  // 20. The party: of = ×, and not
+  // 25. The party: of = ×, and not
   {
     layout: 'split',
     accent: GREEN,
@@ -489,7 +595,7 @@ export const slides = [
     },
   },
 
-  // 21. The pizza: of the rest
+  // 26. The pizza: of the rest
   {
     layout: 'split',
     accent: GREEN,
@@ -510,7 +616,7 @@ export const slides = [
     },
   },
 
-  // 22. The cat's bed: area
+  // 27. The cat's bed: area
   {
     layout: 'split',
     accent: GREEN,
@@ -531,7 +637,7 @@ export const slides = [
     },
   },
 
-  // 23. Predict: a pattern
+  // 28. Predict: a pattern
   {
     layout: 'split',
     accent: BLUE,
@@ -553,7 +659,7 @@ export const slides = [
   },
 
   // ── CLOSE ─────────────────────────────────────────────────────────────────
-  // 24. Checklist: slide 2's goals, with the key words
+  // 29. Checklist: slide 2's goals, with the key words
   {
     layout: 'stack',
     variant: 'checklist',
@@ -564,17 +670,17 @@ export const slides = [
     eyebrowFr: 'Avant de partir',
     title: 'Can You Do These?',
     titleFr: 'Sais-tu faire ceci\u00a0?',
-    content: '> Check your notebook: **4 written panels** and **1 drawing**.',
-    contentFr: '> Vérifie ton cahier\u00a0: **4 encadrés recopiés** et **1 dessin**.',
+    content: '> Check your notebook: **5 written panels** and **1 drawing**.',
+    contentFr: '> Vérifie ton cahier\u00a0: **5 encadrés recopiés** et **1 dessin**.',
     items: [
       { text: 'Find a part of a part: **of** means ×.', textFr: 'Trouver une partie d’une partie\u00a0: **de** (of) veut dire ×.' },
       { text: '**Multiply fractions**: the tops, then the bottoms.', textFr: '**Multiplier des fractions**\u00a0: les numérateurs, puis les dénominateurs.' },
-      { text: '**Cancel** the answer to its simplest form.', textFr: '**Simplifier** la réponse (cancel).' },
+      { text: '**Cancel** the answer, or **cross-cancel** before you multiply.', textFr: '**Simplifier** la réponse (cancel), ou **simplifier en croix** avant de multiplier.' },
       { text: 'Know that × a **proper fraction** makes it smaller.', textFr: 'Savoir que × une **fraction propre** rend plus petit.' },
     ],
   },
 
-  // 25. Exit
+  // 30. Exit
   {
     layout: 'hero',
     color: PURPLE,

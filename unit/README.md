@@ -73,6 +73,7 @@ it ("From the classroom").
 | Upper Secondary English 1 Complete Sentences | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Quiz 15, Timed writing 30; finished only with the quiz and the timed writing done |
 | Maths 7.1 Ordering Fractions | Lesson 25, Mixed ↔ improper 20, Which is bigger? 20, Fractions to decimals 25, Quiz 20 (110 on offer) |
 | Maths 7.2 Adding Fractions | Lesson 1 20, Lesson 2 20, Same denominator 15, Make them match 30, Mixed numbers 25, Quiz 25 (135 on offer) |
+| Maths 7.3 Multiplying Fractions | Lesson 25, Cross-cancel 30, Multiply 30, Quiz 20 (105 on offer) |
 | Upper Secondary English 2 The Verb in Every Sentence | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Reading 10, Quiz 15, Timed writing 30 (130 on offer); finished only with the quiz and the timed writing done |
 | Upper Secondary English 3 Nouns and Articles | the same tasks and XP as English 2 (130 on offer) |
 | Upper Secondary Maths 1 Solving Equations | Lesson 15, Key words 10, Balance 30, Show your working 25, Find the mistake 15, Write the equation 20, Quiz 20 (135 on offer) |
@@ -191,6 +192,40 @@ XP and a mock-up of Make Them Match approved first; English, French and Hebrew):
   above, the second below; the number in both lights green before the bars are cut), its
   fractions in the boxes' bold type, taller bars, and "Copy this into your book" over the
   working.
+
+Maths 7.3 (30 November 2026; Mr. Bowen: "a notes activity, but it's not based off my full
+classroom slides … cut the fat, take the questions and go ahead and make them actual
+problems … a task on cross-canceling … start with … perfectly cutting out whole either
+numerators or denominators, and then it'll go into factors … a general kind of like
+multiplication task where they can cross-cancel or they don't have to, but they get it
+right as long as they get the question right"; task list, XP and a mock-up of the
+Cross-cancel screen approved first; English and French, as the deck):
+
+- **Lesson** (`src/data/Y7_MATH/U07_3/notes.js`): 19 slides from the 30 of the `U07_3` deck,
+  5 to write down (of means ×, tops and bottoms, cancel, cross-cancel, proper fraction), 11
+  questions: the starter and the three votes as questions before the slides that answer
+  them, a new "which two numbers cross out?" before cross-cancelling, the whiteboard sets,
+  the cat's bed and the pizza typed or chosen. The steppers, the cake strip, the game, the
+  drawing and the exit are gone. `fill` reads × and "of" since this lesson
+  (`src/utils/fracFill.js`; a side may not mix + and ×).
+- **Cross-cancel** and **Multiply** (engines `CrossCancel` and `MultiplyFractions`, one screen
+  `src/tasks/CrossCancel.jsx`, the arithmetic in `src/utils/multiplyFractions.js`, problems
+  in `sums.js`): the sum drawn big, as on the deck. Tap a top and the bottom of the other
+  fraction that share a factor (ringed in orange, a dashed diagonal between); type the number
+  to divide both by and what each becomes (struck through, the new number small in orange;
+  any common factor, a smaller one leaves a pair to do again); "Can anything else cancel?"
+  until Nothing else cancels; then multiply what is left. Two tops, two bottoms, one
+  fraction's own top and bottom, no common factor, a 0 for a number ÷ itself, adding and the
+  crossed-out numbers used again are each named. Cross-cancel runs the stages every time, 9
+  problems: the same number, one goes into the other, a common factor (the last two pairs).
+  Multiply asks for the answer alone, 10 problems with "of", an area and a story: any
+  fraction of the right amount pays in full and the picture then shows it cancelled ("if
+  they type the correct answer, still show the canceling, but give them points"); a wrong
+  one opens the stages with its slip named. Hint, Show me, half marks after help, saved as
+  typed, the redo screen: as Make Them Match. `tests/multiply-fractions.test.mjs` checks
+  every problem.
+- **Quiz**: 10 questions, 3 typed; English question text, every explanation in French too.
+- The deck itself gained five cross-cancelling slides (14–18) the same day.
 
 Maths 5.3:
 

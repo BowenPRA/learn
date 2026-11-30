@@ -24,9 +24,15 @@
 //   AREA_DRAW             a 1 m square; the table 4/5 m by 2/3 m = 8/15 m²
 //   BOOK_WORDS            of, not, the rest, in its simplest form
 //   PATTERN               2/3 × 3/4 × … predict the answer
+//   CROSS_RULE            2/3 × 1/2 with both 2s crossed out (each becomes 1) = 1/3;
+//                         the long way under it: 2/6 = 1/3
+//   SUMS_C                cross-cancel whiteboards: the same number cancels, no words
+//   ANS_NO / ANS_YES      vote 3 (can you cancel 6/7 × 2/9 first?) — A no, B yes
 //
 // Written by a generator that computes the coordinates (kept in the build
 // session's scratchpad); edit the numbers here directly if you need to.
+// The four cross-cancel diagrams (30 November) came from a second generator,
+// also in its session's scratchpad.
 
 const FONT = "Inter, 'Segoe UI', system-ui, sans-serif"
 
@@ -323,6 +329,59 @@ export const DIAGRAMS = {
     <text x="44" y="468" font-family="${FONT}" font-size="26" font-weight="900" fill="#ffffff" text-anchor="middle">4</text>
     <text x="105.8" y="447" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">2</text><line x1="84" y1="458" x2="127.5" y2="458" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="105.8" y="501" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><text x="156.2" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="206.8" y="447" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><line x1="185" y1="458" x2="228.5" y2="458" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="206.8" y="501" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">4</text><text x="257.2" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="286" y="474" font-family="${FONT}" font-size="45" font-weight="900" fill="#2b2b2b" text-anchor="start">…</text><text x="342.8" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="408.8" y="447" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">9</text><line x1="371.5" y1="458" x2="446" y2="458" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="408.8" y="501" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">10</text><text x="474.8" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
     <rect x="509.5" y="408" width="120" height="100" rx="10" fill="#fff4e8" stroke="#c25e12" stroke-width="3" stroke-dasharray="10 7"/>
+  </svg>`,
+
+  CROSS_RULE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
+    <rect x="0" y="0" width="840" height="560" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="838.5" height="558.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+    <line x1="198.6" y1="179.7" x2="341.4" y2="233.6" stroke="#c25e12" stroke-width="4.5" stroke-dasharray="11 8" stroke-linecap="round"/>
+    <text x="150" y="191.5" font-family="${FONT}" font-size="84" font-weight="900" fill="#9aa5b1" text-anchor="middle">2</text><line x1="113.5" y1="210" x2="186.5" y2="210" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/><text x="150" y="282.2" font-family="${FONT}" font-size="84" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text>
+    <line x1="116" y1="195.3" x2="184" y2="127.3" stroke="#c25e12" stroke-width="6" stroke-linecap="round"/>
+    <text x="182" y="115.3" font-family="${FONT}" font-size="52" font-weight="900" fill="#c25e12" text-anchor="start">1</text>
+    <text x="270" y="237" font-family="${FONT}" font-size="76" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text>
+    <text x="390" y="191.5" font-family="${FONT}" font-size="84" font-weight="900" fill="#2b2b2b" text-anchor="middle">1</text><line x1="353.5" y1="210" x2="426.5" y2="210" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/><text x="390" y="282.2" font-family="${FONT}" font-size="84" font-weight="900" fill="#9aa5b1" text-anchor="middle">2</text>
+    <line x1="356" y1="286" x2="424" y2="218" stroke="#c25e12" stroke-width="6" stroke-linecap="round"/>
+    <text x="422" y="344" font-family="${FONT}" font-size="52" font-weight="900" fill="#c25e12" text-anchor="start">1</text>
+    <text x="510" y="237" font-family="${FONT}" font-size="76" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
+    <rect x="578" y="98" width="124" height="214" rx="16" fill="#e4f1da" stroke="#2f6b12" stroke-width="4"/>
+    <text x="640" y="191.5" font-family="${FONT}" font-size="84" font-weight="900" fill="#2f6b12" text-anchor="middle">1</text><line x1="603.5" y1="210" x2="676.5" y2="210" stroke="#2f6b12" stroke-width="6" stroke-linecap="round"/><text x="640" y="282.2" font-family="${FONT}" font-size="84" font-weight="900" fill="#2f6b12" text-anchor="middle">3</text>
+    <rect x="30" y="396" width="780" height="146" rx="16" fill="#fbf6ee" stroke="#e6d6bd" stroke-width="3"/>
+    <text x="56" y="436" font-family="${FONT}" font-size="28" font-weight="bold" fill="#5b6770" text-anchor="start">the long way</text>
+    <text x="190" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text><line x1="170" y1="486" x2="210" y2="486" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="190" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">3</text>
+    <text x="252" y="501" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">×</text>
+    <text x="314" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">1</text><line x1="294" y1="486" x2="334" y2="486" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="314" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text>
+    <text x="376" y="501" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">=</text>
+    <text x="438" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text><line x1="418" y1="486" x2="458" y2="486" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="438" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">6</text>
+    <text x="500" y="501" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">=</text>
+    <text x="562" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#2f6b12" text-anchor="middle">1</text><line x1="542" y1="486" x2="582" y2="486" stroke="#2f6b12" stroke-width="3.3" stroke-linecap="round"/><text x="562" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#2f6b12" text-anchor="middle">3</text>
+    <text x="612" y="501" font-family="${FONT}" font-size="32" font-weight="900" fill="#c25e12" text-anchor="start">÷ 2</text>
+  </svg>`,
+
+  SUMS_C: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
+    <rect x="0" y="0" width="840" height="560" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="838.5" height="558.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="46" cy="84" r="22" fill="#c25e12"/>
+    <text x="46" y="94" font-family="${FONT}" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle">a</text>
+    <text x="125.2" y="71.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">5</text><line x1="100" y1="84" x2="150.5" y2="84" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="125.2" y="133.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">6</text><text x="183.8" y="102.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="242.4" y="71.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">1</text><line x1="217.2" y1="84" x2="267.6" y2="84" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="242.4" y="133.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">5</text><text x="301" y="102.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text><rect x="334.4" y="31.8" width="170" height="104.4" rx="10" fill="#ffffff" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 7"/>
+    <circle cx="46" cy="212" r="22" fill="#c25e12"/>
+    <text x="46" y="222" font-family="${FONT}" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle">b</text>
+    <text x="125.2" y="199.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">2</text><line x1="100" y1="212" x2="150.5" y2="212" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="125.2" y="261.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">9</text><text x="183.8" y="230.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="260.4" y="199.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">9</text><line x1="217.2" y1="212" x2="303.6" y2="212" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="260.4" y="261.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">11</text><text x="337" y="230.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text><rect x="370.4" y="159.8" width="170" height="104.4" rx="10" fill="#ffffff" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 7"/>
+    <circle cx="46" cy="340" r="22" fill="#c25e12"/>
+    <text x="46" y="350" font-family="${FONT}" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle">c</text>
+    <text x="143.2" y="327.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">6</text><line x1="100" y1="340" x2="186.4" y2="340" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="143.2" y="389.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">11</text><text x="219.7" y="358.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="278.4" y="327.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">1</text><line x1="253.1" y1="340" x2="303.6" y2="340" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="278.4" y="389.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">6</text><text x="337" y="358.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text><rect x="370.4" y="287.8" width="170" height="104.4" rx="10" fill="#ffffff" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 7"/>
+    <circle cx="46" cy="468" r="22" fill="#c25e12"/>
+    <text x="46" y="478" font-family="${FONT}" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle">d</text>
+    <text x="125.2" y="455.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">5</text><line x1="100" y1="468" x2="150.5" y2="468" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="125.2" y="517.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">8</text><text x="183.8" y="486.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="242.4" y="455.2" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">8</text><line x1="217.2" y1="468" x2="267.6" y2="468" stroke="#2b2b2b" stroke-width="4.1" stroke-linecap="round"/><text x="242.4" y="517.9" font-family="${FONT}" font-size="58" font-weight="900" fill="#2b2b2b" text-anchor="middle">9</text><text x="301" y="486.6" font-family="${FONT}" font-size="53.4" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text><rect x="334.4" y="415.8" width="170" height="104.4" rx="10" fill="#ffffff" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 7"/>
+  </svg>`,
+
+  ANS_NO: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" class="w-full h-full">
+    <rect x="0" y="0" width="720" height="320" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="718.5" height="318.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+    <g transform="translate(192 76) scale(-7 7)" fill="none" stroke="#1a5fa8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></g>
+    <text x="470" y="206" font-family="${FONT}" font-size="130" font-weight="900" fill="#1a5fa8" text-anchor="middle">No</text>
+  </svg>`,
+
+  ANS_YES: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" class="w-full h-full">
+    <rect x="0" y="0" width="720" height="320" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="718.5" height="318.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+    <g transform="translate(130 76) scale(7)" fill="none" stroke="#c25e12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></g>
+    <text x="470" y="206" font-family="${FONT}" font-size="130" font-weight="900" fill="#c25e12" text-anchor="middle">Yes</text>
   </svg>`,
 
 }

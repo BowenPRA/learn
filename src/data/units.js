@@ -137,6 +137,24 @@ export const UNITS = [
     ],
   },
   {
+    // Maths 7.3 (Bowen, 30 November 2026; plan, XP and a mock-up of the Cross-cancel screen
+    // approved first): the lesson notes from the 7.3 deck, cut down, with its questions as
+    // problems; Cross-cancel (the same number, one into the other, a common factor); Multiply
+    // (any way, any right amount counts); the quiz. 105 XP on offer; the unit stops at 100.
+    // English and French, as the deck is.
+    track: 'Y7_MATH', unit: 'U07_3', classKey: 'math:Year 7', label: '7.3', teacher: 'Mr. Bowen',
+    title: 'Multiplying Fractions', titleFr: 'Multiplier des fractions',
+    subtitle: 'Of means times, the tops and the bottoms, cancelling the answer or cross-cancelling first, and why the answer gets smaller.',
+    subtitleFr: 'De (of) veut dire fois, les numérateurs et les dénominateurs, simplifier la réponse ou simplifier en croix d’abord, et pourquoi la réponse devient plus petite.',
+    classroom: { course: 'y7-math', slug: 'U07_3' },
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 25 },
+      { id: 'cancel', kind: 'engine', engine: 'CrossCancel', xp: 30, title: 'Cross-cancel', titleFr: 'Simplifier en croix', icon: 'Scissors', tone: 'orange', note: '9 problems', noteFr: '9 problèmes' },
+      { id: 'multiply', kind: 'engine', engine: 'MultiplyFractions', xp: 30, title: 'Multiply', titleFr: 'Multiplier', icon: 'Calculator', tone: 'violet', note: '10 problems', noteFr: '10 problèmes' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the
