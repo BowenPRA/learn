@@ -17,12 +17,18 @@
 // Two wrappers: CrossItOut (the same number on a top and a bottom) and
 // ShareAFactor (a common factor: one number in the other, then 6 and 9, then
 // two pairs). The answer stays "?" until the multiply press, and no button
-// names the number the class is predicting.
+// names the number the class is predicting. The × has a white halo, so the
+// dashed diagonals pass behind it (1 December 2026).
+//
+// English, French and Hebrew (words.js); Hebrew keeps its maths left to right
+// (ltr). On the long-way row the label and "Same answer." swap sides in Hebrew,
+// so the label is read first.
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw, SkipForward } from 'lucide-react'
 import { Btn, Frac, FONT, INK, KEY, MUTED, RULE, GREEN_DARK, GREEN_T, ORANGE_T } from '../U07_1a/parts.jsx'
 import { fracWidth } from '../U07_1a/measure.js'
-import { t, NB, F, gcd, times, simplest } from './frac.js'
+import { NB, F, gcd, times, simplest } from './frac.js'
+import { t, svgText, say, ltr } from './words.js'
 
 const GREY = '#9aa5b1'
 const SIZE = 110
@@ -60,10 +66,10 @@ function after(sum, crossed) {
 }
 
 function buttonFor(move, nth, same, lang) {
-  if (move === 'pair') return nth ? t(lang, 'Find another pair', 'Trouve une autre paire') : t(lang, 'Find the pair', 'Trouve la paire')
-  if (move === 'cross') return same ? t(lang, 'Cross them out', 'Barre-les') : t(lang, 'Divide both', 'Divise les deux')
-  if (move === 'multiply') return t(lang, 'Multiply', 'Multiplie')
-  return t(lang, 'The long way', 'La méthode longue')
+  if (move === 'pair') return nth ? t(lang, 'Find another pair', 'Trouve une autre paire', 'מצאו זוג נוסף') : t(lang, 'Find the pair', 'Trouve la paire', 'מצאו את הזוג')
+  if (move === 'cross') return same ? t(lang, 'Cross them out', 'Barre-les', 'מחקו אותם') : t(lang, 'Divide both', 'Divise les deux', 'חלקו את שניהם')
+  if (move === 'multiply') return t(lang, 'Multiply', 'Multiplie', 'כפלו')
+  return t(lang, 'The long way', 'La méthode longue', 'הדרך הארוכה')
 }
 
 function sentence(move, sum, pi, lang) {
@@ -75,23 +81,26 @@ function sentence(move, sum, pi, lang) {
   const same = p && top === bottom
   if (move === 'start') {
     return sum.pairs.every((q) => tops[q.t] === bottoms[1 - q.t])
-      ? t(lang, 'Is a top the same as a bottom?', `Un nombre en haut est-il égal à un nombre en bas${NB}?`)
-      : t(lang, 'Can a top and a bottom be divided by the same number?', `Peut-on diviser un haut et un bas par le même nombre${NB}?`)
+      ? t(lang, 'Is a top the same as a bottom?', `Un nombre en haut est-il égal à un nombre en bas${NB}?`, 'יש מונה ששווה למכנה?')
+      : t(lang, 'Can a top and a bottom be divided by the same number?', `Peut-on diviser un haut et un bas par le même nombre${NB}?`, 'אפשר לחלק מונה ומכנה באותו מספר?')
   }
   if (move === 'pair') {
-    if (same) return t(lang, `A ${top} on top and a ${bottom} on the bottom.`, `Un ${top} en haut et un ${bottom} en bas.`)
-    if (bottom % top === 0) return t(lang, `${top} goes into ${bottom}.`, `${top} va dans ${bottom}.`)
-    if (top % bottom === 0) return t(lang, `${bottom} goes into ${top}.`, `${bottom} va dans ${top}.`)
-    return t(lang, `${top} and ${bottom} are both in the ${p.g} times table.`, `${top} et ${bottom} sont tous les deux dans la table de ${p.g}.`)
+    if (same) return t(lang, `A ${top} on top and a ${bottom} on the bottom.`, `Un ${top} en haut et un ${bottom} en bas.`, `${top} במונה ו-${bottom} במכנה.`)
+    if (bottom % top === 0) return t(lang, `${top} goes into ${bottom}.`, `${top} va dans ${bottom}.`, `${bottom} מתחלק ב-${top}.`)
+    if (top % bottom === 0) return t(lang, `${bottom} goes into ${top}.`, `${bottom} va dans ${top}.`, `${top} מתחלק ב-${bottom}.`)
+    return t(lang, `${top} and ${bottom} are both in the ${p.g} times table.`, `${top} et ${bottom} sont tous les deux dans la table de ${p.g}.`,
+      `${top} ו-${bottom} שניהם בלוח הכפל של ${p.g}.`)
   }
   if (move === 'cross') {
-    if (same) return t(lang, `${top} ÷ ${top} = 1. Both become 1.`, `${top} ÷ ${top} = 1. Les deux deviennent 1.`)
+    if (same) return t(lang, `${top} ÷ ${top} = 1. Both become 1.`, `${top} ÷ ${top} = 1. Les deux deviennent 1.`, `${ltr(`${top} ÷ ${top} = 1`)}. שניהם נהיים 1.`)
     return t(lang, `Divide both by ${p.g}: ${top} ÷ ${p.g} = ${top / p.g} and ${bottom} ÷ ${p.g} = ${bottom / p.g}.`,
-      `Divise les deux par ${p.g}${NB}: ${top} ÷ ${p.g} = ${top / p.g} et ${bottom} ÷ ${p.g} = ${bottom / p.g}.`)
+      `Divise les deux par ${p.g}${NB}: ${top} ÷ ${p.g} = ${top / p.g} et ${bottom} ÷ ${p.g} = ${bottom / p.g}.`,
+      `חלקו את שניהם ב-${p.g}: ${ltr(`${top} ÷ ${p.g} = ${top / p.g}`)} ו-${ltr(`${bottom} ÷ ${p.g} = ${bottom / p.g}`)}.`)
   }
   const { tops: nt, bottoms: nb } = after(sum, sum.pairs.length)
   return t(lang, `Tops: ${nt[0]} × ${nt[1]} = ${nt[0] * nt[1]}. Bottoms: ${nb[0]} × ${nb[1]} = ${nb[0] * nb[1]}.`,
-    `En haut${NB}: ${nt[0]} × ${nt[1]} = ${nt[0] * nt[1]}. En bas${NB}: ${nb[0]} × ${nb[1]} = ${nb[0] * nb[1]}.`)
+    `En haut${NB}: ${nt[0]} × ${nt[1]} = ${nt[0] * nt[1]}. En bas${NB}: ${nb[0]} × ${nb[1]} = ${nb[0] * nb[1]}.`,
+    `מונים: ${ltr(`${nt[0]} × ${nt[1]} = ${nt[0] * nt[1]}`)}. מכנים: ${ltr(`${nb[0]} × ${nb[1]} = ${nb[0] * nb[1]}`)}.`)
 }
 
 const digitW = (v, size) => String(v).length * size * 0.62
@@ -117,6 +126,7 @@ function Stepper({ sums, lang, isDisplayMode }) {
   const [si, setSi] = useState(0)
   const [k, setK] = useState(0)
   const big = isDisplayMode
+  const he = lang === 'he'
   const sum = sums[si]
   const moves = movesOf(sum)
   const move = moves[k]
@@ -157,7 +167,7 @@ function Stepper({ sums, lang, isDisplayMode }) {
       <div className="flex-1 min-h-0 w-full">
         <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
           <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
-          <text x="1476" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED} textAnchor="end">{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`)}</text>
+          <text x="1476" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED} {...svgText(lang, 'end')}>{t(lang, `Sum ${si + 1} of ${sums.length}`, `Calcul ${si + 1} sur ${sums.length}`, `תרגיל ${si + 1} מתוך ${sums.length}`)}</text>
 
           {/* the crosses: a dashed diagonal from each top to the other bottom */}
           {sum.pairs.slice(0, found).map((p, i) => {
@@ -184,7 +194,8 @@ function Stepper({ sums, lang, isDisplayMode }) {
               </g>
             )
           })}
-          <text x={X_TIMES} y={BAR + 34} fontFamily={FONT} fontSize="96" fontWeight="900" fill={INK} textAnchor="middle">×</text>
+          <text x={X_TIMES} y={BAR + 34} fontFamily={FONT} fontSize="96" fontWeight="900" fill={INK} textAnchor="middle"
+            stroke="#ffffff" strokeWidth="18" strokeLinejoin="round" paintOrder="stroke">×</text>
           <text x={X_EQ} y={BAR + 34} fontFamily={FONT} fontSize="96" fontWeight="900" fill={INK} textAnchor="middle">=</text>
           {answered ? (
             <g>
@@ -198,7 +209,7 @@ function Stepper({ sums, lang, isDisplayMode }) {
           {/* one sentence for the move, or the long way */}
           {move === 'long' ? (
             <g>
-              <text x="560" y="478" fontFamily={FONT} fontSize="34" fontWeight="800" fill={MUTED} textAnchor="end">{t(lang, 'The long way:', `La méthode longue${NB}:`)}</text>
+              <text x={he ? 1215 : 560} y="478" fontFamily={FONT} fontSize="34" fontWeight="800" fill={MUTED} {...svgText(lang, he ? 'start' : 'end')}>{t(lang, 'The long way:', `La méthode longue${NB}:`, 'הדרך הארוכה:')}</text>
               <Frac x={630} y={462} top={sum.a.n} bottom={sum.a.d} size={46} fill={MUTED} />
               <text x="690" y="478" fontFamily={FONT} fontSize="40" fontWeight="900" fill={MUTED} textAnchor="middle">×</text>
               <Frac x={750} y={462} top={sum.b.n} bottom={sum.b.d} size={46} fill={MUTED} />
@@ -207,22 +218,22 @@ function Stepper({ sums, lang, isDisplayMode }) {
               <text x="955" y="478" fontFamily={FONT} fontSize="40" fontWeight="900" fill={MUTED} textAnchor="middle">=</text>
               <Frac x={1020} y={462} top={low.n} bottom={low.d} size={46} fill={GREEN_DARK} />
               <text x="1080" y="478" fontFamily={FONT} fontSize="32" fontWeight="900" fill={KEY} textAnchor="start">{`(÷ ${G})`}</text>
-              <text x="1215" y="478" fontFamily={FONT} fontSize="34" fontWeight="900" fill={GREEN_DARK} textAnchor="start">{t(lang, 'Same answer.', 'Même réponse.')}</text>
+              <text x={he ? 560 : 1215} y="478" fontFamily={FONT} fontSize="34" fontWeight="900" fill={GREEN_DARK} {...svgText(lang, he ? 'end' : 'start')}>{t(lang, 'Same answer.', 'Même réponse.', 'אותה תשובה.')}</text>
             </g>
           ) : (
-            <text x="750" y="486" fontFamily={FONT} fontSize="36" fontWeight="800" fill={move === 'multiply' ? GREEN_DARK : move === 'start' ? INK : KEY} textAnchor="middle">
+            <text x="750" y="486" fontFamily={FONT} fontSize="36" fontWeight="800" fill={move === 'multiply' ? GREEN_DARK : move === 'start' ? INK : KEY} {...svgText(lang, 'middle')}>
               {sentence(move, sum, pi, lang)}
             </text>
           )}
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={done} onClick={() => setK((v) => Math.min(last, v + 1))}>
-          {done ? t(lang, 'Done', 'Fini') : buttonFor(nextMove, nextNth, same, lang)}
+          {say(lang, done ? t(lang, 'Done', 'Fini', 'סיום') : buttonFor(nextMove, nextNth, same, lang))}
         </Btn>
-        <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{t(lang, 'Next sum', 'Calcul suivant')}</Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="blue" icon={SkipForward} disabled={si === sums.length - 1} onClick={() => reset(si + 1)}>{say(lang, t(lang, 'Next sum', 'Calcul suivant', 'התרגיל הבא'))}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

@@ -12,10 +12,12 @@
 //
 // The tops multiply to the green pieces, the bottoms to all the pieces, which
 // is the rule on the next slide. The answer stays "?" until the last press.
+// English, French and Hebrew (words.js); Hebrew keeps its maths left to right (ltr).
 import { useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw, SkipForward } from 'lucide-react'
 import { Btn, Frac, FONT, INK, KEY, MUTED, RULE, TEAL, GREEN_DARK, GREEN_T, SHADE } from '../U07_1a/parts.jsx'
-import { t, F, times } from './frac.js'
+import { F, times } from './frac.js'
+import { t, svgText, say, ltr } from './words.js'
 
 const X0 = 60
 const Y0 = 40
@@ -27,13 +29,13 @@ const SUMS = [{ a: F(2, 3), b: F(4, 5) }, { a: F(3, 4), b: F(3, 7) }]
 const MOVES = ['start', 'cutCols', 'takeCols', 'cutRows', 'takeRows', 'countTop', 'countAll', 'answer']
 
 function buttonFor(move, a, b, lang) {
-  if (move === 'cutCols') return t(lang, `Cut into ${b.d}`, `Coupe en ${b.d}`)
-  if (move === 'takeCols') return t(lang, `Take ${b.n}`, `Prends-en ${b.n}`)
-  if (move === 'cutRows') return t(lang, `Cut across into ${a.d}`, `Recoupe en ${a.d}`)
-  if (move === 'takeRows') return t(lang, `Take ${a.n} rows`, `Prends ${a.n} rangées`)
-  if (move === 'countTop') return t(lang, 'Count the green', 'Compte le vert')
-  if (move === 'countAll') return t(lang, 'Count every piece', 'Compte tous les morceaux')
-  return t(lang, 'The answer', 'La réponse')
+  if (move === 'cutCols') return t(lang, `Cut into ${b.d}`, `Coupe en ${b.d}`, `חתכו ל-${b.d}`)
+  if (move === 'takeCols') return t(lang, `Take ${b.n}`, `Prends-en ${b.n}`, `קחו ${b.n}`)
+  if (move === 'cutRows') return t(lang, `Cut across into ${a.d}`, `Recoupe en ${a.d}`, `חתכו לרוחב ל-${a.d}`)
+  if (move === 'takeRows') return t(lang, `Take ${a.n} rows`, `Prends ${a.n} rangées`, `קחו ${a.n} שורות`)
+  if (move === 'countTop') return t(lang, 'Count the green', 'Compte le vert', 'ספרו את הירוקות')
+  if (move === 'countAll') return t(lang, 'Count every piece', 'Compte tous les morceaux', 'ספרו את כל החתיכות')
+  return t(lang, 'The answer', 'La réponse', 'התשובה')
 }
 
 export function CutAndTake({ lang = 'en', isDisplayMode = false }) {
@@ -81,7 +83,7 @@ export function CutAndTake({ lang = 'en', isDisplayMode = false }) {
       <div className="flex-1 min-h-0 w-full">
         <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
           <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
-          <text x="1476" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED} textAnchor="end">{t(lang, `Sum ${si + 1} of ${SUMS.length}`, `Calcul ${si + 1} sur ${SUMS.length}`)}</text>
+          <text x="1476" y="44" fontFamily={FONT} fontSize="24" fontWeight="800" fill={MUTED} {...svgText(lang, 'end')}>{t(lang, `Sum ${si + 1} of ${SUMS.length}`, `Calcul ${si + 1} sur ${SUMS.length}`, `תרגיל ${si + 1} מתוך ${SUMS.length}`)}</text>
 
           {/* the cake */}
           {cells}
@@ -108,7 +110,7 @@ export function CutAndTake({ lang = 'en', isDisplayMode = false }) {
           )}
 
           {/* what has happened so far */}
-          <text x="580" y="276" fontFamily={FONT} fontSize="32" fontWeight="800" fill={INK}>{t(lang, 'One whole cake.', 'Un gâteau entier.')}</text>
+          <text x="580" y="276" fontFamily={FONT} fontSize="32" fontWeight="800" fill={INK} {...svgText(lang)}>{t(lang, 'One whole cake.', 'Un gâteau entier.', 'עוגה שלמה אחת.')}</text>
           {at('takeCols') && (
             <g>
               <rect x="580" y="300" width="36" height="36" rx="6" fill={SHADE} stroke={INK} strokeWidth="2" />
@@ -118,24 +120,24 @@ export function CutAndTake({ lang = 'en', isDisplayMode = false }) {
           {at('takeRows') && (
             <g>
               <rect x="780" y="300" width="36" height="36" rx="6" fill={TAKE} stroke={INK} strokeWidth="2" />
-              <text x="832" y="330" fontFamily={FONT} fontSize="32" fontWeight="900" fill={GREEN_DARK}>{t(lang, `${a.n}/${a.d} of ${b.n}/${b.d}`, `${a.n}/${a.d} de ${b.n}/${b.d}`)}</text>
+              <text x="832" y="330" fontFamily={FONT} fontSize="32" fontWeight="900" fill={GREEN_DARK} {...svgText(lang)}>{t(lang, `${a.n}/${a.d} of ${b.n}/${b.d}`, `${a.n}/${a.d} de ${b.n}/${b.d}`, `${ltr(`${a.n}/${a.d}`)} של ${ltr(`${b.n}/${b.d}`)}`)}</text>
             </g>
           )}
           {at('countTop') && (
-            <text x="580" y="400" fontFamily={FONT} fontSize="32" fontWeight="900" fill={GREEN_DARK}>{t(lang, `${a.n} × ${b.n} = ${p.n} green pieces`, `${a.n} × ${b.n} = ${p.n} morceaux verts`)}</text>
+            <text x="580" y="400" fontFamily={FONT} fontSize="32" fontWeight="900" fill={GREEN_DARK} {...svgText(lang)}>{t(lang, `${a.n} × ${b.n} = ${p.n} green pieces`, `${a.n} × ${b.n} = ${p.n} morceaux verts`, `${ltr(`${a.n} × ${b.n} = ${p.n}`)} חתיכות ירוקות`)}</text>
           )}
           {at('countAll') && (
-            <text x="580" y="460" fontFamily={FONT} fontSize="32" fontWeight="900" fill={INK}>{t(lang, `${a.d} × ${b.d} = ${p.d} pieces in the cake`, `${a.d} × ${b.d} = ${p.d} morceaux dans le gâteau`)}</text>
+            <text x="580" y="460" fontFamily={FONT} fontSize="32" fontWeight="900" fill={INK} {...svgText(lang)}>{t(lang, `${a.d} × ${b.d} = ${p.d} pieces in the cake`, `${a.d} × ${b.d} = ${p.d} morceaux dans le gâteau`, `${ltr(`${a.d} × ${b.d} = ${p.d}`)} חתיכות בעוגה`)}</text>
           )}
         </svg>
       </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{t(lang, 'Back', 'Retour')}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK((v) => Math.max(0, v - 1))}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={done} onClick={() => setK((v) => Math.min(last, v + 1))}>
-          {done ? t(lang, 'Done', 'Fini') : buttonFor(MOVES[k + 1], a, b, lang)}
+          {say(lang, done ? t(lang, 'Done', 'Fini', 'סיום') : buttonFor(MOVES[k + 1], a, b, lang))}
         </Btn>
-        <Btn big={big} tone="blue" icon={SkipForward} disabled={si === SUMS.length - 1} onClick={() => reset(si + 1)}>{t(lang, 'Next sum', 'Calcul suivant')}</Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{t(lang, 'Start again', 'Recommencer')}</Btn>
+        <Btn big={big} tone="blue" icon={SkipForward} disabled={si === SUMS.length - 1} onClick={() => reset(si + 1)}>{say(lang, t(lang, 'Next sum', 'Calcul suivant', 'התרגיל הבא'))}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0 && si === 0} onClick={() => reset(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

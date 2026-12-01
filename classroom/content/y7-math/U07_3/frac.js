@@ -1,11 +1,7 @@
 // content/y7-math/U07_3/frac.js
-// The arithmetic and the language helper the widgets share, kept out of the
-// component files so React's fast refresh still works there. A fraction is
-// { n, d }.
-import { tr } from '../../../src/lib/lang.js'
-
-/** One string in the deck's language: English or French. */
-export const t = (lang, en, fr) => tr(lang, en, null, fr)
+// The arithmetic the widgets share, kept out of the component files so React's
+// fast refresh still works there. A fraction is { n, d }. The widgets' words
+// (English, French, Hebrew) and the right-to-left helpers are in words.js.
 
 /** A no-break space, for French before ? ! : ; */
 export const NB = ' '

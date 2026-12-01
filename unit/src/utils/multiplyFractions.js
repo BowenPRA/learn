@@ -120,6 +120,84 @@ export function longWayTex(model) {
   return g > 1 ? `${fracTex([n, d])} = ${fracTex(model.answer)}` : fracTex([n, d]);
 }
 
+/* ------------------------------------------------------------------ *
+ * The board (1 December 2026). The student taps one number; it pairs with the number across
+ * the × (PARTNER). What the pair asks for depends on its numbers, not on the level:
+ *   same     3 and 3: both become 1 at once, nothing to type
+ *   into     2 and 8: the 2 becomes 1 at once; the student types what 8 becomes
+ *   factor   4 and 6: the student types what both become (any common factor)
+ *   none     5 and 1: only 1 goes into both, a slip
+ * ------------------------------------------------------------------ */
+
+/** The pair a tapped place belongs to: { top, bottom }. */
+export const pairAt = (p) => (isTop(p) ? { top: p, bottom: PARTNER[p] } : { top: PARTNER[p], bottom: p });
+
+/** What a pair of numbers asks for: 'same' | 'into' | 'factor' | 'none'. */
+export const cancelKind = (x, y) => (gcd(x, y) > 1 ? pairKind(x, y) : 'none');
+
+/** The 'into' pair's two places: the one that becomes 1 (small) and the one divided (big). */
+export function intoPlaces(nums, { top, bottom }) {
+  return nums[top] <= nums[bottom] ? { small: top, big: bottom } : { small: bottom, big: top };
+}
+
+/** What the big number of an 'into' pair was typed as: 'ok' | 'zero' | 'took' (subtracted) | 'wrong'. */
+export function judgeInto(big, small, v) {
+  if (v === big / small) return 'ok';
+  if (v === 0) return 'zero';
+  if (v === big - small) return 'took';
+  return 'wrong';
+}
+
+/**
+ * What a 'factor' pair's two new numbers were typed as, x → a and y → b:
+ *   { verdict: 'ok', g }            both divided by the same g > 1
+ *   { verdict: 'one' }              unchanged (÷ 1)
+ *   { verdict: 'zero' }             a 0 for a number ÷ itself
+ *   { verdict: 'mismatch', g }      x ÷ g = a, but y ÷ g is not b
+ *   { verdict: 'none' }             neither divides to what was typed
+ */
+export function judgeFactor(x, y, a, b) {
+  if (a === 0 || b === 0) return { verdict: 'zero' };
+  if (a === x && b === y) return { verdict: 'one' };
+  const gx = x % a === 0 ? x / a : null;
+  const gy = y % b === 0 ? y / b : null;
+  if (gx && gx === gy && gx > 1) return { verdict: 'ok', g: gx };
+  if (gx && gx > 1 && y % gx === 0) return { verdict: 'mismatch', g: gx, side: 'bottom' };
+  if (gy && gy > 1 && x % gy === 0) return { verdict: 'mismatch', g: gy, side: 'top' };
+  return { verdict: 'none' };
+}
+
+/** Cancel every pair still open, by its HCF: the numbers and the cancels made. */
+export function cancelAll(nums) {
+  let now = nums;
+  const made = [];
+  for (let k = 0; k < 4; k += 1) {
+    const p = openPairs(now)[0];
+    if (!p) break;
+    made.push(p);
+    now = divided(now, p, p.g);
+  }
+  return { nums: now, made };
+}
+
+/**
+ * The answer typed on the Cross-cancel board, against the numbers on it:
+ *   'right'        the answer in its simplest form
+ *   'more'         the right amount, and a pair on the board can still cancel
+ *   'notSimplest'  the right amount, not in its simplest form
+ *   'added' | 'wrong'   (the long way, uncancelled, is the right amount: 'notSimplest')
+ */
+export function judgeBoard(model, nums, [n, d]) {
+  if (!Number.isInteger(n) || !Number.isInteger(d) || d <= 0) return 'wrong';
+  if (sameAmount([n, d], model.answer)) {
+    if (gcd(n, d) === 1) return 'right';
+    return openPairs(nums).length ? 'more' : 'notSimplest';
+  }
+  const s = model.nums;
+  if (n === nums['a.n'] + nums['b.n'] || d === nums['a.d'] + nums['b.d'] || n === s['a.n'] + s['b.n'] || d === s['a.d'] + s['b.d']) return 'added';
+  return 'wrong';
+}
+
 /** Problems with a pool, as strings (tests/multiply-fractions.test.mjs runs it). */
 export function checkPool(pool) {
   const out = [];
@@ -138,6 +216,7 @@ export function checkPool(pool) {
     }
     if (gcd(m.answer[0], m.answer[1]) !== 1) out.push(`${it.id}: the answer ${m.answer.join('/')} is not in its simplest form`);
     if (it.context && !it.contextFr) out.push(`${it.id}: context needs contextFr`);
+    if (it.context && !it.contextHe) out.push(`${it.id}: context needs contextHe`);
   }
   return out;
 }

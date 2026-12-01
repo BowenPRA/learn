@@ -339,7 +339,63 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
   );
 };
 
+// `fraction: true` on a fill_blank question (Maths 7.3, 1 December 2026: the typed answers
+// read "= ▢ over ▢"): blanks 1 and 2 are the top and the bottom of one stacked fraction,
+// a bar between them, with textParts[0] before it and the last part after it ("m²").
+// Each box is marked on its own in review, its correction beside it. A question without
+// the flag never reaches this.
+const FractionBlank = ({ question, value, onChange, isReviewing }) => {
+  const answers = value || {};
+  const parts = question.textParts || [];
+  const before = parts[0] || '';
+  const after = parts.length > 1 ? parts[parts.length - 1] : '';
+  const cell = (k) => {
+    const def = question.blanks?.[k];
+    const val = answers[k] || '';
+    let style = 'border-slate-300 dark:border-slate-600 focus:border-[#1CB0F6] bg-slate-50 dark:bg-slate-800';
+    let wrong = false;
+    if (isReviewing && def) {
+      if (blankMatches(val, def)) style = 'border-[#58A700] bg-[#D7FFD7] text-[#3E7500] dark:bg-[#D7FFD7]/20 dark:text-[#a3e635]';
+      else { style = 'border-[#EA4335] bg-[#FFE5E5] text-[#A32D23] dark:bg-[#FFE5E5]/10 dark:text-[#f87171]'; wrong = true; }
+    }
+    return (
+      <>
+        <input
+          type="text"
+          inputMode="numeric"
+          value={val}
+          onChange={(e) => onChange({ ...answers, [k]: e.target.value })}
+          disabled={isReviewing}
+          aria-label={k === '1' ? 'top' : 'bottom'}
+          className={`w-20 sm:w-28 border-b-4 border-t-2 border-x-2 rounded-xl outline-none text-center transition-colors font-bold pb-1 pt-1.5 shadow-sm ${style}`}
+          placeholder="..."
+        />
+        <span>
+          {wrong && (
+            <span className="px-3 py-1 rounded-lg text-sm font-black tracking-widest uppercase bg-[#D7FFD7] text-[#3E7500] border-2 border-[#58A700] shadow-sm">
+              {def.correct}
+            </span>
+          )}
+        </span>
+      </>
+    );
+  };
+  return (
+    <div dir="ltr" className="text-slate-700 dark:text-slate-200 text-lg sm:text-xl lg:text-2xl font-medium flex flex-wrap items-center gap-x-3 gap-y-2 bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {before && <span>{parseText(before)}</span>}
+      <span className="inline-grid grid-cols-[auto_auto] items-center gap-x-2 gap-y-1.5">
+        {cell('1')}
+        <span className="h-[3px] rounded-full bg-slate-700 dark:bg-slate-200" />
+        <span />
+        {cell('2')}
+      </span>
+      {after && <span>{parseText(after)}</span>}
+    </div>
+  );
+};
+
 const FillBlankQuestion = ({ question, value, onChange, isReviewing }) => {
+  if (question.fraction) return <FractionBlank question={question} value={value} onChange={onChange} isReviewing={isReviewing} />;
   const currentAnswers = value || {};
   return (
     <div dir="ltr" className="text-slate-700 dark:text-slate-200 text-lg sm:text-xl lg:text-2xl font-medium leading-[2.5] bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">

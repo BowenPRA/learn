@@ -18,21 +18,23 @@
 //   MULTIPLY_RULE         2/3 × 4/5 = (2 × 4)/(3 × 5) = 8/15, tops and bottoms
 //   SUMS_A / SUMS_B       the two whiteboard slides, no words
 //   CANCEL                3/4 × 1/6 = 3/24 = 1/8 (÷ 3)
-//   CAKE_LEFT             Mr Bowen's cake after he ate 1/5: 4/5 left
+//   CAKE_LEFT             Mr Bowen's cake after he ate 1/5: 4/5 left. The
+//                         strip's layered cake (story.jsx), seen from higher up:
+//                         pink icing, cream rosettes, a strawberry a slice
 //   ANS_56 / ANS_56X34    vote 2 — A 5/6, B 5/6 × 3/4
 //   SMALLER               5/6 of a bar, then 3/4 of that = 5/8: shorter
 //   AREA_DRAW             a 1 m square; the table 4/5 m by 2/3 m = 8/15 m²
-//   BOOK_WORDS            of, not, the rest, in its simplest form
-//   PATTERN               2/3 × 3/4 × … predict the answer
-//   CROSS_RULE            2/3 × 1/2 with both 2s crossed out (each becomes 1) = 1/3;
-//                         the long way under it: 2/6 = 1/3
+//   CROSS_RULE            2/3 × 1/2 with both 2s crossed out (each becomes 1) = 1/3,
+//                         drawn as the steppers draw it (cancel.jsx); the long way
+//                         under it on one line: 2/6 = 1/3 (÷ 2)
 //   SUMS_C                cross-cancel whiteboards: the same number cancels, no words
 //   ANS_NO / ANS_YES      vote 3 (can you cancel 6/7 × 2/9 first?) — A no, B yes
 //
 // Written by a generator that computes the coordinates (kept in the build
 // session's scratchpad); edit the numbers here directly if you need to.
 // The four cross-cancel diagrams (30 November) came from a second generator,
-// also in its session's scratchpad.
+// also in its session's scratchpad. CAKE_LEFT and CROSS_RULE were redrawn on
+// 1 December 2026 by a third (the cake had been drawn as a pizza).
 
 const FONT = "Inter, 'Segoe UI', system-ui, sans-serif"
 
@@ -198,25 +200,32 @@ export const DIAGRAMS = {
 
   CAKE_LEFT: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
     <rect x="0" y="0" width="840" height="560" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="838.5" height="558.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
-    <path d="M 300 290 L 300 80 A 210 210 0 0 1 499.7 225.1 Z" fill="#f6f7f8" stroke="#9aa5b1" stroke-width="2.5" stroke-dasharray="7 6" stroke-linejoin="round"/>
-    <path d="M 300 290 L 499.7 225.1 A 210 210 0 0 1 423.4 459.9 Z" fill="#f3d9a4" stroke="#b9824a" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M 300 290 L 461.5 243.7 A 168.0 168.0 0 0 1 403.4 422.4 Z" fill="#fbeee0"/>
-    <circle cx="409.8" cy="325.7" r="10" fill="#c8442f"/>
-    <path d="M 300 290 L 423.4 459.9 A 210 210 0 0 1 176.6 459.9 Z" fill="#f3d9a4" stroke="#b9824a" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M 300 290 L 393.9 429.3 A 168.0 168.0 0 0 1 206.1 429.3 Z" fill="#fbeee0"/>
-    <circle cx="300" cy="405.5" r="10" fill="#c8442f"/>
-    <path d="M 300 290 L 176.6 459.9 A 210 210 0 0 1 100.3 225.1 Z" fill="#f3d9a4" stroke="#b9824a" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M 300 290 L 196.6 422.4 A 168.0 168.0 0 0 1 138.5 243.7 Z" fill="#fbeee0"/>
-    <circle cx="190.2" cy="325.7" r="10" fill="#c8442f"/>
-    <path d="M 300 290 L 100.3 225.1 A 210 210 0 0 1 300 80 Z" fill="#f3d9a4" stroke="#b9824a" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M 300 290 L 142.1 232.5 A 168.0 168.0 0 0 1 294.1 122.1 Z" fill="#fbeee0"/>
-    <circle cx="232.1" cy="196.6" r="10" fill="#c8442f"/>
-    <line x1="388.2" y1="168.6" x2="600" y2="110" stroke="#5b6770" stroke-width="2.5"/>
-    <circle cx="388.2" cy="168.6" r="6" fill="#5b6770"/>
-    <text x="612" y="102" font-family="${FONT}" font-size="30" font-weight="900" fill="#5b6770" text-anchor="start">Mr Bowen</text>
-    <text x="612" y="138" font-family="${FONT}" font-size="30" font-weight="bold" fill="#5b6770" text-anchor="start">ate this</text>
-    <text x="680" y="286.8" font-family="${FONT}" font-size="60" font-weight="900" fill="#c25e12" text-anchor="middle">4</text><line x1="653.9" y1="300" x2="706.1" y2="300" stroke="#c25e12" stroke-width="4.3" stroke-linecap="round"/><text x="680" y="351.6" font-family="${FONT}" font-size="60" font-weight="900" fill="#c25e12" text-anchor="middle">5</text>
-    <text x="680" y="400" font-family="${FONT}" font-size="36" font-weight="900" fill="#c25e12" text-anchor="middle">left</text>
+    <ellipse cx="290" cy="296" rx="272" ry="150" fill="#ffffff" stroke="#9aa5b1" stroke-width="3"/>
+    <path d="M 60 226 L 60 290 A 230 124 0 0 0 520 290 L 520 226 Z" fill="#8b5a3c" stroke="#5e3b24" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 60 258 A 230 124 0 0 0 520 258" fill="none" stroke="#fff8ee" stroke-width="9"/>
+    <path d="M 290 226 L 290 102 A 230 124 0 0 1 508.7 187.7 Z" fill="#f6f7f8" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 8" stroke-linejoin="round"/>
+    <path d="M 290 226 L 508.7 187.7 A 230 124 0 0 1 425.2 326.3 Z" fill="#f4a7c3" stroke="#c45c86" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 290 226 L 425.2 326.3 A 230 124 0 0 1 154.8 326.3 Z" fill="#f4a7c3" stroke="#c45c86" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 290 226 L 154.8 326.3 A 230 124 0 0 1 71.3 187.7 Z" fill="#f4a7c3" stroke="#c45c86" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 290 226 L 71.3 187.7 A 230 124 0 0 1 290 102 Z" fill="#f4a7c3" stroke="#c45c86" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="227.5" cy="122.2" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="227.5" cy="120.2" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <circle cx="126.3" cy="161.9" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="126.3" cy="159.9" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <circle cx="492.4" cy="226" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="492.4" cy="224" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <circle cx="87.6" cy="226" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="87.6" cy="224" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <circle cx="453.7" cy="290.1" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="453.7" cy="288.1" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <circle cx="126.3" cy="290.1" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="126.3" cy="288.1" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <circle cx="352.5" cy="329.8" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="352.5" cy="327.8" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <circle cx="227.5" cy="329.8" r="15" fill="#ffffff" stroke="#d8cbbd" stroke-width="3"/><circle cx="227.5" cy="327.8" r="6" fill="none" stroke="#d8cbbd" stroke-width="2.5"/>
+    <g transform="translate(222.4 175.8) scale(2.6)"><path d="M 0 9 C -9 3 -8 -5 0 -4 C 8 -5 9 3 0 9 Z" fill="#d7263d" stroke="#8f1426" stroke-width="1.2" stroke-linejoin="round"/><path d="M -6 -4 L -1 -3 L 0 -9 L 1 -3 L 6 -4 L 2 -1 L -2 -1 Z" fill="#3f8f3a"/></g>
+    <g transform="translate(399.4 245.2) scale(2.6)"><path d="M 0 9 C -9 3 -8 -5 0 -4 C 8 -5 9 3 0 9 Z" fill="#d7263d" stroke="#8f1426" stroke-width="1.2" stroke-linejoin="round"/><path d="M -6 -4 L -1 -3 L 0 -9 L 1 -3 L 6 -4 L 2 -1 L -2 -1 Z" fill="#3f8f3a"/></g>
+    <g transform="translate(180.6 245.2) scale(2.6)"><path d="M 0 9 C -9 3 -8 -5 0 -4 C 8 -5 9 3 0 9 Z" fill="#d7263d" stroke="#8f1426" stroke-width="1.2" stroke-linejoin="round"/><path d="M -6 -4 L -1 -3 L 0 -9 L 1 -3 L 6 -4 L 2 -1 L -2 -1 Z" fill="#3f8f3a"/></g>
+    <g transform="translate(290 288) scale(2.6)"><path d="M 0 9 C -9 3 -8 -5 0 -4 C 8 -5 9 3 0 9 Z" fill="#d7263d" stroke="#8f1426" stroke-width="1.2" stroke-linejoin="round"/><path d="M -6 -4 L -1 -3 L 0 -9 L 1 -3 L 6 -4 L 2 -1 L -2 -1 Z" fill="#3f8f3a"/></g>
+    <line x1="368.4" y1="167.8" x2="600" y2="112" stroke="#5b6770" stroke-width="2.5"/>
+    <circle cx="368.4" cy="167.8" r="6" fill="#5b6770"/>
+    <text x="612" y="104" font-family="${FONT}" font-size="30" font-weight="900" fill="#5b6770" text-anchor="start">Mr Bowen</text>
+    <text x="612" y="140" font-family="${FONT}" font-size="30" font-weight="bold" fill="#5b6770" text-anchor="start">ate this</text>
+    <text x="700" y="316.8" font-family="${FONT}" font-size="60" font-weight="900" fill="#c25e12" text-anchor="middle">4</text><line x1="673.9" y1="330" x2="726.1" y2="330" stroke="#c25e12" stroke-width="4.3" stroke-linecap="round"/><text x="700" y="381.6" font-family="${FONT}" font-size="60" font-weight="900" fill="#c25e12" text-anchor="middle">5</text>
+    <text x="700" y="430" font-family="${FONT}" font-size="36" font-weight="900" fill="#c25e12" text-anchor="middle">left</text>
   </svg>`,
 
   SMALLER: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
@@ -295,65 +304,29 @@ export const DIAGRAMS = {
     <text x="320" y="269.3" font-family="${FONT}" font-size="30" font-weight="bold" fill="#2f6b12" text-anchor="middle">pieces</text>
   </svg>`,
 
-  BOOK_WORDS: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    <rect x="0" y="0" width="840" height="560" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="838.5" height="558.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
-    <rect x="24" y="40" width="792" height="112" rx="12" fill="#fdf6ee" stroke="#e6d6bd" stroke-width="2"/>
-    <text x="48" y="90" font-family="${FONT}" font-size="36" font-weight="900" fill="#c25e12" text-anchor="start">of</text>
-    <text x="48" y="134" font-family="${FONT}" font-size="30" font-weight="bold" fill="#2b2b2b" text-anchor="start">means ×</text>
-    <rect x="24" y="168" width="792" height="112" rx="12" fill="#ffffff" stroke="#e6d6bd" stroke-width="2"/>
-    <text x="48" y="218" font-family="${FONT}" font-size="36" font-weight="900" fill="#c25e12" text-anchor="start">not</text>
-    <text x="48" y="262" font-family="${FONT}" font-size="30" font-weight="bold" fill="#2b2b2b" text-anchor="start">means 1 − the fraction</text>
-    <rect x="24" y="296" width="792" height="112" rx="12" fill="#fdf6ee" stroke="#e6d6bd" stroke-width="2"/>
-    <text x="48" y="346" font-family="${FONT}" font-size="36" font-weight="900" fill="#c25e12" text-anchor="start">the rest</text>
-    <text x="48" y="390" font-family="${FONT}" font-size="30" font-weight="bold" fill="#2b2b2b" text-anchor="start">means what is left</text>
-    <rect x="24" y="424" width="792" height="112" rx="12" fill="#ffffff" stroke="#e6d6bd" stroke-width="2"/>
-    <text x="48" y="474" font-family="${FONT}" font-size="36" font-weight="900" fill="#c25e12" text-anchor="start">in its simplest form</text>
-    <text x="48" y="518" font-family="${FONT}" font-size="30" font-weight="bold" fill="#2b2b2b" text-anchor="start">means cancel</text>
-  </svg>`,
-
-  PATTERN: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    <rect x="0" y="0" width="840" height="560" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="838.5" height="558.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
-    <circle cx="44" cy="80" r="20" fill="#1a5fa8"/>
-    <text x="44" y="90" font-family="${FONT}" font-size="26" font-weight="900" fill="#ffffff" text-anchor="middle">1</text>
-    <text x="105.8" y="69" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">2</text><line x1="84" y1="80" x2="127.5" y2="80" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="105.8" y="123" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><text x="156.2" y="96" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="206.8" y="69" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><line x1="185" y1="80" x2="228.5" y2="80" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="206.8" y="123" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">4</text><text x="257.2" y="96" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
-    <rect x="292" y="30" width="120" height="100" rx="10" fill="#ffffff" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 7"/>
-    <circle cx="44" cy="206" r="20" fill="#1a5fa8"/>
-    <text x="44" y="216" font-family="${FONT}" font-size="26" font-weight="900" fill="#ffffff" text-anchor="middle">2</text>
-    <text x="105.8" y="195" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">2</text><line x1="84" y1="206" x2="127.5" y2="206" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="105.8" y="249" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><text x="156.2" y="222" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="206.8" y="195" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><line x1="185" y1="206" x2="228.5" y2="206" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="206.8" y="249" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">4</text><text x="257.2" y="222" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="307.8" y="195" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">4</text><line x1="286" y1="206" x2="329.5" y2="206" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="307.8" y="249" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">5</text><text x="358.2" y="222" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
-    <rect x="393" y="156" width="120" height="100" rx="10" fill="#ffffff" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 7"/>
-    <circle cx="44" cy="332" r="20" fill="#1a5fa8"/>
-    <text x="44" y="342" font-family="${FONT}" font-size="26" font-weight="900" fill="#ffffff" text-anchor="middle">3</text>
-    <text x="105.8" y="321" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">2</text><line x1="84" y1="332" x2="127.5" y2="332" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="105.8" y="375" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><text x="156.2" y="348" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="206.8" y="321" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><line x1="185" y1="332" x2="228.5" y2="332" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="206.8" y="375" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">4</text><text x="257.2" y="348" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="307.8" y="321" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">4</text><line x1="286" y1="332" x2="329.5" y2="332" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="307.8" y="375" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">5</text><text x="358.2" y="348" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="408.8" y="321" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">5</text><line x1="387" y1="332" x2="430.5" y2="332" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="408.8" y="375" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">6</text><text x="459.2" y="348" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
-    <rect x="494" y="282" width="120" height="100" rx="10" fill="#ffffff" stroke="#9aa5b1" stroke-width="3" stroke-dasharray="10 7"/>
-    <circle cx="44" cy="458" r="20" fill="#c25e12"/>
-    <text x="44" y="468" font-family="${FONT}" font-size="26" font-weight="900" fill="#ffffff" text-anchor="middle">4</text>
-    <text x="105.8" y="447" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">2</text><line x1="84" y1="458" x2="127.5" y2="458" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="105.8" y="501" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><text x="156.2" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="206.8" y="447" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text><line x1="185" y1="458" x2="228.5" y2="458" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="206.8" y="501" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">4</text><text x="257.2" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="286" y="474" font-family="${FONT}" font-size="45" font-weight="900" fill="#2b2b2b" text-anchor="start">…</text><text x="342.8" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text><text x="408.8" y="447" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">9</text><line x1="371.5" y1="458" x2="446" y2="458" stroke="#2b2b2b" stroke-width="3.6" stroke-linecap="round"/><text x="408.8" y="501" font-family="${FONT}" font-size="50" font-weight="900" fill="#2b2b2b" text-anchor="middle">10</text><text x="474.8" y="474" font-family="${FONT}" font-size="46" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
-    <rect x="509.5" y="408" width="120" height="100" rx="10" fill="#fff4e8" stroke="#c25e12" stroke-width="3" stroke-dasharray="10 7"/>
-  </svg>`,
-
   CROSS_RULE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
     <rect x="0" y="0" width="840" height="560" rx="14" fill="#ffffff"/><rect x="0.75" y="0.75" width="838.5" height="558.5" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
-    <line x1="198.6" y1="179.7" x2="341.4" y2="233.6" stroke="#c25e12" stroke-width="4.5" stroke-dasharray="11 8" stroke-linecap="round"/>
-    <text x="150" y="191.5" font-family="${FONT}" font-size="84" font-weight="900" fill="#9aa5b1" text-anchor="middle">2</text><line x1="113.5" y1="210" x2="186.5" y2="210" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/><text x="150" y="282.2" font-family="${FONT}" font-size="84" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text>
-    <line x1="116" y1="195.3" x2="184" y2="127.3" stroke="#c25e12" stroke-width="6" stroke-linecap="round"/>
-    <text x="182" y="115.3" font-family="${FONT}" font-size="52" font-weight="900" fill="#c25e12" text-anchor="start">1</text>
-    <text x="270" y="237" font-family="${FONT}" font-size="76" font-weight="900" fill="#2b2b2b" text-anchor="middle">×</text>
-    <text x="390" y="191.5" font-family="${FONT}" font-size="84" font-weight="900" fill="#2b2b2b" text-anchor="middle">1</text><line x1="353.5" y1="210" x2="426.5" y2="210" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/><text x="390" y="282.2" font-family="${FONT}" font-size="84" font-weight="900" fill="#9aa5b1" text-anchor="middle">2</text>
-    <line x1="356" y1="286" x2="424" y2="218" stroke="#c25e12" stroke-width="6" stroke-linecap="round"/>
-    <text x="422" y="344" font-family="${FONT}" font-size="52" font-weight="900" fill="#c25e12" text-anchor="start">1</text>
-    <text x="510" y="237" font-family="${FONT}" font-size="76" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
-    <rect x="578" y="98" width="124" height="214" rx="16" fill="#e4f1da" stroke="#2f6b12" stroke-width="4"/>
-    <text x="640" y="191.5" font-family="${FONT}" font-size="84" font-weight="900" fill="#2f6b12" text-anchor="middle">1</text><line x1="603.5" y1="210" x2="676.5" y2="210" stroke="#2f6b12" stroke-width="6" stroke-linecap="round"/><text x="640" y="282.2" font-family="${FONT}" font-size="84" font-weight="900" fill="#2f6b12" text-anchor="middle">3</text>
-    <rect x="30" y="396" width="780" height="146" rx="16" fill="#fbf6ee" stroke="#e6d6bd" stroke-width="3"/>
-    <text x="56" y="436" font-family="${FONT}" font-size="28" font-weight="bold" fill="#5b6770" text-anchor="start">the long way</text>
-    <text x="190" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text><line x1="170" y1="486" x2="210" y2="486" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="190" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">3</text>
-    <text x="252" y="501" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">×</text>
-    <text x="314" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">1</text><line x1="294" y1="486" x2="334" y2="486" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="314" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text>
-    <text x="376" y="501" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">=</text>
-    <text x="438" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text><line x1="418" y1="486" x2="458" y2="486" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="438" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">6</text>
-    <text x="500" y="501" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">=</text>
-    <text x="562" y="475.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#2f6b12" text-anchor="middle">1</text><line x1="542" y1="486" x2="582" y2="486" stroke="#2f6b12" stroke-width="3.3" stroke-linecap="round"/><text x="562" y="525.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#2f6b12" text-anchor="middle">3</text>
-    <text x="612" y="501" font-family="${FONT}" font-size="32" font-weight="900" fill="#c25e12" text-anchor="start">÷ 2</text>
+    <line x1="189.6" y1="156.4" x2="348.4" y2="215.6" stroke="#c25e12" stroke-width="5" stroke-dasharray="12 9" stroke-linecap="round"/>
+    <text x="124" y="168" font-family="${FONT}" font-size="100" font-weight="900" fill="#9aa5b1" text-anchor="middle">2</text><line x1="80.5" y1="190" x2="167.5" y2="190" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/><text x="124" y="276" font-family="${FONT}" font-size="100" font-weight="900" fill="#2b2b2b" text-anchor="middle">3</text>
+    <line x1="84" y1="172" x2="164" y2="92" stroke="#c25e12" stroke-width="6.5" stroke-linecap="round"/>
+    <text x="161" y="74" font-family="${FONT}" font-size="56" font-weight="900" fill="#c25e12" text-anchor="start">1</text>
+    <text x="269" y="221" font-family="${FONT}" font-size="88" font-weight="900" fill="#2b2b2b" text-anchor="middle" stroke="#ffffff" stroke-width="16" stroke-linejoin="round" paint-order="stroke">×</text>
+    <text x="414" y="168" font-family="${FONT}" font-size="100" font-weight="900" fill="#2b2b2b" text-anchor="middle">1</text><line x1="370.5" y1="190" x2="457.5" y2="190" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/><text x="414" y="276" font-family="${FONT}" font-size="100" font-weight="900" fill="#9aa5b1" text-anchor="middle">2</text>
+    <line x1="374" y1="280" x2="454" y2="200" stroke="#c25e12" stroke-width="6.5" stroke-linecap="round"/>
+    <text x="451" y="332" font-family="${FONT}" font-size="56" font-weight="900" fill="#c25e12" text-anchor="start">1</text>
+    <text x="549" y="219" font-family="${FONT}" font-size="88" font-weight="900" fill="#2b2b2b" text-anchor="middle">=</text>
+    <rect x="609" y="85" width="150" height="210" rx="18" fill="#e4f1da" stroke="#2f6b12" stroke-width="5"/>
+    <text x="684" y="168" font-family="${FONT}" font-size="100" font-weight="900" fill="#2f6b12" text-anchor="middle">1</text><line x1="640.5" y1="190" x2="727.5" y2="190" stroke="#2f6b12" stroke-width="7" stroke-linecap="round"/><text x="684" y="276" font-family="${FONT}" font-size="100" font-weight="900" fill="#2f6b12" text-anchor="middle">3</text>
+    <rect x="30" y="374" width="780" height="164" rx="16" fill="#fbf6ee" stroke="#e6d6bd" stroke-width="3"/>
+    <text x="56" y="463" font-family="${FONT}" font-size="30" font-weight="bold" fill="#5b6770" text-anchor="start">The long way:</text>
+    <text x="320" y="441.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text><line x1="300" y1="452" x2="340" y2="452" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="320" y="491.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">3</text>
+    <text x="376" y="467" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">×</text>
+    <text x="432" y="441.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">1</text><line x1="412" y1="452" x2="452" y2="452" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="432" y="491.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text>
+    <text x="488" y="467" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">=</text>
+    <text x="544" y="441.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">2</text><line x1="524" y1="452" x2="564" y2="452" stroke="#5b6770" stroke-width="3.3" stroke-linecap="round"/><text x="544" y="491.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#5b6770" text-anchor="middle">6</text>
+    <text x="600" y="467" font-family="${FONT}" font-size="42" font-weight="900" fill="#5b6770" text-anchor="middle">=</text>
+    <text x="656" y="441.9" font-family="${FONT}" font-size="46" font-weight="900" fill="#2f6b12" text-anchor="middle">1</text><line x1="636" y1="452" x2="676" y2="452" stroke="#2f6b12" stroke-width="3.3" stroke-linecap="round"/><text x="656" y="491.6" font-family="${FONT}" font-size="46" font-weight="900" fill="#2f6b12" text-anchor="middle">3</text>
+    <text x="694" y="464" font-family="${FONT}" font-size="32" font-weight="900" fill="#c25e12" text-anchor="start">(÷ 2)</text>
   </svg>`,
 
   SUMS_C: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">

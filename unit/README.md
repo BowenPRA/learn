@@ -198,34 +198,49 @@ classroom slides … cut the fat, take the questions and go ahead and make them 
 problems … a task on cross-canceling … start with … perfectly cutting out whole either
 numerators or denominators, and then it'll go into factors … a general kind of like
 multiplication task where they can cross-cancel or they don't have to, but they get it
-right as long as they get the question right"; task list, XP and a mock-up of the
-Cross-cancel screen approved first; English and French, as the deck):
+right as long as they get the question right"; task list, XP and a mock-up approved first).
+Rebuilt 1 December 2026 (Mr. Bowen: "very low quality compared to all of the other units
+… the user interface for the cross-canceling fraction, it's very unpolished … you really
+should just have them be able to click things more easily to cancel out. Saying what
+you're dividing by feels redundant on the initial exercise … I want it to be in Hebrew as
+well"; the findings and a mock-up of the board approved first). English, French and Hebrew:
 
-- **Lesson** (`src/data/Y7_MATH/U07_3/notes.js`): 19 slides from the 30 of the `U07_3` deck,
-  5 to write down (of means ×, tops and bottoms, cancel, cross-cancel, proper fraction), 11
+- **Lesson** (`src/data/Y7_MATH/U07_3/notes.js`): 19 slides from the `U07_3` deck, 5 to
+  write down (of means ×, tops and bottoms, cancel, cross-cancel, proper fraction), 11
   questions: the starter and the three votes as questions before the slides that answer
   them, a new "which two numbers cross out?" before cross-cancelling, the whiteboard sets,
-  the cat's bed and the pizza typed or chosen. The steppers, the cake strip, the game, the
-  drawing and the exit are gone. `fill` reads × and "of" since this lesson
-  (`src/utils/fracFill.js`; a side may not mix + and ×).
-- **Cross-cancel** and **Multiply** (engines `CrossCancel` and `MultiplyFractions`, one screen
-  `src/tasks/CrossCancel.jsx`, the arithmetic in `src/utils/multiplyFractions.js`, problems
-  in `sums.js`): the sum drawn big, as on the deck. Tap a top and the bottom of the other
-  fraction that share a factor (ringed in orange, a dashed diagonal between); type the number
-  to divide both by and what each becomes (struck through, the new number small in orange;
-  any common factor, a smaller one leaves a pair to do again); "Can anything else cancel?"
-  until Nothing else cancels; then multiply what is left. Two tops, two bottoms, one
-  fraction's own top and bottom, no common factor, a 0 for a number ÷ itself, adding and the
-  crossed-out numbers used again are each named. Cross-cancel runs the stages every time, 9
-  problems: the same number, one goes into the other, a common factor (the last two pairs).
-  Multiply asks for the answer alone, 10 problems with "of", an area and a story: any
-  fraction of the right amount pays in full and the picture then shows it cancelled ("if
-  they type the correct answer, still show the canceling, but give them points"); a wrong
-  one opens the stages with its slip named. Hint, Show me, half marks after help, saved as
-  typed, the redo screen: as Make Them Match. `tests/multiply-fractions.test.mjs` checks
-  every problem.
-- **Quiz**: 10 questions, 3 typed; English question text, every explanation in French too.
-- The deck itself gained five cross-cancelling slides (14–18) the same day.
+  the cat's bed and the pizza typed or chosen. The sums the questions are about are drawn
+  big (`pictures.js`) and fraction options are set large. The steppers, the cake strip, the
+  game, the drawing and the exit are gone. `fill` reads × and "of" since this lesson
+  (`src/utils/fracFill.js`; a side may not mix + and ×). On 1 December the slide count and
+  every id stayed the same, so saved progress carried over.
+- **Cross-cancel** and **Multiply** (engines `CrossCancel` and `MultiplyFractions`, one
+  board `src/tasks/CrossCancel.jsx`, the arithmetic in `src/utils/multiplyFractions.js`,
+  problems in `sums.js`): the sum is drawn once, big, in the question card, and worked on
+  where it is. Tapping a number pairs it with the number across the × (a dashed diagonal
+  behind the ×), and the pair's numbers decide the rest (`cancelKind`): the same number
+  crosses out to 1 at once; one going into the other crosses the small one out to 1 and asks
+  for the other's new number in one box on the sum; a common factor asks for both new
+  numbers (any common factor; a smaller one leaves the pair to cancel again); no common
+  factor is named. The answer is typed where the "?" was. Cross-cancel, 9 problems in three
+  levels (the same number, one into the other, a common factor and two pairs): the answer
+  boxes come out after the first cancel, and a right amount that can still cancel is pointed
+  out, not passed, so there is no "Nothing else cancels" button. Multiply, 10 problems with
+  "of", an area and a story: the boxes are out from the start, cancelling on the board is
+  optional, any fraction of the right amount pays in full and the board then shows the
+  cancelling ("if they type the correct answer, still show the canceling, but give them
+  points"). Named slips: adding, a top times the other bottom, a 0 for a number ÷ itself,
+  subtracting instead of dividing, a divisor used on one number only. Hint; Show me does the
+  next step; a second slip of the same kind (a tap, a box on the sum, the answer) shows it;
+  half marks after help; saved as it is typed (a problem left half done on the first screen
+  starts again); the redo screen. The first fraction teal, the second purple, everything
+  cancelled orange, the answer green. `tests/multiply-fractions.test.mjs` and
+  `tests/cross-cancel-board.test.mjs` check every problem.
+- **Quiz**: 10 questions, 3 typed in a fraction box (`fraction: true`, `src/tasks/Assessment.jsx`);
+  English and Hebrew question text, every explanation in all three languages.
+- **The deck** gained five cross-cancelling slides (14–18) on 30 November. On 1 December it
+  went to 27 slides (the Workbook's words, the party and the pattern moved into its plan),
+  its cake stopped looking like a pizza, and it gained Hebrew.
 
 Maths 5.3:
 
