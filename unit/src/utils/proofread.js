@@ -119,19 +119,30 @@ export function checkFix(input, error) {
 /** How many wrong clicks a passage tolerates before the rest is revealed. */
 export const missAllowance = (errorCount) => Math.max(3, errorCount + 2);
 
-/** From this many mistakes in a task, one of them may be missed for full marks. */
-export const ONE_MISS_FROM = 4;
+/** The share of a task's mistakes that earns full marks. */
+export const FULL_SHARE = 0.75;
+
+/** How many mistakes, of `total`, earn full marks: 3/4 of them, rounded up. */
+export const fullAt = (total) => (total > 0 ? Math.ceil(total * FULL_SHARE) : 0);
+
+/** How long, in seconds, a passage's last mistake is hunted before "Show me the last one". */
+export const MERCY_SECONDS = 60;
 
 /**
- * The task's mark out of 10: mistakes fixed over mistakes in every passage. Missing
- * just one across the whole task still earns 10 (Bowen, 20 November 2026: a little
- * more forgiving, the challenge kept), once there are at least ONE_MISS_FROM to find.
+ * The task's mark out of 10: mistakes fixed over fullAt(total). Fixing 3/4 of the
+ * mistakes across every passage earns 10 (Bowen, 2 December 2026: about three
+ * passages of four; the rest are there to make up what was missed). Not rounded, so
+ * the unit page's XP (score × the task's XP, rounded) moves with every fix and only
+ * reaches full XP at fullAt(total).
  */
 export function proofreadScore(fixed, total) {
-  if (!(total > 0)) return 0;
-  if (total >= ONE_MISS_FROM && fixed >= total - 1) return 10;
-  return Math.round((fixed / total) * 10);
+  const need = fullAt(total);
+  if (!need) return 0;
+  return Math.min(10, (Math.max(0, fixed) / need) * 10);
 }
+
+/** The XP that `fixed` mistakes earn on a task worth `xp`, as the unit page shows it. */
+export const proofreadXp = (fixed, total, xp) => Math.round((proofreadScore(fixed, total) / 10) * xp);
 
 /* -------------------------------------------------------------------------- *
  * Validation (run by scripts/validate-entry.js)

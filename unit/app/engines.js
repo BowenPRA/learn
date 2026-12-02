@@ -154,12 +154,13 @@ export const ENGINES = {
     pool: (u) => u.hiddenQuad,
     props: (args) => ({ ...usual(args), mode: 'quad' }),
   },
-  // Upper Secondary English: find the mistakes in a passage and type the fixes.
+  // Upper Secondary English: find the mistakes in a passage and type the fixes. It is
+  // handed the task's XP to show the running total (full XP at 3/4 of the mistakes).
   FindFix: {
     nativeMax: 10,
     component: task('Proofread'),
     pool: (u) => u.proofread || [],
-    props: usual,
+    props: (args) => ({ ...usual(args), xp: args.xp }),
   },
   // Upper Secondary English, from Unit 2 (Bowen, 21 November 2026): a short non-fiction
   // passage with questions on its meaning, its words and how it is built, on the quiz

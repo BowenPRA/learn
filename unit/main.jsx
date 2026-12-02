@@ -273,7 +273,7 @@ function UnitRoute() {
   const quizSaving = task.kind === 'quiz' ? { savedData: rec?.saved || undefined, onProgress } : null
   return (
     <Suspense fallback={<Spinner />}>
-      <Comp langs={langs} {...t.props({ pool, unit: data, saved: rec?.saved, onQuit: toUnit, onProgress, onComplete })} {...quizSaving} />
+      <Comp langs={langs} {...t.props({ pool, unit: data, saved: rec?.saved, xp: task.xp, onQuit: toUnit, onProgress, onComplete })} {...quizSaving} />
     </Suspense>
   )
 }

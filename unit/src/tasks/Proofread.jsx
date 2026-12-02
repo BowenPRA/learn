@@ -3,7 +3,7 @@ import { ArrowRight, Check, CheckCircle2, Eye, Lightbulb, SearchCheck, X, XCircl
 import TopBar from '../components/TopBar';
 import { sfx } from '../arcade/sfx.js';
 import { EmptyState } from '../components/EmptyState.jsx';
-import { checkFix, errorAt, missAllowance, placeErrors, proofreadScore, tokenize } from '../utils/proofread';
+import { MERCY_SECONDS, checkFix, errorAt, fullAt, missAllowance, placeErrors, proofreadScore, proofreadXp, tokenize } from '../utils/proofread';
 
 /**
  * Find & Fix — read a passage, click the mistakes, type the corrections.
@@ -21,13 +21,18 @@ import { checkFix, errorAt, missAllowance, placeErrors, proofreadScore, tokenize
  * what is left so the passage always ends with the corrected text in view.
  *
  * Resumable: a finished passage is remembered as { status:'done', fixed, total }
- * and skipped on re-entry; the score is the fixed count over every error, and
- * one error missed across the whole task still scores full marks (proofreadScore).
+ * and skipped on re-entry. Fixing 3/4 of the task's mistakes earns full XP
+ * (proofreadScore); a running XP total sits above the passage, and once it is
+ * full the student may finish there, part way through a passage, or keep going.
+ * The passages past 3/4 are there to make up what was missed (Bowen, 2 December 2026).
+ *
+ * Mercy: with one mistake left in a passage, MERCY_SECONDS after the one before
+ * it was resolved, "Show me the last one" reveals it (no credit) and ends the passage.
  */
 
 const STATUS = { TODO: 'todo', FIXED: 'fixed', REVEALED: 'revealed' };
 
-export default function Proofread({ pool, savedData = {}, onComplete, onProgress, onQuit, bilingual = true }) {
+export default function Proofread({ pool, savedData = {}, onComplete, onProgress, onQuit, bilingual = true, xp = 15 }) {
   const items = useMemo(() => (Array.isArray(pool) ? pool : []), [pool]);
   // Every item already done means this is a RETRY: start clean. Restoring the
   // finished state left Finish as the only button, which re-submitted the old
@@ -54,6 +59,7 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
   const [misses, setMisses] = useState(0);
   const [flash, setFlash] = useState('');
   const [done, setDone] = useState(false);
+  const [mercy, setMercy] = useState(false);
   const boxRef = useRef(null);
   const flashTimer = useRef(null);
 
@@ -64,6 +70,7 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
       return s + (saved[it.id]?.status === 'done' ? saved[it.id].fixed || 0 : 0);
     }, 0);
   const scoreOf = (fixed) => proofreadScore(fixed, totalErrors);
+  const needed = fullAt(totalErrors);
 
   // A fresh passage resets the working state; a finished one comes back solved.
   useEffect(() => {
@@ -81,6 +88,17 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
 
   useEffect(() => () => { if (flashTimer.current) clearTimeout(flashTimer.current); }, []);
 
+  // Mercy: the clock starts when a passage is down to its last mistake.
+  const leftHere = placed.filter((e) => status[e.id] === STATUS.TODO).length;
+  const lastOne = !done && placed.length >= 2 && leftHere === 1;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMercy(false);
+    if (!lastOne) return undefined;
+    const t = setTimeout(() => setMercy(true), MERCY_SECONDS * 1000);
+    return () => clearTimeout(t);
+  }, [lastOne, item?.id]);
+
   if (!item) {
     return (
       <EmptyState
@@ -96,6 +114,10 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
   const allowance = missAllowance(placed.length);
   const resolved = placed.filter((e) => status[e.id] && status[e.id] !== STATUS.TODO).length;
   const fixedHere = placed.filter((e) => status[e.id] === STATUS.FIXED).length;
+  // The running total: finished passages as saved, this one as it stands.
+  const liveFixed = fixedSoFar({ [item.id]: saved[item.id]?.status === 'done' ? saved[item.id].fixed || 0 : fixedHere });
+  const xpNow = proofreadXp(liveFixed, totalErrors, xp);
+  const full = liveFixed >= needed;
   const selectedError = selected ? placed.find((e) => e.id === selected) : null;
 
   const say = (msg) => {
@@ -171,6 +193,12 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
     onComplete(scoreOf(fixedSoFar()), saved);
   };
 
+  // Full XP: hand in now. A passage left part way is kept as it stands.
+  const handleFinish = () => {
+    const updated = done ? saved : { ...saved, [item.id]: { status: 'done', fixed: fixedHere, total: placed.length } };
+    onComplete(scoreOf(liveFixed), updated);
+  };
+
   // Nothing answered this sitting is just leaving — not a 0-score attempt.
   const handleQuit = () => (Object.keys(saved).length ? onComplete(scoreOf(fixedSoFar()), saved) : onQuit?.());
 
@@ -218,6 +246,30 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
           <p className="text-slate-500 dark:text-slate-400 italic mb-4">{item.titleVn}</p>
         )}
 
+        <div className={`mb-4 rounded-2xl border-2 px-4 py-3 ${full ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'}`}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className={`text-lg font-black tabular-nums ${full ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-100'}`}>
+              {xpNow} / {xp} XP
+            </span>
+            <div className="h-2.5 min-w-[8rem] flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+              <div className={`h-full rounded-full transition-all ${full ? 'bg-emerald-500' : 'bg-amber-400'}`} style={{ width: `${Math.round((xpNow / xp) * 100)}%` }} />
+            </div>
+            {full && (
+              <button
+                onClick={handleFinish}
+                className="rounded-xl border-b-4 border-emerald-700 bg-emerald-600 px-5 py-2 text-sm font-black uppercase tracking-widest text-white transition hover:brightness-105 active:translate-y-[2px] active:border-b-2"
+              >
+                Finish
+              </button>
+            )}
+          </div>
+          <p className={`mt-1.5 text-sm font-bold ${full ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}`}>
+            {full
+              ? 'Full XP. Finish now, or keep going.'
+              : `Fix ${needed} of the ${totalErrors} mistakes for full XP. ${liveFixed} fixed so far.`}
+          </p>
+        </div>
+
         <div className="flex flex-wrap items-center gap-3 mb-3 text-[11px] font-black uppercase tracking-widest">
           <span className="text-emerald-600 dark:text-emerald-400">{fixedHere} fixed</span>
           <span className="text-slate-400">·</span>
@@ -234,6 +286,18 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
         <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 sm:p-7 leading-[2.2] text-lg text-slate-800 dark:text-slate-100 select-none">
           {renderPassage()}
         </div>
+
+        {lastOne && mercy && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900 dark:bg-amber-950/40 animate-in fade-in">
+            <span className="text-sm font-bold text-amber-800 dark:text-amber-200">Still looking for the last one?</span>
+            <button
+              onClick={() => revealRest(status)}
+              className="ml-auto flex items-center rounded-xl bg-amber-500 px-4 py-2 text-xs font-black uppercase tracking-widest text-white hover:bg-amber-600"
+            >
+              <Eye className="mr-2 h-4 w-4" strokeWidth={3} /> Show me the last one (no credit)
+            </button>
+          </div>
+        )}
 
         {selectedError && !done && status[selectedError.id] === STATUS.TODO && (
           <div className="mt-5 rounded-2xl border-2 border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-900 p-5 sm:p-6 animate-in fade-in slide-in-from-bottom-2">
@@ -303,10 +367,10 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
             {/* The whole task, under the last passage: one miss is still full marks. */}
             {index + 1 === items.length && items.every((it) => saved[it.id]?.status === 'done') && (() => {
               const all = fixedSoFar();
-              const full = scoreOf(all) === 10;
+              const fullEnd = all >= needed;
               return (
-                <p className={`mb-4 rounded-xl px-4 py-3 font-extrabold ${full ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
-                  {all} of {totalErrors} fixed across the passages{full ? (all < totalErrors ? ': full marks. One miss is allowed.' : ': full marks.') : '.'}
+                <p className={`mb-4 rounded-xl px-4 py-3 font-extrabold ${fullEnd ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
+                  {all} of {totalErrors} fixed across the passages: {proofreadXp(all, totalErrors, xp)} of {xp} XP.
                 </p>
               );
             })()}
@@ -335,12 +399,29 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
               <Lightbulb className="w-4 h-4 mr-2 text-amber-500" strokeWidth={2.5} />
               Before your next essay, read your last paragraph looking for exactly these.
             </div>
-            <button
-              onClick={handleNext}
-              className="mt-5 w-full rounded-2xl border-b-4 border-[#1899d6] bg-[#1cb0f6] py-4 font-extrabold text-white transition hover:brightness-105"
-            >
-              {index + 1 < items.length ? 'Next passage' : 'Finish'}
-            </button>
+            {full && index + 1 < items.length ? (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <button
+                  onClick={handleFinish}
+                  className="rounded-2xl border-b-4 border-emerald-700 bg-emerald-600 py-4 font-extrabold text-white transition hover:brightness-105"
+                >
+                  Finish with {xpNow} XP
+                </button>
+                <button
+                  onClick={handleNext}
+                  className="rounded-2xl border-2 border-slate-200 py-4 font-extrabold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  Keep going: next passage
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={handleNext}
+                className="mt-5 w-full rounded-2xl border-b-4 border-[#1899d6] bg-[#1cb0f6] py-4 font-extrabold text-white transition hover:brightness-105"
+              >
+                {index + 1 < items.length ? 'Next passage' : 'Finish'}
+              </button>
+            )}
           </div>
         )}
       </div>
