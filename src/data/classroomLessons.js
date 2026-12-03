@@ -151,6 +151,11 @@ export const CLASSROOM_LESSONS = [
     subtitle: 'How many fit? Turn the second fraction upside down, then multiply',
   },
   {
+    course: 'y7-math', slug: 'U07_5', classKey: 'math:Year 7', unit: '7.5', teacher: 'Mr. Bowen',
+    title: 'Easier Fraction Calculations',
+    subtitle: 'A fraction of a big number: split the bottom into factors, find one part first, or make the bottom 10',
+  },
+  {
     course: 'y7-science', slug: 'U00_1', classKey: 'science:Year 7', unit: 'Day 1', teacher: 'Mr. Bowen', hidden: true,
     title: 'Day One: Welcome to Year 7',
     subtitle: 'Homeroom · Science — Tue 4 Aug 2026',
