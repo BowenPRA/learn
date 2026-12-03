@@ -40,8 +40,8 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
       const me = await api.me(await api.session())
       const mine = unitsFor(me)
       const [progress, arcade] = await Promise.all([loadAllUnits().catch(() => ({})), loadArcade().catch(() => ({ spent: 0 }))])
-      if (alive) setState({ units: mine.filter((u) => u.track === track), all: mine, progress, spent: arcade.spent || 0 })
-    })().catch(() => alive && setState({ units: [], all: [], progress: {}, spent: 0 }))
+      if (alive) setState({ units: mine.filter((u) => u.track === track), all: mine, progress, spent: arcade.spent || 0, tutee: !!me?.tutee })
+    })().catch(() => alive && setState({ units: [], all: [], progress: {}, spent: 0, tutee: false }))
     return () => { alive = false }
   }, [track])
 
@@ -62,7 +62,9 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
   const gold = goldBalance(state.all, progress, state.spent)
   // The unit to carry on with: the newest one started and not finished, else the newest not finished.
   const order = units.map((u, i) => i).reverse()
-  const at = order.find((i) => sums[i].xp > 0 && !sums[i].done) ?? order.find((i) => !sums[i].done)
+  // A tutoring course is worked through from Unit 1, not from the unit taught last in class.
+  const firstOpen = units[0].tutoring ? units.findIndex((u, i) => !sums[i].done) : -1
+  const at = order.find((i) => sums[i].xp > 0 && !sums[i].done) ?? (firstOpen >= 0 ? firstOpen : order.find((i) => !sums[i].done))
   const go = at == null ? null : units[at]
   const next = go && nextTaskOf(go, progress[unitKey(go)] || {})
 
@@ -82,9 +84,9 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-amber-200 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1.5 text-xs sm:text-sm font-black tabular-nums text-amber-700 dark:text-amber-300">
             <Trophy className="h-4 w-4" strokeWidth={2.5} /> {total}<span className="font-bold opacity-60"><span className="hidden sm:inline">/ {units.length * UNIT_XP} </span>XP</span>
           </span>
-          {/* The Upper Secondary tracks are English only (unit/main.jsx): no switch. Year 12
-              Maths is English and Hebrew inside its units; this page stays English. */}
-          {!track.startsWith('UPPER_') && !track.startsWith('Y12_') && (
+          {/* The Upper Secondary tracks and Additional Maths are English only (unit/main.jsx):
+              no switch. Year 12 Maths is English and Hebrew inside its units; this page stays English. */}
+          {!track.startsWith('UPPER_') && !track.startsWith('Y12_') && !units[0].englishOnly && (
             <button type="button" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} className="inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center rounded-xl border-2 border-slate-200 dark:border-slate-700 px-2.5 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
               {lang === 'fr' ? 'FR' : 'EN'}
             </button>
@@ -186,8 +188,9 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
           })}
         </ul>
 
-        {/* The Arcade is a play zone, not a course: its own dark banner under the units. */}
-        <button type="button" onClick={onArcade}
+        {/* The Arcade is a play zone, not a course: its own dark banner under the units.
+            Not for a tutoring student: its gold and scores belong to PRA students. */}
+        {!state.tutee && <button type="button" onClick={onArcade}
           className="group relative mt-6 flex w-full items-center gap-4 overflow-hidden rounded-3xl border-b-[6px] border-[#1e1b4b] bg-[#0b1022] p-4 text-left text-white transition-all duration-100 hover:brightness-110 active:translate-y-1 active:border-b-2 sm:gap-5 sm:p-6">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-amber-400" />
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-b-4 border-[#4B2FCF] bg-[#7C5CFF] sm:h-16 sm:w-16"><Gamepad2 className="h-7 w-7 sm:h-8 sm:w-8" strokeWidth={2.5} /></span>
@@ -201,7 +204,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
           </span>
           <span className="flex shrink-0 items-center gap-1.5 rounded-xl border-b-[3px] border-amber-600 bg-amber-400 px-3 py-1.5 text-sm font-black tabular-nums text-amber-950"><Coins className="h-4 w-4" strokeWidth={2.6} /> {gold}</span>
           <ChevronRight className="hidden h-6 w-6 shrink-0 text-white/70 transition-transform group-hover:translate-x-1 sm:block" strokeWidth={3} />
-        </button>
+        </button>}
       </main>
     </div>
   )

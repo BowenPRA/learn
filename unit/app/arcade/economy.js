@@ -6,9 +6,8 @@
 //   - gold to spend = earned − spent, never below zero;
 //   - FREE PLAY is the reward for mastery: the arcade stops charging while the student
 //     has finished every unit, or holds FREE_PLAY_RATIO of all the XP on offer.
-import { DEMO } from '../../../src/lib/api.js'
-import { UNITS, UNIT_XP, unitKey, unitXP } from '../../../src/data/units.js'
-import { splitClass } from '../../../src/data/subjects.js'
+import { unitsSeenBy } from '../../../src/lib/unitsSeen.js'
+import { UNIT_XP, unitKey, unitXP } from '../../../src/data/units.js'
 
 /** One XP earns one gold. A finished unit (100 XP) buys four plays. */
 export const GOLD_PER_XP = 1
@@ -17,20 +16,12 @@ export const PLAY_COST = 25
 /** The share of all XP on offer that opens free play. */
 export const FREE_PLAY_RATIO = 0.8
 
-const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase()
-
 /**
- * The units that count for someone: a student's year group's and their extra classes'
- * (learn_accounts.extra_classes, as unitsFor in src/components/UnitCards.jsx and saving);
- * staff and the demo, all. Never a hidden one.
+ * The units that count for someone (src/lib/unitsSeen.js, the same list the portal shows):
+ * a student's year group and extra classes, a tutoring student's courses; staff and the
+ * demo, all (tutoring units only for a tutor). Never a hidden one.
  */
-export function unitsFor(me) {
-  const shown = UNITS.filter((u) => !u.hidden)
-  const extra = new Set((me?.extra_classes || []).map(norm))
-  return !DEMO && me?.kind === 'student'
-    ? shown.filter((u) => norm(splitClass(u.classKey)[1]) === norm(me.year_group) || extra.has(norm(u.classKey)))
-    : shown
-}
+export const unitsFor = (me) => unitsSeenBy(me)
 
 /** Gold earned: the XP held across the units. `progress` = loadAllUnits()'s result. */
 export const goldEarned = (units, progress = {}) =>

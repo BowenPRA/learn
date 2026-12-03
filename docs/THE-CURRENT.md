@@ -18,6 +18,7 @@ Both apps use The Current's Supabase project. PRA Learn has no project of its ow
 | PRA Learn | `learn_accounts`, `learn_packs`, `learn_progress`, `learn_unit_progress`, `learn_arcade_wallet`, `learn_arcade_scores`, `learn_game_sets` (a classroom game's list, staff only), every `learn_*` function, the `learn-packs` bucket | `supabase\*.sql` here |
 | PRA Learn | the `learn-accounts` Edge Function (makes, resets and blocks student logins) | `supabase\functions\learn-accounts\` |
 | PRA Learn | `learn_essays` (timed writing, every attempt kept) and the `learn-grade-essay` Edge Function (the AI marker; secret `GEMINI_API_KEY`) | `supabase\learn-essays.sql`, `supabase\functions\learn-grade-essay\` |
+| PRA Learn | `learn_tutors`, `learn_tutees`, `learn_tutee_progress` (a tutor's own students outside PRA's classes: never in `adm_students`, seen only by their tutor) and the `learn-tutoring` Edge Function (their logins) | `supabase\learn-tutoring.sql`, `supabase\functions\learn-tutoring\` |
 | PRA Learn | the `learn-essay-photos` bucket (photos of timed writing done on paper: the class's staff add them; they and the student open them) | `supabase\learn-paper-writing.sql` |
 
 - PRA Learn reads `adm_students` and `adm_teachers` through its own functions; it never

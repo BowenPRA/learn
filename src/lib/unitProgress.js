@@ -54,6 +54,9 @@ const whyFailed = (e) => (looksOffline(e) ? offline(e) : looksSignedOut(e) ? sig
 
 /* ------------------------------------------------------------ the outbox (live only) */
 let who = null                                   // the student the box belongs to
+// A tutoring student (supabase/learn-tutoring.sql) saves to learn_tutee_progress through
+// learn_tutee_save, and only in the courses their tutor gave them.
+let tutee = false
 let serial = 0
 const BOX = (id) => `learn-unit-outbox:${id}`
 const readBox = () => { if (!who) return {}; try { return JSON.parse(localStorage.getItem(BOX(who)) || '{}') } catch { return {} } }
@@ -63,18 +66,29 @@ const writeBox = (box) => {
 }
 async function learnWho() {
   if (who || DEMO) return who
-  try { who = (await supabase.auth.getSession()).data.session?.user?.id || null } catch { /* stays null */ }
+  try {
+    const user = (await supabase.auth.getSession()).data.session?.user
+    who = user?.id || null
+    tutee = !!user?.app_metadata?.tutee_id
+  } catch { /* stays null */ }
   return who
 }
 
 // async, so it hands back a real Promise: supabase's request builder is only a thenable
 // (it has .then and no .catch), and sendAll's .catch on it threw on every save.
-const send = async (key, part, patch) => supabase.rpc('learn_unit_save', {
-  p_unit: key, p_part: part, p_class: UNITS.find((u) => unitKey(u) === key)?.classKey || null,
-  p_score: patch.score == null ? null : clamp01(patch.score),
-  p_finished: !!patch.finished, p_bonus: false,
-  p_saved: patch.saved === undefined ? null : patch.saved,
-})
+const send = async (key, part, patch) => (tutee
+  ? supabase.rpc('learn_tutee_save', {
+    p_unit: key, p_part: part,
+    p_score: patch.score == null ? null : clamp01(patch.score),
+    p_finished: !!patch.finished,
+    p_saved: patch.saved === undefined ? null : patch.saved,
+  })
+  : supabase.rpc('learn_unit_save', {
+    p_unit: key, p_part: part, p_class: UNITS.find((u) => unitKey(u) === key)?.classKey || null,
+    p_score: patch.score == null ? null : clamp01(patch.score),
+    p_finished: !!patch.finished, p_bonus: false,
+    p_saved: patch.saved === undefined ? null : patch.saved,
+  }))
 
 const listeners = new Set()
 const tell = () => { const n = boxCount(readBox()); listeners.forEach((cb) => cb(n)) }
@@ -138,7 +152,7 @@ export function onWaiting(cb) {
 export async function loadAllUnits() {
   if (DEMO) return readDemo()
   await learnWho()
-  const { data, error } = await supabase.from('learn_unit_progress').select('unit_key, part, best, last, runs, saved, updated_at')
+  const { data, error } = await supabase.from(tutee ? 'learn_tutee_progress' : 'learn_unit_progress').select('unit_key, part, best, last, runs, saved, updated_at')
   if (error) throw whyFailed(error)
   const all = {}
   for (const r of data || []) {

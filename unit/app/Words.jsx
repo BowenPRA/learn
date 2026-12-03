@@ -268,7 +268,7 @@ function Result({ result, timed, task, lang, onAgain, onReview, onBack }) {
  * The key words task. `record` is its progress; `onSave({ score, finished })`
  * stores a finished quiz; `onQuit` goes back to the unit.
  */
-export default function Words({ unit, track, unitId, task, record, onSave, onQuit }) {
+export default function Words({ unit, track, unitId, task, record, onSave, onQuit, langs = null }) {
   const words = useMemo(() => (unit.realWords || []).filter((w) => w.isReal !== false && w.word && w.def), [unit])
   const [view, setView] = useState('menu')
   const [timed, setTimed] = useState(false)
@@ -278,8 +278,10 @@ export default function Words({ unit, track, unitId, task, record, onSave, onQui
   // A unit with no recordings (meta.audio: false) shows no Listen buttons.
   const sound = unit.meta?.audio !== false
   // The language beside the English: French (Year 7), Hebrew (Year 12 Maths, 27 November
-  // 2026), or none (the Upper Secondary tracks): no switch and no "and French".
-  const second = words.some((w) => w.fr) ? 'fr' : words.some((w) => w.he) ? 'he' : null
+  // 2026), or none (the Upper Secondary tracks): no switch and no "and French". Only one
+  // the unit page offers (`langs`): Additional Maths reads Year 12's words in English only.
+  const found = words.some((w) => w.fr) ? 'fr' : words.some((w) => w.he) ? 'he' : null
+  const second = found && (!langs || langs.includes(found)) ? found : null
   const onLang = second ? () => setLang((l) => (l === 'en' ? second : 'en')) : undefined
 
   if (view === 'review') return <Review words={words} track={track} unitId={unitId} sound={sound} lang={lang} onLang={onLang} onDone={() => setView('menu')} />

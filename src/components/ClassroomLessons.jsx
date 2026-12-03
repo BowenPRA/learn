@@ -14,6 +14,7 @@ const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase()
  *  A lesson with `hidden: true` is never listed (its address still opens it), and
  *  one with `staffOnly: true` is never listed for a student, demo or live. */
 export function classroomLessonsFor(me, classKey = null) {
+  if (me?.tutee) return []                         // a tutoring student has no PRA class
   let list = CLASSROOM_LESSONS.filter(isListedLesson)
   if (me?.kind === 'student') list = list.filter((l) => !l.staffOnly)
   if (classKey) list = list.filter((l) => l.classKey === classKey)

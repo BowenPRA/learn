@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Gamepad2, KeyRound, Layers, Presentation, Sparkles, Users } from 'lucide-react'
+import { ChevronDown, ChevronRight, Gamepad2, GraduationCap, KeyRound, Layers, Presentation, Sparkles, Users } from 'lucide-react'
 import { Loading, Notice, SectionHead, SubjectTile } from '../components/ui.jsx'
 import { ClassroomGameList, ClassroomLessonList, classroomLessonsFor } from '../components/ClassroomLessons.jsx'
 import { CLASSROOM_GAMES } from '../data/classroomLessons.js'
@@ -43,6 +43,17 @@ export default function TeacherHome() {
         >
           <Gamepad2 className="h-5 w-5 text-[#F5A623]" aria-hidden /> {t('classGames')} <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden />
         </button>
+      )}
+      {/* A tutor's own students (supabase/learn-tutoring.sql): only a tutor sees this card. */}
+      {me?.tutor && (
+        <Link to="/tutoring" className="card card-link group mb-6 flex items-center gap-4 p-4 sm:p-5">
+          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pra-violet text-white"><GraduationCap className="h-6 w-6" strokeWidth={2.5} aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xl font-extrabold text-pra-ink">Tutoring</span>
+            <span className="block text-sm font-semibold text-pra-ink-soft">Your own students, their logins and courses. Only you see this.</span>
+          </span>
+          <ChevronRight className="h-6 w-6 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-pra-blue" strokeWidth={3} aria-hidden />
+        </Link>
       )}
       {[...groups.entries()].map(([yg, list]) => (
         <section key={yg} className="mb-6">

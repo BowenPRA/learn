@@ -10,7 +10,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { api } from '../../src/lib/api.js'
 import { loadAllUnits } from '../../src/lib/unitProgress.js'
 import { arcadeBoard, loadArcade, saveArcadeScore, spendGold } from '../../src/lib/arcade.js'
-import { unitKey, unitXP } from '../../src/data/units.js'
+import { unitKey, unitSource, unitXP } from '../../src/data/units.js'
 import { ArcadeShell, ArcadeHub, ArcadeLeaderboard, ArcadeLoading } from '../src/components/arcade/ArcadeHub.jsx'
 import { arcadeConfig, ARCADE_LEVELS } from '../src/components/towerdefense/unitDifficulty.js'
 import { hasMathChallenge } from '../src/components/towerdefense/mathChallenges.js'
@@ -36,7 +36,7 @@ async function loadQuestions(units, progress) {
   const seen = new Set()
   let mathUnitId = null
   for (const u of source) {
-    const mod = await DATA[`../src/data/${u.track}/${u.unit}/data.js`]?.()
+    const mod = await DATA[`../src/data/${unitSource(u)}/data.js`]?.()
     const data = mod && Object.entries(mod).find(([k]) => k.endsWith('_DATA'))?.[1]
     const sound = data?.meta?.audio !== false
     for (const w of data?.realWords || []) {

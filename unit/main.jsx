@@ -9,9 +9,10 @@ import { Loader2 } from 'lucide-react'
 import './unit.css'
 import { api } from '../src/lib/api.js'
 import { loadUnit, onWaiting, saveUnitTask } from '../src/lib/unitProgress.js'
-import { findTask, findUnit, taskTitle, unitKey, unitXP } from '../src/data/units.js'
+import { findTask, findUnit, taskTitle, unitKey, unitSource, unitXP } from '../src/data/units.js'
 import { className } from '../src/data/subjects.js'
 import { langsFor } from './src/utils/lang.js'
+import { relabel } from './src/utils/relabel.js'
 import { ASSESSMENT, ENGINES, NOTES } from './app/engines.js'
 import UnitHome from './app/UnitHome.jsx'
 import CourseHome from './app/CourseHome.jsx'
@@ -69,18 +70,26 @@ function SignedIn({ children }) {
   return state === 'in' ? children : <Spinner />
 }
 
-/** The unit's own data ({ meta, notes, realWords, assessment, … }) and its step-practice sets. */
+/**
+ * The unit's own data ({ meta, notes, realWords, assessment, … }) and its step-practice
+ * sets: from its own folder, or from the unit it borrows them from (`from`, with the
+ * unit's `relabel` words changed: Additional Maths reads Year 12 Maths).
+ */
 function useUnitData(u) {
   const [got, setGot] = useState(null)
   useEffect(() => {
     if (!u) return
     let alive = true
-    const load = DATA[`./src/data/${u.track}/${u.unit}/data.js`]
+    const src = unitSource(u)
+    const load = DATA[`./src/data/${src}/data.js`]
     const sets = u.tasks.filter((t) => t.kind === 'steps')
-    Promise.all([load ? load() : null, ...sets.map((t) => SETS[`./content/${u.track}/${u.unit}/${t.set}.js`]?.())]).then(([mod, ...mods]) => {
+    Promise.all([load ? load() : null, ...sets.map((t) => SETS[`./content/${src}/${t.set}.js`]?.())]).then(([mod, ...mods]) => {
       if (!alive) return
       const data = mod && Object.entries(mod).find(([k]) => k.endsWith('_DATA'))?.[1]
-      setGot({ data: data || null, sets: Object.fromEntries(sets.map((t, i) => [t.id, mods[i]?.default || mods[i]?.workbook || null])) })
+      setGot({
+        data: relabel(data || null, u.relabel),
+        sets: Object.fromEntries(sets.map((t, i) => [t.id, relabel(mods[i]?.default || mods[i]?.workbook || null, u.relabel)])),
+      })
     })
     return () => { alive = false }
   }, [u])
@@ -129,11 +138,13 @@ function UnitRoute() {
     return () => { alive = false }
   }, [hasPaper, key, taskId])
   // The gold to spend in the arcade: the XP across the student's units, less what is spent.
+  // None for a tutoring student (no arcade: its gold and scores are PRA students').
   useEffect(() => {
     if (!records) return undefined
     let alive = true
     ;(async () => {
       const me = await api.me(await api.session())
+      if (me?.tutee) { if (alive) setGold(null); return }
       const [all, arcade] = await Promise.all([loadAllUnits(), loadArcade()])
       if (alive) setGold(goldBalance(unitsFor(me), all, arcade.spent))
     })().catch(() => alive && setGold(null))
@@ -146,11 +157,15 @@ function UnitRoute() {
   if (!got.data) return <ToLearn />
 
   const data = got.data
+  // Where the unit's files are (its recordings, a task's own extras): Year 12's for Additional Maths.
+  const [srcTrack, srcUnit] = unitSource(u).split('/')
   // Year 7 is English and French; Upper Secondary English is English only (an English class,
   // not one adapted for Vietnamese learners: Bowen, 15 November 2026), and so is Upper
   // Secondary Maths (21 November 2026). Year 12 Maths is English and Hebrew (27 November
   // 2026): its units say vietnamese: false and hebrew: true.
-  const offered = langsFor(track.startsWith('UPPER_') ? { bilingual: false } : { bilingual: true, french: track.startsWith('Y7_') }, data)
+  // A unit that says `englishOnly` (Additional Maths, which reads Year 12's English and
+  // Hebrew files) is English only too.
+  const offered = langsFor(track.startsWith('UPPER_') || u.englishOnly ? { bilingual: false } : { bilingual: true, french: track.startsWith('Y7_') }, data)
   // The language the page shows (one this unit offers), and the tasks' languages with it first.
   const uiLang = offered.includes(lang) ? lang : offered[0]
   const langs = [uiLang, ...offered.filter((l) => l !== uiLang)]
@@ -229,7 +244,7 @@ function UnitRoute() {
   const name = (l) => taskTitle(task, l)
 
   if (task.kind === 'words') {
-    return <Words unit={data} track={track} unitId={unitId} task={task} record={rec}
+    return <Words unit={data} track={srcTrack} unitId={srcUnit} task={task} record={rec} langs={offered}
       onSave={(patch) => save(task.id, patch)} onQuit={toUnit} />
   }
   if (task.kind === 'writing') {
@@ -267,7 +282,7 @@ function UnitRoute() {
     ? (raw, blob, meta) => save(task.id, { score: raw == null ? null : scoreOf(raw), saved: blob, finished: !!meta?.finished })
     : (raw, blob) => save(task.id, { score: scoreOf(raw), saved: blob, finished: task.kind === 'notes' && !!blob?.finished })
   const onComplete = (raw, blob) => finish(task.id, { score: scoreOf(raw), finished: done(blob), ...(task.kind === 'quiz' && blob === undefined ? {} : { saved: blob }) })
-  const pool = t.pool(task.kind === 'notes' && task.notes ? { ...data, notes: data[task.notes] } : data, { track, unitId })
+  const pool = t.pool(task.kind === 'notes' && task.notes ? { ...data, notes: data[task.notes] } : data, { track: srcTrack, unitId: srcUnit })
   const Comp = t.component
   // The quiz's own saving (engines.js gives it only the unit and the way out).
   const quizSaving = task.kind === 'quiz' ? { savedData: rec?.saved || undefined, onProgress } : null

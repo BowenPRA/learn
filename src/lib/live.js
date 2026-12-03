@@ -55,16 +55,26 @@ export const live = {
     setSharedDevice(false)
   },
 
-  /** Who is signed in: { kind: 'student', name, year_group, username } | { kind: 'staff', name, classes } | { kind: 'none' }. */
+  /**
+   * Who is signed in: { kind: 'student', name, year_group, username } | { kind: 'staff', name, classes, tutor } | { kind: 'none' }.
+   * A tutoring student (supabase/learn-tutoring.sql) is a student with `tutee: true` and
+   * the `courses` their tutor gave them, and no year group.
+   */
   async me(session) {
     if (!session) return null
     if (session.user?.app_metadata?.role === 'student') {
+      if (session.user.app_metadata.tutee_id) {
+        const info = must(await supabase.rpc('learn_tutee_me'))
+        return info ? { kind: 'student', tutee: true, year_group: null, extra_classes: [], ...info } : { kind: 'none' }
+      }
       const info = must(await supabase.rpc('learn_me_info'))
       return info ? { kind: 'student', ...info } : { kind: 'none' }
     }
-    const [classes, name] = await Promise.all([supabase.rpc('learn_my_classes'), supabase.rpc('learn_who')])
+    // learn_is_tutor fails until learn-tutoring.sql has run: then nobody is a tutor.
+    const [classes, name, tutor] = await Promise.all([supabase.rpc('learn_my_classes'), supabase.rpc('learn_who'), supabase.rpc('learn_is_tutor')])
     const list = (must(classes) || []).filter((c) => isLearnClass(c.class_key))
-    return list.length ? { kind: 'staff', name: must(name) || '', classes: list } : { kind: 'none' }
+    const isTutor = !tutor.error && tutor.data === true
+    return list.length || isTutor ? { kind: 'staff', name: must(name) || '', classes: list, tutor: isTutor } : { kind: 'none' }
   },
 
   /** A student's open packs (row level security leaves only theirs) and their progress. */
@@ -102,6 +112,31 @@ export const live = {
   /** The learn-accounts Edge Function: make / reset / disable / enable. */
   async accounts(body) {
     const { data, error } = await supabase.functions.invoke('learn-accounts', { body })
+    if (error) {
+      let msg = error.message
+      try { msg = (await error.context?.json())?.error || msg } catch { /* not JSON */ }
+      throw problem('server', msg)
+    }
+    return data
+  },
+
+  /**
+   * Tutoring (supabase/learn-tutoring.sql), for a tutor only: their own students
+   * [{ id, name, username, courses, login: 'none' | 'on' | 'off', last_seen }] and those
+   * students' unit progress [{ tutee_id, unit_key, part, best, last, runs }].
+   */
+  async tutees() {
+    const [list, progress] = await Promise.all([supabase.rpc('learn_my_tutees'), supabase.rpc('learn_tutees_progress')])
+    return { tutees: must(list) || [], progress: must(progress) || [] }
+  },
+  async addTutee(name) { return must(await supabase.rpc('learn_tutee_add', { p_name: name })) },
+  /** Rename a student and/or set their courses (['ADD_MATH']); leave one out to keep it. */
+  async updateTutee(id, { name = null, courses = null } = {}) {
+    return must(await supabase.rpc('learn_tutee_update', { p_tutee: id, p_name: name, p_courses: courses }))
+  },
+  /** The learn-tutoring Edge Function: make / reset / disable / enable / remove one student's login. */
+  async tutoring(body) {
+    const { data, error } = await supabase.functions.invoke('learn-tutoring', { body })
     if (error) {
       let msg = error.message
       try { msg = (await error.context?.json())?.error || msg } catch { /* not JSON */ }

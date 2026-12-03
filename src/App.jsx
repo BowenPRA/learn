@@ -12,6 +12,7 @@ import MyResults from './pages/MyResults.jsx'
 import TeacherHome from './pages/TeacherHome.jsx'
 import ClassView from './pages/ClassView.jsx'
 import LoginCards from './pages/LoginCards.jsx'
+import Tutoring from './pages/Tutoring.jsx'
 
 // Hash routes (/#/...): GitHub Pages has no server rewrites.
 //   /                      sign-in, or the student's home, or the teacher's classes
@@ -21,6 +22,8 @@ import LoginCards from './pages/LoginCards.jsx'
 //   /me                    a student's results
 //   /t/:classKey           a class page (staff)
 //   /t/:classKey/cards     login cards to print (staff)
+//   /tutoring              a tutor's own students (supabase/learn-tutoring.sql; tutors only)
+//   /tutoring/cards        their login cards to print
 
 function Shell({ children, players = false }) {
   const { me, signOut } = useAuth()
@@ -58,6 +61,7 @@ function Routed() {
     )
   }
   const student = me.kind === 'student'
+  const tutor = me.kind === 'staff' && !!me.tutor
   return (
     <Shell players={player}>
       <Routes>
@@ -68,6 +72,8 @@ function Routed() {
         <Route path="/me" element={student ? <MyResults /> : <Navigate to="/" replace />} />
         <Route path="/t/:classKey" element={student ? <Navigate to="/" replace /> : <LearnClassOnly><ClassView /></LearnClassOnly>} />
         <Route path="/t/:classKey/cards" element={student ? <Navigate to="/" replace /> : <LearnClassOnly><LoginCards /></LearnClassOnly>} />
+        <Route path="/tutoring" element={tutor ? <Tutoring /> : <Navigate to="/" replace />} />
+        <Route path="/tutoring/cards" element={tutor ? <LoginCards tutoring /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>

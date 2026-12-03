@@ -315,7 +315,34 @@ export const UNITS = [
   },
 ]
 
+// ---------------------------------------------------------------- tutoring courses
+// Additional Maths (Bowen, 3 December 2026: "an add math course with the first units
+// being exponentials 1-3 based on the modified version we made my y12 girl (we do not
+// need hebrew for this)"). A tutoring course (`tutoring: true`): only the students their
+// tutor gives it to see it, and only a tutor among staff (src/lib/unitsSeen.js,
+// supabase/learn-tutoring.sql). Each unit reads Year 12 Maths' files (`from`), so a fix
+// there is a fix here; progress is saved under ADD_MATH. English only (`englishOnly`),
+// and "Bagrut" reads "exam" (`relabel`). Not the Dashboard's own ADD_MATH track.
+const EXAM_WORDS = [['Bagrut challenge', 'Exam challenge'], ['Bagrut pace', 'Exam pace'], ['a Bagrut question', 'an exam question']]
+const examWords = (text) => EXAM_WORDS.reduce((s, [a, b]) => s.split(a).join(b), text)
+for (const [unit, from] of [['U01', 'Y12_MATH/U01'], ['U02', 'Y12_MATH/U02'], ['U03', 'Y12_MATH/U03']]) {
+  const y12 = UNITS.find((u) => `${u.track}/${u.unit}` === from)
+  UNITS.push({
+    track: 'ADD_MATH', unit, classKey: 'math:Additional', label: y12.label, teacher: 'Mr. Bowen',
+    tutoring: true, from, englishOnly: true, relabel: EXAM_WORDS,
+    title: y12.title, subtitle: y12.subtitle,
+    // Year 12's tasks and XP, in English: the Hebrew names are left behind.
+    tasks: y12.tasks.map((t) => {
+      const out = Object.fromEntries(Object.entries(t).filter(([k]) => !k.endsWith('He')))
+      for (const k of ['title', 'note']) if (out[k]) out[k] = examWords(out[k])
+      return out
+    }),
+  })
+}
+
 export const unitKey = (u) => `${u.track}/${u.unit}`
+/** The folder a unit's files are in: its own, or the unit it borrows them from (`from`). */
+export const unitSource = (u) => u.from || unitKey(u)
 export const findUnit = (track, unit) => UNITS.find((u) => u.track === track && u.unit === unit) || null
 export const findTask = (u, id) => (u?.tasks || []).find((t) => t.id === id) || null
 

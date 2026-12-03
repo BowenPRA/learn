@@ -2,26 +2,16 @@
 import { useEffect, useState } from 'react'
 import { Check, ChevronRight } from 'lucide-react'
 import { SubjectTile } from './ui.jsx'
-import { DEMO } from '../lib/api.js'
 import { loadAllUnits } from '../lib/unitProgress.js'
-import { UNITS, nextTaskOf, taskDone, taskTitle, unitHref, unitKey, unitXP } from '../data/units.js'
+import { unitsSeenBy } from '../lib/unitsSeen.js'
+import { nextTaskOf, taskDone, taskTitle, unitHref, unitKey, unitXP } from '../data/units.js'
 import { className, splitClass, subjectName, subjectTone } from '../data/subjects.js'
 
-const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase()
-
 /**
- * The units someone sees, newest first: a student, their year group's and their extra
- * classes' (learn_accounts.extra_classes, the same rule as saving: learn_in_class; Year 12
- * Maths for an Upper Secondary student, 27 November 2026); staff and the demo, all.
+ * The units someone sees, newest first (src/lib/unitsSeen.js: a student's year group and
+ * extra classes, a tutoring student's courses, staff all but tutoring units unless a tutor).
  */
-export function unitsFor(me) {
-  const shown = UNITS.filter((u) => !u.hidden)
-  const extra = new Set((me?.extra_classes || []).map(norm))
-  const list = !DEMO && me?.kind === 'student'
-    ? shown.filter((u) => norm(splitClass(u.classKey)[1]) === norm(me.year_group) || extra.has(norm(u.classKey)))
-    : shown
-  return [...list].reverse()
-}
+export const unitsFor = (me) => [...unitsSeenBy(me)].reverse()
 
 /** Every unit's progress for the signed-in student ({} for staff, or before units are set up). */
 export function useUnitProgress(enabled = true) {

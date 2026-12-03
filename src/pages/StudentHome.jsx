@@ -234,8 +234,9 @@ export default function StudentHome() {
               )
             })}
           </div>
-          {/* The Arcade is a play zone, not a course: its own dark banner under the courses. */}
-          <a href={`${unitsBase}#/arcade`}
+          {/* The Arcade is a play zone, not a course: its own dark banner under the courses.
+              Not for a tutoring student: its gold and scores belong to PRA students. */}
+          {!me?.tutee && <a href={`${unitsBase}#/arcade`}
             className="group relative mt-4 flex items-center gap-4 overflow-hidden rounded-3xl border-b-[6px] border-[#1e1b4b] bg-[#0b1022] p-4 text-white transition duration-100 hover:brightness-110 active:mb-1 active:translate-y-1 active:border-b-2 sm:gap-5 sm:p-6">
             <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-pra-sun" />
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-b-4 border-[#4B2FCF] bg-pra-violet sm:h-16 sm:w-16">
@@ -249,7 +250,7 @@ export default function StudentHome() {
               <Coins className="h-4 w-4" strokeWidth={2.6} aria-hidden /> {xpAll} XP
             </span>
             <ChevronRight className="hidden h-6 w-6 shrink-0 text-white/70 transition group-hover:translate-x-1 sm:block" strokeWidth={3} aria-hidden />
-          </a>
+          </a>}
         </section>
       )}
 
@@ -275,8 +276,9 @@ export default function StudentHome() {
         </section>
       )}
 
-      {/* My results counts lesson-pack stars: shown to students who have lesson packs. */}
-      {classes.length > 0 && (
+      {/* My results counts lesson-pack stars: shown to students who have lesson packs.
+          A tutoring student has courses, not classes. */}
+      {classes.length > 0 && !me?.tutee && (
         <section className={`grid gap-4 ${data.packs.length > 0 ? 'sm:grid-cols-2' : ''}`}>
           <div className="card p-5">
             <h2 className="mb-3 text-lg font-extrabold text-pra-ink">{t('myClasses')}</h2>

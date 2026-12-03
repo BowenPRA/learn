@@ -111,12 +111,27 @@ const load = () => {
   if (!db?.students) db = seed()
   return db
 }
+// Tutoring (supabase/learn-tutoring.sql): the demo tutor (Mr. David here) has two
+// made-up students; Learner T signs in as learnert, code 902, and has Additional Maths.
+const TUTEE = 'demo-t-1'
+const seedTutees = () => [
+  { id: TUTEE, name: 'Learner T', username: 'learnert', courses: ['ADD_MATH'], login: 'on', last_seen: iso(Date.now() - 2 * DAY), created_at: iso(Date.now() - 9 * DAY) },
+  { id: 'demo-t-2', name: 'Learner U', username: null, courses: [], login: 'none', last_seen: null, created_at: iso(Date.now() - 8 * DAY) },
+]
+const TUTEE_PROGRESS = [
+  { tutee_id: TUTEE, unit_key: 'ADD_MATH/U01', part: 'lesson', best: 1, last: 1, runs: 1 },
+  { tutee_id: TUTEE, unit_key: 'ADD_MATH/U01', part: 'words', best: 0.8, last: 0.8, runs: 1 },
+  { tutee_id: TUTEE, unit_key: 'ADD_MATH/U01', part: 'simplify', best: 0.5, last: 0.5, runs: 0 },
+]
+const tuteesOf = () => { load(); if (!db.tutees) { db.tutees = seedTutees(); persist() } return db.tutees }
+const demoCode = () => String(100 + Math.floor(Math.random() * 900))
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* private window: memory only */ } }
 const who = () => { try { return sessionStorage.getItem(WHO) || '' } catch { return '' } }
 const listeners = new Set()
 const tell = () => { const s = sessionOf(); for (const cb of listeners) cb(s) }
 const sessionOf = () => {
   const w = who()
+  if (w === 'tutee') return { user: { id: 'demo-user-T', app_metadata: { role: 'student', tutee_id: TUTEE } } }
   return w ? { user: { id: w === 'student' ? 'demo-user-A' : 'demo-user-david', app_metadata: { role: w === 'student' ? 'student' : 'teacher' } } } : null
 }
 const fullPack = (meta) => {
@@ -132,8 +147,10 @@ export const demo = {
 
   async signInStudent(username, pin) {
     load()
-    if (usernameFor({ nickname: username }) !== 'learnera' || String(pin).trim() !== '901') throw problem('wrong')
-    try { sessionStorage.setItem(WHO, 'student') } catch { /* ignore */ }
+    const u = usernameFor({ nickname: username })
+    const kind = u === 'learnera' && String(pin).trim() === '901' ? 'student' : u === 'learnert' && String(pin).trim() === '902' ? 'tutee' : null
+    if (!kind) throw problem('wrong')
+    try { sessionStorage.setItem(WHO, kind) } catch { /* ignore */ }
     tell()
   },
   async signInStaff() {
@@ -155,11 +172,16 @@ export const demo = {
     if (!session) return null
     load()
     if (who() === 'student') return { kind: 'student', student_id: ME, name: 'Learner A', year_group: 'Year 5', username: 'learnera' }
-    return { kind: 'staff', name: 'Mr. David', classes: await this.classes() }
+    if (who() === 'tutee') {
+      const e = tuteesOf().find((x) => x.id === TUTEE)
+      return { kind: 'student', tutee: true, tutee_id: TUTEE, name: e.name, username: e.username, courses: e.courses, year_group: null, extra_classes: [] }
+    }
+    return { kind: 'staff', name: 'Mr. David', classes: await this.classes(), tutor: true }
   },
 
   async myPacks() {
     load()
+    if (who() === 'tutee') return wait({ packs: [], progress: [] })
     const packs = db.packs.filter((p) => p.status === 'published').map(fullPack)
       .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))
     return wait({ packs, progress: db.progress.filter((g) => g.student_id === ME) })
@@ -275,6 +297,47 @@ export const demo = {
     s.login = body.action === 'disable' ? 'off' : 'on'
     persist()
     return wait({ student_id: s.id, active: s.login === 'on' })
+  },
+
+  // Tutoring: the demo tutor's made-up students.
+  async tutees() {
+    return wait({ tutees: tuteesOf().map((e) => ({ ...e, courses: [...e.courses] })), progress: TUTEE_PROGRESS.filter((g) => tuteesOf().some((e) => e.id === g.tutee_id)) })
+  },
+  async addTutee(name) {
+    const n = String(name || '').trim()
+    if (!n || n.length > 40) throw problem('server', 'Give a name of 1 to 40 letters.')
+    const e = { id: `demo-t-${Date.now()}`, name: n, username: null, courses: [], login: 'none', last_seen: null, created_at: iso(Date.now()) }
+    tuteesOf().push(e)
+    persist()
+    return wait(e.id)
+  },
+  async updateTutee(id, { name = null, courses = null } = {}) {
+    const e = tuteesOf().find((x) => x.id === id)
+    if (!e) throw problem('server', 'This is not one of your tutoring students.')
+    if (name != null) e.name = String(name).trim()
+    if (courses != null) e.courses = [...new Set(courses)].sort()
+    persist()
+    return wait({ id: e.id, name: e.name, courses: e.courses })
+  },
+  async tutoring(body) {
+    const list = tuteesOf()
+    const e = list.find((x) => x.id === body.tutee_id)
+    if (!e) throw problem('server', 'No such student.')
+    if (body.action === 'remove') { db.tutees = list.filter((x) => x !== e); persist(); return wait({ tutee_id: e.id, removed: true }) }
+    if (body.action === 'make') {
+      if (e.username) throw problem('server', `${e.name} already has a login ("${e.username}"). Use Reset code for a new code.`)
+      const username = usernameFor({ nickname: body.username || e.name })
+      if (!/^[a-z0-9]{2,20}$/.test(username)) throw problem('server', 'That name does not make a login name. Type one: 2 to 20 letters or digits.')
+      if (USERNAMES.includes(username) || list.some((x) => x !== e && x.username === username)) throw problem('server', `"${username}" is already someone's login name. Type another one, e.g. "${username.slice(0, 18)}2".`)
+      Object.assign(e, { username, login: 'on' })
+      persist()
+      return wait({ tutee_id: e.id, name: e.name, username, pin: demoCode() })
+    }
+    if (!e.username) throw problem('server', `${e.name} has no login yet. Make one first.`)
+    if (body.action === 'reset') return wait({ tutee_id: e.id, name: e.name, username: e.username, pin: demoCode(), signed_out: true })
+    e.login = body.action === 'disable' ? 'off' : 'on'
+    persist()
+    return wait({ tutee_id: e.id, active: e.login === 'on', signed_out: true })
   },
 
   async assetUrls(packId, files) {
