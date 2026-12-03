@@ -22,6 +22,7 @@
 //   { meet: { a: [20000, '0.03'], b: [35000, '0.01'], v: 't' } }
 //                          "20 000e^(0.03t) = 35 000e^(0.01t) → t = [ ]", to 3
 //                          significant figures. CALCULATOR.
+import { calcKindOf } from './calcFill.js';
 import {
   rat, rAdd, rMul, rNeg, rIsOne, rValue, toRat, parseRational, ppOfRat, ppPow, ppMul, ppToRat, ratLatex, ratText,
 } from './logs.js';
@@ -153,7 +154,10 @@ export const sfOk = (box, typed) => {
  * every line is an exact exponential one, undefined for any other fill (no badge).
  */
 export function fillCalc(activity) {
-  const kinds = (activity?.lines || []).map(expKindOf);
+  const lines = activity?.lines || [];
+  // Derivative lines (utils/calcFill.js, Year 12 Maths 3) are exact unless one says calc: true.
+  const kinds = lines.map((l) => expKindOf(l) || calcKindOf(l));
+  if (lines.some((l) => calcKindOf(l) && l.calc)) return true;
   if (kinds.some((k) => CALC_KINDS.includes(k))) return true;
   if (kinds.length && kinds.every(Boolean)) return false;
   return undefined;

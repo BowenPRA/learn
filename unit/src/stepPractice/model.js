@@ -19,14 +19,27 @@
 // imports nothing). Copy the folder and that file into another React + Tailwind
 // app and it runs.
 
-import { answersEquivalent, markTyped } from './equivalence.js';
+import { answersEquivalent, markTyped, markCalcBox, texOf } from './equivalence.js';
 
 
 export const LEVELS = ['focus', 'practice', 'challenge'];
 // `formula` (Upper Secondary Maths 2, 22 November 2026): a typed expression in letters,
 // "(P - 2w)/2"; any form with the same value is right ({ answer, target, letters, show }).
-export const INPUT_TYPES = ['number', 'text', 'choice', 'multi', 'order', 'gap', 'tap', 'formula'];
+// `calc` (Year 12 Maths 3, 3 December 2026): a function of x with e, ln and roots
+// (`kind: 'fn'`, "e^x(x - 1)"), an exact value ('value', "-e^2"; a calculator decimal is a
+// nudge, not a try) or values in any order ('list', "-3, 0"). Any equal form is right.
+// { answer, kind, v?, exact?, show? }: `show` is how the answer is drawn when it is shown.
+export const INPUT_TYPES = ['number', 'text', 'choice', 'multi', 'order', 'gap', 'tap', 'formula', 'calc'];
 const formulaOk = (input, typed, want) => !!markTyped(typed, want, { target: input.target, letters: input.letters }).ok;
+const calcBox = (input, answer) => ({ kind: input.kind || 'fn', v: input.v || 'x', exact: input.exact !== false, answer });
+const calcOk = (input, typed, want) => !!markCalcBox(calcBox(input, want), typed).ok;
+/** A calc answer drawn: `show` (KaTeX) or the answer read and drawn. */
+const calcTex = (input) => {
+  if (input.show) return input.show;
+  try {
+    return String(input.answer).split(input.kind === 'list' ? ',' : '\u0000').map((p) => texOf(p.trim(), input.v || 'x')).join(',\\ ');
+  } catch { return String(input.answer); }
+};
 
 /** Pick one of the strings for `lang` ('en' | 'vn' | 'fr' | 'he'), English when the twin is missing. */
 export const tr = (lang, en, vn, fr, he) => (lang === 'vn' ? vn ?? en : lang === 'fr' ? fr ?? en : lang === 'he' ? he ?? en : en);
@@ -145,6 +158,10 @@ export function markStep(input, resp) {
       if (!String(resp ?? '').trim()) return { nudge: 'empty' };
       return { ok: formulaOk(input, resp, input.answer) };
     }
+    case 'calc': {
+      const r = markCalcBox(calcBox(input, input.answer), resp);
+      return r.nudge ? { nudge: r.nudge } : { ok: !!r.ok };
+    }
     case 'text': {
       const s = norm(resp);
       if (!s) return { nudge: 'empty' };
@@ -182,6 +199,7 @@ export function findSlip(step, resp) {
     switch (input.type) {
       case 'number': return numberMatches(input, resp, v);
       case 'formula': return formulaOk(input, resp, v);
+      case 'calc': return calcOk(input, resp, v);
       case 'text': return norm(resp) === norm(v);
       case 'choice': return resp === v;
       case 'multi': case 'order': return Array.isArray(v) && (input.type === 'multi' ? sameSet(resp || [], v) : (resp || []).join('|') === v.join('|'));
@@ -235,6 +253,7 @@ export function answerText(input, lang) {
   switch (input.type) {
     case 'number': return `${input.answer}`;
     case 'formula': return input.show || `${input.answer}`;
+    case 'calc': return `$${calcTex(input)}$`;
     case 'text': return String([].concat(input.answer)[0]);
     case 'choice': return optText(input.options.find((o) => o.id === input.answer) || {}, lang);
     case 'multi': return input.answer.map((id) => optText(input.options.find((o) => o.id === id) || {}, lang)).join(', ');
@@ -261,7 +280,7 @@ export function lineOf(step, lang) {
     const ans = gapAnswers(input);
     return parts.map((p, i) => (i < ans.length ? `${p}<<${ans[i][0]}>>` : p)).join('');
   }
-  if ((input.type === 'number' || input.type === 'text' || input.type === 'formula') && (input.before || input.after || input.unit)) {
+  if ((input.type === 'number' || input.type === 'text' || input.type === 'formula' || input.type === 'calc') && (input.before || input.after || input.unit)) {
     const after = txt(input, 'after', lang) || (typeof input.unit === 'string' ? input.unit : '');
     return [txt(input, 'before', lang), found, after].filter(Boolean).join(' ');
   }

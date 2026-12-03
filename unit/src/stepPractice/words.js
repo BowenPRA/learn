@@ -27,7 +27,7 @@ export const W = {
     clean: 'Right first time.', slipped: 'Done. One wrong turn, and you fixed it yourself.', helped: 'Done, with a step shown to you.',
     notYet: 'Not yet. Try again.', opened: 'Let’s do it one step at a time.',
     shown: (a) => `The answer is ${a}.`, why: 'Why?', look: 'Look back at this step.',
-    nudge: { empty: 'Answer first, then Check.', comma: 'Use a point for decimals, like 2.5.', order: 'Put every card in order first.', gaps: 'Fill every gap first.' },
+    nudge: { empty: 'Answer first, then Check.', comma: 'Use a point for decimals, like 2.5.', order: 'Put every card in order first.', gaps: 'Fill every gap first.', unread: 'That cannot be read. Type it like e^(2x)(x - 1) or -1/e.', decimal: 'That is a calculator value. Give it exactly: leave e, ln or the root in it.' },
     subs: {
       number: 'Type the number.', text: 'Type the word.', choice: 'Tap one.', multi: 'Tap every right one, then Check.',
       order: 'Tap them in order. Tap again to undo.', gap: 'Fill the gap.', tap: 'Tap the word.', tapMany: 'Tap the words, then Check.',
@@ -58,7 +58,7 @@ export const W = {
     clean: 'Đúng ngay lần đầu.', slipped: 'Xong. Có một chỗ sai và em đã tự sửa.', helped: 'Xong, có một bước được chỉ cho em.',
     notYet: 'Chưa đúng. Em thử lại nhé.', opened: 'Mình làm từng bước nhé.',
     shown: (a) => `Đáp án là ${a}.`, why: 'Vì sao?', look: 'Em xem lại bước này.',
-    nudge: { empty: 'Em trả lời trước rồi bấm Kiểm tra.', comma: 'Em dùng dấu chấm cho số thập phân, ví dụ 2.5.', order: 'Em xếp hết các thẻ trước nhé.', gaps: 'Em điền hết chỗ trống trước nhé.' },
+    nudge: { empty: 'Em trả lời trước rồi bấm Kiểm tra.', comma: 'Em dùng dấu chấm cho số thập phân, ví dụ 2.5.', order: 'Em xếp hết các thẻ trước nhé.', gaps: 'Em điền hết chỗ trống trước nhé.', unread: 'Không đọc được. Em gõ như e^(2x)(x - 1) hoặc -1/e.', decimal: 'Đó là số từ máy tính. Em ghi giá trị chính xác, giữ e, ln hoặc căn.' },
     subs: {
       number: 'Nhập số.', text: 'Nhập từ.', choice: 'Chọn một.', multi: 'Chọn tất cả ý đúng rồi bấm Kiểm tra.',
       order: 'Bấm theo thứ tự. Bấm lại để bỏ.', gap: 'Điền vào chỗ trống.', tap: 'Bấm vào từ.', tapMany: 'Bấm vào các từ rồi bấm Kiểm tra.',
@@ -84,7 +84,7 @@ export const W = {
     clean: 'Juste du premier coup.', slipped: 'Fini. Une erreur, et tu l’as corrigée toi-même.', helped: 'Fini, avec une étape montrée.',
     notYet: 'Pas encore. Essaie encore.', opened: 'Faisons-le étape par étape.',
     shown: (a) => `La réponse est ${a}.`, why: 'Pourquoi ?', look: 'Regarde à nouveau cette étape.',
-    nudge: { empty: 'Réponds d’abord, puis Vérifier.', comma: 'Utilise un point pour les décimaux, comme 2.5.', order: 'Range d’abord toutes les cartes.', gaps: 'Remplis d’abord chaque trou.' },
+    nudge: { empty: 'Réponds d’abord, puis Vérifier.', comma: 'Utilise un point pour les décimaux, comme 2.5.', order: 'Range d’abord toutes les cartes.', gaps: 'Remplis d’abord chaque trou.', unread: 'Impossible à lire. Écris comme e^(2x)(x - 1) ou -1/e.', decimal: 'C’est une valeur de calculatrice. Donne la valeur exacte, avec e, ln ou la racine.' },
     subs: {
       number: 'Tape le nombre.', text: 'Tape le mot.', choice: 'Touche une réponse.', multi: 'Touche toutes les bonnes, puis Vérifier.',
       order: 'Touche-les dans l’ordre. Touche encore pour annuler.', gap: 'Remplis le trou.', tap: 'Touche le mot.', tapMany: 'Touche les mots, puis Vérifier.',
@@ -114,7 +114,7 @@ export const W = {
     clean: 'נכון כבר בפעם הראשונה.', slipped: 'סיימתם. טעות אחת, ותיקנתם אותה בעצמכם.', helped: 'סיימתם, עם שלב אחד שהוצג לכם.',
     notYet: 'עוד לא. נסו שוב.', opened: 'בואו נעשה את זה שלב אחרי שלב.',
     shown: (a) => `התשובה היא ${a}.`, why: 'למה?', look: 'הסתכלו שוב על השלב הזה.',
-    nudge: { empty: 'קודם ענו, ואז בדיקה.', comma: 'השתמשו בנקודה במספר עשרוני, למשל 2.5.', order: 'קודם סדרו את כל הכרטיסים.', gaps: 'קודם מלאו כל מקום ריק.' },
+    nudge: { empty: 'קודם ענו, ואז בדיקה.', comma: 'השתמשו בנקודה במספר עשרוני, למשל 2.5.', order: 'קודם סדרו את כל הכרטיסים.', gaps: 'קודם מלאו כל מקום ריק.', unread: 'אי אפשר לקרוא את זה. הקלידו כמו e^(2x)(x - 1) או -1/e.', decimal: 'זה ערך של מחשבון. תנו אותו בדיוק: השאירו בו e, ln או את השורש.' },
     subs: {
       number: 'כתבו את המספר.', text: 'כתבו את המילה.', choice: 'בחרו אחת.', multi: 'בחרו את כל הנכונות, ואז בדיקה.',
       order: 'לחצו לפי הסדר. לחיצה נוספת מבטלת.', gap: 'מלאו את המקום הריק.', tap: 'לחצו על המילה.', tapMany: 'לחצו על המילים, ואז בדיקה.',

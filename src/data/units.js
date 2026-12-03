@@ -293,6 +293,26 @@ export const UNITS = [
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },
+  {
+    // Year 12 Maths 3 (Bowen, 3 December 2026: "make the next unit introducing calculus on
+    // exponentials (derivatives to start) ... fully up to standard for the bagrut", built on
+    // his "carry on with your best judgment" while he taught). Derivatives of eˣ and aˣ, the
+    // investigation of a function, tangents and rates; the challenge is six Bagrut-style
+    // questions. Almost all No calculator. ln x and integrals wait for Unit 4. 135 XP on offer.
+    track: 'Y12_MATH', unit: 'U03', classKey: 'math:Year 12', label: '3', teacher: 'Mr. Bowen',
+    title: 'Derivatives of Exponential Functions', titleHe: 'נגזרות של פונקציות מעריכיות',
+    subtitle: 'Differentiate eˣ and aˣ, find extreme points and asymptotes, investigate a function, tangents and rates.',
+    subtitleHe: 'גזירת eˣ ו-aˣ, נקודות קיצון ואסימפטוטות, חקירת פונקציה, משיקים וקצב שינוי.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'differentiate', kind: 'steps', set: 'differentiate', xp: 20, title: 'Differentiate', titleHe: 'גזירה', icon: 'Superscript', tone: 'sky', note: '10 functions · no calculator', noteHe: '10 פונקציות · בלי מחשבון' },
+      { id: 'investigate', kind: 'engine', engine: 'Investigate', xp: 25, title: 'Investigate', titleHe: 'חקירת פונקציה', icon: 'Spline', tone: 'teal', note: '7 functions · no calculator', noteHe: '7 פונקציות · בלי מחשבון' },
+      { id: 'tangents', kind: 'steps', set: 'tangents', xp: 20, title: 'Tangents', titleHe: 'משיקים', icon: 'TrendingUp', tone: 'violet', note: '6 problems · no calculator', noteHe: '6 בעיות · בלי מחשבון' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 25, title: 'Bagrut challenge', titleHe: 'אתגר בגרות', icon: 'Flame', tone: 'orange', note: '6 questions · mostly no calculator', noteHe: '6 שאלות · רובן בלי מחשבון' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
 ]
 
 export const unitKey = (u) => `${u.track}/${u.unit}`

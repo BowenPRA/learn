@@ -1,9 +1,9 @@
 // How a task looks on the unit page: its picture and its colour (a tile's face and the
 // darker edge under it, as on the Dashboard). A task takes its kind's look unless
 // src/data/units.js gives it its own `icon` or `tone`.
-import { ArrowLeftRight, BookOpen, Calculator, ClipboardCheck, Diamond, Divide, DraftingCompass, FileText, Flame, FlaskConical, Languages, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Scale, Scissors, Search, Shapes, Superscript, Target, Waves, Wrench } from 'lucide-react'
+import { ArrowLeftRight, BookOpen, Calculator, ClipboardCheck, Diamond, Divide, DraftingCompass, FileText, Flame, FlaskConical, Languages, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Scale, Scissors, Search, Shapes, Spline, Superscript, Target, TrendingUp, Waves, Wrench } from 'lucide-react'
 
-const ICONS = { ArrowLeftRight, BookOpen, Calculator, ClipboardCheck, Diamond, Divide, DraftingCompass, FileText, Flame, FlaskConical, Languages, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Scale, Scissors, Search, Shapes, Superscript, Target, Waves, Wrench }
+const ICONS = { ArrowLeftRight, BookOpen, Calculator, ClipboardCheck, Diamond, Divide, DraftingCompass, FileText, Flame, FlaskConical, Languages, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Scale, Scissors, Search, Shapes, Spline, Superscript, Target, TrendingUp, Waves, Wrench }
 
 const TONES = {
   slate: ['#64748b', '#475569'],

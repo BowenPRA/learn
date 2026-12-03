@@ -3,6 +3,7 @@ import { CheckCircle2, AlertTriangle, XCircle, Lightbulb } from 'lucide-react';
 import { fillModel, markFill, fillHint, signChoices } from '../../utils/fracFill';
 import { keepWhere } from '../../utils/activity';
 import { tr } from '../../utils/lang';
+import { readAsTex, markCalcBox } from '../../utils/calcExpr';
 
 /**
  * `fill` — fraction sentences with boxes to type into (Maths 7.1). Rendered by
@@ -15,6 +16,9 @@ import { tr } from '../../utils/lang';
  * with done: true; `retry` (Fix my mistakes) keeps the boxes that were right.
  * English, French and Hebrew. Log lines (Year 12 Maths 1) are drawn as
  * "log₈(4√2) = [ ]", "2 log₃ 5 + log₃ 4 = log₃ [ ] = [ ]" and "lg 0.72 = [ ]".
+ * Derivative lines (Year 12 Maths 3) are drawn from their `segs`, and each of their boxes
+ * shows under it how the typed answer was read ("e^2x" shows as e to the 2x). A decimal
+ * where an exact answer is wanted, or a box that cannot be read, is a nudge, never a try.
  */
 
 const T = {
@@ -31,6 +35,11 @@ const T = {
     correct: 'נכון', notQuite: 'לא בדיוק', box: 'תיבת תשובה',
   },
 };
+// A calculus box that is not wrong yet: a decimal for an exact answer, or not readable.
+const CALC_NUDGE = {
+  decimal: { en: 'Keep it exact: leave e and ln in, no decimals.', fr: 'Réponse exacte : garde e et ln, sans décimales.', he: 'תשובה מדויקת: השאירו את e ו-ln, בלי מספרים עשרוניים.' },
+  unread: { en: 'One box cannot be read yet. Check its brackets.', fr: 'Une case ne se lit pas encore. Vérifie ses parenthèses.', he: 'עדיין אי אפשר לקרוא את אחת התיבות. בדקו את הסוגריים שלה.' },
+};
 const said = (lang, m) => (m ? tr(lang, m.en, null, m.fr, m.he) : '');
 const letter = (i) => String.fromCharCode(97 + i);
 
@@ -46,14 +55,14 @@ const INK = 'text-slate-800 dark:text-slate-100';
 
 // `free`: an equation's answer, which may be negative or a fraction (-3, 5/2).
 // `expr`: a formula's new side, typed with letters ("(P - 2w)/2"; Upper Secondary Maths 2).
-function NumBox({ id, uid, value, tone, locked, onEdit, onEnter, label, free, expr }) {
-  const clean = (v) => (expr ? v.slice(0, 28) : free ? v.replace(/[^\d\-−/.]/g, '').slice(0, 7) : v.replace(/[^\d]/g, '').slice(0, 4));
+function NumBox({ id, uid, value, tone, locked, onEdit, onEnter, label, free, expr, wide }) {
+  const clean = (v) => (expr ? v.slice(0, 40) : free ? v.replace(/[^\d\-−/.]/g, '').slice(0, 7) : v.replace(/[^\d]/g, '').slice(0, 4));
   return (
     <input id={`${uid}-${id}`} value={value ?? ''} disabled={locked}
       onChange={(e) => onEdit(id, clean(e.target.value))}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onEnter(id); } }}
       inputMode={free || expr ? 'text' : 'numeric'} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="?" aria-label={label}
-      className={`${expr ? 'w-36 sm:w-44 text-lg' : free ? 'w-20 text-xl' : 'w-12 sm:w-[3.25rem] text-xl'} h-10 px-1 rounded-xl border-2 border-b-[4px] text-center font-black placeholder:text-orange-300 dark:placeholder:text-orange-400/60 focus:outline-none disabled:opacity-100 ${TONE[tone]}`} />
+      className={`${expr && wide ? 'w-48 sm:w-64 text-lg' : expr ? 'w-36 sm:w-44 text-lg' : free ? 'w-20 text-xl' : 'w-12 sm:w-[3.25rem] text-xl'} h-10 px-1 rounded-xl border-2 border-b-[4px] text-center font-black placeholder:text-orange-300 dark:placeholder:text-orange-400/60 focus:outline-none disabled:opacity-100 ${TONE[tone]}`} />
   );
 }
 
@@ -72,13 +81,21 @@ function SignBox({ choices, value, tone, locked, onPick, label }) {
   );
 }
 
+// How a typed calculus answer was read, drawn small under its box: "e^2x" shows e^{2x}.
+function ReadAs({ value, parseText }) {
+  const tex = readAsTex(value);
+  return <span className="h-6 min-w-[2rem] text-center text-sm font-bold text-slate-500 dark:text-slate-400">{tex ? parseText(`$${tex}$`) : tex === null ? '…' : null}</span>;
+}
+
+const TURN_WORD = { max: { en: 'max', he: 'מקסימום' }, min: { en: 'min', he: 'מינימום' }, none: { en: 'neither', he: 'אף אחד' } };
+
 /** A number in a line: given, or a box. */
 function Part({ part, big, box }) {
   if (part.box) return box(part);
   return <span className={`font-black leading-none ${INK} ${big ? 'text-4xl' : 'text-2xl'}`}>{part.value}</span>;
 }
 
-function Line({ line, label, box, sign, parseText }) {
+function Line({ line, label, box, sign, parseText, lang }) {
   return (
     <div className="flex items-center gap-2 py-0.5">
       {label && <span className="shrink-0 w-6 h-6 rounded-full bg-[#4a8b23] text-white text-xs font-black flex items-center justify-center">{label}</span>}
@@ -117,6 +134,28 @@ function Line({ line, label, box, sign, parseText }) {
               </span>
             ))}
           </span>
+        </div>
+      )}
+      {line.calcKind && (
+        // A derivative (Year 12 Maths 3): "f(x) = … → f′(x) = [ ]", "→ min ([ ], [ ])" or a tangent.
+        // Everything from the arrow on stays together, so a long line wraps at the arrow and
+        // never between "f′(x) =" and its box.
+        <div className={`flex items-center gap-x-2 gap-y-1 flex-wrap font-black text-xl sm:text-2xl ${INK}`}>
+          {(() => {
+            const seg = (g, k) => {
+              if (g.arrow) return <span key={k} className="px-1 text-slate-400">→</span>;
+              if (g.word) return <span key={k} className="text-lg sm:text-xl">{tr(lang, TURN_WORD[g.word].en, null, null, TURN_WORD[g.word].he)}</span>;
+              if (g.box != null) return <span key={k}>{box(line.boxes[g.box])}</span>;
+              return <span key={k}>{parseText(`$${g.tex}$`)}</span>;
+            };
+            const cut = line.segs.findIndex((g) => g.arrow);
+            return (
+              <>
+                {line.segs.slice(0, cut).map(seg)}
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">{line.segs.slice(cut).map((g, k) => seg(g, cut + k))}</span>
+              </>
+            );
+          })()}
         </div>
       )}
       {line.logKind && (
@@ -173,6 +212,15 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
     if (checked) return;
     const { marks: mk, blank, firstBad } = markFill(model, entries);
     if (blank) { setMsg({ tone: 'nudge', en: T.en.fillAll, fr: T.fr.fillAll, he: T.he.fillAll }); return; }
+    for (const b of model.boxes) {
+      if (b.kind !== 'calc' || mk[b.id] === 'good') continue;
+      const { nudge } = markCalcBox(b.calc, entries[b.id]);
+      if (nudge === 'decimal' || nudge === 'unread') {
+        setMsg({ tone: 'nudge', ...CALC_NUDGE[nudge] });
+        document.getElementById(`${uid}-${b.id}`)?.focus();
+        return;
+      }
+    }
     const n = tries + 1;
     if (firstBad == null) { onResult({ done: true, correct: true, entries, marks: mk, tries: n }); return; }
     const hint = fillHint(model.lines[firstBad]);
@@ -197,10 +245,21 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
     return marks[id] === 'good' ? 'good' : marks[id] === 'bad' ? 'bad' : 'live';
   };
   const valueOf = (id) => (checked ? boxAnswer(id) : entries[id]);
-  const box = (p) => (
-    <NumBox key={p.id} id={p.id} uid={uid} value={valueOf(p.id)} tone={toneOf(p.id)} locked={checked || marks[p.id] === 'good'}
-      onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol' || p.kind === 'value' || p.kind === 'rat' || p.kind === 'sf'} expr={p.kind === 'expr'} />
-  );
+  const box = (p) => {
+    const input = (
+      <NumBox key={p.id} id={p.id} uid={uid} value={valueOf(p.id)} tone={toneOf(p.id)} locked={checked || marks[p.id] === 'good'}
+        onEdit={edit} onEnter={onEnter} label={t.box} free={p.kind === 'sol' || p.kind === 'value' || p.kind === 'rat' || p.kind === 'sf'}
+        expr={p.kind === 'expr' || p.kind === 'calc'} wide={p.wide} />
+    );
+    if (p.kind !== 'calc') return input;
+    // pt-6 balances the read-as line under the box, so the box sits level with the maths.
+    return (
+      <span key={p.id} className="inline-flex flex-col items-center pt-6">
+        {input}
+        <ReadAs value={valueOf(p.id)} parseText={parseText} />
+      </span>
+    );
+  };
   const sign = (s) => (
     <SignBox choices={signChoices(s.sign)} value={valueOf(s.id)} tone={toneOf(s.id)} locked={checked || marks[s.id] === 'good'}
       onPick={(v) => edit(s.id, v)} label={t.box} />
@@ -220,7 +279,7 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
       <div dir="ltr" className={`grid ${cols.length > 1 ? (side ? 'gap-x-6 sm:grid-cols-2' : 'gap-x-16 sm:grid-cols-[auto_auto] sm:justify-center') : 'gap-x-6'}`}>
         {cols.map((col, ci) => (
           <div key={ci} className="flex flex-col">
-            {col.map((line) => <Line key={at(line)} line={line} label={many ? letter(at(line)) : null} box={box} sign={sign} parseText={parseText} />)}
+            {col.map((line) => <Line key={at(line)} line={line} label={many ? letter(at(line)) : null} box={box} sign={sign} parseText={parseText} lang={lang} />)}
           </div>
         ))}
       </div>

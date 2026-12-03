@@ -2,6 +2,7 @@ import { Check, Minus, Plus, X } from 'lucide-react';
 import StepText from './StepText.jsx';
 import { txt, wordsOf, gapParts, shownOrder } from './model';
 import { words } from './words';
+import { readAsTex } from './equivalence.js';
 
 /*
  * The answer widgets of a step. Typed widgets are controlled by the step panel
@@ -33,6 +34,20 @@ function TypedBox({ input, lang, value, onChange, onEnter, big, signed, numeric 
           <Plus className="w-3.5 h-3.5" strokeWidth={3.5} />/<Minus className="w-3.5 h-3.5" strokeWidth={3.5} />
         </button>
       )}
+    </div>
+  );
+}
+
+const READ_AS = { en: 'Read as', vn: 'Đọc là', fr: 'Lu comme', he: 'נקרא כך' };
+
+/** A `calc` box's typing drawn as maths under it, so e^2x is seen to be e^(2x) before Check. */
+function ReadAs({ value, v, list, lang }) {
+  const tex = readAsTex(value, { v, list });
+  if (tex === '') return null;
+  return (
+    <div dir="ltr" className="flex items-center gap-2 text-sm font-bold text-slate-500 dark:text-slate-400 min-h-[1.75rem]">
+      <span className="uppercase tracking-widest text-[10px]">{READ_AS[lang] || READ_AS.en}</span>
+      {tex ? <StepText text={`$${tex}$`} className="text-lg text-slate-800 dark:text-slate-100" /> : <span>…</span>}
     </div>
   );
 }
@@ -150,6 +165,12 @@ export default function StepInput({ input, lang, seed, value: raw, onChange, onE
     case 'number': return <TypedBox input={input} lang={lang} value={value} onChange={onChange} onEnter={onEnter} big={big} signed={signed || input.signed} numeric />;
     case 'text': return <TypedBox input={input} lang={lang} value={value} onChange={onChange} onEnter={onEnter} big={big} />;
     case 'formula': return <TypedBox input={{ width: 12, ...input }} lang={lang} value={value} onChange={onChange} onEnter={onEnter} big={big} />;
+    case 'calc': return (
+      <div className="flex flex-col gap-1.5">
+        <TypedBox input={{ width: input.kind === 'fn' ? 14 : 8, ...input }} lang={lang} value={value} onChange={onChange} onEnter={onEnter} big={big} />
+        <ReadAs value={value} v={input.v || 'x'} list={input.kind === 'list'} lang={lang} />
+      </div>
+    );
     case 'choice': return <Options input={input} lang={lang} seed={seed} isOn={() => false} struck={struck} onTap={(id) => onPick(id)} big={big} />;
     case 'multi': {
       const v = value || [];

@@ -154,6 +154,16 @@ export const ENGINES = {
     pool: (u) => u.hiddenQuad,
     props: (args) => ({ ...usual(args), mode: 'quad' }),
   },
+  // Year 12 Maths 3 (3 December 2026): Investigate (חקירת פונקציה), the Bagrut's study of a
+  // function: domain, axes, f′, f′ = 0, the sign table, max/min, the ends, f(x) = k, with a
+  // sketch drawn to scale as each stage passes. English and Hebrew. Every answer derived by
+  // utils/investigate.js. The unit's `investigate`: { title, levels, items }.
+  Investigate: {
+    nativeMax: 10,
+    component: task('Investigate'),
+    pool: (u) => u.investigate,
+    props: usual,
+  },
   // Upper Secondary English: find the mistakes in a passage and type the fixes. It is
   // handed the task's XP to show the running total (full XP at 3/4 of the mistakes).
   FindFix: {

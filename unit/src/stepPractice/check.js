@@ -2,10 +2,13 @@
 // checkStepPractice(cfg, { vn, fr }) returns problem strings; those that start
 // with "warning:" are advice, the rest fail `npm run validate`.
 
-import { compileExpr } from './equivalence.js';
+import { compileExpr, parseCalc } from './equivalence.js';
 import { LEVELS, INPUT_TYPES, askedSteps, markStep, findSlip, slipTarget, slipResponse, gapParts, tapTargets, wordsOf, shownOrder, slipKey, SLIP_KEY } from './model.js';
 
 const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+// markStep, for the checker: an answer the marker cannot read is reported, never thrown.
+const markSafe = (input, response) => { try { return markStep(input, response); } catch { return { ok: false }; } };
+const findSafe = (step, response) => { try { return findSlip(step, response); } catch { return null; } };
 const dollarsOdd = (s) => typeof s === 'string' && (s.replace(/\\\$/g, '').match(/\$/g) || []).length % 2 === 1;
 
 /** The response that answers a step, in the shape markStep takes. */
@@ -13,6 +16,7 @@ export function rightResponse(input) {
   switch (input.type) {
     case 'number': return String(input.answer);
     case 'formula': return String(input.answer);
+    case 'calc': return String(input.answer);
     case 'text': return String([].concat(input.answer)[0]);
     case 'choice': return input.answer;
     case 'multi': return [...input.answer];
@@ -40,6 +44,13 @@ function checkInput(input, at, out) {
     case 'formula':
       if (!input.answer) out.push(`${at}: a formula step needs an answer`);
       if (!Array.isArray(input.letters) || !input.letters.length) out.push(`${at}: a formula step needs the formula's letters`);
+      break;
+    case 'calc':
+      if (!input.answer) { out.push(`${at}: a calc step needs an answer`); break; }
+      if (!['fn', 'value', 'list', undefined].includes(input.kind)) out.push(`${at}: calc kind must be fn, value or list`);
+      try {
+        String(input.answer).split(input.kind === 'list' ? ',' : '\u0000').forEach((p) => parseCalc(p.trim(), input.v || 'x'));
+      } catch (e) { out.push(`${at}: calc answer "${input.answer}" cannot be read (${e.message})`); return; }
       break;
     case 'choice':
     case 'multi': {
@@ -143,8 +154,8 @@ export function checkStepPractice(cfg, opt = {}) {
         if (!sl.msg) out.push(`${sat}: slip ${key} needs a msg`);
         twin(sl, 'msg', `${sat} slip ${key}`, opt, out);
         const as = s.input && sl.value != null ? slipResponse(s.input, sl.value) : null;
-        if (as != null && markStep(s.input, as).ok) out.push(`${sat}: slip ${key} is marked right`);
-        else if (as != null && findSlip(s, as) !== sl) out.push(`${sat}: slip ${key} is not matched by its own value (an earlier slip with the same value, or a tap word not in the sentence)`);
+        if (as != null && markSafe(s.input, as).ok) out.push(`${sat}: slip ${key} is marked right`);
+        else if (as != null && findSafe(s, as) !== sl) out.push(`${sat}: slip ${key} is not matched by its own value (an earlier slip with the same value, or a tap word not in the sentence)`);
         if (sl.step != null) {
           const t = slipTarget({ steps }, sl);
           if (t == null) out.push(`${sat}: slip ${key} points at step "${sl.step}", which is not in this item`);
