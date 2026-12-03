@@ -40,8 +40,8 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
       const me = await api.me(await api.session())
       const mine = unitsFor(me)
       const [progress, arcade] = await Promise.all([loadAllUnits().catch(() => ({})), loadArcade().catch(() => ({ spent: 0 }))])
-      if (alive) setState({ units: mine.filter((u) => u.track === track), all: mine, progress, spent: arcade.spent || 0, tutee: !!me?.tutee })
-    })().catch(() => alive && setState({ units: [], all: [], progress: {}, spent: 0, tutee: false }))
+      if (alive) setState({ units: mine.filter((u) => u.track === track), all: mine, progress, spent: arcade.spent || 0 })
+    })().catch(() => alive && setState({ units: [], all: [], progress: {}, spent: 0 }))
     return () => { alive = false }
   }, [track])
 
@@ -189,8 +189,8 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
         </ul>
 
         {/* The Arcade is a play zone, not a course: its own dark banner under the units.
-            Not for a tutoring student: its gold and scores belong to PRA students. */}
-        {!state.tutee && <button type="button" onClick={onArcade}
+            A tutoring student plays too, on a board of tutoring students only. */}
+        <button type="button" onClick={onArcade}
           className="group relative mt-6 flex w-full items-center gap-4 overflow-hidden rounded-3xl border-b-[6px] border-[#1e1b4b] bg-[#0b1022] p-4 text-left text-white transition-all duration-100 hover:brightness-110 active:translate-y-1 active:border-b-2 sm:gap-5 sm:p-6">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-amber-400" />
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-b-4 border-[#4B2FCF] bg-[#7C5CFF] sm:h-16 sm:w-16"><Gamepad2 className="h-7 w-7 sm:h-8 sm:w-8" strokeWidth={2.5} /></span>
@@ -204,7 +204,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
           </span>
           <span className="flex shrink-0 items-center gap-1.5 rounded-xl border-b-[3px] border-amber-600 bg-amber-400 px-3 py-1.5 text-sm font-black tabular-nums text-amber-950"><Coins className="h-4 w-4" strokeWidth={2.6} /> {gold}</span>
           <ChevronRight className="hidden h-6 w-6 shrink-0 text-white/70 transition-transform group-hover:translate-x-1 sm:block" strokeWidth={3} />
-        </button>}
+        </button>
       </main>
     </div>
   )

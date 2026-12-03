@@ -138,13 +138,12 @@ function UnitRoute() {
     return () => { alive = false }
   }, [hasPaper, key, taskId])
   // The gold to spend in the arcade: the XP across the student's units, less what is spent.
-  // None for a tutoring student (no arcade: its gold and scores are PRA students').
+  // A tutoring student's comes from their own progress and wallet (src/lib/arcade.js).
   useEffect(() => {
     if (!records) return undefined
     let alive = true
     ;(async () => {
       const me = await api.me(await api.session())
-      if (me?.tutee) { if (alive) setGold(null); return }
       const [all, arcade] = await Promise.all([loadAllUnits(), loadArcade()])
       if (alive) setGold(goldBalance(unitsFor(me), all, arcade.spent))
     })().catch(() => alive && setGold(null))
