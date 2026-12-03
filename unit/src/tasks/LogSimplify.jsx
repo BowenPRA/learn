@@ -4,6 +4,7 @@ import {
   ArrowLeftRight, Target, Hash, Combine, Search, ListChecks, TrendingUp,
 } from 'lucide-react';
 import TopBar from '../components/TopBar';
+import CalcBadge from '../components/CalcBadge.jsx';
 import { SafeInlineMath, SafeBlockMath } from '../components/notes/SafeMath.jsx';
 import useLang from '../hooks/useLang';
 import {
@@ -571,6 +572,8 @@ export default function LogSimplify({ pool, onComplete, onQuit, savedData = {}, 
                   <TrendingUp className="w-3 h-3" strokeWidth={3} /> {t.level} {item.level}
                 </span>
                 {levelName && <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{levelName}</span>}
+                {/* Calculator / No calculator, only where the pool says (Additional Maths 1: every answer is exact). */}
+                <span className="ms-auto -me-2"><CalcBadge calc={pool?.calc} lang={lang} big /></span>
               </div>
             )}
             <div dir="ltr" className="px-4 py-4 text-center text-3xl sm:text-4xl text-slate-900 dark:text-slate-100 overflow-x-auto">

@@ -320,12 +320,56 @@ export const UNITS = [
 // being exponentials 1-3 based on the modified version we made my y12 girl (we do not
 // need hebrew for this)"). A tutoring course (`tutoring: true`): only the students their
 // tutor gives it to see it, and only a tutor among staff (src/lib/unitsSeen.js,
-// supabase/learn-tutoring.sql). Each unit reads Year 12 Maths' files (`from`), so a fix
-// there is a fix here; progress is saved under ADD_MATH. English only (`englishOnly`),
-// and "Bagrut" reads "exam" (`relabel`). Not the Dashboard's own ADD_MATH track.
+// supabase/learn-tutoring.sql). English only (`englishOnly`). Not the Dashboard's own
+// ADD_MATH track.
+//
+// Units 1 and 2 are its own (Bowen, 3 December 2026: "make the changes to fill in the gaps
+// per the previous plan", then "Rework into 3 units"): Year 12's units copied without the
+// Hebrew or the Bagrut, with the Cambridge IGCSE Additional Maths (0606) parts Year 12 did
+// not have. Unit 1 adds change of base and log quadratics; Unit 2 adds the graphs of
+// keⁿˣ + a and k ln(ax + b) and straight-line form, and leaves out exponential
+// inequalities. Every question is marked Calculator (Paper 2) or No calculator (Paper 1).
+// 135 XP on offer each; a unit stops at 100.
+UNITS.push(
+  {
+    track: 'ADD_MATH', unit: 'U01', classKey: 'math:Additional', label: '1', teacher: 'Mr. Bowen',
+    tutoring: true, englishOnly: true,
+    title: 'Logarithms',
+    subtitle: 'What a log is, exact values, the three laws, change of base, and equations with logs.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'simplify', kind: 'engine', engine: 'LogSimplify', xp: 30, title: 'Log Simplifier', icon: 'Superscript', tone: 'sky', note: '20 questions · no calculator' },
+      { id: 'base', kind: 'steps', set: 'base', xp: 20, title: 'Change of base and log quadratics', icon: 'ArrowLeftRight', tone: 'teal', note: '8 problems · no calculator' },
+      { id: 'mistake', kind: 'steps', set: 'mistake', xp: 15, title: 'Find the mistake', icon: 'Search', tone: 'rose', note: '7 workings · no calculator' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 25, title: 'Exam challenge', icon: 'Flame', tone: 'violet', note: '8 problems · no calculator' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
+  {
+    track: 'ADD_MATH', unit: 'U02', classKey: 'math:Additional', label: '2', teacher: 'Mr. Bowen',
+    tutoring: true, englishOnly: true,
+    title: 'Exponential Equations, Graphs and Straight Lines',
+    subtitle: 'Take logs, hidden quadratics, e and ln, the graphs of eˣ and ln x, growth and decay, and straight-line form.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'logs', kind: 'engine', engine: 'TakeLogs', xp: 20, title: 'Take Logs', icon: 'Superscript', tone: 'violet', note: '20 questions · mostly calculator' },
+      { id: 'hidden', kind: 'engine', engine: 'HiddenQuad', xp: 20, title: 'Hidden Quadratic', icon: 'Puzzle', tone: 'rose', note: '21 questions · mostly no calculator' },
+      { id: 'graphs', kind: 'steps', set: 'graphs', xp: 15, title: 'Graphs of eˣ and ln', icon: 'Spline', tone: 'teal', note: '6 graphs · no calculator' },
+      { id: 'lines', kind: 'steps', set: 'lines', xp: 20, title: 'Straight-line form', icon: 'TrendingUp', tone: 'sky', note: '6 problems · mostly calculator' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 15, title: 'Exam challenge', icon: 'Flame', tone: 'orange', note: '8 problems · both' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
+)
+
+// Unit 3 still reads Year 12 Maths 3's files (`from`), so a fix there is a fix here
+// (Bowen, 3 December 2026: "lets keep the unit 3 a bit closer to the previous"); progress
+// is saved under ADD_MATH, and "Bagrut" reads "exam" (`relabel`).
 const EXAM_WORDS = [['Bagrut challenge', 'Exam challenge'], ['Bagrut pace', 'Exam pace'], ['a Bagrut question', 'an exam question']]
 const examWords = (text) => EXAM_WORDS.reduce((s, [a, b]) => s.split(a).join(b), text)
-for (const [unit, from] of [['U01', 'Y12_MATH/U01'], ['U02', 'Y12_MATH/U02'], ['U03', 'Y12_MATH/U03']]) {
+for (const [unit, from] of [['U03', 'Y12_MATH/U03']]) {
   const y12 = UNITS.find((u) => `${u.track}/${u.unit}` === from)
   UNITS.push({
     track: 'ADD_MATH', unit, classKey: 'math:Additional', label: y12.label, teacher: 'Mr. Bowen',
