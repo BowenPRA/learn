@@ -1488,5 +1488,55 @@
     "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U05_2/images/pencil-leads.jpg, on Science 5.2’s Is Pencil Lead a Metal?",
     "usage": "Science 5.1–5.2 + Maths 7.1 board, Non-metals 400 (answer picture): the leads are graphite, and the box still says LEADS.",
     "bytes": 182620
+  },
+  {
+    "name": "sci33-voyager.jpg",
+    "title": "Artist's impression of a Voyager spacecraft in space",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Voyager_spacecraft.jpg",
+    "license": "Public domain (NASA)",
+    "artist": "NASA / JPL",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U03_3/images/voyager.jpg, Voyager 1 on Science 3.3's vacuum slide.",
+    "usage": "Science Unit 3 Review board, Space 400 (question picture): Voyager 1 is named in the clue.",
+    "bytes": 102697
+  },
+  {
+    "name": "sci34-fundy-low.jpg",
+    "title": "Hall's Harbour, Bay of Fundy, Nova Scotia, at low tide",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Bay_of_Fundy_-_Tide_Out.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Dylan Kereluk, from White Rock, Canada",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U03_4/images/fundy-low.jpg, the right half of Science 3.4's six-hours-apart pair.",
+    "usage": "Science Unit 3 Review board, Tides 100 (question picture): the boats on the mud are the clue.",
+    "bytes": 144271
+  },
+  {
+    "name": "sci34-fundy-high.jpg",
+    "title": "Hall's Harbour, Bay of Fundy, Nova Scotia, at high tide",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Bay_of_Fundy_-_Tide_In.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Dylan Kereluk, from White Rock, Canada",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U03_4/images/fundy-high.jpg, the left half of Science 3.4's six-hours-apart pair.",
+    "usage": "Science Unit 3 Review board, Tides 100 (answer picture): the same harbour six hours later, boats floating, replaces the low-tide photo on the reveal.",
+    "bytes": 132151
+  },
+  {
+    "name": "sci36-windfarm.jpg",
+    "title": "Bạc Liêu wind farm, Vietnam: wind turbines standing in the sea beside a long walkway, at sunset",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:B%E1%BA%A1c_Li%C3%AAu_windpower_farm.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "[Tycho] (Wikimedia Commons user Shansov.net), shansov.net",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U03_6/images/windfarm.jpg, the useful photograph on Science 3.6's useful-or-dangerous slide.",
+    "usage": "Science Unit 3 Review board, Energy 300 (question picture): the turbines are named in the clue.",
+    "bytes": 81103
+  },
+  {
+    "name": "sci37-wood-fire.jpg",
+    "title": "Pots of bánh chưng cooking over wood fires, Ninh Hải village, Ninh Bình, before Tết 2024",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Communal_cooking_in_Ninh_H%E1%BA%A3i_village,_Ninh_Binh_province,_Vietnam,_20240201_1837_4914.jpg",
+    "license": "CC BY 4.0",
+    "artist": "Jakub Hałun",
+    "source": "Wikimedia Commons. Byte-identical copy of content/y7-science/U03_7/images/wood-fire.jpg, the book's pot on a wood fire in Science 3.7.",
+    "usage": "Science Unit 3 Review board, Where Does Energy Go? 500 (question picture): the fires are named in the clue.",
+    "bytes": 164324
   }
 ]

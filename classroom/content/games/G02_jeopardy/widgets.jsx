@@ -44,7 +44,7 @@ import {
   Calculator, FlaskConical, Trophy, Gamepad2, ArrowLeft, Plus, X,
   Play, Pause, Eye, Check, Timer, Flag, RotateCcw, Crown, Users, Sparkles,
   Music, Volume2, VolumeX, Pencil, CookingPot, Apple, Atom, Rocket, Globe,
-  Variable, Droplets, Orbit, Sun, PawPrint, Magnet,
+  Variable, Droplets, Orbit, Sun, PawPrint, Magnet, Moon,
 } from 'lucide-react'
 
 import { tr, field, isEnFr } from '../../../src/lib/lang.js'
@@ -161,7 +161,7 @@ import bossBattle from './audio/boss-battle.opus'
 import timeAttack from './audio/time-attack.ogg'
 import phonk from './audio/phonk.opus'
 
-const ICONS = { Calculator, FlaskConical, Trophy, Sparkles, CookingPot, Apple, Atom, Rocket, Globe, Variable, Droplets, Orbit, Sun, PawPrint, Magnet }
+const ICONS = { Calculator, FlaskConical, Trophy, Sparkles, CookingPot, Apple, Atom, Rocket, Globe, Variable, Droplets, Orbit, Sun, PawPrint, Magnet, Moon }
 
 // The clue countdown (TIMER_SECONDS, in rules.js), and the music that runs with it.
 // Loud enough to be heard over a room of Year 7s arguing, quiet enough that
@@ -310,7 +310,8 @@ function useConfetti(canvasRef) {
 // 26px over in English, so from xl up the boards column takes three quarters
 // of the width, not five sevenths: that puts all but the two Teens subtitles
 // on one line, and the teams column still has 300px. A fourteenth fills the
-// last row; a fifteenth should check this height again.
+// last row; a fifteenth should check this height again. The sixteenth fills
+// the row the fifteenth opened.
 function BoardCard({ board, lang, selected, onPick }) {
   return (
     <button

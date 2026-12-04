@@ -225,6 +225,14 @@ import sci43Mule from './images/sci43-mule.jpg'
 import sci51Gongs from './images/sci51-gongs.jpg'
 import sci51Mercury from './images/sci51-mercury.jpg'
 import sci52PencilLeads from './images/sci52-pencil-leads.jpg'
+// Year 7 · Science Unit 3 Review (byte-identical copies of the decks' Voyager
+// from 3.3, Hall's Harbour at low and high tide from 3.4, the Bạc Liêu wind
+// farm from 3.6, and the bánh chưng wood fires from 3.7)
+import sci33Voyager from './images/sci33-voyager.jpg'
+import sci34FundyLow from './images/sci34-fundy-low.jpg'
+import sci34FundyHigh from './images/sci34-fundy-high.jpg'
+import sci36WindFarm from './images/sci36-windfarm.jpg'
+import sci37WoodFire from './images/sci37-wood-fire.jpg'
 
 // ── Teens ─────────────────────────────────────────────────────────────────────
 // Ha Long Bay again (limestone is CaCO₃), and six drawings: nuclide notation,
@@ -394,6 +402,12 @@ export const IMAGES = {
   sci51Gongs,
   sci51Mercury,
   sci52PencilLeads,
+  // Year 7 · Science Unit 3 Review
+  sci33Voyager,
+  sci34FundyLow,
+  sci34FundyHigh,
+  sci36WindFarm,
+  sci37WoodFire,
   // Teens
   teenHalong,
   teenNuclideNa,

@@ -1,5 +1,5 @@
 // content/games/G02_jeopardy/boards.js
-// Fifteen Jeopardy boards of five clues a category.
+// Sixteen Jeopardy boards of five clues a category.
 //
 //   1. Mathematics 1.1–1.3   — integers, sign rules, multiples and the LCM
 //   2. Science 1.1–1.3       — cells, plant vs animal, specialised cells
@@ -22,9 +22,11 @@
 //                              reveal) and the science English. EN/FR
 //  13. Science 5.1–5.2 +     — metals, non-metals, testing materials; fractions
 //      Maths 7.1               and mixed numbers; general knowledge. EN/FR
-//  14. Teens                 — IGCSE chemistry and physics, word history, pop
+//  14. Science Unit 3 Review — gravity and weight, space, tides, energy, where
+//                              energy goes; general knowledge. EN/FR
+//  15. Teens                 — IGCSE chemistry and physics, word history, pop
 //                              songs and big numbers; the hardest board
-//  15. Teens 2               — myth or fact, celebrity couples, famous covers,
+//  16. Teens 2               — myth or fact, celebrity couples, famous covers,
 //                              geography and accidental inventions
 //
 // The board grid takes its column count from `categories.length`, so a board
@@ -35,7 +37,7 @@
 // arithmetic. Where a lesson had a trap in it (subtract-from, "common", the LCM
 // of 4 and 8, "green means plant", HCF(8, 9) = 1), the trap is here too.
 //
-// Of the Year 7 boards, Boards 4 and 13 carry clues with no unit behind them.
+// Of the Year 7 boards, Boards 4, 13 and 14 carry clues with no unit behind them.
 // Their trivia categories are not filler: a board made only of the taught units
 // hands the game to the three strongest mathematicians in the room, and the
 // other twenty-one stop speaking. Animal Records, Big Numbers and General
@@ -3933,7 +3935,317 @@ export const BOARDS = [
     ],
   },
 
-  // ── 14 · TEENS ────────────────────────────────────────────────────────────
+  // ── 14 · SCIENCE UNIT 3 REVIEW ────────────────────────────────────────────
+  // Built 4 December 2026 for the end-of-quarter review: Unit 3, Earth and
+  // space, then energy, taught in October and November. Five science columns
+  // and a General Knowledge round (Bowen's choice), so a team that is weak at
+  // science can still score.
+  //
+  // Boards 10 and 11 already spent six categories on 3.1 and 3.2, so nothing
+  // here repeats them: Gravity & Weight asks the 3.1 questions they did not
+  // (the wheel in the mud, the hammer and the feather, the scales on the Moon),
+  // and Space is mostly 3.3, which no board had. Tides (3.4), Energy (3.5 and
+  // 3.6) and Where Does Energy Go? (3.6's hotter to colder, then 3.7) are new.
+  //
+  // The traps are the decks' own: mass does not change on the Moon; a ball let
+  // go of goes straight on, not outwards; two high tides a day, and the biggest
+  // at full moon AND new moon; the Sun pulls harder but the Moon makes the
+  // tides; a phone battery is a chemical store; heat comes out of the water in
+  // a freezer, cold does not go in; and useful means what we want, so a
+  // toaster's light is wasted. The numbers are new.
+  //
+  // Five photographs, all copied from the decks. Hall's Harbour swaps from low
+  // tide to high tide on the reveal; Voyager, the wind farm and the wood fires
+  // are named in their clues, so they show with the question.
+  {
+    id: 'science-u3-review',
+    title: 'Science Unit 3 Review',
+    titleFr: 'Sciences, révision du chapitre 3',
+    subtitle: 'Gravity, space, tides and energy; general knowledge',
+    subtitleFr: 'Gravité, espace, marées et énergie ; culture générale',
+    icon: 'Moon',
+    accent: '#1e3a8a',
+    categories: [
+      {
+        name: 'Gravity & Weight',
+        nameFr: 'Gravité et poids',
+        clues: [
+          {
+            value: 100,
+            q: 'Mass or weight: which one changes when you go to the Moon?',
+            qFr: 'La masse ou le poids : lequel change quand on va sur la Lune ?',
+            a: 'Weight. The Moon’s gravity is weaker, so you weigh less. Your mass stays the same everywhere.',
+            aFr: 'Le poids (weight). La gravité de la Lune est plus faible, alors on pèse moins. La masse (mass) reste la même partout.',
+          },
+          {
+            value: 200,
+            q: 'A car weighs 12 000 N on Earth. What is its mass?',
+            qFr: 'Une voiture pèse 12 000 N sur Terre. Quelle est sa masse ?',
+            a: '1200 kg.  m = W ÷ 10, and 12 000 ÷ 10 = 1200.',
+            aFr: '1200 kg.  m = W ÷ 10, et 12 000 ÷ 10 = 1200.',
+          },
+          {
+            value: 300,
+            q: 'A car wheel pushes down on soft mud with 6000 N. The mud can push up with only 2000 N. What happens?',
+            qFr: 'Une roue de voiture appuie sur de la boue molle avec 6000 N. La boue ne peut pousser vers le haut qu’avec 2000 N. Que se passe-t-il ?',
+            a: 'The wheel sinks: the weight is bigger than the contact force. It sinks until the mud pushes up with 6000 N, then it stops.',
+            aFr: 'La roue s’enfonce : le poids est plus grand que la force de contact (contact force). Elle s’enfonce jusqu’à ce que la boue pousse avec 6000 N, puis elle s’arrête.',
+          },
+          {
+            value: 400,
+            q: 'There is no air on the Moon. An astronaut drops a hammer and a feather at the same time. Which one lands first?',
+            qFr: 'Il n’y a pas d’air sur la Lune. Un astronaute lâche un marteau et une plume en même temps. Lequel touche le sol en premier ?',
+            a: 'Neither: they land together. With no air, there is no air resistance to slow the feather. Apollo 15 filmed it in 1971.',
+            aFr: 'Aucun : ils arrivent ensemble. Sans air, il n’y a pas de résistance de l’air pour freiner la plume. Apollo 15 l’a filmé en 1971.',
+          },
+          {
+            value: 500,
+            q: 'Mr Bowen (80 kg) takes his bathroom scales to the Moon. Gravity there is 1.6 N/kg. Do the scales still show 80 kg?',
+            qFr: 'M. Bowen (80 kg) emporte son pèse-personne sur la Lune. Là-bas, la gravité est de 1.6 N/kg. Le pèse-personne affiche-t-il encore 80 kg ?',
+            a: 'No: about 13 kg. Scales feel your weight and divide by 10. On the Moon his weight is 80 × 1.6 = 128 N, so they show 12.8 kg. His mass is still 80 kg.',
+            aFr: 'Non : environ 13 kg. Le pèse-personne sent ton poids et le divise par 10. Sur la Lune, son poids est de 80 × 1.6 = 128 N, alors il affiche 12.8 kg. Sa masse est toujours de 80 kg.',
+          },
+        ],
+      },
+      {
+        name: 'Space',
+        nameFr: 'L’espace',
+        clues: [
+          {
+            value: 100,
+            q: 'What keeps the planets going round the Sun?',
+            qFr: 'Qu’est-ce qui fait tourner les planètes autour du Soleil ?',
+            a: 'The Sun’s gravity. It always pulls each planet towards the Sun.',
+            aFr: 'La gravité du Soleil. Elle tire toujours chaque planète vers le Soleil.',
+          },
+          {
+            value: 200,
+            q: 'Mr Bowen swings a ball on a string in a circle, then lets go. Does the ball fly outwards, away from his hand, or straight on, the way it was moving?',
+            qFr: 'M. Bowen fait tourner une balle au bout d’une ficelle, puis il lâche. La balle part-elle vers l’extérieur, loin de sa main, ou tout droit, dans la direction où elle allait ?',
+            a: 'Straight on, the way it was moving: nothing pulls it in any more. A planet would do the same without the Sun’s gravity.',
+            aFr: 'Tout droit, dans la direction où elle allait : plus rien ne la tire vers le centre. Une planète ferait pareil sans la gravité du Soleil.',
+          },
+          {
+            value: 300,
+            q: 'Mercury goes round the Sun at 48 km/s. Neptune goes at 5 km/s. Why is Mercury so much faster?',
+            qFr: 'Mercure tourne autour du Soleil à 48 km/s. Neptune, à 5 km/s. Pourquoi Mercure est-elle beaucoup plus rapide ?',
+            a: 'Mercury is much closer to the Sun, where its pull is stronger. As the distance from the Sun increases, the speed decreases.',
+            aFr: 'Mercure est beaucoup plus proche du Soleil, là où il tire plus fort. Plus la distance au Soleil augmente, plus la vitesse diminue.',
+          },
+          {
+            value: 400,
+            q: 'Voyager 1 left Earth in 1977. No engine pushes it, but it still goes at over 60 000 km/h. Why doesn’t it slow down?',
+            qFr: 'Voyager 1 a quitté la Terre en 1977. Aucun moteur ne le pousse, mais il va toujours à plus de 60 000 km/h. Pourquoi ne ralentit-il pas ?',
+            // A question picture: Voyager is named in the clue.
+            qImage: {
+              src: IMAGES.sci33Voyager,
+              alt: 'A drawing of a Voyager spacecraft in space: a big white dish on a small body, with long thin arms.',
+              altFr: 'Un dessin d’une sonde Voyager dans l’espace : une grande antenne blanche sur un petit corps, avec de longs bras fins.',
+            },
+            a: 'Space is a vacuum: there is no air. With no air resistance, nothing slows it down.',
+            aFr: 'L’espace est un vide (vacuum) : il n’y a pas d’air. Sans résistance de l’air (air resistance), rien ne le ralentit.',
+          },
+          {
+            value: 500,
+            q: 'The Earth is closest to the Sun in January and furthest away in July. In which month does it move faster? Why?',
+            qFr: 'La Terre est la plus proche du Soleil en janvier et la plus loin en juillet. Pendant quel mois va-t-elle plus vite ? Pourquoi ?',
+            a: 'January. It is closer to the Sun, so the Sun’s gravity pulls harder and the Earth moves faster.',
+            aFr: 'En janvier. Elle est plus proche du Soleil, alors la gravité du Soleil tire plus fort et la Terre va plus vite.',
+          },
+        ],
+      },
+      {
+        name: 'Tides',
+        nameFr: 'Les marées',
+        clues: [
+          {
+            value: 100,
+            q: 'Six hours ago these boats were floating. Now they sit on the mud. Is it high tide or low tide?',
+            qFr: 'Il y a six heures, ces bateaux flottaient. Maintenant, ils sont posés sur la boue. Marée haute ou marée basse ?',
+            // The question picture is low tide; the reveal swaps in the same
+            // harbour at high tide, as in 3.4's pair.
+            qImage: {
+              src: IMAGES.sci34FundyLow,
+              alt: 'A small harbour at low tide: fishing boats sit on wet mud below a high wooden wall.',
+              altFr: 'Un petit port à marée basse : des bateaux de pêche posés sur la boue mouillée, sous un haut mur en bois.',
+            },
+            aImage: {
+              src: IMAGES.sci34FundyHigh,
+              alt: 'The same harbour at high tide: the water is high up the wall and the boats float.',
+              altFr: 'Le même port à marée haute : l’eau monte haut sur le mur et les bateaux flottent.',
+            },
+            a: 'Low tide: the water is shallow. In six hours it will be high tide again.',
+            aFr: 'Marée basse (low tide) : l’eau est peu profonde. Dans six heures, ce sera de nouveau marée haute (high tide).',
+          },
+          {
+            value: 200,
+            q: 'On most coasts, how many high tides are there in one day?',
+            qFr: 'Sur la plupart des côtes, combien y a-t-il de marées hautes en un jour ?',
+            a: 'Two high tides and two low tides. High tide comes about every 12 hours.',
+            aFr: 'Deux marées hautes et deux marées basses. La marée haute revient environ toutes les 12 heures.',
+          },
+          {
+            value: 300,
+            q: 'At high tide the water is 8 m deep. At low tide it is 3 m deep. What is the tidal range?',
+            qFr: 'À marée haute, l’eau fait 8 m de profondeur. À marée basse, 3 m. Quel est le marnage (tidal range) ?',
+            a: '5 m.  8 − 3 = 5. The tidal range is the difference in depth between high tide and low tide.',
+            aFr: '5 m.  8 − 3 = 5. Le marnage (tidal range) est la différence de profondeur entre la marée haute et la marée basse.',
+          },
+          {
+            value: 400,
+            q: 'The Sun’s gravity pulls the Earth much harder than the Moon’s. So why does the Moon make bigger tides?',
+            qFr: 'La gravité du Soleil tire la Terre beaucoup plus fort que celle de la Lune. Alors pourquoi la Lune fait-elle de plus grandes marées ?',
+            a: 'The Moon is much closer. It pulls the near side of the Earth harder than the far side, and that stretch makes the tides. The Sun is so far away that it pulls both sides almost the same.',
+            aFr: 'La Lune est beaucoup plus proche. Elle tire le côté proche de la Terre plus fort que le côté loin, et c’est cet étirement qui fait les marées. Le Soleil est si loin qu’il tire les deux côtés presque pareil.',
+          },
+          {
+            value: 500,
+            q: 'When are the biggest tides: at full moon, at half moon or at new moon? Why?',
+            qFr: 'Quand les marées sont-elles les plus grandes : à la pleine lune, à la demi-lune ou à la nouvelle lune ? Pourquoi ?',
+            a: 'At full moon AND at new moon. Then the Sun, the Moon and the Earth are in a line, so the Sun helps the Moon.',
+            aFr: 'À la pleine lune ET à la nouvelle lune. Le Soleil, la Lune et la Terre sont alors alignés, alors le Soleil aide la Lune.',
+          },
+        ],
+      },
+      {
+        name: 'Energy',
+        nameFr: 'L’énergie',
+        clues: [
+          {
+            value: 100,
+            q: 'What is the unit of energy?',
+            qFr: 'Quelle est l’unité de l’énergie ?',
+            a: 'The joule (J). Lifting an apple 1 metre takes about 1 joule.',
+            aFr: 'Le joule (J). Soulever une pomme d’un mètre demande environ 1 joule.',
+          },
+          {
+            value: 200,
+            q: 'Name each energy store: a stretched rubber band, a book on a high shelf, a moving car.',
+            qFr: 'Nomme chaque réserve d’énergie : un élastique étiré, un livre sur une étagère haute, une voiture qui roule.',
+            a: 'Elastic potential, gravitational potential, kinetic.',
+            aFr: 'Potentielle élastique (elastic potential), potentielle de pesanteur (gravitational potential), cinétique (kinetic).',
+          },
+          {
+            value: 300,
+            q: 'Wind turbines in the sea at Bạc Liêu. What is their energy change: ___ → ___?',
+            qFr: 'Des éoliennes dans la mer à Bạc Liêu. Quel est leur changement d’énergie : ___ → ___ ?',
+            // A question picture: the turbines are named in the clue.
+            qImage: {
+              src: IMAGES.sci36WindFarm,
+              alt: 'Wind turbines standing in the sea at Bạc Liêu, beside a long walkway, at sunset.',
+              altFr: 'Des éoliennes dans la mer à Bạc Liêu, à côté d’un long chemin, au coucher du soleil.',
+            },
+            a: 'Kinetic → electrical. The moving air turns the blades, and the turbine makes electricity. A useful energy change.',
+            aFr: 'Cinétique → électrique (kinetic → electrical). L’air qui bouge fait tourner les pales, et l’éolienne produit de l’électricité. Un changement utile.',
+          },
+          {
+            value: 400,
+            q: 'You charge your phone. Electrical energy changes to which kind? Where is it stored?',
+            qFr: 'Tu charges ton téléphone. L’énergie électrique se change en quelle énergie ? Où est-elle stockée ?',
+            a: 'Chemical, stored in the battery. A battery is a chemical store, not an electrical one.',
+            aFr: 'Chimique (chemical), stockée dans la batterie. Une batterie est une réserve chimique, pas électrique.',
+          },
+          {
+            value: 500,
+            q: 'A gas power station. Put these in order: kinetic, electrical, chemical, thermal.',
+            qFr: 'Une centrale au gaz. Mets-les dans l’ordre : cinétique, électrique, chimique, thermique.',
+            a: 'Chemical → thermal → kinetic → electrical. The gas burns, the heat makes the generator spin, and the generator makes electricity.',
+            aFr: 'Chimique → thermique → cinétique → électrique. Le gaz brûle, la chaleur fait tourner le générateur, et le générateur produit l’électricité.',
+          },
+        ],
+      },
+      {
+        name: 'Where Does Energy Go?',
+        nameFr: 'Où va l’énergie ?',
+        clues: [
+          {
+            value: 100,
+            q: 'Only 25% of the energy in Mr Bowen’s petrol moves his motorbike. Where does the other 75% go?',
+            qFr: 'Seulement 25 % de l’énergie de l’essence de M. Bowen fait avancer sa moto. Où vont les 75 % qui restent ?',
+            a: 'It is wasted as heat (thermal energy) and sound: the hot engine, the hot exhaust pipe and the noise.',
+            aFr: 'Elle est gaspillée (wasted) en chaleur (thermal energy) et en son (sound) : le moteur chaud, le pot d’échappement chaud et le bruit.',
+          },
+          {
+            value: 200,
+            q: 'A toaster glows red. Is its heat useful or wasted? Is its light useful or wasted?',
+            qFr: 'Un grille-pain devient rouge. Sa chaleur est-elle utile ou gaspillée ? Et sa lumière ?',
+            a: 'The heat is useful: we want toast. The light is wasted. Useful means what we want.',
+            aFr: 'La chaleur est utile (useful) : on veut du pain grillé. La lumière est gaspillée (wasted). Utile, c’est ce qu’on veut.',
+          },
+          {
+            value: 300,
+            q: 'You put water in the freezer and it turns to ice. Does cold go into the water, or does heat come out?',
+            qFr: 'Tu mets de l’eau au congélateur et elle devient de la glace. Est-ce que le froid entre dans l’eau, ou est-ce que la chaleur en sort ?',
+            a: 'Heat comes out. Thermal energy moves from hotter to colder: from the water into the cold air of the freezer. Cold does not move.',
+            aFr: 'La chaleur sort. L’énergie thermique va du plus chaud au plus froid : de l’eau vers l’air froid du congélateur. Le froid ne bouge pas.',
+          },
+          {
+            value: 400,
+            q: 'Lamp A turns 15% of its energy into light. Lamp B turns 50% into light. They are just as bright. Which lamp wastes more energy?',
+            qFr: 'La lampe A change 15 % de son énergie en lumière. La lampe B en change 50 %. Elles éclairent autant. Laquelle gaspille le plus d’énergie ?',
+            a: 'Lamp A: 85% of its energy is wasted as heat. Lamp B wastes 50%. That is why B is called an energy-saving lamp.',
+            aFr: 'La lampe A : 85 % de son énergie est gaspillée en chaleur. La lampe B en gaspille 50 %. C’est pour ça que B s’appelle une lampe basse consommation (energy-saving lamp).',
+          },
+          {
+            value: 500,
+            q: 'Pots of bánh chưng cook on wood fires. Here we WANT heat. Is any energy wasted? Can we get it back?',
+            qFr: 'Des marmites de bánh chưng cuisent sur des feux de bois. Ici, on VEUT de la chaleur. Est-ce que de l’énergie est gaspillée ? Peut-on la récupérer ?',
+            // A question picture: the fires are named in the clue.
+            qImage: {
+              src: IMAGES.sci37WoodFire,
+              alt: 'Big metal pots of bánh chưng on wood fires in a village in Ninh Bình, before Tết.',
+              altFr: 'De grandes marmites de bánh chưng sur des feux de bois dans un village de Ninh Bình, avant le Têt.',
+            },
+            a: 'Yes. The heat also warms the pot, the stands, the ground and the air, and the fire gives out light. It spreads out (it is dissipated) and can never be recovered.',
+            aFr: 'Oui. La chaleur chauffe aussi la marmite, les supports, le sol et l’air, et le feu donne de la lumière. Elle se disperse (elle est dissipée : dissipated) et on ne peut jamais la récupérer (recovered).',
+          },
+        ],
+      },
+      {
+        name: 'General Knowledge',
+        nameFr: 'Culture générale',
+        clues: [
+          {
+            value: 100,
+            q: 'How many legs does a spider have?',
+            qFr: 'Combien de pattes a une araignée ?',
+            a: 'Eight. An insect has six, so a spider is not an insect.',
+            aFr: 'Huit. Un insecte en a six, donc une araignée n’est pas un insecte.',
+          },
+          {
+            value: 200,
+            q: 'What is the tallest mountain in the world?',
+            qFr: 'Quelle est la plus haute montagne du monde ?',
+            a: 'Mount Everest, 8849 m, on the border of Nepal and China.',
+            aFr: 'Le mont Everest, 8849 m, à la frontière du Népal et de la Chine.',
+          },
+          {
+            value: 300,
+            q: 'How many days are there in a leap year? How often does a leap year come?',
+            qFr: 'Combien de jours y a-t-il dans une année bissextile (leap year) ? Elle revient tous les combien ?',
+            a: '366: February has 29 days. Every 4 years. The next one is 2028.',
+            aFr: '366 : février a 29 jours. Tous les 4 ans. La prochaine est en 2028.',
+          },
+          {
+            value: 400,
+            q: 'Which planet is the hottest? It is not Mercury.',
+            qFr: 'Quelle planète est la plus chaude ? Ce n’est pas Mercure.',
+            a: 'Venus, about 465 °C. Its thick air traps the heat, so it is hotter than Mercury, which is closer to the Sun.',
+            aFr: 'Vénus, environ 465 °C. Son air épais garde la chaleur, alors elle est plus chaude que Mercure, qui est plus proche du Soleil.',
+          },
+          {
+            value: 500,
+            q: 'Which country has the most people in the world?',
+            qFr: 'Quel pays a le plus d’habitants au monde ?',
+            a: 'India, with more than 1.4 billion people. China is second. Vietnam has about 100 million.',
+            aFr: 'L’Inde, avec plus de 1.4 milliard d’habitants. La Chine est deuxième. Le Vietnam en a environ 100 millions.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── 15 · TEENS ────────────────────────────────────────────────────────────
   // The hardest board. IGCSE chemistry and physics that need a calculation or
   // a reason, then three rounds anyone can win: word history, pop songs, and
   // big numbers. The trivia rounds do the same job as Board 4's: they stop the
@@ -4173,7 +4485,7 @@ export const BOARDS = [
     ],
   },
 
-  // ── 15 · TEENS 2 ──────────────────────────────────────────────────────────
+  // ── 16 · TEENS 2 ──────────────────────────────────────────────────────────
   // Trivia only, no syllabus: Myth or Fact, Celebrity Couples, Famous Covers,
   // Geography and Accidental Inventions. Every answer still wants a reason.
   //
