@@ -417,6 +417,13 @@ export const CLASSROOM_GAMES = [
     subtitle: 'Five emojis, one teacher: families join on their phones with the QR code and type the name. Faster answers score more, with a live leaderboard and a podium',
     subtitleVn: 'Năm emoji, một giáo viên: phụ huynh và học viên quét mã QR, nhập tên giáo viên trên điện thoại. Trả lời càng nhanh càng nhiều điểm, có bảng xếp hạng',
   },
+  {
+    course: 'games', slug: 'G07_memory-hunt',
+    title: 'Memory Hunt',
+    titleVn: 'Săn ký ức',
+    subtitle: 'A scavenger hunt round campus for families: QR signs for this year’s memories, clues, photos from the Palm River Post, a family challenge at each, and a leaderboard on the TV. Edit the memories and print the signs here',
+    subtitleVn: 'Trò chơi tìm kho báu quanh trung tâm cho cả gia đình: mã QR cho những ký ức trong năm, gợi ý, ảnh từ bản tin Palm River Post, thử thách gia đình ở mỗi điểm và bảng xếp hạng trên TV',
+  },
 ]
 
 /** Where a classroom lesson opens: its own page, outside PRA Learn's hash routes.

@@ -158,4 +158,9 @@ export const live = {
   async gameSet(game) { return must(await supabase.rpc('learn_game_set', { p_game: game })) },
   /** Save a game's list for every staff login. Returns when it was saved. */
   async saveGameSet(game, data) { return must(await supabase.rpc('learn_save_game_set', { p_game: game, p_data: data })) },
+  /** Memory Hunt on a family's phone, no login (supabase/learn-hunt.sql): each memory's
+   *  clue only, or null before the hunt has been opened on the TV. */
+  async huntBook() { return must(await supabase.rpc('learn_hunt_book')) },
+  /** One memory for the secret code on its QR sign, or null. */
+  async huntMemory(code) { return must(await supabase.rpc('learn_hunt_memory', { p_code: code })) },
 }

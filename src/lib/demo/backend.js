@@ -354,4 +354,23 @@ export const demo = {
     try { localStorage.setItem(`learn-demo-game-${game}`, JSON.stringify({ data, updated_at: at, updated_by: 'demo' })) } catch { /* private window */ }
     return at
   },
+
+  // Memory Hunt on a phone: the same cut of the saved hunt as supabase/learn-hunt.sql makes.
+  async huntBook() {
+    const hunt = (await this.gameSet('memory-hunt'))?.data
+    if (!hunt || !Array.isArray(hunt.memories)) return null
+    const { title, titleVn, round, room, finish, finishVn } = hunt
+    const memories = hunt.memories.filter((m) => m?.on !== false).map((m) => ({ id: m.id, clue: m.clue, clueVn: m.clueVn }))
+    return { title, titleVn, round, room, finish, finishVn, memories }
+  },
+  async huntMemory(code) {
+    const hunt = (await this.gameSet('memory-hunt'))?.data
+    const c = String(code || '').trim().toUpperCase()
+    const m = (hunt?.memories || []).find((x) => x?.on !== false && String(x.code || '').toUpperCase() === c)
+    if (!m || c.length < 4) return null
+    const rest = { ...m }
+    delete rest.code
+    delete rest.place
+    return rest
+  },
 }

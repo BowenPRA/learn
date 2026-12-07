@@ -79,9 +79,10 @@ Bowen, 20 November 2026: a link to his slides works for anyone. So a deck opens 
 no sign-in, as a student sees it, minus the Phone remote button. The rest still needs
 one:
 
-- **Games** (Jeopardy, Guess Who, Guess the Teacher's TV screen): staff only, because
-  each holds its answers. Guess the Teacher's phone page (`#/play/<room>`) stays open
-  to anyone, as before.
+- **Games** (Jeopardy, Guess Who, Guess the Teacher's and Memory Hunt's TV screens):
+  staff only, because each holds its answers. Guess the Teacher's phone page
+  (`#/play/<room>`) and Memory Hunt's (`#/hunt`, `#/hunt/<code>`) stay open to anyone;
+  a Memory Hunt phone gets a memory only for the code on its QR sign.
 - **The teacher's plan**: staff only (below).
 - **The Phone remote button**: anyone signed in. The phone page itself
   (`#/remote/<room>`) needs no sign-in and shows the plan's notes to staff only.

@@ -27,6 +27,10 @@ const Plan = lazy(() => import('./src/pages/Plan.jsx'))
 // Guess the Teacher's player screen (#/play/<room>, from the QR on the TV):
 // open to anyone, since parents have no login. It holds no answers.
 const TeacherGamePhone = lazy(() => import('./content/games/G06_guess-the-teacher/phone.jsx'))
+// Memory Hunt on a family's phone (#/hunt from the start poster, #/hunt/<code>
+// from a memory's QR sign): open to anyone. It holds a memory only once its
+// code has been scanned.
+const HuntPhone = lazy(() => import('./content/games/G07_memory-hunt/phone.jsx'))
 
 /** Back to PRA Learn's home page (a different page from this one). */
 function ToLearn() {
@@ -151,6 +155,8 @@ createRoot(document.getElementById('root')).render(
         <Route path="/remote/:room" element={<Suspense fallback={null}><DeckRemote /></Suspense>} />
         <Route path="/play" element={<Suspense fallback={null}><TeacherGamePhone /></Suspense>} />
         <Route path="/play/:room" element={<Suspense fallback={null}><TeacherGamePhone /></Suspense>} />
+        <Route path="/hunt" element={<Suspense fallback={null}><HuntPhone /></Suspense>} />
+        <Route path="/hunt/:code" element={<Suspense fallback={null}><HuntPhone /></Suspense>} />
         {/* The deck's Back goes to #/course/<id>: here that is PRA Learn's home. */}
         <Route path="*" element={<ToLearn />} />
       </Routes>
