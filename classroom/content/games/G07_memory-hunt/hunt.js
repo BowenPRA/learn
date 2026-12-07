@@ -4,8 +4,8 @@
 //
 // THE HUNT (edited on the TV, saved for every staff login in learn_game_sets as
 // the 'memory-hunt' row, with a copy in this browser):
-//   { v: 1, title, titleVn, finish, finishVn, round, room, memories: [memory] }
-//   memory: { id, code, on, title, titleVn, tag, when, place, clue, clueVn,
+//   { v: 1, starter, title, titleVn, finish, finishVn, round, room, memories: [memory] }
+//   memory: { id, code, on, key?, title, titleVn, tag, when, place, clue, clueVn,
 //             story, storyVn, photos: [{ src, alt }], challenge, links: [{ label, labelVn, url, urlVn }] }
 //   challenge: the bonus question: { kind: 'choice' | 'none', q, qVn,
 //                options: [{ t, tVn }], answer, after, afterVn }
@@ -13,7 +13,9 @@
 // `code` is the secret on a memory's QR sign: a phone collects a memory only by
 // scanning (or typing) it. `place` is where the sign goes, for staff. `round`
 // changes when staff start a new hunt: every phone's book starts again empty.
-// `room` names the realtime channel the phones report to the TV on.
+// `room` names the realtime channel the phones report to the TV on. `starter`
+// is the starting list the hunt was last brought up to (memories.js STARTER),
+// and a starting memory's `key` names it for that (store.js).
 //
 // Loading and saving the hunt for staff is store.js, which alone holds the
 // starting memories, so a phone's download carries no memory it has not found.
@@ -81,6 +83,8 @@ export function tidyMemory(m, forPhone = false) {
     const code = cleanCode(m?.code)
     out.code = code.length >= 4 ? code : newCode()
     out.place = line(m?.place, 120)
+    const key = line(m?.key, 30)
+    if (key) out.key = key
   }
   return out
 }
@@ -97,6 +101,7 @@ export function tidy(raw) {
   })
   return {
     v: 1,
+    starter: Number.isInteger(raw.starter) && raw.starter > 0 ? raw.starter : 0,
     title: line(raw.title, 60) || 'Quarter 2 Memory Hunt',
     titleVn: line(raw.titleVn, 60),
     finish: para(raw.finish, 300),

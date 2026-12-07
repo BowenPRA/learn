@@ -107,7 +107,7 @@ export function HuntSigns({ hunt, onClose }) {
             <img className="hs-logo" src={`${import.meta.env.BASE_URL}logo.png`} alt="Palm River Academy" />
             <h1>{hunt.title}</h1>
             <div className="sub">{hunt.titleVn}</div>
-            <div className="hs-vn" style={{ fontSize: '5.5mm' }}>Find all {memories.length} memories around Palm River! · Tìm cả {memories.length} ký ức quanh Palm River!</div>
+            <div className="hs-vn" style={{ fontSize: '5.5mm' }}>How many of the {memories.length} memories round Palm River can you find? · Cả nhà tìm được bao nhiêu trong {memories.length} ký ức quanh Palm River?</div>
             <div className="qr"><QrCode text={huntUrl()} ink="#0E2A5C" /></div>
             <div className="addr">{SHORT_ADDRESS}</div>
             <div className="hs-steps">

@@ -1,6 +1,6 @@
 // content/games/G07_memory-hunt/board.jsx
 // Memory Hunt on the lobby TV, staff only: the start QR families scan to join,
-// a live leaderboard (each family's animal, a dot for every memory it has found,
+// a live leaderboard (each family's animal and name, under it a dot for every memory it has found,
 // its points, a trophy when its book is complete) and what was just found.
 // The buttons along the top open
 // Edit memories (editor.jsx), Print the signs (signs.jsx) and New hunt.
@@ -59,15 +59,16 @@ const BOARD_CSS = `
 .hb-lead-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1em }
 .hb-lead-head span { color: var(--ink-soft); font-weight: 600; font-size: .95em }
 .hb-rows { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: .55em; margin-top: .8em }
-.hb-row { display: grid; grid-template-columns: 2.4em auto minmax(0, 1fr) auto 5.2em; align-items: center; gap: .8em; padding: .5em .9em .5em .6em; border-radius: 1.1em;
+.hb-row { display: grid; grid-template-columns: 2.4em auto minmax(0, 1fr) 5.2em; align-items: center; gap: .8em; padding: .5em .9em .5em .6em; border-radius: 1.1em;
   background: var(--row); transition: background .4s }
 .hb-row.fresh { background: var(--sun-pale); box-shadow: inset 0 0 0 2px var(--sun) }
 .hb-row.done { background: var(--green-pale) }
 .hb-rank { font-size: 1.3em; font-weight: 800; color: var(--ink-soft); text-align: center }
 .hb-name { font-family: 'Be Vietnam Pro', Poppins, sans-serif; font-weight: 700; font-size: 1.3em; color: var(--blue-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .hb-name em { font-style: normal; font-family: Poppins, sans-serif; font-size: .62em; font-weight: 800; color: #fff; background: var(--green); border-radius: 999px; padding: .15em .6em; margin-left: .5em; vertical-align: .2em }
-.hb-dots { display: flex; gap: .3em }
-.hb-dots i { width: 1.75em; height: 1.75em; border-radius: .4em; border: 2px dashed #B9CBE3; background: #fff }
+.hb-who { min-width: 0; display: flex; flex-direction: column; gap: .3em }
+.hb-dots { display: flex; flex-wrap: wrap; gap: .25em }
+.hb-dots i { width: var(--dot, 1.75em); height: var(--dot, 1.75em); border-radius: .35em; border: 2px dashed #B9CBE3; background: #fff }
 .hb-dots i.on { border: none; background: var(--blue) center top / cover; box-shadow: 0 1px 3px rgba(14,42,92,.25) }
 .hb-pts { text-align: right; font-size: 1.5em; font-weight: 800; color: var(--blue-ink); font-variant-numeric: tabular-nums }
 .hb-empty { flex: 1; display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-weight: 700; font-size: 1.2em; line-height: 1.4 }
@@ -274,9 +275,11 @@ function Live({ hunt, where, onExit, onEdit, onSigns, onNewRound }) {
                 <div key={t.id} className={`hb-row ${t.id === freshId ? 'fresh' : ''} ${t.doneAt ? 'done' : ''}`}>
                   <span className="hb-rank">{['🥇', '🥈', '🥉'][i] || i + 1}</span>
                   <Avatar emoji={t.emoji} color={t.color} size="clamp(30px, 2.6vw, 64px)" />
-                  <span className="hb-name">{t.name}{t.doneAt ? <em>🏆 Book complete</em> : null}</span>
-                  <span className="hb-dots">
-                    {memories.map((m) => <i key={m.id} className={t.found[m.id] ? 'on' : ''} style={t.found[m.id] ? { backgroundImage: `url("${smaller(m.photos[0]?.src)}")` } : undefined} />)}
+                  <span className="hb-who">
+                    <span className="hb-name">{t.name}{t.doneAt ? <em>🏆 Book complete</em> : null}</span>
+                    <span className="hb-dots" style={{ '--dot': memories.length > 12 ? '1.3em' : '1.75em' }}>
+                      {memories.map((m) => <i key={m.id} className={t.found[m.id] ? 'on' : ''} style={t.found[m.id] ? { backgroundImage: `url("${smaller(m.photos[0]?.src)}")` } : undefined} />)}
+                    </span>
                   </span>
                   <span className="hb-pts">{t.pts}</span>
                   <button type="button" className="hb-x" onClick={() => kick(t.id)} title="Take this name off the board" aria-label={`Take ${t.name} off the board`}>×</button>

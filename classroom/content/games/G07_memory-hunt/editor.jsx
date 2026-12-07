@@ -191,7 +191,7 @@ export function HuntEditor({ hunt, where, onClose, onSaved }) {
               <h3>The hunt</h3>
               <Pair label="Name" obj={draft} k="title" set={setHunt} />
               <Pair label="Message when a family’s book is complete" obj={draft} k="finish" set={setHunt} long />
-              <p className="note">Say what the prize is and where to get it. The families see this under their trophy.</p>
+              <p className="note">A family that finds every memory sees this under its trophy.</p>
             </div>
           </div>
         ) : (

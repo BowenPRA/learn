@@ -10,7 +10,8 @@
 // day from the Palm River Post, a two-line story, and links to the lesson or
 // the newsletter. Finding it is worth FIND_PTS; a short multiple-choice bonus
 // question under it (challenges.jsx) is worth CHALLENGE_PTS more. All found:
-// the book is complete and the phone shows a screen to take to the front desk.
+// the book is complete and the phone shows a trophy and the hunt's message.
+// There is no prize: the TV's leaderboard shows who found the most.
 //
 // The phone learns a memory only from its code (learn_hunt_memory), and keeps
 // what it found in this browser for the hunt's round. It tells the TV (board.jsx)
