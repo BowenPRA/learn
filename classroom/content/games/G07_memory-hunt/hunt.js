@@ -7,10 +7,8 @@
 //   { v: 1, title, titleVn, finish, finishVn, round, room, memories: [memory] }
 //   memory: { id, code, on, title, titleVn, tag, when, place, clue, clueVn,
 //             story, storyVn, photos: [{ src, alt }], challenge, links: [{ label, labelVn, url, urlVn }] }
-//   challenge: { kind: 'choice' | 'ruler' | 'prints' | 'pose' | 'none', q, qVn,
-//                options: [{ t, tVn }], answer, after, afterVn,      (choice; after for any kind)
-//                culprit, culpritVn, alibi, alibiVn,                   (prints)
-//                secs }                                                (pose)
+//   challenge: the bonus question: { kind: 'choice' | 'none', q, qVn,
+//                options: [{ t, tVn }], answer, after, afterVn }
 //
 // `code` is the secret on a memory's QR sign: a phone collects a memory only by
 // scanning (or typing) it. `place` is where the sign goes, for staff. `round`
@@ -27,16 +25,10 @@ import { api } from '../../../../src/lib/api.js'
 import { newRoomCode } from '../../../src/lib/remote/room.js'
 
 export const GAME = 'memory-hunt'
-export const FIND_PTS = 100
-export const CHALLENGE_PTS = 50
-export const KINDS = ['choice', 'ruler', 'prints', 'pose', 'none']
-export const KIND_NAMES = {
-  choice: 'A question',
-  ruler: 'Ruler catch (child against parent)',
-  prints: 'Fingerprint match, then the jury',
-  pose: 'Hold a pose (timer)',
-  none: 'No challenge',
-}
+export const FIND_PTS = 100 // for finding a memory: where the points come from
+export const CHALLENGE_PTS = 50 // for the bonus question's right answer
+export const KINDS = ['choice', 'none']
+export const KIND_NAMES = { choice: 'A multiple-choice question', none: 'No bonus question' }
 export const TOPIC = (room) => `memory-hunt-${room}`
 export const SHORT_ADDRESS = 'learn.pra.edu.vn/hunt'
 export const MEMORIES_MAX = 30
@@ -62,16 +54,6 @@ function tidyChallenge(c) {
     out.options = (Array.isArray(c?.options) ? c.options : []).slice(0, 4).map((o) => ({ t: line(o?.t, 60), tVn: line(o?.tVn, 60) }))
     const n = Number.parseInt(c?.answer, 10)
     out.answer = Number.isFinite(n) && n >= 0 && n < out.options.length ? n : 0
-  }
-  if (kind === 'prints') {
-    out.culprit = line(c?.culprit, 40)
-    out.culpritVn = line(c?.culpritVn, 40)
-    out.alibi = line(c?.alibi, 160)
-    out.alibiVn = line(c?.alibiVn, 160)
-  }
-  if (kind === 'pose') {
-    const s = Number.parseInt(c?.secs, 10)
-    out.secs = Number.isFinite(s) ? Math.min(60, Math.max(5, s)) : 10
   }
   return out
 }
@@ -115,7 +97,7 @@ export function tidy(raw) {
   })
   return {
     v: 1,
-    title: line(raw.title, 60) || 'Memory Hunt',
+    title: line(raw.title, 60) || 'Quarter 2 Memory Hunt',
     titleVn: line(raw.titleVn, 60),
     finish: para(raw.finish, 300),
     finishVn: para(raw.finishVn, 300),
@@ -135,7 +117,7 @@ export async function fetchBook() {
   const raw = await api.huntBook()
   if (!raw || !Array.isArray(raw.memories)) return null
   return {
-    title: line(raw.title, 60) || 'Memory Hunt',
+    title: line(raw.title, 60) || 'Quarter 2 Memory Hunt',
     titleVn: line(raw.titleVn, 60),
     finish: para(raw.finish, 300),
     finishVn: para(raw.finishVn, 300),
@@ -186,11 +168,11 @@ function writeKey(key, v) {
 export const readMe = (round) => readKey(ME_KEY, round)
 export const writeMe = (me) => writeKey(ME_KEY, me)
 
-/** This phone's book for this round: { round, found: { [id]: { at, memory, ch } }, verdict }. */
-export const readFound = (round) => readKey(BOOK_KEY, round) || { round, found: {}, verdict: '' }
+/** This phone's book for this round: { round, found: { [id]: { at, memory, ch } } } (ch: the bonus question's answer). */
+export const readFound = (round) => readKey(BOOK_KEY, round) || { round, found: {} }
 export const writeFound = (book) => writeKey(BOOK_KEY, book)
 
-/** A family's points: 100 a memory, and what its challenge earned. */
+/** A family's points: 100 a memory found, and 50 for each bonus question answered right. */
 export function pointsOf(found, ids) {
   return Object.entries(found || {}).reduce((sum, [id, f]) => (ids && !ids.includes(id) ? sum : sum + FIND_PTS + (f?.ch?.pts || 0)), 0)
 }

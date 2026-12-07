@@ -8,6 +8,8 @@
 // copied into this repo. No student's name goes here: the repo is public. The
 // Year 7 murder mystery's real title is typed in on the TV (Edit memories).
 //
+// Families score by finding memories (FIND_PTS each); each memory may have one
+// short multiple-choice bonus question (CHALLENGE_PTS for the right answer).
 // English with a Vietnamese line for the parents. Students are "học viên".
 
 export const POST = 'https://gpfycuxltrjeeyxnnktu.supabase.co/storage/v1/object/public/newsletter'
@@ -24,8 +26,8 @@ const THANKSGIVING = {
   urlVn: 'https://pra.edu.vn/vi/events/thanksgiving-2026/',
 }
 
-export const START_TITLE = 'Memory Hunt'
-export const START_TITLE_VN = 'Săn ký ức'
+export const START_TITLE = 'Quarter 2 Memory Hunt'
+export const START_TITLE_VN = 'Săn ký ức Quý 2'
 export const START_FINISH = 'Show this screen at the front desk for your prize.'
 export const START_FINISH_VN = 'Hãy đưa màn hình này cho quầy lễ tân để nhận quà nhé.'
 
@@ -48,13 +50,17 @@ export const MEMORIES = [
       photo(3, 'r1-94bb2b36c2df', 'Two students reading a clue card together in the Year 7 mystery room'),
     ],
     challenge: {
-      kind: 'prints',
-      q: 'The detectives found a fingerprint on the case file. Whose is it?',
-      qVn: 'Thám tử tìm thấy một dấu vân tay trên hồ sơ vụ án. Đó là của ai?',
-      culprit: 'Mr Bowen',
-      culpritVn: 'Thầy Bowen',
-      alibi: 'I was only here for the wifi.',
-      alibiVn: 'Thầy chỉ đến đây để dùng wifi thôi.',
+      kind: 'choice',
+      q: 'How many suspects did Year 7 have?',
+      qVn: 'Year 7 có bao nhiêu nghi phạm?',
+      options: [
+        { t: '2', tVn: '2' },
+        { t: '6', tVn: '6' },
+        { t: '12', tVn: '12' },
+      ],
+      answer: 1,
+      after: 'Six suspects, and lots of clues for the young detectives.',
+      afterVn: 'Sáu nghi phạm, và rất nhiều manh mối cho các thám tử nhỏ.',
     },
     links: [issue(3)],
   },
@@ -66,20 +72,26 @@ export const MEMORIES = [
     place: 'The balcony rail above the courtyard, where the balls were dropped',
     clue: 'Year 7 dropped balls from up high and timed the fall. Where did they stand?',
     clueVn: 'Year 7 thả bóng từ trên cao và đo thời gian rơi. Các con đã đứng ở đâu?',
-    story: 'Do heavy things fall faster? Year 7 timed balls dropped from 150 cm and from the balcony. First they found out how fast THEY are, with a falling ruler.',
-    storyVn: 'Vật nặng có rơi nhanh hơn không? Year 7 đo thời gian bóng rơi từ độ cao 150 cm và từ ban công. Trước đó, các con thử xem mình nhanh cỡ nào bằng một cây thước rơi.',
+    story: 'Do heavy things fall faster? Year 7 dropped balls off the balcony to see how they fall, and timed every drop from the grass below.',
+    storyVn: 'Vật nặng có rơi nhanh hơn không? Year 7 thả bóng từ ban công xuống để xem chúng rơi thế nào, và bấm giờ từng lần thả từ bãi cỏ bên dưới.',
     photos: [
-      photo(2, 'r1-aa6b3e80e388', 'Year 7 students doing the ruler catch in the Drop It lab'),
       photo(2, 'r1-94312f9286c4', 'Year 7 students timing a drop from the balcony in the Drop It lab'),
-      photo(2, 'r1-6f610487cd8f', 'A Year 7 student holding a ball at 150 cm before dropping it'),
       photo(2, 'r1-0798e365c92d', 'Year 7 students on the grass with laptops, pointing up at the balcony drop'),
+      photo(2, 'r1-6f610487cd8f', 'A Year 7 student holding a ball at 150 cm before dropping it'),
+      photo(2, 'r1-aa6b3e80e388', 'Year 7 students doing the ruler catch in the Drop It lab'),
     ],
     challenge: {
-      kind: 'ruler',
-      q: 'Ruler catch: who is faster, child or parent?',
-      qVn: 'Bắt thước: con hay ba mẹ nhanh hơn?',
-      after: 'Most people take 0.2 to 0.3 seconds to react. And heavy and light things fall together: drop a shoe and a sock and see!',
-      afterVn: 'Phần lớn mọi người cần 0,2 đến 0,3 giây để phản ứng. Vật nặng và vật nhẹ rơi cùng lúc: thử thả một chiếc giày và một chiếc vớ xem!',
+      kind: 'choice',
+      q: 'Year 7 dropped a heavy ball and a light ball from the balcony at the same time. Which landed first?',
+      qVn: 'Year 7 thả một quả bóng nặng và một quả bóng nhẹ từ ban công cùng lúc. Quả nào chạm đất trước?',
+      options: [
+        { t: 'The heavy ball', tVn: 'Quả bóng nặng' },
+        { t: 'The light ball', tVn: 'Quả bóng nhẹ' },
+        { t: 'About the same time', tVn: 'Gần như cùng lúc' },
+      ],
+      answer: 2,
+      after: 'About the same time! Gravity pulls the heavy ball harder, but a heavy ball is also harder to speed up, so they fall together.',
+      afterVn: 'Gần như cùng lúc! Trọng lực kéo quả bóng nặng mạnh hơn, nhưng quả bóng nặng cũng khó tăng tốc hơn, nên hai quả rơi cùng nhau.',
     },
     links: [
       { label: 'See the lesson: Designing a Lab', labelVn: 'Xem bài học: Thiết kế thí nghiệm', url: 'https://learn.pra.edu.vn/classroom/#/lesson/y7-science/U03_lab' },
@@ -199,12 +211,17 @@ export const MEMORIES = [
       photo(4, 'r1-0426c28f9348', 'Year 1 children upside down in triangle pose during morning stretches'),
     ],
     challenge: {
-      kind: 'pose',
-      q: 'Tree pose together! Everyone stands on one leg with their hands up high. Can your family hold it for 10 seconds?',
-      qVn: 'Cả nhà cùng tập tư thế cái cây! Mọi người đứng một chân, giơ tay lên cao. Cả nhà giữ được 10 giây không?',
-      secs: 10,
-      after: 'Great balance! Now try it with your eyes closed.',
-      afterVn: 'Giữ thăng bằng giỏi lắm! Giờ thử nhắm mắt xem nào.',
+      kind: 'choice',
+      q: 'Which pose do Year 1 do standing on one leg?',
+      qVn: 'Year 1 đứng một chân trong tư thế nào?',
+      options: [
+        { t: 'Tree pose', tVn: 'Tư thế cái cây' },
+        { t: 'Triangle pose', tVn: 'Tư thế tam giác' },
+        { t: 'Cat pose', tVn: 'Tư thế con mèo' },
+      ],
+      answer: 0,
+      after: 'Tree pose: one leg, hands up high, like a tree. Try it together!',
+      afterVn: 'Tư thế cái cây: đứng một chân, giơ tay lên cao như một cái cây. Cả nhà thử xem!',
     },
     links: [issue(6)],
   },

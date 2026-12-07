@@ -7,13 +7,14 @@
 // A family joins with a team name and an animal, then sees its memory book: a
 // polaroid for every memory found, and a clue for every one still to find. A
 // QR sign on campus opens that memory: "You found a memory!", the photos of the
-// day from the Palm River Post, a two-line story, the family challenge
-// (challenges.jsx) and links to the lesson or the newsletter. All found: the
-// book is complete and the phone shows a screen to take to the front desk.
+// day from the Palm River Post, a two-line story, and links to the lesson or
+// the newsletter. Finding it is worth FIND_PTS; a short multiple-choice bonus
+// question under it (challenges.jsx) is worth CHALLENGE_PTS more. All found:
+// the book is complete and the phone shows a screen to take to the front desk.
 //
 // The phone learns a memory only from its code (learn_hunt_memory), and keeps
 // what it found in this browser for the hunt's round. It tells the TV (board.jsx)
-// its team, what it found, its points and its jury vote, over the realtime
+// its team, what it found and its points, over the realtime
 // channel for the hunt's room; nothing it sends is stored anywhere else.
 //
 // English with a short Vietnamese line under it, for the parents. The look is
@@ -37,9 +38,9 @@ const PHONE_CSS = `
 .mh-vn { display: block; font-family: 'Be Vietnam Pro', Poppins, system-ui, sans-serif; font-weight: 500; color: var(--ink-soft); font-size: 13.5px; line-height: 1.35; margin-top: 2px }
 .mh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; padding: 6px 8px 6px 14px;
   background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-sm) }
-.mh-brand { display: flex; align-items: center; gap: 10px; min-width: 0 }
-.mh-brand img { height: 26px; width: auto; display: block }
-.mh-brand b { font-size: 15px; font-weight: 800; color: var(--blue-ink); padding-left: 10px; border-left: 2px solid var(--line); white-space: nowrap }
+.mh-brand { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.mh-brand img { height: 22px; width: auto; display: block; flex: none }
+.mh-brand b { font-size: 13.5px; font-weight: 800; color: var(--blue-ink); padding-left: 10px; border-left: 2px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .mh-score { font-size: 15px; font-weight: 800; color: var(--blue-ink); background: var(--sun-pale); box-shadow: inset 0 0 0 1.5px var(--sun);
   border-radius: 999px; padding: 5px 12px; white-space: nowrap; font-variant-numeric: tabular-nums }
 .mh-card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow) }
@@ -80,7 +81,7 @@ const PHONE_CSS = `
   box-shadow: 0 6px 16px rgba(14,42,92,.15); color: var(--blue-ink) }
 .mh-pol:nth-child(4n+1) { transform: rotate(-2deg) } .mh-pol:nth-child(4n+2) { transform: rotate(1.6deg) }
 .mh-pol:nth-child(4n+3) { transform: rotate(1.2deg) } .mh-pol:nth-child(4n) { transform: rotate(-1.4deg) }
-.mh-pol .ph { aspect-ratio: 4 / 3; border-radius: 2px; background: var(--blue-pale) center / cover no-repeat }
+.mh-pol .ph { aspect-ratio: 4 / 3; border-radius: 2px; background: var(--blue-pale) center top / cover no-repeat }
 .mh-pol .t { font-size: 14.5px; font-weight: 800; line-height: 1.15; padding: 7px 2px 0 }
 .mh-pol .k { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); padding: 2px 2px 0; display: flex; justify-content: space-between; gap: 4px }
 .mh-pol .k em { font-style: normal; color: var(--green-deep); font-weight: 800 }
@@ -99,7 +100,7 @@ const PHONE_CSS = `
 .mh-band h1 { margin: 6px 0 0; font-size: 27px; line-height: 1.1; font-weight: 800 }
 .mh-big-pol { position: relative; margin: -62px 22px 0; background: #fff; padding: 10px 10px 12px; border-radius: 5px; box-shadow: 0 18px 40px rgba(14,42,92,.28); transform: rotate(-1.3deg) }
 .mh-big-pol .ph { position: relative; aspect-ratio: 4 / 3; border-radius: 2px; overflow: hidden; background: var(--blue-pale) }
-.mh-big-pol img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.mh-big-pol img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0% } /* a tall photo keeps its top: the balcony, the faces */
 .mh-big-pol.fresh img { animation: mh-develop 2.4s ease-out both }
 @keyframes mh-develop { 0% { filter: brightness(2.4) sepia(.6) blur(6px) contrast(.5) } 60% { filter: brightness(1.15) sepia(.25) blur(0) contrast(.9) } 100% { filter: none } }
 .mh-big-pol .cap { font-size: 13.5px; font-weight: 600; color: var(--ink-soft); padding: 9px 4px 0; line-height: 1.3; min-height: 2.6em }
@@ -109,7 +110,7 @@ const PHONE_CSS = `
 .mh-stamp.go { animation: mh-stampin .7s .9s cubic-bezier(.34,1.56,.64,1) both }
 @keyframes mh-stampin { 0% { opacity: 0; transform: rotate(12deg) scale(2.2) } 100% { opacity: 1; transform: rotate(12deg) scale(1) } }
 .mh-thumbs { display: flex; gap: 7px; justify-content: center; padding: 0 16px; flex-wrap: wrap }
-.mh-thumbs button { width: 62px; height: 46px; border-radius: 8px; border: none; padding: 0; cursor: pointer; background: var(--blue-pale) center / cover no-repeat; opacity: .7 }
+.mh-thumbs button { width: 62px; height: 46px; border-radius: 8px; border: none; padding: 0; cursor: pointer; background: var(--blue-pale) center top / cover no-repeat; opacity: .7 }
 .mh-thumbs button.on { opacity: 1; box-shadow: 0 0 0 3px var(--blue) }
 .mh-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 16px }
 .mh-chip { font-size: 12.5px; font-weight: 800; border-radius: 999px; padding: 4px 11px; background: var(--blue-tint); color: var(--blue-deep) }
@@ -164,7 +165,7 @@ function Brand({ title, children }) {
     <div className="mh-head">
       <span className="mh-brand">
         <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Palm River Academy" />
-        <b>{title || 'Memory Hunt'}</b>
+        <b>{title || 'Quarter 2 Memory Hunt'}</b>
       </span>
       {children}
     </div>
@@ -172,7 +173,7 @@ function Brand({ title, children }) {
 }
 
 export default function HuntPhone() {
-  useEffect(() => { document.title = 'Memory Hunt · PRA Learn' }, [])
+  useEffect(() => { document.title = 'Quarter 2 Memory Hunt · PRA Learn' }, [])
   return (
     <div className="gt mh">
       <style>{BASE_CSS + PHONE_CSS + CH_CSS}</style>
@@ -188,7 +189,7 @@ function Hunt() {
   const [book, setBook] = useState(undefined) // undefined: loading; null: no hunt yet; else the book
   const [failed, setFailed] = useState(false)
   const [me, setMe] = useState(null)
-  const [mine, setMine] = useState(null) // { round, found, verdict }
+  const [mine, setMine] = useState(null) // { round, found }
   const [view, setView] = useState({ name: 'book' }) // book | memory { id, fresh } | done
   const [toast, setToast] = useState(null)
   const [scanning, setScanning] = useState(false)
@@ -251,7 +252,6 @@ function Hunt() {
       team: { id: who.id, name: who.name, emoji: who.emoji, color: who.color },
       found: list.map((id) => [id, f[id].at]),
       pts: pointsOf(f, book.memories.map((x) => x.id)),
-      verdict: m?.verdict || '',
       total: book.memories.length,
     })
   }, [book, me, mine])
@@ -267,8 +267,8 @@ function Hunt() {
     return () => { b.close(); bus.current = null }
   }, [book?.room, me])
 
-  // Every change starts from the book as this phone last saved it, so two
-  // changes in one tap (a challenge's points and the jury vote) both stay.
+  // Every change starts from the book as this phone last saved it (another tab
+  // may have collected a memory since this one last read it).
   const update = (change) => {
     const next = change(readFound(book.round))
     setMine(next)
@@ -336,7 +336,6 @@ function Hunt() {
     })
     if (first && result.pts > 0) flash(`+${result.pts} points!`, `+${result.pts} điểm!`)
   }
-  const vote = (verdict) => update((cur) => ({ ...cur, verdict }))
 
   let body
   if (failed) {
@@ -373,10 +372,8 @@ function Hunt() {
         fresh={view.fresh}
         n={n}
         total={ids.length}
-        seed={`${me.id}-${view.id}`}
         complete={complete}
         onDone={(r) => challengeDone(view.id, r)}
-        onVote={vote}
         onBook={() => { setView({ name: 'book' }); scrollRef.current?.scrollTo({ top: 0 }) }}
         onFinish={() => { setView({ name: 'done' }); scrollRef.current?.scrollTo({ top: 0 }) }}
       />
@@ -424,7 +421,7 @@ function Join({ book, waiting, onJoin }) {
       )}
       <form className="mh-card" onSubmit={(e) => { e.preventDefault(); if (ok) onJoin(clean, emoji) }}>
         <p className="mh-h">{book.title}</p>
-        <Vn>{book.titleVn || 'Săn ký ức'}</Vn>
+        <Vn>{book.titleVn || 'Săn ký ức Quý 2'}</Vn>
         <p className="mh-p">Find the memories hidden around Palm River. Play together: a student and their family on one phone.</p>
         <Vn>Tìm những ký ức được giấu quanh Palm River. Cả nhà cùng chơi: con và ba mẹ chung một điện thoại.</Vn>
         <label className="mh-label" htmlFor="mh-name">Your team name<Vn>Tên đội</Vn></label>
@@ -452,7 +449,7 @@ function Join({ book, waiting, onJoin }) {
         <ol className="mh-steps">
           <li><i>1</i><span>Read a clue in your memory book.<Vn>Đọc một gợi ý trong sổ ký ức.</Vn></span></li>
           <li><i>2</i><span>Find the QR code at that place and scan it.<Vn>Tìm mã QR ở nơi đó và quét mã.</Vn></span></li>
-          <li><i>3</i><span>Look at the memory and do the family challenge.<Vn>Xem ký ức và làm thử thách gia đình.</Vn></span></li>
+          <li><i>3</i><span>Scan it to collect the memory. Answer the bonus question for extra points.<Vn>Quét mã để nhận ký ức. Trả lời câu hỏi thưởng để có thêm điểm.</Vn></span></li>
         </ol>
       </div>
     </>
@@ -487,7 +484,7 @@ function Book({ book, me, found, ids, pts, complete, onOpen, onScan, onFinish })
               <button key={m.id} type="button" className="mh-pol gt-pop" onClick={() => onOpen(m.id)}>
                 <div className="ph" style={{ backgroundImage: `url("${smaller(mem.photos[0]?.src)}")` }} />
                 <div className="t">{mem.title}</div>
-                <div className="k"><span>{mem.tag}</span>{f.ch?.done ? <em>★ {FIND_PTS + (f.ch.pts || 0)}</em> : mem.challenge?.kind !== 'none' ? <em style={{ color: 'var(--coral-deep)' }}>Challenge!</em> : null}</div>
+                <div className="k"><span>{mem.tag}</span><em>★ {FIND_PTS + (f.ch?.pts || 0)}</em></div>
               </button>
             )
           }
@@ -506,8 +503,8 @@ function Book({ book, me, found, ids, pts, complete, onOpen, onScan, onFinish })
         </div>
       )}
       <p className="mh-vn" style={{ textAlign: 'center', margin: 0 }}>
-        {pts} points · {FIND_PTS} for each memory, {CHALLENGE_PTS} for each challenge
-        <br />{pts} điểm · {FIND_PTS} cho mỗi ký ức, {CHALLENGE_PTS} cho mỗi thử thách
+        {pts} points · {FIND_PTS} for each memory you find, {CHALLENGE_PTS} for each bonus question
+        <br />{pts} điểm · {FIND_PTS} cho mỗi ký ức tìm được, {CHALLENGE_PTS} cho mỗi câu hỏi thưởng
       </p>
     </>
   )
@@ -515,7 +512,7 @@ function Book({ book, me, found, ids, pts, complete, onOpen, onScan, onFinish })
 
 // ── A memory ───────────────────────────────────────────────────────────────
 
-function MemoryPage({ f, fresh, n, total, seed, complete, onDone, onVote, onBook, onFinish }) {
+function MemoryPage({ f, fresh, n, total, complete, onDone, onBook, onFinish }) {
   const m = f.memory
   const [shown, setShown] = useState(0)
   const [burst, setBurst] = useState(fresh ? 1 : 0)
@@ -554,9 +551,7 @@ function MemoryPage({ f, fresh, n, total, seed, complete, onDone, onVote, onBook
       <Challenge
         ch={m.challenge}
         saved={f.ch}
-        seed={seed}
         onDone={(r) => { onDone(r); if (!f.ch?.done && r.pts > 0) setBurst((b) => b + 1) }}
-        onVote={onVote}
       />
       {m.links.length > 0 && (
         <div className="mh-links">

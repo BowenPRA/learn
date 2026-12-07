@@ -2,7 +2,7 @@
 // Edit memories, over the TV screen: the hunt's name and its message at the
 // end, and for each memory its title, class, date, where the sign goes, the
 // clue, the story, the photos (picked from the Palm River Post, photos.js), the
-// family challenge and the links. English with the Vietnamese beside it. Saved
+// bonus question and the links. English with the Vietnamese beside it. Saved
 // for every staff login (hunt.js saveHunt); the phones read it at once.
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react'
@@ -74,7 +74,7 @@ const EDIT_CSS = `
 const blankMemory = () => ({
   id: newId(), code: newCode(), on: true, title: '', titleVn: '', tag: '', when: '', place: '', clue: '', clueVn: '', story: '', storyVn: '',
   photos: [], links: [],
-  challenge: { kind: 'choice', q: '', qVn: '', options: [{ t: '', tVn: '' }, { t: '', tVn: '' }, { t: '', tVn: '' }], answer: 0, after: '', afterVn: '' },
+  challenge: { kind: 'choice', q: '', qVn: '', options: [{ t: '', tVn: '' }, { t: '', tVn: '' }, { t: '', tVn: '' }], answer: 0, after: '', afterVn: '' }, // the bonus question
 })
 
 function Field({ label, value, onChange, long = false, vn = false, placeholder = '', type = 'text' }) {
@@ -276,18 +276,18 @@ function ChallengeForm({ ch, setCh }) {
   const options = ch.options || []
   return (
     <div className="he-sec">
-      <h3>Family challenge</h3>
-      <label className="he-f"><span>Kind</span>
+      <h3>Bonus question</h3>
+      <p className="note">Families get their points for finding the memory. A right answer here adds 50 more. Keep it short: one question, two to four answers.</p>
+      <label className="he-f" style={{ maxWidth: 320 }}><span>Bonus question</span>
         <select value={kind} onChange={(e) => {
           const k = e.target.value
-          const extra = k === 'choice' && !(ch.options?.length >= 2) ? { options: [{ t: '', tVn: '' }, { t: '', tVn: '' }, { t: '', tVn: '' }], answer: 0 }
-            : k === 'pose' && !ch.secs ? { secs: 10 } : {}
+          const extra = k === 'choice' && !(ch.options?.length >= 2) ? { options: [{ t: '', tVn: '' }, { t: '', tVn: '' }, { t: '', tVn: '' }], answer: 0 } : {}
           setCh({ kind: k, ...extra })
         }}>
           {KINDS.map((k) => <option key={k} value={k}>{KIND_NAMES[k]}</option>)}
         </select>
       </label>
-      {kind !== 'none' && <Pair label={kind === 'choice' ? 'Question' : 'What to do'} obj={ch} k="q" set={setCh} />}
+      {kind === 'choice' && <Pair label="Question" obj={ch} k="q" set={setCh} />}
       {kind === 'choice' && (
         <>
           {options.map((o, i) => (
@@ -302,20 +302,7 @@ function ChallengeForm({ ch, setCh }) {
           {options.length < 4 && <div><button type="button" className="he-b small" onClick={() => setCh({ options: [...options, { t: '', tVn: '' }] })}><Plus />Add an answer</button></div>}
         </>
       )}
-      {kind === 'prints' && (
-        <>
-          <p className="note">Four suspects’ fingerprints; the family finds the one that matches the case file. Then the culprit’s alibi, and the family votes guilty or not guilty (the TV counts the votes).</p>
-          <Pair label="Whose print it is" obj={ch} k="culprit" set={setCh} />
-          <Pair label="Their alibi" obj={ch} k="alibi" set={setCh} />
-        </>
-      )}
-      {kind === 'pose' && (
-        <label className="he-f" style={{ maxWidth: 220 }}><span>Seconds to hold it</span>
-          <input type="number" min="5" max="60" value={ch.secs ?? 10} onChange={(e) => setCh({ secs: e.target.value })} />
-        </label>
-      )}
-      {kind === 'ruler' && <p className="note">The ruler falls on the screen; the child, then a parent, tap to catch it. The phone shows each time and how far the ruler fell.</p>}
-      {kind !== 'none' && <Pair label="After it is done (the answer, a fact)" obj={ch} k="after" set={setCh} long />}
+      {kind === 'choice' && <Pair label="After they answer (the answer, a fact)" obj={ch} k="after" set={setCh} long />}
     </div>
   )
 }

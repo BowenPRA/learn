@@ -34,7 +34,7 @@ const OFFICE = { sub: crypto.randomUUID(), role: 'authenticated', email: 'admin@
 const HUNT = {
   v: 1, title: 'Memory Hunt', titleVn: 'Săn ký ức', round: 'r1', room: 'ABCD', finish: 'Prize at the desk', finishVn: 'Quà ở quầy',
   memories: [
-    { id: 'm1', code: 'K7QX2M', on: true, title: 'Drop It!', place: 'The balcony', clue: 'Look up!', clueVn: 'Nhìn lên!', story: 'Balls fell.', photos: [{ src: 'https://x/a.jpg', alt: 'a' }], challenge: { kind: 'ruler' } },
+    { id: 'm1', code: 'K7QX2M', on: true, title: 'Drop It!', place: 'The balcony', clue: 'Look up!', clueVn: 'Nhìn lên!', story: 'Balls fell.', photos: [{ src: 'https://x/a.jpg', alt: 'a' }], challenge: { kind: 'choice' } },
     { id: 'm2', code: 'P4RT8N', on: false, title: 'Hidden', place: 'Office', clue: 'Not yet', photos: [] },
     { id: 'm3', code: 'Z9WW3B', title: 'Yoga', place: 'Year 1 room', clue: 'One leg', clueVn: 'Một chân', photos: [{ src: 'https://x/b.jpg', alt: 'b' }] },
   ],

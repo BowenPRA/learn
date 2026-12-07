@@ -419,10 +419,10 @@ export const CLASSROOM_GAMES = [
   },
   {
     course: 'games', slug: 'G07_memory-hunt',
-    title: 'Memory Hunt',
-    titleVn: 'Săn ký ức',
-    subtitle: 'A scavenger hunt round campus for families: QR signs for this year’s memories, clues, photos from the Palm River Post, a family challenge at each, and a leaderboard on the TV. Edit the memories and print the signs here',
-    subtitleVn: 'Trò chơi tìm kho báu quanh trung tâm cho cả gia đình: mã QR cho những ký ức trong năm, gợi ý, ảnh từ bản tin Palm River Post, thử thách gia đình ở mỗi điểm và bảng xếp hạng trên TV',
+    title: 'Quarter 2 Memory Hunt',
+    titleVn: 'Săn ký ức Quý 2',
+    subtitle: 'A scavenger hunt round campus for families: small QR signs for this quarter’s memories, clues, photos from the Palm River Post, points for every memory found, a bonus question at each, and a leaderboard on the TV. Edit the memories and print the signs here',
+    subtitleVn: 'Trò chơi tìm kho báu quanh trung tâm cho cả gia đình: mã QR nhỏ cho những ký ức trong quý, gợi ý, ảnh từ bản tin Palm River Post, điểm cho mỗi ký ức tìm được, một câu hỏi thưởng ở mỗi điểm và bảng xếp hạng trên TV',
   },
 ]
 

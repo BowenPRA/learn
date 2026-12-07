@@ -8,7 +8,7 @@ export const slides = [
   {
     layout: 'game',
     bare: true,
-    title: 'Memory Hunt',
+    title: 'Quarter 2 Memory Hunt',
     widget: HuntBoard,
   },
 ]

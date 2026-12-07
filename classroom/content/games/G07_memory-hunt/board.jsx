@@ -1,12 +1,12 @@
 // content/games/G07_memory-hunt/board.jsx
 // Memory Hunt on the lobby TV, staff only: the start QR families scan to join,
 // a live leaderboard (each family's animal, a dot for every memory it has found,
-// its points, a trophy when its book is complete), what was just found, and the
-// jury's count for the murder mystery's alibi. The buttons along the top open
+// its points, a trophy when its book is complete) and what was just found.
+// The buttons along the top open
 // Edit memories (editor.jsx), Print the signs (signs.jsx) and New hunt.
 //
 // The phones report over the hunt's realtime channel (hunt.js TOPIC): who they
-// are, what they found, their points and their vote. This screen keeps the
+// are, what they found and their points. This screen keeps the
 // leaderboard in this browser for the round, so a reload carries on, and asks
 // every phone to report again when it opens.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -54,12 +54,7 @@ const BOARD_CSS = `
 .hb-stat { background: #fff; border: 1px solid var(--line); border-radius: 1.3em; padding: .8em 1em; box-shadow: var(--shadow-sm) }
 .hb-stat b { display: block; font-size: 2.6em; font-weight: 800; color: var(--blue-ink); line-height: 1.05; font-variant-numeric: tabular-nums }
 .hb-stat span { font-size: .9em; font-weight: 700; color: var(--ink-soft) }
-.hb-jury h3, .hb-lead h3 { margin: 0; font-size: 1.35em; font-weight: 800; color: var(--blue-ink) }
-.hb-jury p { margin: .2em 0 .6em; color: var(--ink-soft); font-weight: 600; font-size: .95em }
-.hb-vote { display: grid; grid-template-columns: 7em 1fr 2.4em; align-items: center; gap: .6em; margin-top: .45em; font-weight: 800; color: var(--blue-ink) }
-.hb-vote .bar { height: 1.3em; border-radius: 999px; background: var(--blue-pale); overflow: hidden }
-.hb-vote .bar > div { height: 100%; border-radius: 999px; transition: width .8s var(--ease-out) }
-.hb-vote b { text-align: right; font-size: 1.3em; font-variant-numeric: tabular-nums }
+.hb-lead h3 { margin: 0; font-size: 1.35em; font-weight: 800; color: var(--blue-ink) }
 .hb-lead { flex: 1; min-height: 0; display: flex; flex-direction: column }
 .hb-lead-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1em }
 .hb-lead-head span { color: var(--ink-soft); font-weight: 600; font-size: .95em }
@@ -73,13 +68,13 @@ const BOARD_CSS = `
 .hb-name em { font-style: normal; font-family: Poppins, sans-serif; font-size: .62em; font-weight: 800; color: #fff; background: var(--green); border-radius: 999px; padding: .15em .6em; margin-left: .5em; vertical-align: .2em }
 .hb-dots { display: flex; gap: .3em }
 .hb-dots i { width: 1.75em; height: 1.75em; border-radius: .4em; border: 2px dashed #B9CBE3; background: #fff }
-.hb-dots i.on { border: none; background: var(--blue) center / cover; box-shadow: 0 1px 3px rgba(14,42,92,.25) }
+.hb-dots i.on { border: none; background: var(--blue) center top / cover; box-shadow: 0 1px 3px rgba(14,42,92,.25) }
 .hb-pts { text-align: right; font-size: 1.5em; font-weight: 800; color: var(--blue-ink); font-variant-numeric: tabular-nums }
 .hb-empty { flex: 1; display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-weight: 700; font-size: 1.2em; line-height: 1.4 }
 .hb-empty .vn { font-family: 'Be Vietnam Pro', Poppins, sans-serif; font-weight: 500; display: block; font-size: .85em }
 .hb-toast { position: absolute; z-index: 5; right: 1.4em; bottom: 1.4em; width: min(30em, 46%); display: flex; gap: 1em; align-items: center; background: var(--blue-ink); color: #fff;
   border-radius: 1.4em; padding: .8em 1.1em .8em .8em; box-shadow: var(--shadow-pop); animation: gt-rise .5s var(--ease-out) both }
-.hb-toast .ph { flex: none; width: 6.5em; aspect-ratio: 4 / 3; border-radius: .6em; background: center / cover; border: .3em solid #fff; transform: rotate(-3deg) }
+.hb-toast .ph { flex: none; width: 6.5em; aspect-ratio: 4 / 3; border-radius: .6em; background: center top / cover; border: .3em solid #fff; transform: rotate(-3deg) }
 .hb-toast small { display: block; font-size: .85em; font-weight: 800; color: var(--sun); letter-spacing: .05em; text-transform: uppercase }
 .hb-toast b { display: block; font-size: 1.25em; font-weight: 800; line-height: 1.2 }
 .hb-toast span.who { display: inline-flex; align-items: center; gap: .4em; font-family: 'Be Vietnam Pro', Poppins, sans-serif; font-weight: 700 }
@@ -111,7 +106,7 @@ function teamFrom(msg, memIds) {
   }
   return {
     id: t.id.slice(0, 40), name, emoji: String(t.emoji || '🦊').slice(0, 8), color: String(t.color || '#9CC4FF').slice(0, 9),
-    found, pts: Math.max(0, Math.min(5000, Number(msg.pts) || 0)), verdict: msg.verdict === 'guilty' || msg.verdict === 'innocent' ? msg.verdict : '',
+    found, pts: Math.max(0, Math.min(5000, Number(msg.pts) || 0)),
   }
 }
 
@@ -225,10 +220,6 @@ function Live({ hunt, where, onExit, onEdit, onSigns, onNewRound }) {
   const list = Object.values(teams).filter((t) => !t.kicked)
     .sort((a, b) => b.pts - a.pts || a.lastAt - b.lastAt)
   const foundCount = list.reduce((n, t) => n + Object.keys(t.found).length, 0)
-  const prints = memories.find((m) => m.challenge.kind === 'prints' && m.challenge.alibi)
-  const guilty = list.filter((t) => t.verdict === 'guilty').length
-  const innocent = list.filter((t) => t.verdict === 'innocent').length
-  const votes = guilty + innocent
   const ready = memories.filter(playable).length
 
   const kick = (id) => {
@@ -271,19 +262,11 @@ function Live({ hunt, where, onExit, onEdit, onSigns, onNewRound }) {
             <div className="hb-stat"><b>{list.length}</b><span>{list.length === 1 ? 'family' : 'families'} playing</span></div>
             <div className="hb-stat"><b>{foundCount}</b><span>{foundCount === 1 ? 'memory' : 'memories'} found</span></div>
           </div>
-          {prints && (
-            <div className="hb-card hb-jury">
-              <h3>The jury: {prints.challenge.culprit || 'the suspect'}</h3>
-              <p>“{prints.challenge.alibi}” Guilty or not guilty?</p>
-              <div className="hb-vote"><span>Guilty</span><div className="bar"><div style={{ width: `${votes ? (guilty / votes) * 100 : 0}%`, background: 'var(--coral)' }} /></div><b>{guilty}</b></div>
-              <div className="hb-vote"><span>Not guilty</span><div className="bar"><div style={{ width: `${votes ? (innocent / votes) * 100 : 0}%`, background: 'var(--green)' }} /></div><b>{innocent}</b></div>
-            </div>
-          )}
         </div>
         <div className="hb-card hb-lead">
           <div className="hb-lead-head">
             <h3>Leaderboard</h3>
-            <span>{ready} memories to find · 100 points each, 50 for each challenge</span>
+            <span>{ready} memories to find · 100 points for each memory, 50 for a bonus question</span>
           </div>
           {list.length ? (
             <div className="hb-rows">
