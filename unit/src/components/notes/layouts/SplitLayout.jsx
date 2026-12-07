@@ -34,6 +34,10 @@ function FocusBody({ s, ctx, content, accent }) {
     const box = scroller.current;
     const col = box?.firstElementChild;
     if (!col || !window.matchMedia(LG).matches) return;
+    // Side by side only with text to put beside the question: a slide that is only a
+    // question would get an empty left half and a squeezed question (Year 12 Maths 4,
+    // slide 4, 7 December 2026). It stays one column and scrolls if it must.
+    if (!content && !(s.notes?.length > 0) && !s.reveal) return;
     // The column's own height: the box's scrollHeight is never less than the box.
     if (col.offsetHeight > box.clientHeight - ROOM) setWide(true);
   }, [tick]);

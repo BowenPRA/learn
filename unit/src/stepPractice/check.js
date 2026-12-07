@@ -47,7 +47,7 @@ function checkInput(input, at, out) {
       break;
     case 'calc':
       if (!input.answer) { out.push(`${at}: a calc step needs an answer`); break; }
-      if (!['fn', 'value', 'list', undefined].includes(input.kind)) out.push(`${at}: calc kind must be fn, value or list`);
+      if (!['fn', 'value', 'list', 'anti', undefined].includes(input.kind)) out.push(`${at}: calc kind must be fn, value, list or anti`);
       try {
         String(input.answer).split(input.kind === 'list' ? ',' : '\u0000').forEach((p) => parseCalc(p.trim(), input.v || 'x'));
       } catch (e) { out.push(`${at}: calc answer "${input.answer}" cannot be read (${e.message})`); return; }

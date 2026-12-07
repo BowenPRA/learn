@@ -15,12 +15,16 @@
 //     ln 2, ln x, x ln 2 + 1, sqrt(e), √e.
 //   - × · ÷ − ² ³ π { } [ ] are read as * * / - ^2 ^3 pi ( ) ( ).
 //   - A leading "f'(x) =" or "y =" is dropped: only the part after the last = counts.
+//   - Year 12 Maths 4 (7 December 2026), integrals: |x - 3| and abs(x - 3) are the absolute
+//     value, and a trailing "+ C" is dropped, so an antiderivative may be typed with or
+//     without it. markCalc kind 'anti' takes any antiderivative: the same function up to an
+//     added number.
 //
 // The tree: { k: 'n', v } a number, { k: 'x' }, { k: 'e' }, { k: 'pi' },
 // { k: 'add', a: [...] }, { k: 'neg', a }, { k: 'mul', a: [...] }, { k: 'div', a, b },
-// { k: 'pow', a, b }, { k: 'ln', a }, { k: 'sqrt', a }.
+// { k: 'pow', a, b }, { k: 'ln', a }, { k: 'sqrt', a }, { k: 'abs', a }.
 
-const FN = ['sqrt', 'ln'];
+const FN = ['sqrt', 'ln', 'abs'];
 
 /* ------------------------------------------------------------------ reading */
 
@@ -42,9 +46,16 @@ function tokenize(raw, v) {
   const out = [];
   let i = 0;
   let sp = false;
+  let bars = 0;
   while (i < s.length) {
     const c = s[i];
     if (/\s/.test(c)) { sp = true; i += 1; continue; }
+    // |u| is abs(u): the bars open and close in turn
+    if (c === '|') {
+      if (bars % 2 === 0) out.push({ t: 'fn', v: 'abs', sp }, { t: '(', sp: false });
+      else out.push({ t: ')', sp });
+      bars += 1; i += 1; sp = false; continue;
+    }
     if (/[0-9.]/.test(c)) {
       let j = i;
       while (j < s.length && /[0-9.]/.test(s[j])) j += 1;
@@ -74,6 +85,7 @@ function tokenize(raw, v) {
     if ('+-*/^(),'.includes(c)) { out.push({ t: c, sp }); i += 1; sp = false; continue; }
     throw new Error(`unexpected ${c}`);
   }
+  if (bars % 2) throw new Error('an absolute value is not closed');
   return out;
 }
 
@@ -95,6 +107,7 @@ const div = (a, b) => ({ k: 'div', a, b });
 const pow = (a, b) => ({ k: 'pow', a, b });
 const lnOf = (a) => ({ k: 'ln', a });
 const sqrtOf = (a) => ({ k: 'sqrt', a });
+const absOf = (a) => ({ k: 'abs', a });
 
 function parseTokens(toks) {
   let i = 0;
@@ -187,10 +200,11 @@ function parseTokens(toks) {
         arg = nx && nx.t === 'var' && !nx.sp ? (eat(), mul(N(tk.v), X)) : N(tk.v);
       } else if (tk.t === 'var') { eat(); arg = X; }
       else if (tk.t === 'const') { eat(); arg = tk.v === 'e' ? E : { k: 'pi' }; }
+      else if (tk.t === 'fn') arg = fnCall(); // ln|x|, ln sqrt x
       else throw new Error(`${f} needs a bracket`);
       if (peek()?.t === '^') { eat(); arg = pow(arg, exponent()); }
     }
-    return f === 'ln' ? lnOf(arg) : sqrtOf(arg);
+    return f === 'ln' ? lnOf(arg) : f === 'abs' ? absOf(arg) : sqrtOf(arg);
   }
   function atom() {
     const tk = peek();
@@ -214,9 +228,12 @@ export function parseCalc(src, v = 'x') {
   return parseTokens(tokenize(src, v));
 }
 
+/** A typed answer without a trailing "+ C" (an antiderivative's constant). */
+const dropC = (raw) => String(raw ?? '').trim().replace(/\s*\+\s*[cC]\s*$/, '').trim();
+
 /** What a student typed, without any "f'(x) =" or "y =" in front: { tree } or { error }. */
 export function readTyped(raw, v = 'x') {
-  let s = String(raw ?? '').trim();
+  let s = dropC(raw);
   if (s.includes('=')) s = s.slice(s.lastIndexOf('=') + 1).trim();
   if (!s) return { empty: true };
   try { return { tree: parseCalc(s, v) }; } catch (e) { return { error: e.message }; }
@@ -227,8 +244,8 @@ export function readTyped(raw, v = 'x') {
  * null when it cannot be read. A list is split on commas (and "or", "או"); "x =" or "t =" is dropped.
  */
 export function readAsTex(raw, { v = 'x', list = false } = {}) {
-  const s = String(raw ?? '').trim();
-  if (!s) return '';
+  const s = dropC(raw);
+  if (!s) return String(raw ?? '').trim() ? null : '';
   const body = s.includes('=') && !list ? s.slice(s.lastIndexOf('=') + 1) : s;
   const parts = list
     ? body.replace(/\b(or|and)\b/gi, ',').replace(/או/g, ',').replace(/;/g, ',').replace(/\b[a-z]\s*=/gi, '').split(',').map((p) => p.trim()).filter(Boolean)
@@ -257,6 +274,7 @@ export function evalCalc(t, x = NaN) {
     }
     case 'ln': { const a = evalCalc(t.a, x); return a > 0 ? Math.log(a) : NaN; }
     case 'sqrt': { const a = evalCalc(t.a, x); return a >= 0 ? Math.sqrt(a) : NaN; }
+    case 'abs': return Math.abs(evalCalc(t.a, x));
     default: return NaN;
   }
 }
@@ -322,6 +340,8 @@ export function deriv(t, slip = null) {
     }
     case 'ln': return div(d(t.a), t.a);
     case 'sqrt': return div(d(t.a), mul(N(2), t));
+    // |u|′ = u′ · u/|u| (where u ≠ 0)
+    case 'abs': return mul(d(t.a), div(t.a, t));
     default: throw new Error(`cannot differentiate ${t.k}`);
   }
 }
@@ -366,7 +386,8 @@ const plainNumber = (t) => {
 };
 
 /**
- * Mark a typed box. `kind` 'fn' compares functions of `v`; 'value' compares numbers.
+ * Mark a typed box. `kind` 'fn' compares functions of `v`; 'value' compares numbers; 'anti'
+ * takes any antiderivative of the answer's derivative (an added number is fine).
  * Returns { ok } or { nudge } where nudge is 'empty', 'unread' (cannot be read) or
  * 'decimal' (a calculator value where an exact one is wanted: never counted as a try).
  * `answer` is a string the author wrote or a tree.
@@ -376,6 +397,7 @@ export function markCalc(typed, answer, { kind = 'fn', v = 'x', exact = true } =
   if (r.empty) return { nudge: 'empty' };
   if (r.error) return { nudge: 'unread' };
   const want = typeof answer === 'string' ? parseCalc(answer, v) : answer;
+  if (kind === 'anti') return markAnti(r.tree, want);
   if (kind === 'value') {
     if (hasVar(r.tree)) return { ok: false };
     if (sameNumber(r.tree, want)) return { ok: true };
@@ -383,6 +405,23 @@ export function markCalc(typed, answer, { kind = 'fn', v = 'x', exact = true } =
     return { ok: false };
   }
   return { ok: sameFunction(r.tree, want) };
+}
+
+/**
+ * An antiderivative (Year 12 Maths 4): right when its derivative is the answer's, so any
+ * added number (or none) is fine. One that is right but does not exist where the answer
+ * does, ln(x − 3) for ln|x − 3|, is the nudge 'abs': keep the absolute value.
+ */
+function markAnti(tree, want) {
+  if (!hasVar(tree)) return { ok: false };
+  let dT;
+  let dW;
+  try { dT = deriv(tree); dW = deriv(want); } catch { return { ok: false }; }
+  if (!sameFunction(dT, dW)) return { ok: false };
+  for (const x of SAMPLES) {
+    if (Number.isFinite(evalCalc(want, x)) && !Number.isFinite(evalCalc(tree, x))) return { nudge: 'abs' };
+  }
+  return { ok: true };
 }
 
 /** A list of values typed with commas ("-3, 0"), each read: { trees } or { error } / { empty }. */
@@ -474,8 +513,9 @@ export function toTex(t, v = 'x', inExp = false) {
       const base = isAtom(t.a) && !(t.a.k === 'n' && t.a.v < 0) ? tx(t.a) : wrap(t.a);
       return `${base}^{${toTex(t.b, v, true)}}`;
     }
-    case 'ln': return isAtom(t.a) ? `\\ln ${tx(t.a)}` : `\\ln${wrap(t.a)}`;
+    case 'ln': return isAtom(t.a) ? `\\ln ${tx(t.a)}` : t.a.k === 'abs' ? `\\ln${tx(t.a)}` : `\\ln${wrap(t.a)}`;
     case 'sqrt': return `\\sqrt{${tx(t.a)}}`;
+    case 'abs': return `\\left|${tx(t.a)}\\right|`;
     default: return '?';
   }
 }
@@ -519,4 +559,16 @@ export function rootsIn(fn, a, b, steps = 4000) {
     px = x; pv = v;
   }
   return out.filter((x, i) => i === 0 || Math.abs(x - out[i - 1]) > 1e-6);
+}
+
+/**
+ * The definite integral of fn from a to b, by Simpson's rule on n strips (Year 12 Maths 4):
+ * used to prove an author's exact value and the areas, never to mark a student's typing.
+ */
+export function integrate(fn, a, b, n = 4000) {
+  if (a === b) return 0;
+  const h = (b - a) / n;
+  let s = fn(a) + fn(b);
+  for (let i = 1; i < n; i += 1) s += (i % 2 ? 4 : 2) * fn(a + i * h);
+  return (s * h) / 3;
 }

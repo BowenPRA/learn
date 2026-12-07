@@ -313,6 +313,26 @@ export const UNITS = [
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },
+  {
+    // Year 12 Maths 4 (Bowen, 7 December 2026: "the final unit on logs covering bagrut
+    // standards for integration of exponentials and logs"; plan approved, "Yes, build it").
+    // (ln x)′, the integrals of eˣ, aˣ, 1/x, f′/f and f′e^f, exact definite integrals, areas
+    // under and between curves (the Areas engine), volumes of revolution, and six
+    // Bagrut-style questions. Almost all No calculator. The last exp/log unit. 135 XP on offer.
+    track: 'Y12_MATH', unit: 'U04', classKey: 'math:Year 12', label: '4', teacher: 'Mr. Bowen',
+    title: 'Integrals of Exponential and Log Functions', titleHe: 'אינטגרלים של פונקציות מעריכיות ולוגריתמיות',
+    subtitle: 'Differentiate ln x, integrate eˣ, aˣ, 1/x and f′/f, exact areas and volumes of revolution.',
+    subtitleHe: 'גזירת ln x, אינטגרלים של eˣ, aˣ, 1/x ו-f′/f, שטחים מדויקים ונפחי גופי סיבוב.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'integrate', kind: 'steps', set: 'integrate', xp: 20, title: 'Integrate', titleHe: 'אינטגרלים', icon: 'Sigma', tone: 'sky', note: '10 integrals · no calculator', noteHe: '10 אינטגרלים · בלי מחשבון' },
+      { id: 'areas', kind: 'engine', engine: 'Areas', xp: 25, title: 'Areas', titleHe: 'שטחים', icon: 'AreaChart', tone: 'teal', note: '7 regions · no calculator', noteHe: '7 תחומים · בלי מחשבון' },
+      { id: 'volumes', kind: 'steps', set: 'volumes', xp: 20, title: 'Volumes', titleHe: 'נפחים', icon: 'Cylinder', tone: 'violet', note: '6 problems · mostly no calculator', noteHe: '6 בעיות · רובן בלי מחשבון' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 25, title: 'Bagrut challenge', titleHe: 'אתגר בגרות', icon: 'Flame', tone: 'orange', note: '6 questions · no calculator', noteHe: '6 שאלות · בלי מחשבון' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
 ]
 
 // ---------------------------------------------------------------- tutoring courses

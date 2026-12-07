@@ -28,6 +28,8 @@ export const LEVELS = ['focus', 'practice', 'challenge'];
 // `calc` (Year 12 Maths 3, 3 December 2026): a function of x with e, ln and roots
 // (`kind: 'fn'`, "e^x(x - 1)"), an exact value ('value', "-e^2"; a calculator decimal is a
 // nudge, not a try) or values in any order ('list', "-3, 0"). Any equal form is right.
+// 'anti' (Year 12 Maths 4, 7 December 2026): any antiderivative of the answer's derivative,
+// with or without + C; ln(x - 3) where ln|x - 3| is wanted is the nudge 'abs'.
 // { answer, kind, v?, exact?, show? }: `show` is how the answer is drawn when it is shown.
 export const INPUT_TYPES = ['number', 'text', 'choice', 'multi', 'order', 'gap', 'tap', 'formula', 'calc'];
 const formulaOk = (input, typed, want) => !!markTyped(typed, want, { target: input.target, letters: input.letters }).ok;

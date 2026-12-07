@@ -39,6 +39,8 @@ const T = {
 const CALC_NUDGE = {
   decimal: { en: 'Keep it exact: leave e and ln in, no decimals.', fr: 'Réponse exacte : garde e et ln, sans décimales.', he: 'תשובה מדויקת: השאירו את e ו-ln, בלי מספרים עשרוניים.' },
   unread: { en: 'One box cannot be read yet. Check its brackets.', fr: 'Une case ne se lit pas encore. Vérifie ses parenthèses.', he: 'עדיין אי אפשר לקרוא את אחת התיבות. בדקו את הסוגריים שלה.' },
+  // an antiderivative that is right but leaves out ln's absolute value (Year 12 Maths 4)
+  abs: { en: 'Nearly: keep the absolute value, ln|…|. Type it with bars, like ln|x - 3|.', fr: 'Presque : garde la valeur absolue, ln|…|. Écris-la avec des barres, comme ln|x - 3|.', he: 'כמעט: השאירו את הערך המוחלט, ⁦ln|…|⁩. הקלידו אותו עם קווים, כמו ⁦ln|x - 3|⁩.' },
 };
 const said = (lang, m) => (m ? tr(lang, m.en, null, m.fr, m.he) : '');
 const letter = (i) => String.fromCharCode(97 + i);
@@ -137,18 +139,21 @@ function Line({ line, label, box, sign, parseText, lang }) {
         </div>
       )}
       {line.calcKind && (
-        // A derivative (Year 12 Maths 3): "f(x) = … → f′(x) = [ ]", "→ min ([ ], [ ])" or a tangent.
+        // A derivative (Year 12 Maths 3): "f(x) = … → f′(x) = [ ]", "→ min ([ ], [ ])" or a tangent;
+        // an integral (Year 12 Maths 4): "∫ … dx = [ ] + C" or "∫ₐᵇ … dx = [ ]".
         // Everything from the arrow on stays together, so a long line wraps at the arrow and
         // never between "f′(x) =" and its box.
         <div className={`flex items-center gap-x-2 gap-y-1 flex-wrap font-black text-xl sm:text-2xl ${INK}`}>
           {(() => {
             const seg = (g, k) => {
               if (g.arrow) return <span key={k} className="px-1 text-slate-400">→</span>;
+              if (g.eq) return <span key={k}>=</span>;
               if (g.word) return <span key={k} className="text-lg sm:text-xl">{tr(lang, TURN_WORD[g.word].en, null, null, TURN_WORD[g.word].he)}</span>;
               if (g.box != null) return <span key={k}>{box(line.boxes[g.box])}</span>;
               return <span key={k}>{parseText(`$${g.tex}$`)}</span>;
             };
-            const cut = line.segs.findIndex((g) => g.arrow);
+            // an integral (Year 12 Maths 4) has "=" where a derivative has its arrow
+            const cut = line.segs.findIndex((g) => g.arrow || g.eq);
             return (
               <>
                 {line.segs.slice(0, cut).map(seg)}
@@ -215,7 +220,7 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
     for (const b of model.boxes) {
       if (b.kind !== 'calc' || mk[b.id] === 'good') continue;
       const { nudge } = markCalcBox(b.calc, entries[b.id]);
-      if (nudge === 'decimal' || nudge === 'unread') {
+      if (nudge === 'decimal' || nudge === 'unread' || nudge === 'abs') {
         setMsg({ tone: 'nudge', ...CALC_NUDGE[nudge] });
         document.getElementById(`${uid}-${b.id}`)?.focus();
         return;

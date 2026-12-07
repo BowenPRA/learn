@@ -164,6 +164,17 @@ export const ENGINES = {
     pool: (u) => u.investigate,
     props: usual,
   },
+  // Year 12 Maths 4 (7 December 2026): Areas (שטחים), the Bagrut's area question: the
+  // tangent if there is one, where the sides meet, tap the side on top, ∫ₐᵇ(top − bottom)dx,
+  // an antiderivative, the exact area, with the region shaded on a to-scale sketch as each
+  // stage passes. English and Hebrew. Every answer derived by utils/areas.js. The unit's
+  // `areas`: { title, levels, items }.
+  Areas: {
+    nativeMax: 10,
+    component: task('Areas'),
+    pool: (u) => u.areas,
+    props: usual,
+  },
   // Upper Secondary English: find the mistakes in a passage and type the fixes. It is
   // handed the task's XP to show the running total (full XP at 3/4 of the mistakes).
   FindFix: {
