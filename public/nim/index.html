@@ -1,0 +1,302 @@
+<!doctype html>
+<!-- learn.pra.edu.vn/nim: Two-Pile Nim, a short deck (rules, moves, game, the safe positions).
+     Self-contained page: no sign-in, no data saved. Arrow keys or the buttons move between slides. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Pile Nim · PRA Learn</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600-latin.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url(/fonts/poppins-800-latin.woff2) format('woff2')}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Poppins,system-ui,sans-serif;font-weight:600;background:#f5f3ff;color:#1e1b4b;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:#2e1f8f;color:#fff}
+header b{font-weight:800;font-size:18px}
+header .sp{flex:1}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 18px;background:#e0e7ff;color:#1e1b4b}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.4;cursor:default}
+header button{background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;font-size:14px}
+header button.on{background:#fde047;color:#1e1b4b}
+main{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 40px;text-align:center}
+.slide.on{display:flex}
+h1{font-weight:800;font-size:clamp(44px,7vw,96px);margin:0;color:#2e1f8f}
+h2{font-weight:800;font-size:clamp(30px,4vw,52px);margin:0 0 24px;color:#2e1f8f}
+.sub{font-size:clamp(20px,2.4vw,32px);color:#6d28d9;margin-top:12px}
+.rules{text-align:left;font-size:clamp(22px,2.8vw,38px);line-height:1.5;background:#fff;border-left:10px solid #f97316;border-radius:16px;padding:24px 36px;max-width:1000px}
+.rules ul{margin:4px 0 4px 10px;padding-left:28px}
+.rules .win{color:#15803d;font-weight:800}
+.ex{display:grid;grid-template-columns:auto auto auto;gap:18px 28px;align-items:center;font-size:clamp(18px,2.2vw,30px)}
+.ex .ok{color:#15803d;font-weight:800}
+.ex .no{color:#dc2626;font-weight:800}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin:0 6px}
+.dot{width:22px;height:22px;border-radius:50%;background:#7c3aed}
+.dot.x{background:transparent;border:3px dashed #f97316}
+.pair{display:inline-flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left}
+.pair span.l{display:inline-block;width:1.4em;font-weight:800;color:#2e1f8f}
+/* game */
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.bar button.on{background:#2e1f8f;color:#fff}
+#msg{font-size:clamp(22px,2.6vw,34px);font-weight:800;min-height:1.4em;margin:6px 0 10px}
+#msg.p1{color:#7c3aed}#msg.p2{color:#ea580c}#msg.win{color:#15803d}
+.stage{display:flex;gap:80px;align-items:flex-end;justify-content:center;background:#fff;border-radius:20px;padding:20px 60px;min-height:52vh}
+.pile{display:flex;flex-direction:column;align-items:center;gap:8px}
+.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:40px}
+.stone{width:min(7vh,64px);height:min(5vh,44px);border-radius:999px;background:#7c3aed;cursor:pointer;transition:transform .1s}
+.stone:hover{transform:scale(1.05)}
+.stone.sel{background:#fde047;outline:3px solid #f97316}
+.stone.bad{background:#fecaca;outline:3px solid #dc2626}
+.plabel{font-weight:800;font-size:clamp(22px,2.6vw,34px);color:#2e1f8f}
+.step{display:flex;gap:6px;align-items:center}
+.step button{padding:4px 12px}
+#take{background:#f97316;color:#fff;font-weight:800;font-size:22px;padding:12px 28px}
+.reveal{margin-top:24px;font-size:clamp(20px,2.4vw,32px);background:#fff;border-radius:16px;padding:20px 32px;max-width:1000px;display:none}
+.reveal.on{display:block}
+.safe{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.safe span{background:#dcfce7;color:#15803d;border-radius:12px;padding:6px 16px;font-weight:800}
+.q{font-size:clamp(26px,3.4vw,46px);max-width:1000px}
+footer{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px;background:#ede9fe}
+footer span{min-width:70px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <b>PRA Learn</b><span data-t="brand"></span>
+  <span class="sp"></span>
+  <button id="en" class="on">EN</button><button id="fr">FR</button>
+  <button id="fs">⛶</button>
+</header>
+<main>
+  <section class="slide on">
+    <h1 data-t="title"></h1>
+    <div class="sub" data-t="titleSub"></div>
+  </section>
+
+  <section class="slide">
+    <h2 data-t="rulesH"></h2>
+    <div class="rules">
+      <div data-t="r1"></div>
+      <div data-t="r2"></div>
+      <ul><li data-t="r3"></li><li data-t="r4"></li></ul>
+      <div class="win" data-t="r5"></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 data-t="movesH"></h2>
+    <div class="ex" id="ex"></div>
+  </section>
+
+  <section class="slide" id="play">
+    <div class="bar">
+      <button id="m2" class="on" data-t="twoP"></button>
+      <button id="mc" data-t="vsC"></button>
+      <button id="both" data-t="both"></button>
+      <button id="cfirst" data-t="cFirst"></button>
+      <button id="newg" data-t="newG"></button>
+    </div>
+    <div id="msg"></div>
+    <div class="stage">
+      <div class="pile"><div class="stack" id="sA"></div><div class="plabel" id="lA"></div>
+        <div class="step"><button data-p="A" data-d="-1">−</button><button data-p="A" data-d="1">+</button></div></div>
+      <div class="pile" style="align-self:center"><button id="take" disabled></button></div>
+      <div class="pile"><div class="stack" id="sB"></div><div class="plabel" id="lB"></div>
+        <div class="step"><button data-p="B" data-d="-1">−</button><button data-p="B" data-d="1">+</button></div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 data-t="thinkH"></h2>
+    <div class="q" data-t="q"></div>
+    <div class="bar" style="margin-top:24px">
+      <button id="rev" data-t="revB"></button>
+      <button id="try" data-t="tryB"></button>
+    </div>
+    <div class="reveal" id="ans">
+      <div data-t="a1"></div>
+      <div style="margin-top:14px" data-t="a2"></div>
+      <div class="safe"><span>0 · 0</span><span>1 · 2</span><span>3 · 5</span><span>4 · 7</span><span>6 · 10</span><span>8 · 13</span></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <button id="prev">◀</button><span id="num"></span><button id="next">▶</button>
+</footer>
+
+<script>
+const T = {
+  en: {
+    brand: '· Two-Pile Nim', title: 'Two-Pile Nim', titleSub: 'A game for two players',
+    rulesH: 'Rules', r1: 'Two piles of counters.', r2: 'On your turn, take:',
+    r3: 'any number from one pile, or', r4: 'the same number from both piles.',
+    r5: 'Take the last counter: you win!',
+    movesH: 'Piles A = 5 and B = 3. Which moves are OK?',
+    m1: 'Take 2 from A', m2: 'Take 3 from both', m3: 'Take 2 from A and 1 from B',
+    ok: 'OK', no: 'No: not the same number',
+    twoP: '2 players', vsC: 'vs computer', both: 'Both piles', cFirst: 'Computer goes first', newG: 'New game',
+    p1: 'Player 1', p2: 'Player 2', you: 'You', cpu: 'Computer',
+    turn: n => n + ': your turn. Tap a counter.', cpuTurn: 'Computer is thinking…',
+    wins: n => n + ' wins!', cpuWins: 'The computer wins!', youWin: 'You win!',
+    take: n => 'Take ' + n, onlyHas: (p, n) => 'Pile ' + p + ' only has ' + n,
+    thinkH: 'Think', q: 'You leave your partner A = 1 and B = 2. Can they win?',
+    revB: 'Show answer', tryB: 'Try it: 1 and 2',
+    a1: 'No. Every move leaves you a winning move.',
+    a2: 'Safe piles to leave your partner:'
+  },
+  fr: {
+    brand: '· Nim à deux tas', title: 'Nim à deux tas', titleSub: 'Un jeu pour deux joueurs',
+    rulesH: 'Règles', r1: 'Deux tas de jetons.', r2: 'À ton tour, prends :',
+    r3: 'autant de jetons que tu veux dans un seul tas, ou', r4: 'le même nombre dans les deux tas.',
+    r5: 'Tu prends le dernier jeton : tu gagnes !',
+    movesH: 'Tas A = 5 et B = 3. Quels coups sont permis ?',
+    m1: 'Prendre 2 dans A', m2: 'Prendre 3 dans les deux', m3: 'Prendre 2 dans A et 1 dans B',
+    ok: 'Permis', no: 'Non : pas le même nombre',
+    twoP: '2 joueurs', vsC: 'contre l’ordinateur', both: 'Les deux tas', cFirst: 'L’ordinateur commence', newG: 'Nouvelle partie',
+    p1: 'Joueur 1', p2: 'Joueur 2', you: 'Toi', cpu: 'Ordinateur',
+    turn: n => n + ' : à toi. Touche un jeton.', cpuTurn: 'L’ordinateur réfléchit…',
+    wins: n => n + ' gagne !', cpuWins: 'L’ordinateur gagne !', youWin: 'Tu gagnes !',
+    take: n => 'Prendre ' + n, onlyHas: (p, n) => 'Le tas ' + p + ' n’a que ' + n,
+    thinkH: 'Réfléchis', q: 'Tu laisses A = 1 et B = 2 à ton partenaire. Peut-il gagner ?',
+    revB: 'Voir la réponse', tryB: 'Essaie : 1 et 2',
+    a1: 'Non. Chaque coup te laisse un coup gagnant.',
+    a2: 'Les tas sûrs à laisser à ton partenaire :'
+  }
+};
+let lang = 'en';
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+
+/* slides */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function go(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle('on', j === cur));
+  $('num').textContent = (cur + 1) + ' / ' + slides.length;
+  $('prev').disabled = cur === 0; $('next').disabled = cur === slides.length - 1;
+}
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
+  if (e.key === 'f' || e.key === 'F') fullscreen();
+});
+function fullscreen() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+$('fs').onclick = fullscreen;
+
+/* moves slide */
+function dots(n, x) { let h = '<span class="dots">'; for (let i = 0; i < n; i++) h += '<span class="dot' + (i >= n - x ? ' x' : '') + '"></span>'; return h + '</span>'; }
+function pair(a, xa, b, xb) { return '<span class="pair"><span><span class="l">A</span>' + dots(a, xa) + '</span><span><span class="l">B</span>' + dots(b, xb) + '</span></span>'; }
+function drawEx() {
+  $('ex').innerHTML =
+    '<span>' + t('m1') + '</span>' + pair(5, 2, 3, 0) + '<span class="ok">✓ ' + t('ok') + '</span>' +
+    '<span>' + t('m2') + '</span>' + pair(5, 3, 3, 3) + '<span class="ok">✓ ' + t('ok') + '</span>' +
+    '<span>' + t('m3') + '</span>' + pair(5, 2, 3, 1) + '<span class="no">✗ ' + t('no') + '</span>';
+}
+
+/* game */
+const PHI = (1 + Math.sqrt(5)) / 2;
+function isSafe(a, b) { // Wythoff losing position for the player to move
+  const lo = Math.min(a, b), hi = Math.max(a, b), k = hi - lo;
+  return Math.floor(k * PHI) === lo;
+}
+const G = { a: 5, b: 7, turn: 0, cpu: false, both: false, sel: null, over: false, moved: false, busy: false };
+function name(p) { return G.cpu ? (p === 0 ? t('you') : t('cpu')) : (p === 0 ? t('p1') : t('p2')); }
+function sizes() { return { A: G.a, B: G.b }; }
+function selValid() {
+  if (!G.sel) return false;
+  if (G.sel.both) return G.sel.n <= Math.min(G.a, G.b);
+  return true;
+}
+function render() {
+  const s = sizes();
+  ['A', 'B'].forEach(p => {
+    const st = $('s' + p); st.innerHTML = '';
+    for (let i = 0; i < s[p]; i++) {
+      const d = document.createElement('div'); d.className = 'stone';
+      const n = s[p] - i;
+      if (G.sel && (G.sel.p === p || G.sel.both) && n <= G.sel.n) d.className += selValid() ? ' sel' : ' bad';
+      d.onclick = () => pick(p, n);
+      st.appendChild(d);
+    }
+    $('l' + p).textContent = p + ' = ' + s[p];
+  });
+  const canSet = !G.moved && !G.busy;
+  document.querySelectorAll('.step button').forEach(b => b.disabled = !canSet);
+  $('m2').classList.toggle('on', !G.cpu); $('mc').classList.toggle('on', G.cpu);
+  $('both').classList.toggle('on', G.both);
+  $('cfirst').style.display = G.cpu && !G.moved && !G.busy ? '' : 'none';
+  const m = $('msg');
+  if (G.over) { m.className = 'win'; m.textContent = G.cpu ? (G.turn === 0 ? t('youWin') : t('cpuWins')) : t('wins')(name(G.turn)); }
+  else if (G.busy) { m.className = 'p2'; m.textContent = t('cpuTurn'); }
+  else if (G.sel && !selValid()) { m.className = 'p2'; m.textContent = t('onlyHas')(G.a < G.b ? 'A' : 'B', Math.min(G.a, G.b)); }
+  else { m.className = G.turn === 0 ? 'p1' : 'p2'; m.textContent = t('turn')(name(G.turn)); }
+  const tk = $('take');
+  tk.disabled = !selValid() || G.over || G.busy;
+  tk.textContent = t('take')(G.sel ? G.sel.n : '…');
+}
+function pick(p, n) {
+  if (G.over || G.busy) return;
+  G.sel = { p, n, both: G.both };
+  render();
+}
+function apply(m) {
+  if (m.both) { G.a -= m.n; G.b -= m.n; }
+  else if (m.p === 'A') G.a -= m.n; else G.b -= m.n;
+  G.sel = null; G.moved = true;
+  if (G.a === 0 && G.b === 0) { G.over = true; render(); return; }
+  G.turn = 1 - G.turn;
+  render();
+  if (G.cpu && G.turn === 1) cpuMove();
+}
+$('take').onclick = () => { if (selValid()) apply(G.sel); };
+function cpuMove() {
+  G.busy = true; render();
+  const moves = [];
+  for (let n = 1; n <= G.a; n++) moves.push({ p: 'A', n, both: false });
+  for (let n = 1; n <= G.b; n++) moves.push({ p: 'B', n, both: false });
+  for (let n = 1; n <= Math.min(G.a, G.b); n++) moves.push({ p: 'A', n, both: true });
+  const after = m => m.both ? [G.a - m.n, G.b - m.n] : m.p === 'A' ? [G.a - m.n, G.b] : [G.a, G.b - m.n];
+  let m = moves.find(mv => isSafe(...after(mv)));
+  if (!m) { const small = moves.filter(mv => mv.n === 1); m = small[Math.floor(Math.random() * small.length)]; }
+  setTimeout(() => { G.sel = m; render(); $('msg').textContent = t('cpuTurn');
+    setTimeout(() => { G.busy = false; apply(m); }, 1000); }, 700);
+}
+function reset(a, b) {
+  G.a = a; G.b = b; G.turn = 0; G.sel = null; G.over = false; G.moved = false; G.busy = false;
+  render();
+}
+const rnd = () => 3 + Math.floor(Math.random() * 8);
+$('newg').onclick = () => reset(rnd(), rnd());
+$('m2').onclick = () => { if (G.busy) return; G.cpu = false; reset(G.moved ? rnd() : G.a, G.moved ? rnd() : G.b); };
+$('mc').onclick = () => { if (G.busy) return; G.cpu = true; reset(G.moved ? rnd() : G.a, G.moved ? rnd() : G.b); };
+$('both').onclick = () => { G.both = !G.both; if (G.sel) G.sel.both = G.both; render(); };
+$('cfirst').onclick = () => { if (G.moved || G.busy) return; G.moved = true; G.turn = 1; cpuMove(); };
+document.querySelectorAll('.step button').forEach(b => b.onclick = () => {
+  const k = b.dataset.p === 'A' ? 'a' : 'b';
+  G[k] = Math.max(0, Math.min(12, G[k] + +b.dataset.d)); G.sel = null; render();
+});
+
+/* think slide */
+$('rev').onclick = () => $('ans').classList.toggle('on');
+$('try').onclick = () => { G.cpu = true; reset(1, 2); go(3); };
+
+/* language */
+function setLang(l) {
+  lang = l; document.documentElement.lang = l;
+  $('en').classList.toggle('on', l === 'en'); $('fr').classList.toggle('on', l === 'fr');
+  document.querySelectorAll('[data-t]').forEach(el => { const v = T[l][el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  document.title = T[l].title + ' · PRA Learn';
+  drawEx(); render();
+}
+$('en').onclick = () => setLang('en');
+$('fr').onclick = () => setLang('fr');
+setLang('en'); go(0);
+</script>
+</body>
+</html>
