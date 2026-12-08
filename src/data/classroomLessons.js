@@ -166,6 +166,11 @@ export const CLASSROOM_LESSONS = [
     subtitle: 'Chords and tangents on a circle; polygon names, regular polygons and their symmetry',
   },
   {
+    course: 'y7-math', slug: 'U08_showcase', classKey: 'math:Year 7', unit: '8', teacher: 'Mr. Bowen',
+    title: 'Task: Make a Model',
+    subtitle: 'Quarter 2 showcase · Monday 14 December, 3:30–4:15',
+  },
+  {
     course: 'y7-science', slug: 'U00_1', classKey: 'science:Year 7', unit: 'Day 1', teacher: 'Mr. Bowen', hidden: true,
     title: 'Day One: Welcome to Year 7',
     subtitle: 'Homeroom · Science — Tue 4 Aug 2026',
