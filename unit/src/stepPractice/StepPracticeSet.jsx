@@ -125,8 +125,8 @@ export default function StepPracticeSet({ set, lang = 'en', saved = {}, onSave, 
       </div>
       <ItemRunner key={`${go.kind}:${item.id}`} item={item} lang={lang} big={big} large={large} roomy={!!set.roomy} signed={!!set.signed}
         isLast={isLast} initial={go.resumed || undefined} onStep={step} onDone={done} onNext={goNext}
-        left={(finished) => (
-          <QuestionCard item={item} lang={lang} prompt={txt(item, 'prompt', lang)} done={finished} big={big || large} roomy={!!set.roomy}
+        left={(finished, run) => (
+          <QuestionCard item={item} lang={lang} prompt={txt(item, 'prompt', lang)} done={finished} run={run} big={big || large} roomy={!!set.roomy}
             how={newLevel ? (big ? t.howBig : t.how)[item.level] : null}
             doneText={`${sum.done} / ${sum.total} ${t.solved}`} />
         )} />

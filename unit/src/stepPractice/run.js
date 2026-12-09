@@ -105,3 +105,12 @@ export const resultOf = (state) => ({
   helped: state.helped, slipped: state.slipped, score: state.helped ? 0.5 : 1,
   slips: [...(state.slips || [])], shows: { ...(state.shows || {}) }, hints: state.hints || 0, wrong: state.wrong || 0,
 });
+
+/**
+ * The ids of the steps answered so far (any status: done, shown, worked in the head), or
+ * true once the item is finished: what an item's live graph shows (Year 12 Maths 5).
+ */
+export function answeredIds(item, run, finished) {
+  if (finished) return true;
+  return new Set(Object.keys(run?.status || {}).map((j) => item.steps[Number(j)]?.id).filter(Boolean));
+}

@@ -11,8 +11,12 @@ const SlopeLab = lazy(() => import('../components/math/SlopeLab'));
 // Try It task uses, driving itself through an authored script while the deck
 // explains it. Build once, use twice (docs/digital-skills-course.md §5.1).
 const AppSimDemo = lazy(() => import('../tasks/appsim/AppSimDemo'));
+// Year 12 Maths 5 (10 December 2026): a Bagrut graph drawn to scale (a strip to drag, a level
+// line), and a region turned around the x-axis in 3D.
+const LiveGraph = lazy(() => import('../components/math/LiveGraph'));
+const SpinSolidWidget = lazy(() => import('../components/math/SpinSolidWidget'));
 
-const KNOWN = ['MathGraph', 'ParabolaLab', 'VectorLab', 'AppSim', 'SlopeLab'];
+const KNOWN = ['MathGraph', 'ParabolaLab', 'VectorLab', 'AppSim', 'SlopeLab', 'LiveGraph', 'SpinSolid'];
 
 export default function WidgetRenderer({ config, lang = 'en' }) {
   if (!config) return null;
@@ -44,6 +48,8 @@ export default function WidgetRenderer({ config, lang = 'en' }) {
       {type === 'VectorLab' && <VectorLab {...params} lang={lang} />}
       {type === 'SlopeLab' && <SlopeLab {...params} lang={lang} />}
       {type === 'AppSim' && <AppSimDemo {...params} lang={lang} />}
+      {type === 'LiveGraph' && <LiveGraph done {...params} lang={lang} />}
+      {type === 'SpinSolid' && <SpinSolidWidget {...params} lang={lang} />}
 
       {/* Fallback for unrecognized dynamically requested widgets */}
       {!KNOWN.includes(type) && (

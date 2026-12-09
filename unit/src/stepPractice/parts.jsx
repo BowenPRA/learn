@@ -1,7 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { ArrowRight, Check, CheckCircle2, Eye, Info, Lightbulb, Pencil, Sparkles, Trophy, XCircle, Target, Dumbbell, Mountain } from 'lucide-react';
 import StepText from './StepText.jsx';
 import { words, LEVEL_INK } from './words';
 import { txt } from './model';
+import { answeredIds } from './run';
+
+// Year 12 Maths 5 (10 December 2026): an item's live graph, loaded only by a set that has one.
+const LiveGraph = lazy(() => import('../components/math/LiveGraph.jsx'));
 
 /*
  * The pieces of the step-practice screen. The look is the Year 7 step kit's
@@ -134,7 +139,7 @@ export function Figure({ item, lang, big = false, roomy = false }) {
 }
 
 /** The left card: level, question, figure, and the 1-2-3 strip when this level is new. */
-export function QuestionCard({ item, lang, prompt, how, done, doneText, big = false, roomy = false }) {
+export function QuestionCard({ item, lang, prompt, how, done, doneText, run = null, big = false, roomy = false }) {
   const t = words(lang);
   const ink = LEVEL_INK[item.level];
   const Icon = LEVEL_ICON[item.level];
@@ -148,6 +153,11 @@ export function QuestionCard({ item, lang, prompt, how, done, doneText, big = fa
       <div className="px-4 py-3 flex flex-col gap-3">
         <p className={`font-bold text-slate-800 dark:text-slate-100 leading-snug ${big ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'}`}><StepText text={prompt} done={done} /></p>
         {(item.inlineSvg || item.image || item.table) && <Figure item={item} lang={lang} big={big} roomy={roomy} />}
+        {item.graph && (
+          <Suspense fallback={<div className="aspect-[520/340] rounded-xl bg-slate-50" />}>
+            <LiveGraph graph={item.graph} done={answeredIds(item, run, done)} lang={lang} />
+          </Suspense>
+        )}
         {how && <div className="pt-2 border-t border-slate-100 dark:border-slate-700"><HowItWorks steps={how} ink={ink} big={big} /></div>}
       </div>
     </div>

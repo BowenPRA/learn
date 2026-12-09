@@ -16,7 +16,7 @@ const INSTANT = (input) => input.type === 'choice' || (input.type === 'tap' && (
  *   initial   a run saved part way (run.js state) to pick up from, or nothing
  *   onStep    (state) after every answer, Show me and hint while the item is going: the host saves it
  *   onDone    (result) once, when the last step is finished; onNext moves on
- *   left      (finished) => the question card
+ *   left      (finished, run) => the question card (run: this state, for an item's live graph)
  *   large     a tablet or bigger: larger maths, boxes and buttons
  *
  * Laid out to fill the screen (unit.css .sp-layout, 23 November 2026): the question, the
@@ -69,7 +69,8 @@ export default function ItemRunner({ item, lang, left, big = false, roomy = fals
 
   return (
     <div className={`sp-layout ${roomy ? 'sp-roomy max-w-7xl' : 'max-w-6xl'} flex-1 w-full mx-auto p-3 sm:p-5`}>
-      <div className="sp-q flex flex-col gap-3">{left(finished)}</div>
+      {/* the run goes to the question card too: a live graph (item.graph) draws what is answered */}
+      <div className="sp-q flex flex-col gap-3">{left(finished, s)}</div>
 
       <div ref={panel} className="sp-step scroll-mt-3">
         {!finished ? (

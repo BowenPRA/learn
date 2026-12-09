@@ -333,6 +333,27 @@ export const UNITS = [
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },
+  {
+    // Year 12 Maths 5 (Bowen, 10 December 2026: "create a 5th unit. cover any topics from the
+    // bagrut year 12 curricumlm that i am missin ... i really want more challenge questions
+    // based on bagrut exam questions ... more graphs ... very high quality widgets"; built on
+    // his "work on this autonomously with your best judgment"). Power functions, areas that
+    // cross, volumes between two curves, the graph of f′, |f|; nine whole Bagrut questions,
+    // every part in order, each with a live graph that fills in as it is answered, and each
+    // volume turned in 3D. All No calculator but one quiz question. 135 XP on offer.
+    track: 'Y12_MATH', unit: 'U05', classKey: 'math:Year 12', label: '5', teacher: 'Mr. Bowen',
+    title: 'Bagrut Practice: Powers, Areas and Volumes', titleHe: 'תרגול בגרות: חזקות, שטחים ונפחים',
+    subtitle: 'Powers with fraction exponents, areas that cross, volumes between two curves, and whole Bagrut questions with graphs.',
+    subtitleHe: 'חזקות עם מעריך שבר, שטחים שנחתכים, נפחים בין שתי עקומות, ושאלות בגרות שלמות עם גרפים.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'bagrut1', kind: 'steps', set: 'bagrut1', xp: 35, title: 'Bagrut questions 1', titleHe: 'שאלות בגרות 1', icon: 'Flame', tone: 'orange', note: '5 questions with graphs · no calculator', noteHe: '5 שאלות עם גרפים · בלי מחשבון' },
+      { id: 'volumes', kind: 'steps', set: 'volumes', xp: 25, title: 'Volumes', titleHe: 'נפחים', icon: 'Cylinder', tone: 'violet', note: '6 solids in 3D · no calculator', noteHe: '6 גופים בתלת-ממד · בלי מחשבון' },
+      { id: 'bagrut2', kind: 'steps', set: 'bagrut2', xp: 30, title: 'Bagrut questions 2', titleHe: 'שאלות בגרות 2', icon: 'Target', tone: 'teal', note: '4 questions: powers and volumes · no calculator', noteHe: '4 שאלות: חזקות ונפחים · בלי מחשבון' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
 ]
 
 // ---------------------------------------------------------------- tutoring courses
