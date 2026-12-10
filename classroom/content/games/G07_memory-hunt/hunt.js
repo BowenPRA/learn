@@ -167,6 +167,13 @@ export function huntUrl(code = '') {
   return `${origin}/classroom/${search}#/hunt${code ? `/${code}` : ''}`
 }
 
+/** The page anyone with the link can open (gallery.jsx). Short on the live site. */
+export function galleryUrl() {
+  const { origin, search, hostname } = window.location
+  if (hostname === 'learn.pra.edu.vn') return `${origin}/memories`
+  return `${origin}/classroom/${search}#/memories`
+}
+
 /** A Palm River Post photo at phone size (the newsletter keeps an 800 px copy of each). */
 export const smaller = (src) => String(src || '').replace(/-1600\.jpg$/, '-800.jpg')
 
