@@ -1,0 +1,1 @@
+var e=e=>{if(!e)return e;let t=String(e);return/^(https?:)?\/\//.test(t)||t.startsWith(`data:`)?t:`/${t.replace(/^\/+/,``)}`},t=(e,t,n,r)=>`/audio/${e}/${t}/${encodeURIComponent(`${n}_${String(r).toLowerCase()}.mp3`)}`,n=(e,t,n)=>`/audio/${e}/${t}/slide_${t}_${n}.mp3`;export{t as n,n as r,e as t};
