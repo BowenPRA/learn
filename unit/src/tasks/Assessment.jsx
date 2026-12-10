@@ -883,7 +883,12 @@ export default function Assessment(props) {
     }
     if (currentQ.type === 'dnd' || currentQ.type === 'order') {
       let totalTargets = 0;
-      (currentQ.targets || []).forEach(t => totalTargets += (currentQ.correctSets?.[t.id]?.length || 1));
+      // A box that holds fewer than its right answers (`cap`: "state three" of five) is full
+      // at its cap (Science Quarter 2 Review 3 and 17 (b) could not be passed, 10 December 2026).
+      (currentQ.targets || []).forEach(t => {
+        const need = currentQ.correctSets?.[t.id]?.length || 1;
+        totalTargets += t.cap ? Math.min(t.cap, need) : need;
+      });
       const placedCount = Object.values(currentAnswer || {}).flat().length;
       isAnswered = placedCount === totalTargets;
     }
