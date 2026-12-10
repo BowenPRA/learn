@@ -32,7 +32,7 @@ import {
   CHALLENGE_PTS, FIND_PTS, TOPIC, cleanCode, fetchBook, fetchMemory, newId, pointsOf, readFound, readMe, smaller, writeFound, writeMe,
 } from './hunt.js'
 
-const PHONE_CSS = `
+export const PHONE_CSS = `
 .gt.mh { position: fixed; inset: 0; display: flex; flex-direction: column }
 .mh-in { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 480px; margin: 0 auto;
   display: flex; flex-direction: column; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)) }
@@ -513,7 +513,7 @@ function Book({ book, me, found, ids, pts, complete, onOpen, onScan, onFinish })
 
 // ── A memory ───────────────────────────────────────────────────────────────
 
-function MemoryPage({ f, fresh, n, total, complete, onDone, onBook, onFinish }) {
+export function MemoryPage({ f, fresh, n, total, complete, onDone, onBook, onFinish, nextLabel }) {
   const m = f.memory
   const [shown, setShown] = useState(0)
   const [burst, setBurst] = useState(fresh ? 1 : 0)
@@ -572,7 +572,7 @@ function MemoryPage({ f, fresh, n, total, complete, onDone, onBook, onFinish }) 
       <div className="mh-foot">
         {complete
           ? <button type="button" className="mh-btn sun" onClick={onFinish}>🏆 See your finished book<Vn>Xem sổ ký ức đã hoàn thành</Vn></button>
-          : <button type="button" className="mh-btn" onClick={onBook}>Find the next memory<Vn>Tìm ký ức tiếp theo</Vn></button>}
+          : <button type="button" className="mh-btn" onClick={onBook}>{nextLabel || <>Find the next memory<Vn>Tìm ký ức tiếp theo</Vn></>}</button>}
         {complete && <button type="button" className="mh-btn ghost" onClick={onBook}>My memory book<Vn>Sổ ký ức của gia đình</Vn></button>}
       </div>
     </div>

@@ -66,6 +66,79 @@ const OLD = {
   },
 }
 
+// The second starting list (7 Dec 2026, `starter: 2`): a fingerprint of every
+// field of each memory as that list wrote it, in FIELDS order. A saved field
+// with the same fingerprint was never edited, so it takes the new list's
+// wording; a field staff changed on the TV (a sign's place, a title) stays.
+const FIELDS = ['title', 'titleVn', 'tag', 'when', 'place', 'clue', 'clueVn', 'story', 'storyVn', 'photos', 'challenge', 'links']
+const SECOND = {
+  'y7-murder': '5fx4to 17x4zro urn9fl 1qf726o br9mp1 cua6wo zr7jjy e63l5y 1oj9gkj womrtj 19cfjla 1brhpd3',
+  'drop-it': '1d8fb1a f6p0yl 10p41r3 13ucjkt wkjx0y 1kfr7nd 1mspsz9 rw3cnw qm9xct 16lbov6 1dldclt 127wb2v',
+  'tide-lab': '1d6cwdl 1p2gfwx 10p41r3 169dfmy cgjbc3 1kddrbe 8h6bl0 mi1rlu qz6onp 109vtkb zzfksf 1bm7cnb',
+  yoga: '1nhrwbr 14b6fu2 tmhf8h d24f23 50x1na 1weykn 36lcjf r70z9l 186iadu b6o9gt dkhofc 1h4kd7y',
+  thanksgiving: '1ipp7zo 15l0tk7 1dbwxda 2g1cpp 1hgmlct 1mzejxq 6siusz joz6x9 xbx14v 3okyr1 1h3s6nw 1hqcshv',
+  kitchen: '12h2oby fnavn6 tmhf8h gel9fn 1lt6foa 1lg1w0g n95b7c 1ul1ifq 1ba30yr 1olk91w 28jwv0 jkwens',
+  carnival: 'v0hqrr rw0fwc 1dbwxda 125fd4d 1p3lol7 171asdk 17yjfah edjee7 lbenqy 19rk6p7 1cymw5v iqc9ys',
+  'dress-up': 'jgickl bhcshe 1dbwxda fx4z4m ym7zqt 1fsa33m 62u7rd kh6xxx xw1256 qanbjg 185e19i 1brhpd3',
+  'stay-and-play': '1r0rk58 ybimq0 1gkzc91 en9kkz 10cv0cs 1w5b66f 7mztm3 s73nf3 i837hf xvi5aa 1ceehz9 1h4kd7y',
+  'vn-pride': '1iiah08 1q6rgmp 1dbwxda 1vwoz3c 16ac1af 1fwtedl 6v0hst 15swxke 28lngv jygpjp 16k1paw 1cyki77',
+  'kindness-wall': '1pxzzn 1m1aku1 1wibirr 1jhoz8b l3xnv5 4e1cw veleio hre9el sh5cyi 3pof6r vbgysh 1h4kd7y',
+  'bottle-snake': '1xpknkq 1gx3bsv 1wibirr d24f23 a2b8ok 18wgulb 1nrom6j 1xgj6hu 1f0ro79 1bq7ngf 1fdfnpc 16d9d69',
+  ornaments: '1ueekx8 177wqmq 1wibirr 12vdzpq 1r0ymy4 1vw8jth 8w40in y1en2x b6kic5 2rj5zo 1md5fgj jkwens',
+  mobius: '1rzjfnk 1kxp4u7 tmhf8h 12vdzpq f35x1p lx2fga ifsc0h 4d87u2 m27ejg 1o442zu jiykjs jkwens',
+  'haunted-house': 'y542o9 1kwzawb 1fm5cbs 1e9nt5v 1ih21ce 14lt8kc 1apfn6s 11i3okz 12kqzbg qvpl62 1czfd23 1brhpd3',
+  'nursery-plants': '1g0t7xi 1t7vx4c 1cgaln7 1e9nt5v 1gqqhcs egcxcu 1m8g2q0 1aex402 3s5ziu jxufec 1ubvdf9 1pd20ob',
+  butterflies: 'j0ausi 15cb4dq 1cgaln7 d24f23 t4slkb 1gehhpn 1173kwm 12j3s89 17dcczl 1vfti7o 10ejpbj 1ydjioo',
+  chia: '1wl9nwf 1w79fxq smxhld 1e9nt5v monjqa gb74ew 19urpll vsv2vf 1e3bzep 1ddmjft 1m7ex9n 1pd20ob',
+  'kg-science': 'zcv81q 6q6fsc smxhld 1yk2nsc i6a24t dcdkho 113yh99 x7b0h3 1kne99r kk73rm 11ksl4u 1jhpwe9',
+  'ey-cooks': '87hm8z 1o6okl4 4phbe8 lxkafa 1313eaj u148m xdl7xa 15x05ct kkluw9 1xvpsen 1lxk54c 1174mnb',
+}
+
+/** A value with its key order, spacing and empty fields evened out, so a saved copy compares equal to the list it came from. */
+function canon(v) {
+  if (typeof v === 'string') return v.replace(/\s+/g, ' ').trim()
+  if (Array.isArray(v)) return v.map(canon)
+  if (v && typeof v === 'object') {
+    const out = {}
+    for (const k of Object.keys(v).sort()) {
+      const c = canon(v[k])
+      if (c !== '' && c !== undefined && c !== null) out[k] = c
+    }
+    return out
+  }
+  return v
+}
+
+/** A short fingerprint of a field (FNV-1a over its evened-out JSON). */
+function sig(v) {
+  const s = JSON.stringify(canon(v === undefined ? '' : v)) ?? ''
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
+  return h.toString(36)
+}
+
+/**
+ * A hunt saved from the second starting list, brought up to this one field by
+ * field: every field still as the second list wrote it takes the new wording
+ * (a bonus question taken away included); every field staff edited stays.
+ * Ids, codes, which memories are on, their order, memories staff added and
+ * the hunt's title, round and room all stay.
+ */
+function fromSecond(raw) {
+  const byKey = new Map(MEMORIES.map((m) => [m.key, m]))
+  const memories = raw.memories.map((m) => {
+    const start = byKey.get(m?.key)
+    const was = SECOND[m?.key]?.split(' ')
+    if (!start || !was) return m
+    const out = { ...m }
+    FIELDS.forEach((f, i) => {
+      if (sig(m[f]) === was[i]) out[f] = start[f] === undefined ? '' : start[f]
+    })
+    return out
+  })
+  return { ...raw, starter: STARTER, memories }
+}
+
 /** A memory staff have edited, kept as it is but for a bonus question of a kind that was taken out. */
 function keepEdited(m, start) {
   if (!REMOVED_KINDS.includes(m?.challenge?.kind)) return m
@@ -82,9 +155,11 @@ function keepEdited(m, start) {
  *   - edited by staff: kept as it is (a removed bonus kind becomes the new
  *     question), or, where its memory changed meaning, kept after the list.
  * A starting memory not yet saved gets a fresh code. Round and room stay.
+ * A hunt saved from the second list goes field by field instead (fromSecond).
  */
 export function upgradeStarter(raw) {
   if (!raw || !Array.isArray(raw.memories) || (Number(raw.starter) || 0) >= STARTER) return null
+  if (Number(raw.starter) === 2) return fromSecond(raw)
   const byKey = new Map(MEMORIES.map((m) => [m.key, m]))
   const taken = new Map()
   const extra = []

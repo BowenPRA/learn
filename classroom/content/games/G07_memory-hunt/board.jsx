@@ -3,6 +3,7 @@
 // a live leaderboard (each family's animal and name, under it a dot for every memory it has found,
 // its points, a trophy when its book is complete) and what was just found.
 // The buttons along the top open
+// See every memory (preview.jsx: the whole hunt as a family's phone shows it),
 // Edit memories (editor.jsx), Print the signs (signs.jsx) and New hunt.
 //
 // The phones report over the hunt's realtime channel (hunt.js TOPIC): who they
@@ -10,13 +11,14 @@
 // leaderboard in this browser for the round, so a reload carries on, and asks
 // every phone to report again when it opens.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Expand, LogOut, Pencil, Printer, RotateCcw } from 'lucide-react'
+import { Expand, Eye, LogOut, Pencil, Printer, RotateCcw } from 'lucide-react'
 import { openBus } from '../../../src/lib/remote/bus.js'
 import { QrCode } from '../../../src/lib/remote/QrCode.jsx'
 import { Avatar, BASE_CSS, Backdrop, Confetti } from '../G06_guess-the-teacher/look.jsx'
 import { cleanName } from '../G06_guess-the-teacher/protocol.js'
 import { isRude } from '../G06_guess-the-teacher/words.js'
 import { HuntEditor } from './editor.jsx'
+import { HuntPreview } from './preview.jsx'
 import { HuntSigns } from './signs.jsx'
 import { SHORT_ADDRESS, TOPIC, huntUrl, newRound, playable, smaller } from './hunt.js'
 import { loadHunt, saveHunt } from './store.js'
@@ -127,7 +129,7 @@ function useFullscreen() {
 
 export function HuntBoard({ onExit }) {
   const [state, setState] = useState(null) // { hunt, where, error }
-  const [panel, setPanel] = useState(null) // edit | signs
+  const [panel, setPanel] = useState(null) // preview | edit | signs
   useEffect(() => {
     let alive = true
     loadHunt().then((r) => alive && setState(r))
@@ -142,18 +144,19 @@ export function HuntBoard({ onExit }) {
       <Backdrop />
       {!hunt
         ? <div className="hb-empty" style={{ position: 'relative', zIndex: 1 }}>Opening the hunt…</div>
-        : <Live key={`${hunt.round}-${hunt.room}`} hunt={hunt} where={state.where} onExit={onExit} onEdit={() => setPanel('edit')} onSigns={() => setPanel('signs')}
+        : <Live key={`${hunt.round}-${hunt.room}`} hunt={hunt} where={state.where} onExit={onExit} onPreview={() => setPanel('preview')} onEdit={() => setPanel('edit')} onSigns={() => setPanel('signs')}
           onNewRound={async () => {
             const next = { ...hunt, round: newRound() }
             onSaved(next, await saveHunt(next))
           }} />}
+      {panel === 'preview' && hunt && <HuntPreview hunt={hunt} onClose={() => setPanel(null)} />}
       {panel === 'edit' && hunt && <HuntEditor hunt={hunt} where={state.where} onClose={() => setPanel(null)} onSaved={onSaved} />}
       {panel === 'signs' && hunt && <HuntSigns hunt={hunt} onClose={() => setPanel(null)} />}
     </div>
   )
 }
 
-function Live({ hunt, where, onExit, onEdit, onSigns, onNewRound }) {
+function Live({ hunt, where, onExit, onPreview, onEdit, onSigns, onNewRound }) {
   const memories = useMemo(() => hunt.memories.filter((m) => m.on), [hunt])
   const memIds = useMemo(() => memories.map((m) => m.id), [memories])
   const byId = useMemo(() => Object.fromEntries(memories.map((m) => [m.id, m])), [memories])
@@ -245,6 +248,7 @@ function Live({ hunt, where, onExit, onEdit, onSigns, onNewRound }) {
         <span className="hb-sp" />
         {where !== 'shared' && <span className="hb-pill warn" title="Run supabase/learn-hunt.sql and learn-games.sql in Supabase">Phones can’t see this hunt yet: saved on this laptop only</span>}
         <span className={`hb-pill ${status === 'live' ? '' : 'off'}`}><i />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting…' : 'Offline'}</span>
+        <button type="button" className="hb-btn" onClick={onPreview}><Eye />See every memory</button>
         <button type="button" className="hb-btn" onClick={onEdit}><Pencil />Edit memories</button>
         <button type="button" className="hb-btn" onClick={onSigns}><Printer />Print the signs</button>
         <button type="button" className="hb-btn" onClick={newRound}><RotateCcw />New hunt</button>
