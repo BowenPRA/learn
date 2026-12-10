@@ -1,0 +1,24 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{Nl as t,Wl as n}from"./vendor-BwiBUywe.js";import{t as r}from"./QrCode-D4SswkeM.js";import{i,r as a}from"./words-6N_tcSAb.js";import{d as o,f as s,l as c,n as l}from"./phone-Qlo_8PoE.js";import{t as u}from"./preview-6hYySTx2.js";var d=e(n(),1),f=t(),p=`
+.mg-side, .mg-island, .mg-sky { display: none }
+.mg-phone, .mg-screen { display: contents }
+@media (min-width: 900px) and (min-height: 640px) {
+  .gt.mg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(48px, 7vw, 120px); padding: 28px 40px }
+  .mg-sky { display: block; position: absolute; inset: 0 }
+  .mg-side { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; width: min(400px, 36vw); position: relative; z-index: 1 }
+  .mg-logo { height: 54px; width: auto }
+  .mg-side h1 { margin: 0; font-size: clamp(34px, 3.4vw, 48px); line-height: 1.05; font-weight: 800; color: var(--blue-ink); letter-spacing: -.02em }
+  .mg-side p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink-soft); font-weight: 600 }
+  .mg-count { padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 14px; font-weight: 800; color: var(--blue-deep); box-shadow: var(--shadow-sm) }
+  .mg-qr { display: flex; align-items: center; gap: 16px; margin-top: 10px; padding: 14px 18px 14px 14px; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow) }
+  .mg-qr svg { width: 108px; height: 108px; flex: none }
+  .mg-qr b { display: block; font-size: 16px; line-height: 1.25; font-weight: 800; color: var(--blue-ink) }
+  .mg-qr span { display: block; margin-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--blue); word-break: break-all }
+  .mg-phone { display: block; position: relative; z-index: 1; flex: none; padding: 11px; border-radius: 56px; background: #13203a;
+    box-shadow: inset 0 0 0 2px #2c3d5e, 0 40px 80px -20px rgba(14,42,92,.45), 0 18px 36px rgba(14,42,92,.18) }
+  .mg-screen { display: block; position: relative; width: 384px; height: min(812px, calc(100vh - 80px)); border-radius: 45px; overflow: hidden; transform: translateZ(0); background: var(--blue-pale) }
+  .mg-island { display: block; position: absolute; z-index: 2; top: 23px; left: 50%; width: 100px; height: 28px; margin-left: -50px; border-radius: 14px; background: #0a0f1c }
+  .mg-screen .gt.mh.hp { top: 42px }
+  .mg-screen .mh-in { scrollbar-width: none }
+  .mg-screen .mh-in::-webkit-scrollbar { display: none }
+}
+`;function m(){let[e,t]=(0,d.useState)(void 0),[n,m]=(0,d.useState)(!1),[h,g]=(0,d.useState)(0);(0,d.useEffect)(()=>{let e=!0;return o().then(n=>e&&t(n?.memories.length?n:null),n=>e&&(/permission denied/i.test(n?.message||``)?t(null):m(!0))),()=>{e=!1}},[h]);let _=e?.title||`Memory Photo Safari`;(0,d.useEffect)(()=>{document.title=`${_} · PRA Learn`},[_]);let v=()=>{m(!1),t(void 0),g(e=>e+1)};if(e){let t=s();return(0,f.jsxs)(`div`,{className:`gt mg`,children:[(0,f.jsx)(`style`,{children:a+p}),(0,f.jsx)(`div`,{className:`mg-sky`,children:(0,f.jsx)(i,{})}),(0,f.jsxs)(`aside`,{className:`mg-side`,children:[(0,f.jsx)(`img`,{className:`mg-logo`,src:`/logo.png`,alt:`Palm River Academy`}),(0,f.jsx)(`h1`,{children:e.title}),(0,f.jsx)(`p`,{children:`Every memory from this quarter, as families see it on their phones. Tap one in the phone to open it.`}),(0,f.jsxs)(`span`,{className:`mg-count`,children:[e.memories.length,` memories`]}),(0,f.jsxs)(`div`,{className:`mg-qr`,children:[(0,f.jsx)(r,{text:t,ink:`#0E2A5C`}),(0,f.jsxs)(`div`,{children:[(0,f.jsx)(`b`,{children:`Scan to open it on your phone`}),(0,f.jsx)(`span`,{children:t.replace(/^https?:\/\//,``)})]})]})]}),(0,f.jsxs)(`div`,{className:`mg-phone`,children:[(0,f.jsx)(`span`,{className:`mg-island`,"aria-hidden":`true`}),(0,f.jsx)(`div`,{className:`mg-screen`,children:(0,f.jsx)(u,{hunt:e,shared:!0})})]})]})}return(0,f.jsxs)(`div`,{className:`gt mh`,children:[(0,f.jsx)(`style`,{children:a+l}),(0,f.jsx)(i,{}),(0,f.jsx)(`div`,{className:`mh-in`,children:(0,f.jsx)(`div`,{className:`mh-center`,children:n?(0,f.jsxs)(`div`,{className:`mh-card`,children:[(0,f.jsx)(`p`,{className:`mh-h`,children:`No internet`}),(0,f.jsx)(`p`,{className:`mh-p`,children:`Check the Wi-Fi or mobile data, then try again.`}),(0,f.jsx)(`button`,{type:`button`,className:`mh-btn`,onClick:v,children:`Try again`})]}):e===null?(0,f.jsxs)(`div`,{className:`mh-card`,children:[(0,f.jsx)(`p`,{className:`mh-h`,children:c}),(0,f.jsx)(`p`,{className:`mh-p`,children:`The memories are not shared right now.`})]}):(0,f.jsxs)(`p`,{className:`mh-h gt-ellipsis`,children:[`Loading`,(0,f.jsx)(`i`,{children:`.`}),(0,f.jsx)(`i`,{children:`.`}),(0,f.jsx)(`i`,{children:`.`})]})})})]})}export{m as default};
