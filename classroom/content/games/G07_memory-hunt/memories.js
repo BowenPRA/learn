@@ -44,7 +44,9 @@ const choice = (q, qVn, options, answer, after, afterVn) => ({
 /** No bonus question (memories 12 to 20, Bowen 10 Dec 2026). */
 const NONE = { kind: 'none' }
 
-export const STARTER = 3
+// List 4 (10 Dec 2026): Bowen's own clue and question for the murder mystery,
+// and the tide question made clear that the tide comes from the ocean.
+export const STARTER = 4
 export const START_TITLE = 'Quarter 2 Memory Hunt'
 export const START_TITLE_VN = 'Săn ký ức Quý 2'
 export const START_FINISH = 'You found every memory! Find your team on the leaderboard on the TV.'
@@ -58,8 +60,8 @@ export const MEMORIES = [
     tag: 'Year 7',
     when: 'Halloween 2026',
     place: 'Year 7 classroom, where the body outline was',
-    clue: 'Year 7 drew a body on their classroom floor. Go back to the scene of the crime!',
-    clueVn: 'Year 7 vẽ một thi thể trên sàn lớp học. Hãy quay lại nơi xảy ra vụ án!',
+    clue: 'During our spooky Halloween, students had to solve a mystery! Find the scene of the crime in the Year 7 classroom.',
+    clueVn: 'Dịp Halloween ma quái, các bạn phải giải một vụ án bí ẩn! Hãy tìm hiện trường vụ án trong lớp Year 7.',
     story: 'For Halloween, Year 7 built a crime scene: a body on the floor, jars of “organs”, fingerprints and six suspects. The younger classes came in as detectives.',
     storyVn: 'Dịp Halloween, Year 7 dựng lại một vụ án: thi thể trên sàn, những lọ “nội tạng”, dấu vân tay và sáu nghi phạm. Các bạn lớp nhỏ đến làm thám tử.',
     photos: [
@@ -70,12 +72,16 @@ export const MEMORIES = [
       photo('week-3', 'r1-94bb2b36c2df', 'Two students reading a clue card together in the Year 7 mystery room'),
     ],
     challenge: choice(
-      'How many suspects did Year 7 have?',
-      'Year 7 có bao nhiêu nghi phạm?',
-      [['2', '2'], ['6', '6'], ['12', '12']],
+      'How did the students solve the mystery?',
+      'Các bạn đã giải vụ án bằng cách nào?',
+      [
+        ['A teacher told them who did it', 'Thầy cô nói cho các bạn biết thủ phạm'],
+        ['Solving riddles and finding clues left by Year 7 students', 'Giải câu đố và tìm manh mối do các bạn Year 7 để lại'],
+        ['They watched a video of the crime', 'Các bạn xem video vụ án'],
+      ],
       1,
-      'Six suspects, and lots of clues for the young detectives.',
-      'Sáu nghi phạm, và rất nhiều manh mối cho các thám tử nhỏ.',
+      'They solved riddles and followed the clues Year 7 left round the room: fingerprints, torn notes and jars of “organs”.',
+      'Các bạn giải câu đố và lần theo manh mối Year 7 để lại khắp phòng: dấu vân tay, những mẩu giấy bị xé và những lọ “nội tạng”.',
     ),
     links: [issue(3)],
   },
@@ -127,12 +133,12 @@ export const MEMORIES = [
       photo('week-4', 'r1-ac46cf905336', 'Year 7 students lying round one big sheet on the turf, drawing a class poster'),
     ],
     challenge: choice(
-      'Today the river is highest at 11:00. When is it highest tomorrow?',
-      'Hôm nay nước sông lên cao nhất lúc 11:00. Ngày mai là lúc mấy giờ?',
+      'The tide in our river comes from the ocean. Today, high tide is at 11:00. When is high tide tomorrow?',
+      'Thủy triều trên sông của chúng ta đến từ biển. Hôm nay nước lên cao nhất lúc 11:00. Ngày mai nước lên cao nhất lúc mấy giờ?',
       [['At 11:00 again', 'Vẫn lúc 11:00'], ['At about 11:50', 'Khoảng 11:50'], ['At about 10:10', 'Khoảng 10:10']],
       1,
-      'High tide comes about 50 minutes later every day, because the Moon moves on a little each day.',
-      'Mỗi ngày nước lên cao nhất trễ hơn khoảng 50 phút, vì Mặt Trăng di chuyển thêm một chút mỗi ngày.',
+      'About 11:50. The ocean tide comes about 50 minutes later every day, because the Moon moves on a little each day.',
+      'Khoảng 11:50. Thủy triều từ biển đến trễ hơn khoảng 50 phút mỗi ngày, vì Mặt Trăng di chuyển thêm một chút mỗi ngày.',
     ),
     links: [
       { label: 'See the lesson: The River Tide Lab', labelVn: 'Xem bài học: Thí nghiệm thủy triều', url: 'https://learn.pra.edu.vn/classroom/#/lesson/y7-science/U03_tidelab' },
