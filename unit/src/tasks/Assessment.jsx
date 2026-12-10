@@ -792,6 +792,10 @@ export default function Assessment(props) {
         const got = allIds.reduce((s, id) => s + (Number(marks[id]) || 0), 0);
         last.marks = marks;
         last.score = { got, of: allMarks };
+        // The answers themselves, for the teacher's breakdown (Bowen, 10 December 2026:
+        // each student's answer to every question). A fix go replaces only its own answers.
+        last.answers = { ...(kind === 'fix' ? lastRes?.answers : null) };
+        for (const r of scored.results) if (r.userAns != null) last.answers[r.id] = r.userAns; else delete last.answers[r.id];
         setLastRes(last);
         setScoreData({ ...scored, correctCount: last.right.length, roundCorrect: scored.correctCount, marksGot: got, marksOf: allMarks });
         // Not rounded: 37 of 50 is 0.74 of the task's XP, not 15/20.

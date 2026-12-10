@@ -5,9 +5,10 @@
 //   - the tasks as coloured tiles under numbered steps (Learn, Practice, Quiz, Write), each
 //     tile with the XP it holds out of the XP it is worth; a task with no XP (Writing on
 //     paper) shows where it stands instead (`marks`).
-// Nothing is locked.
+// Nothing is locked, except a task that names `after`: its tile is grey and says to do
+// that task first (the Quarter 2 Review's answers, until the review is handed in).
 import { useEffect, useState } from 'react'
-import { Check, ChevronLeft, Coins, History, MonitorPlay, Moon, Play, Star, Sun, Trophy, Wrench } from 'lucide-react'
+import { Check, ChevronLeft, Coins, History, Lock, MonitorPlay, Moon, Play, Star, Sun, Trophy, Wrench } from 'lucide-react'
 import useDarkMode from '../src/hooks/useDarkMode.js'
 import { tr } from '../src/utils/lang.js'
 import { UNIT_DONE_XP, UNIT_XP, mustFinishOf, nextTaskOf, taskDone, taskTitle, taskXP, unitXP } from '../../src/data/units.js'
@@ -39,8 +40,23 @@ function whyNote(next, records, lang) {
   return tr(lang, `${left} more XP to win here`, null, `Encore ${left} XP à gagner ici`, `עוד ${left} XP לזכות בהם כאן`)
 }
 
-function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen }) {
+function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen, locked = null }) {
   const { Icon, face, edge } = taskLook(task)
+  // Locked (`after` not handed in yet): grey, with the task's own `locked` words.
+  if (locked) {
+    return (
+      <div title={taskTitle(task, lang)} aria-disabled="true"
+        className="relative flex h-full min-h-[10rem] sm:min-h-[11rem] w-full flex-col items-center justify-between gap-2 rounded-3xl border-b-[6px] border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 p-3 sm:p-4 text-slate-500 dark:text-slate-400">
+        <span className="absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 dark:bg-slate-700 shadow-sm"><Lock className="h-3.5 w-3.5" strokeWidth={3} /></span>
+        <span className="mt-4 flex flex-col items-center">
+          <Icon className="mb-1.5 h-9 w-9 sm:h-10 sm:w-10" strokeWidth={2.5} />
+          <span className="text-center text-base sm:text-lg font-black leading-tight">{taskTitle(task, lang)}</span>
+          <span className="mt-0.5 text-center text-xs font-bold">{tr(lang, task.locked || `Opens once ${taskTitle(locked, lang)} is done`, null, task.lockedFr || task.locked, task.lockedHe || task.locked)}</span>
+        </span>
+        <span className="mt-auto w-full rounded-xl bg-black/10 py-1.5 text-center text-[11px] font-black uppercase tracking-[0.15em] tabular-nums">0 / {task.xp} XP</span>
+      </div>
+    )
+  }
   const xp = taskXP(task, record)
   const full = task.xp > 0 && xp >= task.xp
   const half = !!record && !taskDone(record)
@@ -115,7 +131,11 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
       : started ? tr(lang, 'Continue where you left off', null, 'Reprends où tu en étais', 'המשיכו מאיפה שעצרתם')
         : tr(lang, 'New unit', null, 'Nouvelle unité', 'יחידה חדשה')
   const must = mustFinishOf(unit).map((t) => `the ${taskTitle(t, lang).toLowerCase()}`)
-  const finishNote = must.length
+  const finishNote = unit.finishAll
+    ? (unit.tasks.length === 2
+      ? tr(lang, 'Finished when both tasks are done', null, 'Terminée quand les deux tâches sont faites', 'היחידה מסתיימת כששתי המשימות נעשו')
+      : tr(lang, 'Finished when every task is done', null, 'Terminée quand toutes les tâches sont faites', 'היחידה מסתיימת כשכל המשימות נעשו'))
+    : must.length
     ? tr(lang, `Finished at ${UNIT_DONE_XP} XP with ${must.join(' and ')} done`, null, `Terminée à ${UNIT_DONE_XP} XP, ${must.join(' et ')} faits`, `היחידה מסתיימת ב-${UNIT_DONE_XP} XP, אחרי המשימות שחייבים לעשות`)
     : quiz
     ? tr(lang, `Finished at ${UNIT_DONE_XP} XP with the quiz done`, null, `Terminée à ${UNIT_DONE_XP} XP, quiz fait`, `היחידה מסתיימת ב-${UNIT_DONE_XP} XP, אחרי הבוחן`)
@@ -224,7 +244,8 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                   </div>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 sm:pl-11">
                     {step.tasks.map((task) => (
-                      <Tile key={task.id} task={task} record={records[task.id]} note={notes[task.id]} mark={marks[task.id]} fix={fixes[task.id] || 0} isNext={next?.task.id === task.id} lang={lang} onOpen={() => onOpen(task.id)} />
+                      <Tile key={task.id} task={task} record={records[task.id]} note={notes[task.id]} mark={marks[task.id]} fix={fixes[task.id] || 0} isNext={next?.task.id === task.id} lang={lang} onOpen={() => onOpen(task.id)}
+                        locked={task.after && !taskDone(records[task.after]) ? unit.tasks.find((x) => x.id === task.after) : null} />
                     ))}
                   </div>
                 </li>

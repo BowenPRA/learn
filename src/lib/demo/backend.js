@@ -236,7 +236,8 @@ export const demo = {
   async classOverview(classKey) {
     load()
     // The Upper Secondary English class has the same twelve students and no packs: its work is units and timed writing.
-    if (classKey === 'english:Upper Secondary') return wait({ class_key: classKey, students: db.students.map((s) => ({ ...s })), packs: [], progress: [] })
+    // So has Year 7 Science, for its units and the Quarter 2 Review's breakdown (src/pages/QuizAnswers.jsx).
+    if (classKey === 'english:Upper Secondary' || classKey === 'science:Year 7') return wait({ class_key: classKey, students: db.students.map((s) => ({ ...s })), packs: [], progress: [] })
     if (classKey !== 'math:Year 5') return { class_key: classKey, students: [], packs: [], progress: [] }
     return wait({
       class_key: classKey,

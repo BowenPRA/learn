@@ -2,7 +2,8 @@
 // student, a column a task with the XP held out of the XP it is worth, and the unit's
 // total (capped at 100). Like the Dashboard's gradebook. Read-only.
 import { useEffect, useState } from 'react'
-import { Check, Trophy } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Check, ListChecks, Trophy } from 'lucide-react'
 import { SectionHead } from './ui.jsx'
 import { loadClassUnits } from '../lib/unitProgress.js'
 import { UNITS, UNIT_XP, taskDone, taskTitle, taskXP, unitHref, unitKey, unitXP } from '../data/units.js'
@@ -14,6 +15,7 @@ const TEXT = {
   total: ['Total', 'Tổng'],
   none: ['Nobody has started this unit yet.', 'Chưa có học viên nào bắt đầu chủ đề này.'],
   open: ['Open the unit', 'Mở chủ đề'],
+  answers: ['See every answer', 'Xem mọi câu trả lời'],
 }
 
 /** `students` = the class page's list ({ id, name }). Shows nothing for a class with no units. */
@@ -43,7 +45,15 @@ export default function UnitXPTable({ classKey, students, lang }) {
             <div key={key} className="card overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-pra-line px-4 py-3">
                 <h3 className="text-lg font-extrabold text-pra-ink"><span className="mr-2 text-pra-blue">{u.label}</span>{u.title}</h3>
-                <a href={unitHref(u, window.location.search)} className="text-sm font-extrabold text-pra-blue hover:underline">{t('open')}</a>
+                <span className="flex flex-wrap gap-x-4 gap-y-1">
+                  {/* A marked quiz (`breakdown`, the Science Quarter 2 Review): every student's marks and answers. */}
+                  {u.tasks.filter((task) => task.breakdown).map((task) => (
+                    <Link key={task.id} to={`/t/${encodeURIComponent(classKey)}/answers/${u.track}/${u.unit}/${task.id}`} className="inline-flex items-center gap-1 text-sm font-extrabold text-pra-blue hover:underline">
+                      <ListChecks className="h-4 w-4" aria-hidden />{t('answers')}
+                    </Link>
+                  ))}
+                  <a href={unitHref(u, window.location.search)} className="text-sm font-extrabold text-pra-blue hover:underline">{t('open')}</a>
+                </span>
               </div>
               {started.length === 0 ? <p className="px-4 py-4 font-semibold text-pra-ink-soft">{t('none')}</p> : (
                 <div className="overflow-x-auto">

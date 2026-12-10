@@ -4,12 +4,12 @@
 // here). It asks for a PRA Learn sign-in, and Back goes to the PRA Learn home.
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { HashRouter, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import './unit.css'
 import { api } from '../src/lib/api.js'
 import { loadUnit, onWaiting, saveUnitTask } from '../src/lib/unitProgress.js'
-import { findTask, findUnit, taskTitle, unitKey, unitSource, unitXP } from '../src/data/units.js'
+import { findTask, findUnit, taskDone, taskTitle, unitKey, unitSource, unitXP } from '../src/data/units.js'
 import { className } from '../src/data/subjects.js'
 import { langsFor } from './src/utils/lang.js'
 import { relabel } from './src/utils/relabel.js'
@@ -241,6 +241,9 @@ function UnitRoute() {
   }
   const task = findTask(u, taskId)
   if (!task) return <ToLearn />
+  // A task that opens only once another is handed in (`after`: the Quarter 2 Review's
+  // answers) goes back to the unit page until then.
+  if (task.after && !taskDone(records[task.after])) return <Navigate to={`/${track}/${unitId}`} replace />
   const rec = records[task.id]
   const name = (l) => taskTitle(task, l)
 

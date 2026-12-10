@@ -12,6 +12,7 @@ import MyResults from './pages/MyResults.jsx'
 import TeacherHome from './pages/TeacherHome.jsx'
 import ClassView from './pages/ClassView.jsx'
 import LoginCards from './pages/LoginCards.jsx'
+import QuizAnswers from './pages/QuizAnswers.jsx'
 import Tutoring from './pages/Tutoring.jsx'
 
 // Hash routes (/#/...): GitHub Pages has no server rewrites.
@@ -22,6 +23,7 @@ import Tutoring from './pages/Tutoring.jsx'
 //   /me                    a student's results
 //   /t/:classKey           a class page (staff)
 //   /t/:classKey/cards     login cards to print (staff)
+//   /t/:classKey/answers/:track/:unit/:task   a marked unit quiz, every student's answers (staff)
 //   /tutoring              a tutor's own students (supabase/learn-tutoring.sql; tutors only)
 //   /tutoring/cards        their login cards to print
 
@@ -72,6 +74,7 @@ function Routed() {
         <Route path="/me" element={student ? <MyResults /> : <Navigate to="/" replace />} />
         <Route path="/t/:classKey" element={student ? <Navigate to="/" replace /> : <LearnClassOnly><ClassView /></LearnClassOnly>} />
         <Route path="/t/:classKey/cards" element={student ? <Navigate to="/" replace /> : <LearnClassOnly><LoginCards /></LearnClassOnly>} />
+        <Route path="/t/:classKey/answers/:track/:unit/:task" element={student ? <Navigate to="/" replace /> : <LearnClassOnly><QuizAnswers /></LearnClassOnly>} />
         <Route path="/tutoring" element={tutor ? <Tutoring /> : <Navigate to="/" replace />} />
         <Route path="/tutoring/cards" element={tutor ? <LoginCards tutoring /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

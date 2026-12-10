@@ -7,7 +7,7 @@
 // surroundings: dissipated.
 import { useState } from 'react'
 import { Stage, StepBar, Say, FONT, INK } from './ui.jsx'
-import { t, t3, svgText, ltr } from './words.js'
+import { t3, svgText, ltr } from './words.js'
 
 const C = {
   electrical: '#1a5fa8', light: '#d9a400', sound: '#7a3fb0', thermal: '#c0392b',
@@ -96,7 +96,7 @@ function Device({ kind, x, y }) {
 }
 
 /** Dots drifting out from a box and fading: energy spreading into the surroundings. */
-function Spread({ x, y, h, color, seed }) {
+function Spread({ y, h, color, seed }) {
   const dots = []
   let r = seed
   const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280 }
@@ -132,14 +132,13 @@ function EnergyFlow({ lang, cfg }) {
   const outTotal = total + gap * (cfg.outputs.length - 1)
   const inTop = 300 - total / 2
   const outTop = 300 - outTotal / 2
-  let a = inTop
-  let b = outTop
-  const spans = cfg.outputs.map((o) => {
+  // Each band's top and bottom on the left (stacked) and on the right (with gaps).
+  const spans = cfg.outputs.map((o, i) => {
+    const before = cfg.outputs.slice(0, i).reduce((s, p) => s + hOf(p), 0)
     const h = hOf(o)
-    const s = { o, a0: a, a1: a + h, b0: b, b1: b + h }
-    a += h
-    b += h + gap
-    return s
+    const a = inTop + before
+    const b = outTop + before + gap * i
+    return { o, a0: a, a1: a + h, b0: b, b1: b + h }
   })
   const inName = t3(lang, NAMES[cfg.input.key])
 
@@ -172,7 +171,7 @@ function EnergyFlow({ lang, cfg }) {
                 ) : (
                   <text x={X1 + 130} y={b0 + Math.max(h, 34) / 2 + 10} fontFamily={FONT} fontSize="28" fontWeight="900" fill="#9aa3aa" textAnchor="middle">?</text>
                 )}
-                {spreading && cfg.spread.includes(o.key) && <Spread x={X1 + 260} y={b0} h={Math.max(h, 34)} color={col} seed={(i + 3) * 977} />}
+                {spreading && cfg.spread.includes(o.key) && <Spread y={b0} h={Math.max(h, 34)} color={col} seed={(i + 3) * 977} />}
               </g>
             )
           })}

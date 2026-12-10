@@ -3,7 +3,7 @@
 //
 //   blob = { v: 1,
 //            sitting?: { kind: 'all' | 'fix', ids, answers, idx, timeLeft },   a go part way
-//            last?: { right: [ids], wrong: [ids] } }                           the last handed in
+//            last?: { right: [ids], wrong: [ids], marks?, score?, answers? } }  the last handed in
 //
 // A quiz handed in before 23 November saved nothing here, so it has no `last`.
 
@@ -17,11 +17,14 @@ export function lastOf(saved, ids) {
   const wrong = ids.filter((id) => !right.includes(id));
   if (right.length + l.wrong.filter((id) => ids.includes(id)).length !== ids.length) return null;
   // A quiz marked out of its marks (Science Quarter 2 Review) also keeps the marks each
-  // question earned and the total: { marks: { [id]: n }, score: { got, of } }.
+  // question earned and the total: { marks: { [id]: n }, score: { got, of } }, and from
+  // 10 December 2026 the answers handed in: { answers: { [id]: answer } } (the teacher's
+  // breakdown, src/pages/QuizAnswers.jsx). One handed in before then has no answers.
   return {
     right, wrong,
     ...(isObj(l.marks) ? { marks: l.marks } : null),
     ...(isObj(l.score) ? { score: l.score } : null),
+    ...(isObj(l.answers) ? { answers: l.answers } : null),
   };
 }
 

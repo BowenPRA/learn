@@ -1,9 +1,12 @@
 // PRA Learn units, the way Mr. Bowen's Dashboard does them (Bowen, 10 November 2026):
 // a unit is a list of tasks chosen for that unit, each worth its own XP. The XP on
-// offer may add up to more than 100; a unit's XP stops at 100. Nothing is locked.
+// offer may add up to more than 100; a unit's XP stops at 100. Nothing is locked, except
+// a task that names `after` (a task id): it opens once that task is handed in (the Science
+// Quarter 2 Review's answers, after the review).
 // A unit is finished at 100 XP, or at 80 XP with its quiz done (when it has one). A unit
 // that lists `mustFinish` (task ids) is finished only at 80 XP with every one of those done,
-// however much XP it holds (Upper Secondary English: the quiz and the timed writing).
+// however much XP it holds (Upper Secondary English: the quiz and the timed writing). A
+// unit with `finishAll` is finished once every task is done, whatever the XP.
 //
 // A task comes from one of these places (`kind`):
 //   notes   the self-study lesson deck with check questions (the unit's notes.js)
@@ -162,17 +165,21 @@ export const UNITS = [
     // through the questions and explain the results ... 100xp total unit. 50 for doing the
     // review. 50 for going thru the answers"; the paper's own questions and wording, at his
     // word, as the repo is to go private). The review is the paper's 18 questions, marked out
-    // of its 50 marks with its part marks, one go, no help: 1 mark = 1 XP. The answers
-    // walk-through (the other 50 XP) was stopped part way; live with the review alone (his
-    // "can we get the test up in a few minutes for my hebrew student", the same day).
-    // English, French and Hebrew.
-    track: 'Y7_SCI', unit: 'Q2', classKey: 'science:Year 7', label: 'Q2', teacher: 'Mr. Bowen',
+    // of its 50 marks with its part marks, one go, no help: 1 mark = 1 XP. Then the answers
+    // walk-through (the other 50 XP): one slide a question, opened only once the review is
+    // handed in (`after`), and reached from the review's results (`then`). The unit is
+    // finished when both are done, whatever the mark (`finishAll`): with the usual 80 XP,
+    // a review under 30 could never finish it. `breakdown`: the class page links to every
+    // student's marks and answers, part by part (src/pages/QuizAnswers.jsx). English, French
+    // and Hebrew.
+    track: 'Y7_SCI', unit: 'Q2', classKey: 'science:Year 7', label: 'Q2', teacher: 'Mr. Bowen', finishAll: true,
     title: 'Quarter 2 Review', titleFr: 'Révision du 2e trimestre', titleHe: 'חזרה לרבעון השני',
     subtitle: 'The 18 questions on forces and energy, living things and materials. On your own: it counts once.',
     subtitleFr: 'Les 18 questions sur les forces et l’énergie, les êtres vivants et les matériaux. Seul : elle compte une seule fois.',
     subtitleHe: '18 השאלות על כוחות ואנרגיה, יצורים חיים וחומרים. לבד: זה נספר פעם אחת.',
     tasks: [
-      { id: 'review', kind: 'quiz', xp: 50, step: 'alone', title: 'Take the review', titleFr: 'Faire la révision', titleHe: 'לעשות את החזרה', icon: 'ClipboardCheck', tone: 'blue', note: '50 marks · one go, no help', noteFr: '50 points · une seule fois, sans aide', noteHe: '50 נקודות · פעם אחת, בלי עזרה' },
+      { id: 'review', kind: 'quiz', xp: 50, step: 'alone', breakdown: true, then: 'answers', oneGo: true, title: 'Take the review', titleFr: 'Faire la révision', titleHe: 'לעשות את החזרה', icon: 'ClipboardCheck', tone: 'blue', note: '50 marks · one go, no help', noteFr: '50 points · une seule fois, sans aide', noteHe: '50 נקודות · פעם אחת, בלי עזרה' },
+      { id: 'answers', kind: 'notes', xp: 50, step: 'answers', after: 'review', locked: 'Opens once you hand in the review', lockedFr: 'S’ouvre quand tu as rendu la révision', lockedHe: 'נפתח אחרי שמגישים את החזרה', title: 'Go through the answers', titleFr: 'Revoir les réponses', titleHe: 'לעבור על התשובות', icon: 'Lightbulb', tone: 'teal', note: '18 questions explained', noteFr: '18 questions expliquées', noteHe: '18 שאלות מוסברות' },
     ],
   },
   {
@@ -494,7 +501,9 @@ export function unitXP(unit, records = {}) {
   const xp = Math.min(raw, UNIT_XP)
   const quiz = tasks.find((t) => t.kind === 'quiz')
   const must = mustFinishOf(unit)
-  const done = must.length
+  // `finishAll` (Science Quarter 2 Review): finished once every task is done, whatever the XP.
+  const done = unit?.finishAll ? tasks.every((t) => taskDone(records?.[t.id]))
+    : must.length
     ? xp >= UNIT_DONE_XP && must.every((t) => taskDone(records?.[t.id]))
     : xp >= UNIT_XP || (xp >= UNIT_DONE_XP && (!quiz || taskDone(records?.[quiz.id])))
   return { xp, offer: tasks.reduce((s, t) => s + t.xp, 0), done }
@@ -503,13 +512,16 @@ export function unitXP(unit, records = {}) {
 /**
  * What to do next in a unit, and why (the Dashboard's rule, without locks):
  *   a task left half done; then the first task never opened, in order; then the task
- *   with the most XP still to win. Null when every task holds its full XP.
+ *   with the most XP still to win. Null when every task holds its full XP (or, for a quiz
+ *   that counts once, `oneGo`, has been handed in).
  * `why` is 'continue', 'start' (nothing done in the unit yet), 'next' or 'more'.
  */
 export function nextTaskOf(unit, records = {}) {
   const tasks = unit?.tasks || []
   const left = (t) => t.xp - taskXP(t, records?.[t.id])
-  const todo = tasks.filter((t) => left(t) > 0)
+  // Not a quiz that counts once (`oneGo`) once handed in: it has no more XP to win; nor a
+  // task still locked behind another (`after`).
+  const todo = tasks.filter((t) => left(t) > 0 && !(t.oneGo && taskDone(records?.[t.id])) && !(t.after && !taskDone(records?.[t.after])))
   if (!todo.length) return null
   const half = todo.find((t) => records?.[t.id] && !taskDone(records[t.id]))
   if (half) return { task: half, why: 'continue' }

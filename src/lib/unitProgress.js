@@ -215,3 +215,19 @@ export async function loadClassUnits(classKey, students = []) {
   for (const r of data || []) ((out[r.student_id] ||= {})[r.unit_key] ||= {})[r.part] = { best: Number(r.best) || 0, last: r.last == null ? null : Number(r.last), runs: r.runs }
   return out
 }
+
+/**
+ * One task's records in a class, for staff, with what each student saved: { [studentId]:
+ * { best, last, runs, saved, updatedAt } }. The Science Quarter 2 Review's breakdown
+ * (src/pages/QuizAnswers.jsx) reads each student's marks and answers from `saved`. The
+ * staff_read rule decides which rows come back. Demo mode has none (the page makes some up).
+ */
+export async function loadClassTask(classKey, key, part) {
+  if (DEMO) return {}
+  const { data, error } = await supabase.from('learn_unit_progress').select('student_id, best, last, runs, saved, updated_at')
+    .eq('class_key', classKey).eq('unit_key', key).eq('part', part)
+  if (error) throw notReady(error)
+  const out = {}
+  for (const r of data || []) out[r.student_id] = { best: Number(r.best) || 0, last: r.last == null ? null : Number(r.last), runs: r.runs, saved: r.saved, updatedAt: r.updated_at }
+  return out
+}
