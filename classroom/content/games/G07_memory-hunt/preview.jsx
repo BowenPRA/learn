@@ -1,6 +1,8 @@
 // content/games/G07_memory-hunt/preview.jsx
-// See every memory, over the TV screen (staff only): the whole hunt as a
-// family's phone shows it, with no scanning. First the memory book with every
+// See every memory, over the TV screen (staff only), and the same screen read
+// only for anyone with the link (`shared`, gallery.jsx: no close-to-TV, no sign
+// places, no switched-off memories): the whole hunt as a family's phone shows
+// it, with no scanning. First the memory book with every
 // memory: its polaroid, the clue a family reads before finding it, and (for
 // staff) where its sign goes. Tap one for its page exactly as a phone opens it
 // after the scan: "You found a memory!", the photos, the story, the bonus
@@ -46,7 +48,7 @@ const PREVIEW_CSS = `
 
 const Vn = ({ children }) => (children ? <span className="mh-vn">{children}</span> : null)
 
-export function HuntPreview({ hunt, onClose }) {
+export function HuntPreview({ hunt, onClose, shared = false }) {
   const all = useMemo(() => hunt.memories.map((m) => ({ ...tidyMemory(m, true), place: m.place })), [hunt])
   const onCount = all.filter((m) => m.on).length
   const [at, setAt] = useState(-1) // -1: the book; else the memory at that place in the list
@@ -67,7 +69,7 @@ export function HuntPreview({ hunt, onClose }) {
   // Keys: Escape back (or close), arrows step through the memories.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') { if (at >= 0) book(); else onClose() }
+      if (e.key === 'Escape') { if (at >= 0) book(); else onClose?.() }
       if (at < 0) return
       if (e.key === 'ArrowRight' && at < all.length - 1) open(at + 1)
       if (e.key === 'ArrowLeft' && at > 0) open(at - 1)
@@ -91,9 +93,11 @@ export function HuntPreview({ hunt, onClose }) {
               <button type="button" className="hp-ib" disabled={at === all.length - 1} onClick={() => open(at + 1)} aria-label="Next memory" title="Next (→)"><ChevronRight /></button>
             </>
           ) : (
-            <b>Every memory <small>· {onCount} on in the hunt</small></b>
+            shared
+              ? <b>{hunt.title} <small>· {all.length} memories</small></b>
+              : <b>Every memory <small>· {onCount} on in the hunt</small></b>
           )}
-          <button type="button" className="hp-ib close" onClick={onClose} aria-label="Back to the TV" title="Back to the TV"><X /></button>
+          {onClose && <button type="button" className="hp-ib close" onClick={onClose} aria-label="Back to the TV" title="Back to the TV"><X /></button>}
         </div>
         {m ? (
           <>
@@ -119,7 +123,11 @@ export function HuntPreview({ hunt, onClose }) {
           </>
         ) : (
           <>
-            <p className="hp-note">What a family’s phone shows, without scanning. Tap a memory to open it as a family does after the scan. Nothing here counts on the leaderboard.</p>
+            <p className="hp-note">
+              {shared
+                ? 'Every memory, as a family’s phone shows it after they find its sign. Tap a memory to open it.'
+                : 'What a family’s phone shows, without scanning. Tap a memory to open it as a family does after the scan. Nothing here counts on the leaderboard.'}
+            </p>
             <div className="hp-grid">
               {all.map((x, i) => (
                 <button key={x.id} type="button" className={`hp-card ${x.on ? '' : 'off'}`} onClick={() => open(i)}>

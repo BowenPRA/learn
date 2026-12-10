@@ -7,6 +7,8 @@
 -- office or head login (the Office login admin@palmriveracademy.edu.vn among them), or
 -- anyone on the Teachers page. Students never see it, and the players' phones have no
 -- login at all, so a teacher's name reaches a phone only at the reveal, from the TV.
+-- The Memory Photo Safari ('memory-hunt') is saved by office and head logins only
+-- (Bowen, 10 Dec 2026): any staff login can open its TV, but not change it.
 
 create table if not exists learn_game_sets (
   game text primary key check (game ~ '^[a-z0-9-]{1,40}$'),
@@ -41,6 +43,7 @@ declare
   saved timestamptz;
 begin
   if not learn_game_staff() then raise exception 'Staff only'; end if;
+  if p_game = 'memory-hunt' and not learn_is_office() then raise exception 'Only office logins can change the Memory Photo Safari'; end if;
   insert into learn_game_sets as g (game, data, updated_at, updated_by)
   values (p_game, p_data, now(), adm_email())
   on conflict (game) do update set data = excluded.data, updated_at = now(), updated_by = adm_email()

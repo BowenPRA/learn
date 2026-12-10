@@ -374,4 +374,16 @@ export const demo = {
     delete rest.place
     return rest
   },
+  async huntGallery() {
+    const hunt = (await this.gameSet('memory-hunt'))?.data
+    if (!hunt || !Array.isArray(hunt.memories)) return null
+    const memories = hunt.memories.filter((m) => m && typeof m === 'object' && m.on !== false).map((m) => {
+      const rest = { ...m }
+      delete rest.code
+      delete rest.place
+      delete rest.key
+      return rest
+    })
+    return { title: hunt.title, titleVn: hunt.titleVn, memories }
+  },
 }

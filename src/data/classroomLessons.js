@@ -434,8 +434,8 @@ export const CLASSROOM_GAMES = [
   },
   {
     course: 'games', slug: 'G07_memory-hunt',
-    title: 'Quarter 2 Memory Hunt',
-    titleVn: 'Săn ký ức Quý 2',
+    title: 'Memory Photo Safari',
+    titleVn: 'Săn ảnh kỷ niệm',
     subtitle: 'A scavenger hunt round campus for families: small QR signs for this quarter’s memories, clues, photos from the Palm River Post, points for every memory found, a bonus question at each, and a leaderboard on the TV. Edit the memories and print the signs here',
     subtitleVn: 'Trò chơi tìm kho báu quanh trung tâm cho cả gia đình: mã QR nhỏ cho những ký ức trong quý, gợi ý, ảnh từ bản tin Palm River Post, điểm cho mỗi ký ức tìm được, một câu hỏi thưởng ở mỗi điểm và bảng xếp hạng trên TV',
   },

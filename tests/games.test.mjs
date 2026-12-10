@@ -99,3 +99,14 @@ test('a bad game name or a list that is not an object is refused', async () => {
     await fails(q(`select learn_save_game_set('guess-the-teacher', '[1,2]'::jsonb)`), /check constraint/)
   })
 })
+
+test('the Memory Photo Safari: a teacher reads it but only an office login saves it', async () => {
+  const hunt = { v: 1, title: 'Memory Photo Safari', memories: [] }
+  await fails(as(DAVID, (q) => q(`select learn_save_game_set('memory-hunt', $1::jsonb)`, [JSON.stringify(hunt)])), /Only office logins/)
+  await as(OFFICE, (q) => q(`select learn_save_game_set('memory-hunt', $1::jsonb)`, [JSON.stringify(hunt)]))
+  await as(DAVID, async (q) => {
+    const row = (await q(`select learn_game_set('memory-hunt') as row`))[0].row
+    assert.equal(row.data.title, 'Memory Photo Safari')
+    assert.equal(row.updated_by, 'admin@palmriveracademy.edu.vn')
+  })
+})

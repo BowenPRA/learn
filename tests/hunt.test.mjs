@@ -1,7 +1,9 @@
-// supabase/learn-hunt.sql in PGlite: Memory Hunt's phones have no login, so
-// they read the hunt through two functions. learn_hunt_book() gives the clues
-// and nothing a family has not earned; learn_hunt_memory(code) gives one memory
-// for the code on its QR sign, without its code or where the sign is.
+// supabase/learn-hunt.sql in PGlite: the Memory Photo Safari's phones have no
+// login, so they read the hunt through functions. learn_hunt_book() gives the
+// clues and nothing a family has not earned; learn_hunt_memory(code) gives one
+// memory for the code on its QR sign, without its code or where the sign is;
+// learn_hunt_gallery() gives every memory switched on for the page anyone with
+// the link can open, never a code or where a sign is.
 //
 //   npm test
 import { test, before } from 'node:test'
@@ -34,7 +36,7 @@ const OFFICE = { sub: crypto.randomUUID(), role: 'authenticated', email: 'admin@
 const HUNT = {
   v: 1, title: 'Memory Hunt', titleVn: 'Săn ký ức', round: 'r1', room: 'ABCD', finish: 'Prize at the desk', finishVn: 'Quà ở quầy',
   memories: [
-    { id: 'm1', code: 'K7QX2M', on: true, title: 'Drop It!', place: 'The balcony', clue: 'Look up!', clueVn: 'Nhìn lên!', story: 'Balls fell.', photos: [{ src: 'https://x/a.jpg', alt: 'a' }], challenge: { kind: 'choice' } },
+    { id: 'm1', key: 'drop-it', code: 'K7QX2M', on: true, title: 'Drop It!', place: 'The balcony', clue: 'Look up!', clueVn: 'Nhìn lên!', story: 'Balls fell.', photos: [{ src: 'https://x/a.jpg', alt: 'a' }], challenge: { kind: 'choice' } },
     { id: 'm2', code: 'P4RT8N', on: false, title: 'Hidden', place: 'Office', clue: 'Not yet', photos: [] },
     { id: 'm3', code: 'Z9WW3B', title: 'Yoga', place: 'Year 1 room', clue: 'One leg', clueVn: 'Một chân', photos: [{ src: 'https://x/b.jpg', alt: 'b' }] },
   ],
@@ -55,6 +57,7 @@ test('before the hunt is saved, a phone reads nothing', async () => {
   await as(null, async (q) => {
     assert.equal((await q('select learn_hunt_book() as b'))[0].b, null)
     assert.equal((await q(`select learn_hunt_memory('K7QX2M') as m`))[0].m, null)
+    assert.equal((await q('select learn_hunt_gallery() as g'))[0].g, null)
   })
 })
 
@@ -102,5 +105,41 @@ test('the phones still cannot read or write the table itself', async () => {
     err = null
     try { await q(`select learn_save_game_set('memory-hunt', '{}'::jsonb)`) } catch (e) { err = e }
     assert.ok(err)
+  })
+})
+
+test('the shared page (no login) gets every memory switched on, whole, but never a code or where a sign is', async () => {
+  await as(null, async (q) => {
+    const g = (await q('select learn_hunt_gallery() as g'))[0].g
+    assert.equal(g.title, 'Memory Hunt')
+    assert.equal(g.titleVn, 'Săn ký ức')
+    assert.deepEqual(g.memories.map((m) => m.id), ['m1', 'm3'])
+    assert.equal(g.memories[0].title, 'Drop It!')
+    assert.equal(g.memories[0].story, 'Balls fell.')
+    assert.equal(g.memories[0].photos[0].src, 'https://x/a.jpg')
+    for (const m of g.memories) {
+      assert.equal(m.code, undefined)
+      assert.equal(m.place, undefined)
+      assert.equal(m.key, undefined)
+    }
+    const text = JSON.stringify(g)
+    for (const secret of ['K7QX2M', 'Z9WW3B', 'P4RT8N', 'balcony', 'Year 1 room', 'Office', 'Hidden', 'round', 'ABCD']) assert.ok(!text.includes(secret), secret)
+  })
+})
+
+test('the one line in learn-hunt.sql takes the shared page down, and running the file again puts it back', async () => {
+  await db.exec('revoke execute on function learn_hunt_gallery() from anon, authenticated')
+  for (const who of [null, OFFICE]) {
+    await as(who, async (q) => {
+      let err = null
+      try { await q('select learn_hunt_gallery()') } catch (e) { err = e }
+      assert.match(err?.message || '', /permission denied/)
+      // The phones still play.
+      assert.equal((await q(`select learn_hunt_memory('K7QX2M') as m`))[0].m.id, 'm1')
+    })
+  }
+  await db.exec(read('../supabase/learn-hunt.sql'))
+  await as(null, async (q) => {
+    assert.equal((await q('select learn_hunt_gallery() as g'))[0].g.memories.length, 2)
   })
 })

@@ -31,6 +31,10 @@ const TeacherGamePhone = lazy(() => import('./content/games/G06_guess-the-teache
 // from a memory's QR sign): open to anyone. It holds a memory only once its
 // code has been scanned.
 const HuntPhone = lazy(() => import('./content/games/G07_memory-hunt/phone.jsx'))
+// The Memory Photo Safari's memories for anyone with the link (#/memories, short
+// address learn.pra.edu.vn/memories): no codes and no sign places. Not under
+// #/hunt, whose second part is a memory's code on the printed signs.
+const HuntGallery = lazy(() => import('./content/games/G07_memory-hunt/gallery.jsx'))
 
 /** Back to PRA Learn's home page (a different page from this one). */
 function ToLearn() {
@@ -157,6 +161,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/play/:room" element={<Suspense fallback={null}><TeacherGamePhone /></Suspense>} />
         <Route path="/hunt" element={<Suspense fallback={null}><HuntPhone /></Suspense>} />
         <Route path="/hunt/:code" element={<Suspense fallback={null}><HuntPhone /></Suspense>} />
+        <Route path="/memories" element={<Suspense fallback={null}><HuntGallery /></Suspense>} />
         {/* The deck's Back goes to #/course/<id>: here that is PRA Learn's home. */}
         <Route path="*" element={<ToLearn />} />
       </Routes>

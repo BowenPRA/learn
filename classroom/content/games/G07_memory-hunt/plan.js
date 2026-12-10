@@ -1,5 +1,5 @@
 // content/games/G07_memory-hunt/plan.js
-// How to run Quarter 2 Memory Hunt at a family event, rendered by src/pages/Plan.jsx.
+// How to run the Memory Photo Safari at a family event, rendered by src/pages/Plan.jsx.
 export const plan = {
   duration: 'The 45 minutes of the showcase, alongside the classroom showcases: few families will find all twenty memories, and the leaderboard shows who found the most',
   objective:
@@ -15,7 +15,7 @@ export const plan = {
     { term: 'Points', def: '100 for each memory found (scanned), and 50 more for the bonus question under it if the answer is right.' },
   ],
   timeline: [
-    { time: 'Before', phase: 'Open it once', detail: 'Open the hunt (Classroom games, Quarter 2 Memory Hunt) on a staff login. The first open saves the twenty memories and their codes, so the phones can find them.' },
+    { time: 'Before', phase: 'Open it once', detail: 'Open the hunt (Classroom games, Memory Photo Safari) on an office login (only office logins can change it). The first open saves the twenty memories and their codes, so the phones can find them.' },
     { time: 'Before', phase: 'The memories', detail: 'Press Edit memories. Each memory has a title, a tag and a date, where its sign goes (staff only), the clue families see until they find it, a two-line story, photos from the Palm River Post, a bonus question and links. Check where each sign goes, and switch off any memory you will not hide. Save: the phones read it at once.' },
     { time: 'Before', phase: 'The signs', detail: 'Print the signs from learn.pra.edu.vn, not a copy on a laptop: each QR points at the site it was printed from (A4, 100%, no margins). Cut the memory sheets on the dashed lines. Hide each sign where the staff list says (the small number in its corner is its #), at a child\'s eye level; the river sign on the gate, never at the water\'s edge. Scan two or three with a phone to check them.' },
     { time: 'Before', phase: 'Try it', detail: 'Join on your own phone and find a memory: the TV shows you on the board. Then press New hunt so every phone starts again empty (the signs keep working).' },

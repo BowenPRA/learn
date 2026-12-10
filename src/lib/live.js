@@ -163,4 +163,7 @@ export const live = {
   async huntBook() { return must(await supabase.rpc('learn_hunt_book')) },
   /** One memory for the secret code on its QR sign, or null. */
   async huntMemory(code) { return must(await supabase.rpc('learn_hunt_memory', { p_code: code })) },
+  /** Every memory switched on, for the page anyone with the link can open
+   *  (learn.pra.edu.vn/memories): no codes, no sign places. Null before the TV saved a hunt. */
+  async huntGallery() { return must(await supabase.rpc('learn_hunt_gallery')) },
 }

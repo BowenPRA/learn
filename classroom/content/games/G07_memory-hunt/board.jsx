@@ -1,5 +1,5 @@
 // content/games/G07_memory-hunt/board.jsx
-// Memory Hunt on the lobby TV, staff only: the start QR families scan to join,
+// The Memory Photo Safari on the lobby TV, staff only: the start QR families scan to join,
 // a live leaderboard (each family's animal and name, under it a dot for every memory it has found,
 // its points, a trophy when its book is complete) and what was just found.
 // The buttons along the top open

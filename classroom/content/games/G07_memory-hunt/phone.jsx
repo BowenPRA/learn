@@ -1,5 +1,5 @@
 // content/games/G07_memory-hunt/phone.jsx
-// Memory Hunt on a family's phone: /classroom/#/hunt (the start QR, short
+// The Memory Photo Safari on a family's phone: /classroom/#/hunt (the start QR, short
 // address learn.pra.edu.vn/hunt) and /classroom/#/hunt/<CODE> (a memory's QR
 // sign, short address learn.pra.edu.vn/hunt/#<CODE>). No sign-in: parents have
 // no PRA Learn login.
@@ -29,7 +29,7 @@ import { AVATARS, COLORS, NAME_MAX, cleanName } from '../G06_guess-the-teacher/p
 import { isRude } from '../G06_guess-the-teacher/words.js'
 import { CH_CSS, Challenge } from './challenges.jsx'
 import {
-  CHALLENGE_PTS, FIND_PTS, TOPIC, cleanCode, fetchBook, fetchMemory, newId, pointsOf, readFound, readMe, smaller, writeFound, writeMe,
+  CHALLENGE_PTS, FIND_PTS, TITLE, TITLE_VN, TOPIC, cleanCode, fetchBook, fetchMemory, newId, pointsOf, readFound, readMe, smaller, writeFound, writeMe,
 } from './hunt.js'
 
 export const PHONE_CSS = `
@@ -166,7 +166,7 @@ function Brand({ title, children }) {
     <div className="mh-head">
       <span className="mh-brand">
         <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Palm River Academy" />
-        <b>{title || 'Quarter 2 Memory Hunt'}</b>
+        <b>{title || TITLE}</b>
       </span>
       {children}
     </div>
@@ -174,7 +174,7 @@ function Brand({ title, children }) {
 }
 
 export default function HuntPhone() {
-  useEffect(() => { document.title = 'Quarter 2 Memory Hunt · PRA Learn' }, [])
+  useEffect(() => { document.title = `${TITLE} · PRA Learn` }, [])
   return (
     <div className="gt mh">
       <style>{BASE_CSS + PHONE_CSS + CH_CSS}</style>
@@ -355,7 +355,7 @@ function Hunt() {
     body = (
       <div className="mh-center">
         <div className="mh-card">
-          <p className="mh-h">The Memory Hunt has not started yet</p><Vn>Trò chơi Săn ký ức chưa bắt đầu</Vn>
+          <p className="mh-h">The {TITLE} has not started yet</p><Vn>Trò chơi {TITLE_VN} chưa bắt đầu</Vn>
           <p className="mh-p">Ask a teacher, or try again in a minute.</p><Vn>Hỏi thầy cô, hoặc thử lại sau một phút.</Vn>
           <button type="button" className="mh-btn" onClick={load}>Try again<Vn>Thử lại</Vn></button>
         </div>
@@ -422,7 +422,7 @@ function Join({ book, waiting, onJoin }) {
       )}
       <form className="mh-card" onSubmit={(e) => { e.preventDefault(); if (ok) onJoin(clean, emoji) }}>
         <p className="mh-h">{book.title}</p>
-        <Vn>{book.titleVn || 'Săn ký ức Quý 2'}</Vn>
+        <Vn>{book.titleVn || TITLE_VN}</Vn>
         <p className="mh-p">Find the memories hidden around Palm River. Play together: a student and their family on one phone.</p>
         <Vn>Tìm những ký ức được giấu quanh Palm River. Cả nhà cùng chơi: con và ba mẹ chung một điện thoại.</Vn>
         <label className="mh-label" htmlFor="mh-name">Your team name<Vn>Tên đội</Vn></label>

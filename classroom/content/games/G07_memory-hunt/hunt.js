@@ -22,11 +22,18 @@
 //
 // THE PHONES read the hunt with no login, through supabase/learn-hunt.sql:
 // learn_hunt_book() (each memory's clue, nothing more) and learn_hunt_memory(code).
-// In demo mode (?demo) the demo backend cuts the same two views from this browser's copy.
+// THE SHARED PAGE (learn.pra.edu.vn/memories, gallery.jsx) reads every memory
+// switched on through learn_hunt_gallery(): never a code or where a sign is.
+// In demo mode (?demo) the demo backend cuts the same views from this browser's copy.
 import { api } from '../../../../src/lib/api.js'
 import { newRoomCode } from '../../../src/lib/remote/room.js'
 
 export const GAME = 'memory-hunt'
+// Its name (Bowen, 10 Dec 2026: "rename it memory photo safari"; it was the
+// Quarter 2 Memory Hunt). The game key, the folder and the /hunt addresses kept
+// the old name: the printed QR signs and the saved hunt depend on them.
+export const TITLE = 'Memory Photo Safari'
+export const TITLE_VN = 'Săn ảnh kỷ niệm'
 export const FIND_PTS = 100 // for finding a memory: where the points come from
 export const CHALLENGE_PTS = 50 // for the bonus question's right answer
 export const KINDS = ['choice', 'none']
@@ -102,7 +109,7 @@ export function tidy(raw) {
   return {
     v: 1,
     starter: Number.isInteger(raw.starter) && raw.starter > 0 ? raw.starter : 0,
-    title: line(raw.title, 60) || 'Quarter 2 Memory Hunt',
+    title: line(raw.title, 60) || TITLE,
     titleVn: line(raw.titleVn, 60),
     finish: para(raw.finish, 300),
     finishVn: para(raw.finishVn, 300),
@@ -122,7 +129,7 @@ export async function fetchBook() {
   const raw = await api.huntBook()
   if (!raw || !Array.isArray(raw.memories)) return null
   return {
-    title: line(raw.title, 60) || 'Quarter 2 Memory Hunt',
+    title: line(raw.title, 60) || TITLE,
     titleVn: line(raw.titleVn, 60),
     finish: para(raw.finish, 300),
     finishVn: para(raw.finishVn, 300),
@@ -138,6 +145,17 @@ export async function fetchMemory(code) {
   if (c.length < 4) return null
   const raw = await api.huntMemory(c)
   return raw ? tidyMemory(raw, true) : null
+}
+
+/** Every memory switched on, for the page anyone with the link can open: { title, titleVn, memories }, or null before the TV has saved a hunt. */
+export async function fetchGallery() {
+  const raw = await api.huntGallery()
+  if (!raw || !Array.isArray(raw.memories)) return null
+  return {
+    title: line(raw.title, 60) || TITLE,
+    titleVn: line(raw.titleVn, 60),
+    memories: raw.memories.map((m) => tidyMemory(m, true)),
+  }
 }
 
 // ── Addresses ──────────────────────────────────────────────────────────────

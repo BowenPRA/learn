@@ -46,9 +46,12 @@ const NONE = { kind: 'none' }
 
 // List 4 (10 Dec 2026): Bowen's own clue and question for the murder mystery,
 // and the tide question made clear that the tide comes from the ocean.
-export const STARTER = 4
-export const START_TITLE = 'Quarter 2 Memory Hunt'
-export const START_TITLE_VN = 'Săn ký ức Quý 2'
+// List 5 (10 Dec 2026, later): only the name, Memory Photo Safari (it was the
+// Quarter 2 Memory Hunt). Its memories are list 4's. The Vietnamese name waits
+// for a Vietnamese speaker to read it.
+export const STARTER = 5
+export const START_TITLE = 'Memory Photo Safari'
+export const START_TITLE_VN = 'Săn ảnh kỷ niệm'
 export const START_FINISH = 'You found every memory! Find your team on the leaderboard on the TV.'
 export const START_FINISH_VN = 'Cả nhà đã tìm được tất cả ký ức! Hãy tìm đội mình trên bảng xếp hạng ở màn hình TV.'
 
