@@ -171,11 +171,11 @@ export const KEY_BOX = {
   q2: { x: 250, y: 168, w: 380 },
   q3: { x: 730, y: 168, w: 380 },
   king: { x: 130, y: 330, w: 200 },
-  emperor: { x: 370, y: 330, w: 200 },
-  adelie: { x: 600, y: 330, w: 200 },
-  q4: { x: 850, y: 330, w: 280 },
-  african: { x: 735, y: 486, w: 210 },
-  chinstrap: { x: 965, y: 486, w: 210 },
+  emperor: { x: 365, y: 330, w: 200 },
+  adelie: { x: 588, y: 330, w: 200 },
+  q4: { x: 868, y: 330, w: 344 },
+  african: { x: 752, y: 486, w: 210 },
+  chinstrap: { x: 978, y: 486, w: 210 },
 }
 /** The key's branches: from a question, yes to one box and no to another. */
 export const KEY_TREE = [
@@ -298,9 +298,9 @@ const BODY = 'M0 30 C 80 30, 100 110, 180 110 C 260 110, 240 -30, 330 -30 C 400 
 // The paper's two: a dark snake with pale blotches along its back, and a pale snake with
 // dark bands across it. The pattern is the only difference a key question can use.
 export function snakes(lang = 'en') {
-  return `<svg viewBox="0 0 1180 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="two snakes">
-  <rect x="0" y="0" width="1180" height="340" rx="16" fill="#ffffff"/>
-  <g transform="translate(40 120)">
+  return `<svg viewBox="0 0 1220 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="two snakes">
+  <rect x="0" y="0" width="1220" height="340" rx="16" fill="#ffffff"/>
+  <g transform="translate(46 120)">
     <path d="${BODY}" fill="none" stroke="#2f2b28" stroke-width="44" stroke-linecap="round"/>
     <path d="${BODY}" fill="none" stroke="#d9d1c3" stroke-width="16" stroke-linecap="round" stroke-dasharray="14 26"/>
     <ellipse cx="512" cy="50" rx="40" ry="25" fill="#2f2b28"/>
@@ -308,7 +308,7 @@ export function snakes(lang = 'en') {
     <path d="M-6 30 l -14 -8 l 0 16 Z M-24 30 l -12 -7 l 0 14 Z" fill="#8b847b"/>
     ${T(lang, 240, 200, W(lang, 'Arizona black rattlesnake', 'crotale noir de l’Arizona', 'עכסן שחור אריזוני'), { anchor: 'middle', size: 26, weight: 800 })}
   </g>
-  <g transform="translate(640 120)">
+  <g transform="translate(642 120)">
     <path d="${BODY}" fill="none" stroke="#2f2b28" stroke-width="48" stroke-linecap="round"/>
     <path d="${BODY}" fill="none" stroke="#e6dcc6" stroke-width="40" stroke-linecap="round"/>
     <path d="${BODY}" fill="none" stroke="#3b3632" stroke-width="40" stroke-dasharray="12 22"/>

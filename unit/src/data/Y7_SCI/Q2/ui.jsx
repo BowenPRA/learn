@@ -1,8 +1,6 @@
-// unit/src/data/Y7_SCI/Q2/ui.jsx — the pieces every widget of the Quarter 2 Review's answers
-// shares: the button, the white stage, the row of step dots. A self-study deck has no
+// unit/src/data/Y7_SCI/Q2/ui.jsx — the pieces every try of the Quarter 2 Review's answers
+// shares: the button and the white stage (try.jsx has the answer cards). A self-study deck has no
 // projector remote, so the button is a plain one (as in Maths 7.1's ui.jsx).
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
-import { t, say } from './words.js'
 
 export const FONT = "Inter, 'Segoe UI', system-ui, sans-serif"
 export const INK = '#2b2b2b'
@@ -48,30 +46,5 @@ export function Stage({ w = 960, h = 600, children, label }) {
       <rect x="0" y="0" width={w} height={h} rx="18" fill="#ffffff" />
       {children}
     </svg>
-  )
-}
-
-/** Step dots and Back / Next / Again for a stepper of `n` steps at `k`. */
-export function StepBar({ lang, k, n, onBack, onNext, onReset, nextLabel }) {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-      <Btn tone="white" icon={ChevronLeft} onClick={onBack} disabled={k === 0} small>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
-      <div className="flex items-center gap-1.5" aria-label={`${k + 1} / ${n}`}>
-        {Array.from({ length: n }, (_, i) => (
-          <span key={i} className={`h-2.5 rounded-full transition-all ${i === k ? 'w-6 bg-[#c25e12]' : i < k ? 'w-2.5 bg-[#c25e12]/50' : 'w-2.5 bg-slate-300'}`} />
-        ))}
-      </div>
-      {k < n - 1
-        ? <Btn tone="orange" icon={ChevronRight} onClick={onNext}>{say(lang, nextLabel || t(lang, 'Next', 'Suivant', 'הבא'))}</Btn>
-        : <Btn tone="white" icon={RotateCcw} onClick={onReset} small>{say(lang, t(lang, 'Again', 'Recommencer', 'שוב'))}</Btn>}
-    </div>
-  )
-}
-
-/** A line of explanation under a stage: what this step shows, in plain words. */
-export function Say({ lang, children, tone = 'ink' }) {
-  const col = tone === 'green' ? 'text-[#2f6a16]' : tone === 'red' ? 'text-[#a3281c]' : tone === 'key' ? 'text-[#a04a0e]' : 'text-slate-700'
-  return (
-    <p dir={lang === 'he' ? 'rtl' : undefined} className={`text-center font-bold leading-snug text-sm sm:text-base lg:text-lg ${col}`}>{children}</p>
   )
 }
