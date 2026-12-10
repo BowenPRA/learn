@@ -37,6 +37,18 @@ const COLOR_OF = { f: TEAL, g: BLUE, h: VIOLET, p: AMBER };
 
 const stepFor = (span) => [0.25, 0.5, 1, 2, 5, 10, 20, 50].find((s) => span / s <= 12) || 100;
 const minus = (s) => String(s).replace(/-/g, '−');
+/** A multiple of π as text: 0.5 → π/2, 1 → π, 1.5 → 3π/2, −0.25 → −π/4. */
+function piText(k) {
+  for (const q of [1, 2, 3, 4, 6]) {
+    const p = Math.round(k * q);
+    if (Math.abs(k * q - p) < 1e-6) {
+      if (p === 0) return '0';
+      const top = `${p < 0 ? '−' : ''}${Math.abs(p) === 1 ? '' : Math.abs(p)}π`;
+      return q === 1 ? top : `${top}/${q}`;
+    }
+  }
+  return minus(Number((k * Math.PI).toFixed(2)));
+}
 /** A grid value gets a number: every whole one, or every half when the grid is finer than 1. */
 const onTick = (v, step) => (step >= 1 ? Number.isInteger(v) : Math.abs(v * 2 - Math.round(v * 2)) < 1e-9);
 
@@ -97,10 +109,13 @@ export default function LiveGraph({ graph, done = true, lang = 'en', className =
   };
 
   // grid and axes
-  const sx = stepFor(x1 - x0);
+  // a trig graph (view.piStep, e.g. 1/2): the x grid in steps of that much π, labelled π/2, π, 3π/2
+  const piStep = model.view.piStep || 0;
+  const sx = piStep ? piStep * Math.PI : stepFor(x1 - x0);
   const sy = stepFor(y1 - y0);
   const gridX = [];
-  for (let v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9; v += sx) gridX.push(Number(v.toFixed(6)));
+  for (let v = Math.ceil(x0 / sx - 1e-9) * sx; v <= x1 + 1e-9; v += sx) gridX.push(Number(v.toFixed(6)));
+  const xLabel = (v) => (piStep ? piText(v / Math.PI) : minus(v));
   const gridY = [];
   for (let v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9; v += sy) gridY.push(Number(v.toFixed(6)));
   const ox = Math.min(Math.max(X(0), M), W - M);
@@ -210,8 +225,8 @@ export default function LiveGraph({ graph, done = true, lang = 'en', className =
         <path d={`M${ox} ${M} l-4 8 h8 z`} fill={INK} />
         <text x={W - M - 6} y={oy - 7} textAnchor="end" fontFamily={FONT} fontSize="14" fontWeight="800" fontStyle="italic" fill={INK}>x</text>
         <text x={ox + 8} y={M + 12} fontFamily={FONT} fontSize="14" fontWeight="800" fontStyle="italic" fill={INK}>y</text>
-        {gridX.filter((v) => v !== 0 && onTick(v, sx)).map((v) => (
-          <text key={`lx${v}`} x={X(v)} y={Math.min(oy + 15, H - M - 2)} textAnchor="middle" fontFamily={FONT} fontSize="11" fill={MUTED}>{minus(v)}</text>
+        {gridX.filter((v) => Math.abs(v) > 1e-9 && (piStep || onTick(v, sx))).map((v) => (
+          <text key={`lx${v}`} x={X(v)} y={Math.min(oy + 15, H - M - 2)} textAnchor="middle" fontFamily={FONT} fontSize={piStep ? 12 : 11} fontWeight={piStep ? 700 : 400} fill={MUTED}>{xLabel(v)}</text>
         ))}
         {gridY.filter((v) => v !== 0 && onTick(v, sy)).map((v) => (
           <text key={`ly${v}`} x={ox - 6} y={Y(v) + 4} textAnchor="end" fontFamily={FONT} fontSize="11" fill={MUTED}>{minus(v)}</text>
@@ -220,8 +235,8 @@ export default function LiveGraph({ graph, done = true, lang = 'en', className =
         <g clipPath={`url(#lg-${uid})`}>
           {curves.map((L) => (L.kind === 'tangent' || L.dash
             // a dashed line fades in (a traced dash would need its own length)
-            ? <path key={`c${L.i}`} className={`lg-fade-${uid}`} d={pathOf(L.fn)} fill="none" stroke={colorOf(L)} strokeWidth="2.8" strokeDasharray="10 7" strokeLinecap="round" />
-            : <path key={`c${L.i}`} className={`lg-draw-${uid}`} pathLength="1" d={pathOf(L.fn)} fill="none" stroke={colorOf(L)}
+            ? <path key={`c${L.i}`} className={`lg-fade-${uid}`} d={pathOf(L.fn, L.a ?? x0, L.b ?? x1)} fill="none" stroke={colorOf(L)} strokeWidth="2.8" strokeDasharray="10 7" strokeLinecap="round" />
+            : <path key={`c${L.i}`} className={`lg-draw-${uid}`} pathLength="1" d={pathOf(L.fn, L.a ?? x0, L.b ?? x1)} fill="none" stroke={colorOf(L)}
               strokeWidth={L.faint ? 2.4 : 3.4} strokeOpacity={L.faint ? 0.5 : 1} strokeLinecap="round" strokeLinejoin="round" />))}
           {strip && (
             <>
@@ -234,10 +249,11 @@ export default function LiveGraph({ graph, done = true, lang = 'en', className =
         {/* labels: asymptotes, given lines, curves */}
         {/* an asymptote on an axis keeps its label clear of the axis's own letter */}
         {has('asym').map((L) => (L.xv != null
-          ? <text key={`al${L.i}`} className={`lg-fade-${uid}`} x={inX(X(L.xv) + (Math.abs(X(L.xv) - ox) < 2 ? 22 : 7))} y={M + (Math.abs(X(L.xv) - ox) < 2 ? 34 : 16)} fontFamily={FONT} fontSize="13" fontWeight="800" fill={AMBER} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{minus(L.label)}</text>
+          ? <text key={`al${L.i}`} className={`lg-fade-${uid}`} x={X(L.xv) > W * 0.82 ? X(L.xv) - 7 : inX(X(L.xv) + (Math.abs(X(L.xv) - ox) < 2 ? 22 : 7))} textAnchor={X(L.xv) > W * 0.82 ? 'end' : 'start'} y={M + (Math.abs(X(L.xv) - ox) < 2 ? 34 : 16)} fontFamily={FONT} fontSize="13" fontWeight="800" fill={AMBER} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{minus(L.label)}</text>
           : <text key={`al${L.i}`} className={`lg-fade-${uid}`} x={W - M - (Math.abs(Y(L.yv) - oy) < 2 ? 28 : 8)} y={inY(Y(L.yv) + (Y(L.yv) > H / 2 ? -8 : 18))} textAnchor="end" fontFamily={FONT} fontSize="13" fontWeight="800" fill={AMBER} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{minus(L.label)}</text>))}
+        {/* a line near the right edge writes its label to its left */}
         {has('vline').map((L) => (
-          <text key={`vl${L.i}`} className={`lg-fade-${uid}`} x={inX(X(L.xv) + 6)} y={Math.min(Math.max(oy + 32, M + 30), H - M - 6)} fontFamily={FONT} fontSize="13" fontWeight="800" fill={PINK} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{minus(L.label)}</text>
+          <text key={`vl${L.i}`} className={`lg-fade-${uid}`} x={X(L.xv) > W * 0.82 ? X(L.xv) - 6 : inX(X(L.xv) + 6)} textAnchor={X(L.xv) > W * 0.82 ? 'end' : 'start'} y={Math.min(Math.max(oy + 32, M + 30), H - M - 6)} fontFamily={FONT} fontSize="13" fontWeight="800" fill={PINK} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{minus(L.label)}</text>
         ))}
         {curves.filter((L) => L.label).map((L) => {
           const at = labelSpot(L);

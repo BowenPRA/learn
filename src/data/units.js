@@ -354,6 +354,24 @@ export const UNITS = [
       { id: 'quiz', kind: 'quiz', xp: 20 },
     ],
   },
+  {
+    // Year 12 Maths 6 (Bowen, 10 December 2026: "move on to a new unit in the [Bagrut]
+    // curriculum focusing on the trig functions to get started"). Radians, the graphs of sin,
+    // cos and tan, trig equations in an interval, derivatives, extreme points with the ends,
+    // integrals, areas and a volume. Shipped to the student on his "Ship Unit 6" the same day.
+    // 115 XP on offer.
+    track: 'Y12_MATH', unit: 'U06', classKey: 'math:Year 12', label: '6', teacher: 'Mr. Bowen',
+    title: 'Trigonometric Functions', titleHe: 'פונקציות טריגונומטריות',
+    subtitle: 'Radians, the graphs of sin, cos and tan, trig equations, derivatives and integrals, and Bagrut questions on an interval.',
+    subtitleHe: 'רדיאנים, הגרפים של sin, cos ו-tan, משוואות טריגונומטריות, נגזרות ואינטגרלים, ושאלות בגרות בתחום.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'differentiate', kind: 'steps', set: 'differentiate', xp: 30, title: 'Differentiate', titleHe: 'גזירה', icon: 'Superscript', tone: 'sky', note: '8 functions · no calculator', noteHe: '8 פונקציות · בלי מחשבון' },
+      { id: 'bagrut', kind: 'steps', set: 'bagrut', xp: 40, title: 'Bagrut questions on trig', titleHe: 'שאלות בגרות בטריגונומטריה', icon: 'Waves', tone: 'orange', note: '5 questions with graphs · no calculator', noteHe: '5 שאלות עם גרפים · בלי מחשבון' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
 ]
 
 // ---------------------------------------------------------------- tutoring courses

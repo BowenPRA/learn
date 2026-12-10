@@ -135,10 +135,16 @@ function ruleOf(t) {
   }
   if (t.k === 'div') return hasVar(t.b) ? 'quotient' : ruleOf(t.a);
   if (t.k === 'pow' && !hasVar(t.a)) return t.a.k === 'e' ? 'chainE' : 'chainA';
+  // Year 12 Maths 6: sin, cos and tan, and a power of one (sin² x)
+  if (TRIG.includes(t.k)) return 'trig';
+  if (t.k === 'pow' && TRIG.includes(t.a.k)) return 'trigPow';
   return 'power';
 }
+const TRIG = ['sin', 'cos', 'tan'];
 
 const RULE_HINT = {
+  trig: { en: '(sin u)′ = u′·cos u, (cos u)′ = −u′·sin u, (tan u)′ = u′/cos² u: the derivative of the inside comes out in front.', he: `${iso('(sin u)′ = u′·cos u')}, ${iso('(cos u)′ = −u′·sin u')}, ${iso('(tan u)′ = u′/cos² u')}: הנגזרת של הביטוי הפנימי יוצאת החוצה.` },
+  trigPow: { en: 'Chain rule: (sin² u)′ = 2·sin u·(sin u)′. The power comes down, then the derivative of what is inside.', he: `כלל השרשרת: ${iso('(sin² u)′ = 2·sin u·(sin u)′')}. החזקה יורדת, ואחר כך הנגזרת של מה שבפנים.` },
   product: { en: 'Product rule: (uv)′ = u′v + uv′. Then take the power of e out as a factor.', he: `מכפלה: ${iso('(uv)′ = u′v + uv′')}. אחר כך הוציאו את החזקה של e כגורם משותף.` },
   quotient: { en: 'Quotient rule: (u/v)′ = (u′v − uv′)/v².', he: `מנה: ${iso('(u/v)′ = (u′v − uv′)/v²')}.` },
   chainE: { en: '(e^u)′ = u′·e^u: the derivative of the power, times the same power of e.', he: `${iso('(e^u)′ = u′·e^u')}: הנגזרת של החזקה, כפול אותה חזקה של e.` },
@@ -164,6 +170,7 @@ function intRuleOf(t) {
   }
   if (t.k === 'div') {
     if (!hasVar(t.b)) return intRuleOf(t.a);
+    if (!hasVar(t.a) && t.b.k === 'pow' && t.b.a.k === 'cos') return 'tanInt';
     if (hasVar(t.a) && (t.a.k === 'ln' || (t.a.k === 'pow' && t.a.a.k === 'ln'))) return 'lnOverX';
     if (!hasVar(t.a) && isLinear(t.b)) return 'recip';
     if (!hasVar(t.a) && t.b.k === 'pow' && hasVar(t.b.a) && !hasVar(t.b.b)) return 'power';
@@ -173,9 +180,12 @@ function intRuleOf(t) {
     if (t.a.k !== 'e') return 'aPow';
     return isLinear(t.b) ? 'expLin' : 'fprimeE';
   }
+  if (TRIG.includes(t.k)) return 'trigLin';
   return 'power';
 }
 const INT_HINT = {
+  trigLin: { en: '∫sin(ax + b) dx = −(1/a)·cos(ax + b) + C and ∫cos(ax + b) dx = (1/a)·sin(ax + b) + C.', he: `${iso('∫sin(ax + b) dx = −(1/a)·cos(ax + b) + C')} ו-${iso('∫cos(ax + b) dx = (1/a)·sin(ax + b) + C')}.` },
+  tanInt: { en: '∫1/cos²(ax + b) dx = (1/a)·tan(ax + b) + C: divide by the number in front of x.', he: `${iso('∫1/cos²(ax + b) dx = (1/a)·tan(ax + b) + C')}: מחלקים במספר שלפני x.` },
   expLin: { en: '∫e^(ax + b) dx = (1/a)·e^(ax + b) + C: divide by the number in front of x.', he: `${iso('∫e^(ax + b) dx = (1/a)·e^(ax + b) + C')}: מחלקים במספר שלפני x.` },
   aPow: { en: '∫a^x dx = a^x / ln a + C. With a^(kx), divide by k as well.', he: `${iso('∫a^x dx = a^x / ln a + C')}. עם ${iso('a^(kx)')}, מחלקים גם ב-k.` },
   recip: { en: '∫1/(ax + b) dx = (1/a)·ln|ax + b| + C: divide by the number in front of x.', he: `${iso('∫1/(ax + b) dx = (1/a)·ln|ax + b| + C')}: מחלקים במספר שלפני x.` },

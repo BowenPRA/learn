@@ -42,7 +42,9 @@ export function sketch({ fn, view, asyms = [], dots = [], name = '' }) {
   const axes = `<line x1="3" y1="${ax}" x2="${W - 3}" y2="${ax}" stroke="${INK}" stroke-width="1.6"/><line x1="${ay}" y1="3" x2="${ay}" y2="${H - 3}" stroke="${INK}" stroke-width="1.6"/>`;
   // a tick at every whole number on both axes, so where a graph crosses or turns can be read
   let ticks = '';
-  for (let v = Math.ceil(x0); v <= x1; v += 1) if (v !== 0) ticks += `<line x1="${X(v).toFixed(1)}" y1="${(Number(ax) - 4).toFixed(1)}" x2="${X(v).toFixed(1)}" y2="${(Number(ax) + 4).toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`;
+  // ticks at every whole number, or at every multiple of view.piStep·π on a trig graph
+  const tx = view.piStep ? view.piStep * Math.PI : 1;
+  for (let v = Math.ceil(x0 / tx - 1e-9) * tx; v <= x1 + 1e-9; v += tx) if (Math.abs(v) > 1e-9) ticks += `<line x1="${X(v).toFixed(1)}" y1="${(Number(ax) - 4).toFixed(1)}" x2="${X(v).toFixed(1)}" y2="${(Number(ax) + 4).toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`;
   for (let v = Math.ceil(y0); v <= y1; v += 1) if (v !== 0) ticks += `<line x1="${(Number(ay) - 4).toFixed(1)}" y1="${Y(v).toFixed(1)}" x2="${(Number(ay) + 4).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`;
   const as = asyms.map((a) => ('x' in a
     ? `<line x1="${X(a.x).toFixed(1)}" y1="3" x2="${X(a.x).toFixed(1)}" y2="${H - 3}" stroke="${AMBER}" stroke-width="2" stroke-dasharray="5 4"/>`

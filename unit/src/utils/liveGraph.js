@@ -14,7 +14,7 @@
 //     fns: { f: '-(1 + ln x)/x', g: '1/x' },          calcExpr sources, named
 //     layers: [
 //       { kind: 'asym', x: '0' | y: '0', label?, at? }              dashed, "x = 0"
-//       { kind: 'curve', fn: 'f' | src, label?, labelAt?, at?, color?, dash? }
+//       { kind: 'curve', fn: 'f' | src, label?, labelAt?, at?, color?, dash?, faint?, from?, to? }
 //       { kind: 'point', on?: 'f', x: src, y?: src, label?, pos?, at? }
 //       { kind: 'vline', x: src, label?, at? }                       a given line x = a
 //       { kind: 'tangent', on: 'f', x: src, label?, at? }            the tangent line at x
@@ -64,7 +64,8 @@ export function graphModel(graph) {
         if (L.x != null) return { ...base, xv: num(L.x), label: L.label ?? `x = ${L.x}` };
         if (L.y != null) return { ...base, yv: num(L.y), label: L.label ?? `y = ${L.y}` };
         throw new Error(`layer ${i}: an asymptote needs x or y`);
-      case 'curve': return { ...base, ...fnOf(L.fn, fns) };
+      // a curve on an interval (`from`, `to`) is drawn only there
+      case 'curve': return { ...base, ...fnOf(L.fn, fns), a: L.from != null ? num(L.from) : null, b: L.to != null ? num(L.to) : null };
       case 'point': {
         const xv = num(L.x);
         const yv = L.y != null ? num(L.y) : fnOf(L.on, fns).fn(xv);

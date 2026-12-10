@@ -24,7 +24,9 @@
 // { k: 'add', a: [...] }, { k: 'neg', a }, { k: 'mul', a: [...] }, { k: 'div', a, b },
 // { k: 'pow', a, b }, { k: 'ln', a }, { k: 'sqrt', a }, { k: 'abs', a }.
 
-const FN = ['sqrt', 'ln', 'abs'];
+const FN = ['sqrt', 'ln', 'abs', 'sin', 'cos', 'tan'];
+// Year 12 Maths 6 (10 December 2026): the trig functions, in radians. sin^2 x is (sin x)^2.
+const TRIG = ['sin', 'cos', 'tan'];
 
 /* ------------------------------------------------------------------ reading */
 
@@ -188,6 +190,14 @@ function parseTokens(toks) {
   }
   function fnCall() {
     const f = eat('fn').v;
+    // sin^2 x, cos^3(2x): a power written on a trig function is the power of its value
+    let outer = null;
+    if (TRIG.includes(f) && peek()?.t === '^') {
+      eat();
+      const tk = peek();
+      if (tk?.t === 'num') { eat(); outer = N(tk.v); } else if (tk?.t === '(') outer = group();
+      else throw new Error(`${f}^ needs a number`);
+    }
     let arg;
     if (peek()?.t === '(') arg = group();
     else {
@@ -204,7 +214,8 @@ function parseTokens(toks) {
       else throw new Error(`${f} needs a bracket`);
       if (peek()?.t === '^') { eat(); arg = pow(arg, exponent()); }
     }
-    return f === 'ln' ? lnOf(arg) : f === 'abs' ? absOf(arg) : sqrtOf(arg);
+    const node = f === 'ln' ? lnOf(arg) : f === 'abs' ? absOf(arg) : f === 'sqrt' ? sqrtOf(arg) : { k: f, a: arg };
+    return outer ? pow(node, outer) : node;
   }
   function atom() {
     const tk = peek();
@@ -275,6 +286,9 @@ export function evalCalc(t, x = NaN) {
     case 'ln': { const a = evalCalc(t.a, x); return a > 0 ? Math.log(a) : NaN; }
     case 'sqrt': { const a = evalCalc(t.a, x); return a >= 0 ? Math.sqrt(a) : NaN; }
     case 'abs': return Math.abs(evalCalc(t.a, x));
+    case 'sin': return Math.sin(evalCalc(t.a, x));
+    case 'cos': return Math.cos(evalCalc(t.a, x));
+    case 'tan': { const a = evalCalc(t.a, x); return Math.abs(Math.cos(a)) < 1e-12 ? NaN : Math.tan(a); }
     default: return NaN;
   }
 }
@@ -342,6 +356,10 @@ export function deriv(t, slip = null) {
     case 'sqrt': return div(d(t.a), mul(N(2), t));
     // |u|′ = u′ · u/|u| (where u ≠ 0)
     case 'abs': return mul(d(t.a), div(t.a, t));
+    // (sin u)′ = u′ cos u, (cos u)′ = −u′ sin u, (tan u)′ = u′ / cos² u
+    case 'sin': return mul(d(t.a), { k: 'cos', a: t.a });
+    case 'cos': return neg(mul(d(t.a), { k: 'sin', a: t.a }));
+    case 'tan': return div(d(t.a), pow({ k: 'cos', a: t.a }, N(2)));
     default: throw new Error(`cannot differentiate ${t.k}`);
   }
 }
@@ -379,7 +397,7 @@ export function sameNumber(typed, answer, tol = 1e-9) {
 /** Is the tree exactly a fraction (no e, ln, root or π)? */
 const plainNumber = (t) => {
   if (t.k === 'n') return true;
-  if (t.k === 'e' || t.k === 'pi' || t.k === 'ln' || t.k === 'sqrt' || t.k === 'x') return false;
+  if (t.k === 'e' || t.k === 'pi' || t.k === 'ln' || t.k === 'sqrt' || t.k === 'x' || TRIG.includes(t.k)) return false;
   if (t.k === 'pow') return plainNumber(t.a) && t.b.k === 'n' && Number.isInteger(t.b.v);
   if (t.a && Array.isArray(t.a)) return t.a.every(plainNumber);
   return plainNumber(t.a) && (!t.b || plainNumber(t.b));
@@ -502,7 +520,7 @@ export function toTex(t, v = 'x', inExp = false) {
           const prev = t.a[i - 1];
           // a number after anything, or anything after a fraction, needs a dot
           if (u.k === 'n' || (u.k === 'pow' && u.a.k === 'n') || prev.k === 'div') s = ` \\cdot ${s}`;
-          else if (u.k === 'ln') s = `\\,${s}`;
+          else if (u.k === 'ln' || TRIG.includes(u.k) || (u.k === 'pow' && TRIG.includes(u.a.k))) s = `\\,${s}`;
         }
         out += s;
       });
@@ -510,11 +528,16 @@ export function toTex(t, v = 'x', inExp = false) {
     }
     case 'div': return `\\${inExp ? '' : 'd'}frac{${tx(t.a)}}{${tx(t.b)}}`;
     case 'pow': {
+      // sin² x, cos²(2x): the power written on the function, as on paper
+      if (TRIG.includes(t.a.k) && t.b.k === 'n' && Number.isInteger(t.b.v) && t.b.v > 0) {
+        return `\\${t.a.k}^{${t.b.v}}${isAtom(t.a.a) ? ` ${tx(t.a.a)}` : wrap(t.a.a)}`;
+      }
       const base = isAtom(t.a) && !(t.a.k === 'n' && t.a.v < 0) ? tx(t.a) : wrap(t.a);
       return `${base}^{${toTex(t.b, v, true)}}`;
     }
     case 'ln': return isAtom(t.a) ? `\\ln ${tx(t.a)}` : t.a.k === 'abs' ? `\\ln${tx(t.a)}` : `\\ln${wrap(t.a)}`;
     case 'sqrt': return `\\sqrt{${tx(t.a)}}`;
+    case 'sin': case 'cos': case 'tan': return isAtom(t.a) ? `\\${t.k} ${tx(t.a)}` : `\\${t.k}${wrap(t.a)}`;
     case 'abs': return `\\left|${tx(t.a)}\\right|`;
     default: return '?';
   }
