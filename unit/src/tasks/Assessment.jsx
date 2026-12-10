@@ -10,7 +10,7 @@ import 'katex/dist/katex.min.css';
 import TopBar from '../components/TopBar';
 import CalcBadge from '../components/CalcBadge';
 import useLang from '../hooks/useLang';
-import { tr, heView, isRtl } from '../utils/lang';
+import { tr, heView, frView, isRtl } from '../utils/lang';
 import { lastOf, sittingOf, blobOf, mergeResult } from '../utils/quizSave';
 
 // --- MATH & TEXT RENDERING UTILITIES ---
@@ -49,8 +49,25 @@ const SafeMath = ({ math, block = false, className = "" }) => {
 // being written in the data and never read.
 const normBlank = (s) => String(s ?? '')
   .replace(/[−–]/g, '-').trim().toLowerCase().replace(/\s+/g, ' ').replace(/^-\s+/, '-');
-const blankMatches = (typed, def) =>
-  [def?.correct, ...(def?.accept || [])].some((a) => a != null && normBlank(a) === normBlank(typed));
+// A blank with `fuzzy: true` (Science Quarter 2 Review, 10 December 2026: a science word
+// spelt so it is still clear, "sensativity", keeps its mark, as on the paper) also takes a
+// word one letter off, or two in a word of nine letters or more. Short words stay exact.
+const editDistance = (a, b) => {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = row;
+  }
+  return prev[b.length];
+};
+const blankMatches = (typed, def) => {
+  const all = [def?.correct, ...(def?.accept || [])].filter((a) => a != null).map(normBlank);
+  const t = normBlank(typed);
+  if (all.includes(t)) return true;
+  if (!def?.fuzzy || !t) return false;
+  return all.some((a) => a.length >= 5 && editDistance(a, t) <= (a.length >= 9 ? 2 : 1));
+};
 
 const parseText = (text) => {
   if (!text || typeof text !== 'string') return null;
@@ -62,7 +79,14 @@ const parseText = (text) => {
     if (part.startsWith('$$') && part.endsWith('$$')) {
       return <SafeMath key={i} math={part.slice(2, -2).trim()} block={false} className="text-[1.15em] mx-1" />;
     }
-    return <span key={i} className="whitespace-pre-line">{part}</span>;
+    // **bold** (the quizzes' explanations used it for years and it printed its asterisks).
+    const bits = part.split(/(\*\*[^*]+?\*\*)/g);
+    if (bits.length === 1) return <span key={i} className="whitespace-pre-line">{part}</span>;
+    return (
+      <span key={i} className="whitespace-pre-line">
+        {bits.map((b, j) => (b.startsWith('**') && b.endsWith('**') && b.length > 4 ? <strong key={j} className="font-black">{b.slice(2, -2)}</strong> : b))}
+      </span>
+    );
   });
 };
 
@@ -135,7 +159,8 @@ const InlineQuestion = ({ question, value, onChange, isReviewing }) => {
         let showCorrection = false;
 
         if (isReviewing && blankDef) {
-          const isCorrect = selectedVal === blankDef.correct;
+          // `oneOf`: two blanks that may come in either order ("thermal … sound").
+          const isCorrect = blankDef.oneOf ? blankDef.oneOf.includes(selectedVal) : selectedVal === blankDef.correct;
           if (isCorrect) {
             selectStyle = 'bg-[#D7FFD7] dark:bg-[#D7FFD7]/20 border-[#58A700] text-[#3E7500] dark:text-[#a3e635] shadow-[0_3px_0_0_#46A802]';
           } else {
@@ -191,9 +216,13 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
     else setSelectedBankItem(item);
   };
 
+  // A target with a `cap` holds no more than that many ("State three": three boxes).
+  const capOf = (targetId) => (question.targets || []).find((t) => t.id === targetId)?.cap || Infinity;
+
   const handleTargetClick = (targetId) => {
     if (isReviewing || !selectedBankItem) return;
     const currentTargetItems = placements[targetId] || [];
+    if (currentTargetItems.length >= capOf(targetId)) return;
     onChange({ ...placements, [targetId]: [...currentTargetItems, selectedBankItem.val] });
     setSelectedBankItem(null);
   };
@@ -221,6 +250,7 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
     });
 
     const currentTargetItems = newPlacements[targetId] || [];
+    if (currentTargetItems.length >= capOf(targetId)) { setDraggedItem(null); return; }
     newPlacements[targetId] = [...currentTargetItems, draggedItem.val];
     onChange(newPlacements);
     setDraggedItem(null);
@@ -282,10 +312,14 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
                 ${isTargetActive ? 'border-[#1CB0F6] cursor-pointer ring-4 ring-[#1CB0F6]/20 shadow-lg scale-[1.01]' : 'border-slate-200 dark:border-slate-700'}
               `}
             >
-              <div className="bg-slate-50 dark:bg-slate-900 border-b-2 sm:border-b-0 sm:border-r-2 border-slate-200 dark:border-slate-700 p-4 flex items-center justify-center sm:w-1/3 shrink-0">
-                <span className="font-black text-slate-500 dark:text-slate-400 text-center uppercase tracking-widest text-sm">
-                  {parseText(target.title)}
-                </span>
+              <div className="bg-slate-50 dark:bg-slate-900 border-b-2 sm:border-b-0 sm:border-r-2 border-slate-200 dark:border-slate-700 p-4 flex flex-col gap-2 items-center justify-center sm:w-1/3 shrink-0">
+                {/* A target can be a picture (a hazard sign), with or without words under it. */}
+                {target.image && <img src={target.image} alt={target.alt || ''} className="w-20 h-20 sm:w-24 sm:h-24 object-contain" draggable={false} />}
+                {target.title && (
+                  <span dir={lang === 'he' ? 'rtl' : undefined} className="font-black text-slate-500 dark:text-slate-400 text-center uppercase tracking-widest text-sm">
+                    {parseText(target.title)}
+                  </span>
+                )}
               </div>
               
               <div className="flex-1 p-4 min-h-[90px] flex flex-wrap gap-2 items-center bg-slate-50/30 dark:bg-slate-800/30">
@@ -398,7 +432,8 @@ const FillBlankQuestion = ({ question, value, onChange, isReviewing }) => {
   if (question.fraction) return <FractionBlank question={question} value={value} onChange={onChange} isReviewing={isReviewing} />;
   const currentAnswers = value || {};
   return (
-    <div dir="ltr" className="text-slate-700 dark:text-slate-200 text-lg sm:text-xl lg:text-2xl font-medium leading-[2.5] bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+    // Left to right for maths; a question of words in Hebrew says `textDirHe: 'rtl'`.
+    <div dir={question.textDir || 'ltr'} className="text-slate-700 dark:text-slate-200 text-lg sm:text-xl lg:text-2xl font-medium leading-[2.5] bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
       {(question.textParts || []).map((part, i) => {
           const blankIndex = (i + 1).toString();
           const blankDef = question.blanks?.[blankIndex];
@@ -552,6 +587,21 @@ export default function Assessment(props) {
     extractedQuestions = heView(extractedQuestions);
     extractedPassages = heView(extractedPassages);
   }
+  // The quiz's own settings (Science Quarter 2 Review, 10 December 2026):
+  //   french  the questions have French twins (titleFr, textFr …), shown in French
+  //   oneGo   the first go handed in is the score: no "Try the ones I got wrong", no
+  //           second go ("no help"); the host's `next` leads on to the answers
+  const quizSrc = props.unit?.assessment || props.assessment || null;
+  const oneGo = !!quizSrc?.oneGo;
+  if (lang === 'fr' && quizSrc?.french) {
+    extractedQuestions = frView(extractedQuestions);
+    extractedPassages = frView(extractedPassages);
+  }
+  // Marked out of marks, like a paper (the same quiz): a question's `marks` (1 when unset)
+  // and its own `mark(answer)` for part marks. A quiz with neither counts questions, as before.
+  const marked = extractedQuestions.some((q) => q.marks || typeof q.mark === 'function');
+  const maxOf = (q) => q.marks || 1;
+  const allMarks = extractedQuestions.reduce((s, q) => s + maxOf(q), 0);
   
   const [scoreData, setScoreData] = useState(null);
   const [expandedReviewId, setExpandedReviewId] = useState(null);
@@ -631,6 +681,10 @@ export default function Assessment(props) {
   const totalQuestions = qs.length;
   // The results' score is out of the whole quiz when it saves (a fix go adds to the last one).
   const scoreTotal = saving ? allTotal : totalQuestions;
+  // How much of the quiz a go got: by marks on a quiz marked out of marks.
+  const scoreShare = !scoreData ? 0 : marked ? (scoreData.marksGot / (scoreData.marksOf || 1)) : scoreData.correctCount / scoreTotal;
+  // A one-go quiz once handed in: its score stands, and the start screen says so.
+  const handedIn = oneGo && saving && !!lastRes && !sitting;
   const currentQ = qs[currentIdx] || qs[0];
   const currentPassage = currentQ ? extractedPassages.find(p => p.id === currentQ.passageId) : null;
 
@@ -662,11 +716,13 @@ export default function Assessment(props) {
 
   const calculateScore = () => {
     let correctCount = 0;
+    let marksGot = 0;
     const results = qs.map(q => {
       const userAns = answers[q.id];
       let isCorrect = false;
+      const max = maxOf(q);
 
-      if (!userAns) return { ...q, isCorrect: false, userAns: null };
+      if (!userAns) return { ...q, isCorrect: false, userAns: null, got: 0, max };
 
       if (q.type === 'mcq') {
         isCorrect = userAns === q.correct;
@@ -700,11 +756,24 @@ export default function Assessment(props) {
         });
       }
 
+      let got = isCorrect ? max : 0;
+      // `perBlank`: a mark for each blank right (the paper's quiz in 2 (a): 1 mark each).
+      if (q.perBlank && (q.type === 'inline' || q.type === 'fill_blank')) {
+        got = Math.min(max, Object.keys(q.blanks || {}).filter((k) => (q.type === 'fill_blank'
+          ? blankMatches(userAns[k], q.blanks[k])
+          : (q.blanks[k].oneOf ? q.blanks[k].oneOf.includes(userAns[k]) : userAns[k] === q.blanks[k].correct))).length);
+        isCorrect = got === max;
+      }
+      if (typeof q.mark === 'function') {
+        got = Math.max(0, Math.min(max, Number(q.mark(userAns)) || 0));
+        isCorrect = got === max;
+      }
       if (isCorrect) correctCount++;
-      return { ...q, isCorrect, userAns };
+      marksGot += got;
+      return { ...q, isCorrect, userAns, got, max };
     });
 
-    return { correctCount, results };
+    return { correctCount, results, marksGot, marksOf: results.reduce((s, r) => s + r.max, 0) };
   };
 
   // Declared with `function` so the timer effect above can call it — see there.
@@ -716,9 +785,22 @@ export default function Assessment(props) {
       const kind = round?.kind || 'all';
       const correct = scored.results.filter((r) => r.isCorrect).map((r) => r.id);
       const last = mergeResult(kind, lastRes, allIds, qs.map((q) => q.id), correct);
-      setLastRes(last);
-      setScoreData({ ...scored, correctCount: last.right.length, roundCorrect: scored.correctCount });
-      props.onProgress(Math.round((last.right.length / allTotal) * 20), blobOf(last, null), { finished: true });
+      if (marked) {
+        // The marks each question earned; a fix go keeps a question's better mark.
+        const marks = { ...(kind === 'fix' ? lastRes?.marks : null) };
+        for (const r of scored.results) marks[r.id] = Math.max(kind === 'fix' ? Number(marks[r.id]) || 0 : 0, r.got);
+        const got = allIds.reduce((s, id) => s + (Number(marks[id]) || 0), 0);
+        last.marks = marks;
+        last.score = { got, of: allMarks };
+        setLastRes(last);
+        setScoreData({ ...scored, correctCount: last.right.length, roundCorrect: scored.correctCount, marksGot: got, marksOf: allMarks });
+        // Not rounded: 37 of 50 is 0.74 of the task's XP, not 15/20.
+        props.onProgress((got / allMarks) * 20, blobOf(last, null), { finished: true });
+      } else {
+        setLastRes(last);
+        setScoreData({ ...scored, correctCount: last.right.length, roundCorrect: scored.correctCount });
+        props.onProgress(Math.round((last.right.length / allTotal) * 20), blobOf(last, null), { finished: true });
+      }
     } else {
       setScoreData(scored);
     }
@@ -834,11 +916,18 @@ export default function Assessment(props) {
             </div>
             
             <h1 className="text-4xl sm:text-5xl font-black mb-4 tracking-tight drop-shadow-sm text-slate-800 dark:text-white">
-              {L.ready || tr(lang, 'Ready?', 'Sẵn Sàng Chưa?', 'On commence ?', 'מוכנים?')}
+              {handedIn ? tr(lang, 'Handed in', null, 'Rendu', 'הוגש') : L.ready || tr(lang, 'Ready?', 'Sẵn Sàng Chưa?', 'On commence ?', 'מוכנים?')}
             </h1>
 
             <p className="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 mb-10 max-w-xl leading-relaxed">
-              {sitting ? tr(lang,
+              {handedIn ? (marked && lastRes.score
+                ? tr(lang, `You scored ${lastRes.score.got} of ${lastRes.score.of} marks. That is your XP for the review: it counts once.`, null,
+                  `Tu as eu ${lastRes.score.got} points sur ${lastRes.score.of}. C’est ton XP pour la révision : elle compte une seule fois.`,
+                  `קיבלתם ${lastRes.score.got} נקודות מתוך ${lastRes.score.of}. זה ה-XP שלכם על החזרה: היא נספרת פעם אחת.`)
+                : tr(lang, `You got ${lastRes.right.length} of ${allTotal} right. It counts once.`, null,
+                  `Tu as eu ${lastRes.right.length} sur ${allTotal}. Ça compte une seule fois.`,
+                  `עניתם נכון על ${lastRes.right.length} מתוך ${allTotal}. זה נספר פעם אחת.`))
+              : sitting ? tr(lang,
                 `You have answered ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} of ${sitting.ids.length}.${extractedTimeLimit ? ` ${formatTime(sitting.timeLeft)} left.` : ''}`, null,
                 `Tu as répondu à ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} sur ${sitting.ids.length}.${extractedTimeLimit ? ` Il reste ${formatTime(sitting.timeLeft)}.` : ''}`,
                 `עניתם על ${Object.keys(sitting.answers).filter((id) => sitting.ids.includes(id)).length} מתוך ${sitting.ids.length}.${extractedTimeLimit ? ` נשארו ${formatTime(sitting.timeLeft)}.` : ''}`)
@@ -850,16 +939,16 @@ export default function Assessment(props) {
                     'ענו על כל השאלות, ואז תראו מה עניתם נכון.')}
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-12 w-full justify-center">
+            {!handedIn && <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-12 w-full justify-center">
               <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex items-center shadow-sm w-full sm:w-auto">
                 <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center mr-5 shadow-inner">
                   <Target className="w-7 h-7 text-indigo-500 dark:text-indigo-400" strokeWidth={2.5} />
                 </div>
                 <div className="text-left">
                   <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">
-                    {tr(lang, 'Total Questions', 'Tổng câu hỏi', 'Nombre de questions', 'מספר השאלות')}
+                    {marked ? tr(lang, 'Marks', null, 'Points', 'נקודות') : tr(lang, 'Total Questions', 'Tổng câu hỏi', 'Nombre de questions', 'מספר השאלות')}
                   </div>
-                  <div className="text-3xl font-black text-slate-700 dark:text-white">{totalQuestions}</div>
+                  <div className="text-3xl font-black text-slate-700 dark:text-white">{marked ? allMarks : totalQuestions}</div>
                 </div>
               </div>
 
@@ -872,11 +961,11 @@ export default function Assessment(props) {
                     {tr(lang, 'Time Limit', 'Thời gian', 'Temps limite', 'זמן')}
                   </div>
                   <div className="text-3xl font-black font-mono text-slate-700 dark:text-white">
-                    {extractedTimeLimit ? formatTime(extractedTimeLimit) : 'None'}
+                    {extractedTimeLimit ? formatTime(extractedTimeLimit) : tr(lang, 'None', null, 'Aucun', 'ללא')}
                   </div>
                 </div>
               </div>
-            </div>
+            </div>}
 
             <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-center gap-4 w-full sm:w-auto mt-4">
               <button
@@ -885,13 +974,19 @@ export default function Assessment(props) {
               >
                 {tr(lang, 'Later', 'Thoát', 'Plus tard', 'אחר כך')}
               </button>
-              {!sitting && lastRes?.wrong.length > 0 && (
+              {handedIn && props.next && (
+                <button onClick={props.next.go}
+                  className="px-12 py-4 bg-[#58CC02] border-[#46A802] hover:bg-[#46A802] text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
+                  {props.next.label} <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />
+                </button>
+              )}
+              {!handedIn && !sitting && lastRes?.wrong.length > 0 && (
                 <button onClick={startAll}
                   className="px-8 py-4 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all border-b-[6px] active:border-b-[2px] active:translate-y-[4px] shadow-sm">
                   {tr(lang, 'The whole quiz again', null, 'Tout le quiz', 'כל הבוחן שוב')}
                 </button>
               )}
-              <button
+              {!handedIn && <button
                   onClick={sitting ? carryOn : lastRes?.wrong.length ? startFix : startAll}
                   className={`px-12 py-4 ${!sitting && lastRes?.wrong.length ? 'sm:order-first sm:basis-full bg-[#FF9600] border-[#CC7800] hover:bg-[#e68700]' : 'bg-[#58CC02] border-[#46A802] hover:bg-[#46A802]'} text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center`}
               >
@@ -899,7 +994,7 @@ export default function Assessment(props) {
                 {sitting ? tr(lang, 'Carry on', null, 'Continuer', 'להמשיך')
                   : lastRes?.wrong.length ? tryWrong(lang, lastRes.wrong.length)
                     : L.start || tr(lang, 'Start the quiz', 'Bắt Đầu', 'Commencer', 'להתחיל את הבוחן')}
-              </button>
+              </button>}
             </div>
           </div>
         )}
@@ -922,8 +1017,8 @@ export default function Assessment(props) {
                     return (
                       <li key={q.id}>
                         <button type="button" onClick={() => { setCurrentIdx(i); setActiveGlossaryTerm(null); }} aria-current={here ? 'step' : undefined}
-                          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-all w-8 h-8 text-xs sm:w-9 sm:h-9 sm:text-sm ${here ? 'border-[#1CB0F6] bg-white dark:bg-slate-900 text-[#1899D6] ring-4 ring-[#1CB0F6]/25' : has ? 'border-[#1899D6] bg-[#1CB0F6] text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'}`}>
-                          {extractedQuestions.indexOf(q) + 1}
+                          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-all h-8 text-xs sm:h-9 sm:text-sm ${q.chip ? 'min-w-8 px-1.5 sm:min-w-9' : 'w-8 sm:w-9'} ${here ? 'border-[#1CB0F6] bg-white dark:bg-slate-900 text-[#1899D6] ring-4 ring-[#1CB0F6]/25' : has ? 'border-[#1899D6] bg-[#1CB0F6] text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'}`}>
+                          {q.chip || extractedQuestions.indexOf(q) + 1}
                         </button>
                       </li>
                     );
@@ -1019,16 +1114,16 @@ export default function Assessment(props) {
         {phase === 'review' && (
           <div className="h-full flex flex-col">
             <div className="flex-1 overflow-y-auto custom-scrollbar">
-              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${(scoreData.correctCount / scoreTotal) >= 0.7 ? 'bg-[#58CC02] border-[#46A802]' : 'bg-[#FFC800] border-[#CCA000]'}`}>
+              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${scoreShare >= 0.7 ? 'bg-[#58CC02] border-[#46A802]' : 'bg-[#FFC800] border-[#CCA000]'}`}>
                 <div className="w-24 h-24 bg-white/20 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-inner border-[4px] border-white/30">
-                  {(scoreData.correctCount / scoreTotal) >= 0.7 ? <Award className="w-12 h-12" strokeWidth={2.5} /> : <RefreshCcw className="w-12 h-12" strokeWidth={2.5} />}
+                  {scoreShare >= 0.7 ? <Award className="w-12 h-12" strokeWidth={2.5} /> : <RefreshCcw className="w-12 h-12" strokeWidth={2.5} />}
                 </div>
                 <h1 className="text-4xl sm:text-6xl font-black mb-3 tracking-tight drop-shadow-md">
-                  {(scoreData.correctCount / scoreTotal) >= 0.7 ? tr(lang, 'Outstanding!', 'Tuyệt Vời!', 'Excellent !', 'מצוין!') : tr(lang, 'Keep Practicing', 'Cần Cố Gắng', 'Encore un effort', 'תמשיכו לתרגל')}
+                  {scoreShare >= 0.7 ? tr(lang, 'Outstanding!', 'Tuyệt Vời!', 'Excellent !', 'מצוין!') : tr(lang, 'Keep Practicing', 'Cần Cố Gắng', 'Encore un effort', 'תמשיכו לתרגל')}
                 </h1>
                 <div className="inline-flex items-center bg-black/10 px-6 py-2.5 rounded-2xl font-black text-xl sm:text-3xl mt-2 border border-white/20 shadow-sm">
                   <span className="opacity-90 me-3">{tr(lang, 'Score:', 'Điểm:', 'Score :', 'ציון:')}</span>
-                  <span>{scoreData.correctCount} / {scoreTotal}</span>
+                  <span>{marked ? `${scoreData.marksGot} / ${scoreData.marksOf}` : `${scoreData.correctCount} / ${scoreTotal}`}</span>
                 </div>
                 {round?.kind === 'fix' && (
                   <p className="mt-4 font-bold text-white/90">{tr(lang, `You put right ${scoreData.roundCorrect} of ${totalQuestions}.`, null, `Tu en as corrigé ${scoreData.roundCorrect} sur ${totalQuestions}.`, `תיקנתם ${scoreData.roundCorrect} מתוך ${totalQuestions}.`)}</p>
@@ -1036,18 +1131,23 @@ export default function Assessment(props) {
               </div>
 
               <div className="p-4 sm:p-8 max-w-5xl mx-auto w-full space-y-4">
-                {scoreData.results.map((r0) => ({ ...(extractedQuestions.find((q) => q.id === r0.id) || r0), isCorrect: r0.isCorrect, userAns: r0.userAns })).map((res, i) => (
+                {scoreData.results.map((r0) => ({ ...(extractedQuestions.find((q) => q.id === r0.id) || r0), isCorrect: r0.isCorrect, userAns: r0.userAns, got: r0.got, max: r0.max })).map((res, i) => (
                   <div key={res.id} className={`bg-white dark:bg-slate-900 border-2 rounded-3xl overflow-hidden shadow-sm transition-all ${res.isCorrect ? 'border-slate-200 dark:border-slate-800' : 'border-rose-200 dark:border-rose-900/50'}`}>
                       <button 
                         onClick={() => setExpandedReviewId(expandedReviewId === res.id ? null : res.id)}
                         className={`w-full p-4 sm:p-6 flex items-start gap-4 sm:gap-6 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors ${expandedReviewId === res.id ? 'bg-slate-50 dark:bg-slate-800/50' : ''}`}
                       >
-                        <div className={`mt-0.5 shrink-0 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full border-4 shadow-sm ${res.isCorrect ? 'bg-[#58CC02] border-[#D7FFD7] dark:border-[#58A700]/30 text-white' : 'bg-[#EA4335] border-[#FFE5E5] dark:border-[#C5221F]/30 text-white'}`}>
+                        <div className={`mt-0.5 shrink-0 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full border-4 shadow-sm ${res.isCorrect ? 'bg-[#58CC02] border-[#D7FFD7] dark:border-[#58A700]/30 text-white' : marked && res.got > 0 ? 'bg-[#FF9600] border-amber-100 dark:border-amber-700/30 text-white' : 'bg-[#EA4335] border-[#FFE5E5] dark:border-[#C5221F]/30 text-white'}`}>
                           {res.isCorrect ? <CheckCircle2 className="w-6 h-6" strokeWidth={3} /> : <XCircle className="w-6 h-6" strokeWidth={3} />}
                         </div>
                         <div className="flex-1">
-                          <div className="font-black text-xs sm:text-sm text-slate-400 uppercase tracking-widest mb-1">
-                            {tr(lang, 'Question', 'Câu hỏi', 'Question', 'שאלה')} {extractedQuestions.findIndex((q) => q.id === res.id) + 1 || i + 1}
+                          <div className="font-black text-xs sm:text-sm text-slate-400 uppercase tracking-widest mb-1 flex flex-wrap items-center gap-2">
+                            <span className={res.label ? 'normal-case' : undefined}>{tr(lang, 'Question', 'Câu hỏi', 'Question', 'שאלה')} {res.label || extractedQuestions.findIndex((q) => q.id === res.id) + 1 || i + 1}</span>
+                            {marked && (
+                              <span className={`normal-case tracking-normal rounded-full px-2.5 py-0.5 text-xs font-black ${res.got === res.max ? 'bg-[#D7FFD7] text-[#3E7500]' : res.got > 0 ? 'bg-amber-100 text-amber-800' : 'bg-[#FFE5E5] text-[#A32D23]'}`}>
+                                {tr(lang, `${res.got} of ${res.max} ${res.max === 1 ? 'mark' : 'marks'}`, null, `${res.got} sur ${res.max} ${res.max === 1 ? 'point' : 'points'}`, `${res.got} מתוך ${res.max}`)}
+                              </span>
+                            )}
                           </div>
                           <div className="font-bold text-lg sm:text-xl text-slate-700 dark:text-slate-200 leading-relaxed">
                             {parseText(res.title)}
@@ -1096,7 +1196,7 @@ export default function Assessment(props) {
             </div>
 
             <div className="p-4 sm:p-6 border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col-reverse sm:flex-row gap-3 justify-center z-10 shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
-              {saving && lastRes?.wrong.length > 0 && (
+              {saving && !oneGo && lastRes?.wrong.length > 0 && (
                 <button onClick={startFix}
                   className="w-full sm:w-auto px-8 py-5 bg-[#FF9600] border-[#CC7800] text-white rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-[#e68700] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
                   <RefreshCcw className="w-6 h-6 mr-3" strokeWidth={3} /> {tryWrong(lang, lastRes.wrong.length)}
@@ -1106,8 +1206,15 @@ export default function Assessment(props) {
                 onClick={finishAndExit}
                 className="w-full sm:w-auto px-12 py-5 bg-[#1CB0F6] border-[#1899D6] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#159BD9] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center"
               >
-                {tr(lang, 'Finish & Continue', 'Hoàn Thành', 'Terminer', 'סיום והמשך')} <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />
+                {props.next && oneGo ? tr(lang, 'Back to the unit', null, 'Retour à l’unité', 'חזרה ליחידה') : tr(lang, 'Finish & Continue', 'Hoàn Thành', 'Terminer', 'סיום והמשך')}
+                {!(props.next && oneGo) && <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />}
               </button>
+              {saving && oneGo && props.next && (
+                <button onClick={async () => { await props.next.go(); }}
+                  className="w-full sm:w-auto px-10 py-5 bg-[#58CC02] border-[#46A802] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#46A802] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
+                  {props.next.label} <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />
+                </button>
+              )}
             </div>
           </div>
         )}

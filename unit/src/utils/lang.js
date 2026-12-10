@@ -134,6 +134,34 @@ export function heView(x) {
   return out;
 }
 
+/**
+ * The same for French: every `…Fr` twin in its English field (`title` takes `titleFr`).
+ * The quiz screen shows French question text through this when a quiz says
+ * `french: true` (Science Quarter 2 Review, 10 December 2026); quizzes without the flag
+ * keep showing English questions with French explanations, as before.
+ */
+const FR_CACHE = new WeakMap();
+export function frView(x) {
+  if (!x || typeof x !== 'object') return x;
+  const plain = Array.isArray(x) || Object.getPrototypeOf(x) === Object.prototype;
+  if (!plain) return x;
+  if (FR_CACHE.has(x)) return FR_CACHE.get(x);
+  let out;
+  if (Array.isArray(x)) {
+    out = x.map(frView);
+  } else {
+    out = {};
+    for (const [k, v] of Object.entries(x)) out[k] = frView(v);
+    for (const [k, v] of Object.entries(x)) {
+      const m = /^(.+)Fr$/.exec(k);
+      if (!m || v == null) continue;
+      out[`${m[1]}En` in x ? `${m[1]}En` : m[1]] = frView(v);
+    }
+  }
+  FR_CACHE.set(x, out);
+  return out;
+}
+
 /** A `{ en, vn, fr }` table's entry for `lang`, English when it has none. */
 export function pickTable(table, lang) {
   return (table && (table[lang] ?? table.en)) || undefined;

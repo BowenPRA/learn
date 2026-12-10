@@ -15,7 +15,14 @@ export function lastOf(saved, ids) {
   if (!l || !Array.isArray(l.right) || !Array.isArray(l.wrong)) return null;
   const right = ids.filter((id) => l.right.includes(id));
   const wrong = ids.filter((id) => !right.includes(id));
-  return right.length + l.wrong.filter((id) => ids.includes(id)).length === ids.length ? { right, wrong } : null;
+  if (right.length + l.wrong.filter((id) => ids.includes(id)).length !== ids.length) return null;
+  // A quiz marked out of its marks (Science Quarter 2 Review) also keeps the marks each
+  // question earned and the total: { marks: { [id]: n }, score: { got, of } }.
+  return {
+    right, wrong,
+    ...(isObj(l.marks) ? { marks: l.marks } : null),
+    ...(isObj(l.score) ? { score: l.score } : null),
+  };
 }
 
 /** A go saved part way, if its questions are still in the quiz. */

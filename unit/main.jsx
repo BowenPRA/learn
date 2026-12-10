@@ -15,6 +15,7 @@ import { langsFor } from './src/utils/lang.js'
 import { relabel } from './src/utils/relabel.js'
 import { ASSESSMENT, ENGINES, NOTES } from './app/engines.js'
 import UnitHome from './app/UnitHome.jsx'
+import { UnitRecords } from './app/unitRecords.js'
 import CourseHome from './app/CourseHome.jsx'
 import { notesToFix } from './src/utils/notesReview.js'
 import { fixCount as stepsToFix } from './src/stepPractice/progress.js'
@@ -198,7 +199,8 @@ function UnitRoute() {
     if (!r) return 0
     if (t.kind === 'notes') return notesToFix(notesOf(t), { current: Math.round((r.best || 0) * t.xp), answers: r.saved }, t.xp)
     if (t.kind === 'steps') return stepsToFix((got.sets[t.id]?.items || []).filter((it) => it?.id && it.steps?.length), r.saved)
-    if (t.kind === 'quiz') return quizToFix(r.saved, (data.assessment?.questions || []).map((q) => q.id))
+    // A quiz that counts once (`oneGo`) has nothing to fix: its answers are another task.
+    if (t.kind === 'quiz') return data.assessment?.oneGo ? 0 : quizToFix(r.saved, (data.assessment?.questions || []).map((q) => q.id))
     if (t.kind === 'engine' && t.engine === 'BusStop') {
       const ids = (data.shortDiv?.items || []).map((it) => it.id)
       const s = r.saved || {}
@@ -284,10 +286,24 @@ function UnitRoute() {
   const pool = t.pool(task.kind === 'notes' && task.notes ? { ...data, notes: data[task.notes] } : data, { track: srcTrack, unitId: srcUnit })
   const Comp = t.component
   // The quiz's own saving (engines.js gives it only the unit and the way out).
-  const quizSaving = task.kind === 'quiz' ? { savedData: rec?.saved || undefined, onProgress } : null
+  // A quiz task that names `then` (the Quarter 2 Review: "Go through the answers") leads
+  // straight on to that task once it is handed in.
+  const thenTask = task.then ? findTask(u, task.then) : null
+  const next = thenTask ? {
+    label: taskTitle(thenTask, uiLang),
+    go: async () => {
+      await savesDone()
+      const now = await loadUnit(key).catch(() => records)
+      setRecords(now)
+      navigate(`/${track}/${unitId}/${thenTask.id}`, { replace: true })
+    },
+  } : null
+  const quizSaving = task.kind === 'quiz' ? { savedData: rec?.saved || undefined, onProgress, next } : null
   return (
     <Suspense fallback={<Spinner />}>
-      <Comp langs={langs} {...t.props({ pool, unit: data, saved: rec?.saved, xp: task.xp, onQuit: toUnit, onProgress, onComplete })} {...quizSaving} />
+      <UnitRecords.Provider value={records}>
+        <Comp langs={langs} {...t.props({ pool, unit: data, saved: rec?.saved, xp: task.xp, onQuit: toUnit, onProgress, onComplete })} {...quizSaving} />
+      </UnitRecords.Provider>
     </Suspense>
   )
 }

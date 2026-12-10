@@ -157,6 +157,25 @@ export const UNITS = [
     ],
   },
   {
+    // Science Quarter 2 Review (Bowen, 10 December 2026: "Look at my year 7 science quarter 2
+    // test. create a slide deck that has students attempt to answer the questions then work
+    // through the questions and explain the results ... 100xp total unit. 50 for doing the
+    // review. 50 for going thru the answers"; the paper's own questions and wording, at his
+    // word, as the repo is to go private). The review is the paper's 18 questions, marked out
+    // of its 50 marks with its part marks, one go, no help: 1 mark = 1 XP. The answers
+    // walk-through (the other 50 XP) was stopped part way; live with the review alone (his
+    // "can we get the test up in a few minutes for my hebrew student", the same day).
+    // English, French and Hebrew.
+    track: 'Y7_SCI', unit: 'Q2', classKey: 'science:Year 7', label: 'Q2', teacher: 'Mr. Bowen',
+    title: 'Quarter 2 Review', titleFr: 'Révision du 2e trimestre', titleHe: 'חזרה לרבעון השני',
+    subtitle: 'The 18 questions on forces and energy, living things and materials. On your own: it counts once.',
+    subtitleFr: 'Les 18 questions sur les forces et l’énergie, les êtres vivants et les matériaux. Seul : elle compte une seule fois.',
+    subtitleHe: '18 השאלות על כוחות ואנרגיה, יצורים חיים וחומרים. לבד: זה נספר פעם אחת.',
+    tasks: [
+      { id: 'review', kind: 'quiz', xp: 50, step: 'alone', title: 'Take the review', titleFr: 'Faire la révision', titleHe: 'לעשות את החזרה', icon: 'ClipboardCheck', tone: 'blue', note: '50 marks · one go, no help', noteFr: '50 points · une seule fois, sans aide', noteHe: '50 נקודות · פעם אחת, בלי עזרה' },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the

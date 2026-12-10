@@ -18,6 +18,10 @@ import { taskLook } from './taskLook.js'
 
 // The steps a unit's tasks are grouped under, by kind (a task may name its own `step`).
 const STEPS = [
+  // A review unit's two steps (Science Quarter 2 Review, 10 December 2026): the review on
+  // your own first, then the answers. No kind falls here; a task names the step.
+  { id: 'alone', kinds: [], name: ['On your own', 'Seul', 'לבד'] },
+  { id: 'answers', kinds: [], name: ['The answers', 'Les réponses', 'התשובות'] },
   { id: 'learn', kinds: ['notes', 'words'], name: ['Learn', 'Apprendre', 'ללמוד'] },
   { id: 'practice', kinds: ['engine', 'steps'], name: ['Practice', 'S’entraîner', 'לתרגל'] },
   { id: 'quiz', kinds: ['quiz'], name: ['Quiz', 'Quiz', 'בוחן'] },
