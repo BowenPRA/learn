@@ -439,6 +439,13 @@ export const CLASSROOM_GAMES = [
     subtitle: 'A scavenger hunt round campus for families: small QR signs for this quarter’s memories, clues, photos from the Palm River Post, points for every memory found, a bonus question at each, and a leaderboard on the TV. Edit the memories and print the signs here',
     subtitleVn: 'Trò chơi tìm kho báu quanh trung tâm cho cả gia đình: mã QR nhỏ cho những ký ức trong quý, gợi ý, ảnh từ bản tin Palm River Post, điểm cho mỗi ký ức tìm được, một câu hỏi thưởng ở mỗi điểm và bảng xếp hạng trên TV',
   },
+  {
+    course: 'games', slug: 'G08_y7-slideshow',
+    title: 'Year 7 Quarter 2 slideshow',
+    titleVn: 'Trình chiếu ảnh Year 7, Quý 2',
+    subtitle: 'This quarter’s Year 7 photos for the classroom TV: a welcome for the families, then each part of the quarter, crossfading round and round. Hide any photo before the families arrive',
+    subtitleVn: 'Ảnh Year 7 trong quý này trên TV lớp học: lời chào phụ huynh, rồi từng phần của quý, tự chạy lặp lại. Có thể ẩn ảnh trước khi phụ huynh đến',
+  },
 ]
 
 /** Where a classroom lesson opens: its own page, outside PRA Learn's hash routes.
