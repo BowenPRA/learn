@@ -2,11 +2,14 @@
 // Print the signs, from the TV screen: the start poster (A4, the QR that joins
 // the hunt), one small sign for each memory (105 x 74 mm, eight to an A4 page,
 // cut on the dashed lines: small enough to hide round campus), and a sheet for
-// staff of where each sign goes. A memory's sign gives nothing away: a QR, the
-// words "You found a memory!", its code for a phone that will not scan, and a
-// tiny number that matches the staff sheet. Print from Chrome at 100% with no
-// margins (the page sets A4).
+// staff of where each sign goes. A memory's sign is only its QR, with the
+// memory's number (its # on the staff sheet) in the middle, and the hunt's name
+// under it (Bowen, 14 Dec 2026: no code beside the QR). A phone that will not
+// scan can still type the code: staff read it out from the staff sheet. Print
+// from Chrome at 100% with no margins (the page sets A4).
+import { useMemo } from 'react'
 import { Printer, X } from 'lucide-react'
+import { encode } from 'uqr'
 import { QrCode } from '../../../src/lib/remote/QrCode.jsx'
 import { SHORT_ADDRESS, huntUrl, playable } from './hunt.js'
 
@@ -34,18 +37,11 @@ const SIGN_CSS = `
 .hs-steps i { display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 50%; background: #116DFF; color: #fff; font-style: normal; font-weight: 800; margin-bottom: 2mm }
 .hs-steps .hs-vn { display: block; font-size: 3.7mm; margin-top: 1.2mm }
 .hs-tiles { display: grid; grid-template-columns: 105mm 105mm; grid-template-rows: repeat(4, 74.25mm) }
-.hs-tile { position: relative; display: grid; grid-template-columns: 50mm 1fr; align-items: center; gap: 4mm; padding: 0 5mm 0 6mm;
+.hs-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6mm;
   outline: .3mm dashed #9FB3CC; outline-offset: -.15mm }
-.hs-tile .qr { width: 50mm; height: 50mm; padding: 1.5mm; border-radius: 3mm; box-shadow: 0 0 0 1.4mm #FFC857 }
-.hs-tile .qr svg { width: 100%; height: 100% }
-.hs-tile .txt { display: flex; flex-direction: column; gap: 1.4mm; min-width: 0 }
-.hs-tile h2 { margin: 0; font-size: 5.6mm; line-height: 1.05; font-weight: 800; color: #0E2A5C }
-.hs-tile .hs-vn { font-size: 3.2mm; line-height: 1.25 }
-.hs-tile .scan { font-size: 3.8mm; font-weight: 800; color: #116DFF; line-height: 1.15 }
-.hs-tile .code { font-family: ui-monospace, Consolas, monospace; font-size: 4mm; font-weight: 800; letter-spacing: .15em; color: #0E2A5C; background: #EEF5FF; border-radius: 1.5mm; padding: .8mm 2mm; align-self: flex-start }
-.hs-tile .foot { display: flex; align-items: center; gap: 1.5mm; margin-top: 1mm; font-size: 2.6mm; font-weight: 700; color: #55657A }
-.hs-tile .foot img { height: 5mm }
-.hs-tile .n { position: absolute; right: 3mm; bottom: 2.4mm; font-size: 2.6mm; font-weight: 700; color: #B9CBE3 }
+.hs-tile .qr { width: 58mm; height: 58mm; display: block }
+.hs-tile .qr text { font-family: Poppins, system-ui, sans-serif; font-weight: 800 }
+.hs-tile .cap { font-size: 2.7mm; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: #7A8BA3 }
 .hs-staff { padding: 16mm }
 .hs-staff h2 { margin: 0 0 2mm; font-size: 8mm; color: #0E2A5C }
 .hs-staff p { margin: 0 0 6mm; font-size: 4mm; color: #55657A; font-weight: 600 }
@@ -67,19 +63,54 @@ const SIGN_CSS = `
 }
 `
 
+const INK = '#0E2A5C'
+const GOLD = '#FFC857'
+
+/**
+ * A memory sign's QR: round dots, the three corner squares and the memory's
+ * number in a gold ring in the middle. Error correction H (up to 30% of the
+ * code can be lost) is what lets the number cover the centre (about 7%) and
+ * the code still scan. The corner squares stay square: rounded ones stopped
+ * a QR reader finding the code in testing (14 Dec 2026), dots and the number
+ * did not.
+ */
+function SignQr({ text, n }) {
+  const q = useMemo(() => {
+    const { data, size } = encode(text, { ecc: 'H', border: 0 })
+    const mid = size / 2
+    const clear = size * 0.15 // radius, in modules, of the gap the number sits in
+    const corner = (x, y) => (x < 7 && y < 7) || (x >= size - 7 && y < 7) || (x < 7 && y >= size - 7)
+    let dots = ''
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (!data[y][x] || corner(x, y) || Math.hypot(x + 0.5 - mid, y + 0.5 - mid) < clear) continue
+        dots += `M${x + 0.04} ${y + 0.5}a.46 .46 0 1 0 .92 0a.46 .46 0 1 0 -.92 0`
+      }
+    }
+    return { size, mid, clear, dots, eyes: [[0, 0], [size - 7, 0], [0, size - 7]] }
+  }, [text])
+  const label = String(n)
+  return (
+    <svg className="qr" viewBox={`-2 -2 ${q.size + 4} ${q.size + 4}`} role="img" aria-label={`QR code for memory ${label}`}>
+      <rect x="-2" y="-2" width={q.size + 4} height={q.size + 4} fill="#fff" />
+      <path d={q.dots} fill={INK} />
+      {q.eyes.map(([x, y]) => (
+        <g key={`${x}-${y}`} shapeRendering="crispEdges">
+          <rect x={x + 0.5} y={y + 0.5} width="6" height="6" fill="none" stroke={INK} strokeWidth="1" />
+          <rect x={x + 2} y={y + 2} width="3" height="3" fill={INK} />
+        </g>
+      ))}
+      <circle cx={q.mid} cy={q.mid} r={q.clear - 0.55} fill="#fff" stroke={GOLD} strokeWidth="0.9" />
+      <text x={q.mid} y={q.mid} dy="0.36em" textAnchor="middle" fill={INK} fontSize={q.clear * (label.length > 1 ? 1.05 : 1.25)}>{label}</text>
+    </svg>
+  )
+}
+
 function MemorySign({ m, n, title }) {
   return (
     <div className="hs-tile">
-      <div className="qr"><QrCode text={huntUrl(m.code)} ink="#0E2A5C" /></div>
-      <div className="txt">
-        <h2>📸 You found a memory!</h2>
-        <span className="hs-vn">Bạn đã tìm thấy một ký ức!</span>
-        <span className="scan">Scan me to collect it</span>
-        <span className="hs-vn">Quét mã để nhận ký ức</span>
-        <span className="code">{m.code}</span>
-        <span className="foot"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" />{title}</span>
-      </div>
-      <span className="n">{n}</span>
+      <SignQr text={huntUrl(m.code)} n={n} />
+      <span className="cap">{title}</span>
     </div>
   )
 }
@@ -127,7 +158,7 @@ export function HuntSigns({ hunt, onClose }) {
         <div className="hs-page">
           <div className="hs-staff">
             <h2>Where the signs go</h2>
-            <p>For staff: keep this page, don’t post it. The small number in each sign’s corner is its # here.</p>
+            <p>For staff: keep this page, don’t post it. The number in the middle of each sign’s QR is its # here. If a phone won’t scan a sign, read the family its code: they type it under Scan a memory.</p>
             <table>
               <thead><tr><th /><th>#</th><th>Memory</th><th>Where the sign goes</th><th>Code</th></tr></thead>
               <tbody>

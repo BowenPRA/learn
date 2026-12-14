@@ -608,7 +608,8 @@ function Finished({ book, me, pts, found, ids, onBook }) {
 /**
  * The phone's camera, reading QR codes in the page where the browser can
  * (BarcodeDetector: Chrome on Android). Elsewhere, and always as well: how to
- * scan with the camera app, and a box to type the code printed on the sign.
+ * scan with the camera app, and a box to type a sign's code (the signs carry
+ * none since 14 Dec 2026: staff read it out from their list).
  */
 function Scanner({ busy, onCode, onClose }) {
   const can = typeof window !== 'undefined' && 'BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia
@@ -665,7 +666,7 @@ function Scanner({ busy, onCode, onClose }) {
           </div>
         )}
         <form onSubmit={(e) => { e.preventDefault(); if (c.length >= 4) onCode(c) }}>
-          <label className="mh-label" htmlFor="mh-code" style={{ marginTop: 4 }}>Or type the code on the sign<Vn>Hoặc nhập mã trên bảng</Vn></label>
+          <label className="mh-label" htmlFor="mh-code" style={{ marginTop: 4 }}>Won’t scan? Ask a teacher for the code<Vn>Không quét được? Hãy hỏi thầy cô mã của ký ức</Vn></label>
           <input id="mh-code" className="mh-input code" value={typed} onChange={(e) => setTyped(cleanCode(e.target.value))} placeholder="K7QX2M"
             autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="go" />
           <button type="submit" className="mh-btn" disabled={c.length < 4 || busy}>Open the memory<Vn>Mở ký ức</Vn></button>
