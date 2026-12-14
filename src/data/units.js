@@ -449,6 +449,31 @@ UNITS.push(
   },
 )
 
+// IGCSE Chemistry (Bowen, 14 December 2026: "look for the chemistry units ... carefully port
+// them over to learn in the new style ... crop some of the busy work, because I feel like those
+// units were a little monotonous", then "Yes, pilot 6.2"). The Dashboard's IGCSE_CHEM track,
+// Cambridge IGCSE Chemistry 0620 taken through Wolsey Hall: one Wolsey topic is one unit, with
+// the Dashboard's ids (M06_2 = Module 6, topic 2). A tutoring course, English only, in the
+// shape of Additional Maths 2: lesson, key words, the topic's own tasks, two step sets, quiz.
+// The Dashboard's Practice, Questions and Source Analysis became the two step sets; Games went.
+UNITS.push(
+  {
+    track: 'IGCSE_CHEM', unit: 'M06_2', classKey: 'chemistry:IGCSE', label: '6.2', teacher: 'Mr. Bowen',
+    tutoring: true, englishOnly: true,
+    title: 'Reactions of Acids and Bases',
+    subtitle: 'Salts, the three acid reactions as word and symbol equations, neutralisation, and the ionic equation.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'equations', kind: 'engine', engine: 'Equations', xp: 20, title: 'Equations', icon: 'FlaskConical', tone: 'teal', note: '8 equations' },
+      { id: 'ionic', kind: 'engine', engine: 'SpectatorStrike', xp: 20, title: 'Spectator Strike', icon: 'Scissors', tone: 'violet', note: '7 reactions' },
+      { id: 'questions', kind: 'steps', set: 'questions', xp: 25, title: 'Exam questions', icon: 'NotebookPen', tone: 'orange' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 20, title: 'Exam challenge', icon: 'Flame', tone: 'rose' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
+)
+
 // Unit 3 still reads Year 12 Maths 3's files (`from`), so a fix there is a fix here
 // (Bowen, 3 December 2026: "lets keep the unit 3 a bit closer to the previous"); progress
 // is saved under ADD_MATH, and "Bagrut" reads "exam" (`relabel`).

@@ -4,6 +4,8 @@ const NAMES = {
   math: ['Maths', 'Toán'],
   english: ['English', 'Tiếng Anh'],
   science: ['Science', 'Khoa học'],
+  // IGCSE Chemistry, a tutoring course (14 December 2026): 'chemistry:IGCSE' reads "IGCSE Chemistry".
+  chemistry: ['Chemistry', 'Hóa học'],
   history: ['Social Studies', 'Xã hội'],
   technology: ['Technology', 'Công nghệ'],
   wellbeing: ['Wellbeing', 'Kỹ năng sống'],
@@ -23,6 +25,7 @@ const NAMES = {
 const LOOK = {
   math: { face: '#f97316', edge: '#c2410c', ink: '#ea580c' },
   science: { face: '#10b981', edge: '#047857', ink: '#059669' },
+  chemistry: { face: '#10b981', edge: '#047857', ink: '#059669' },
   english: { face: '#7C5CFF', edge: '#4B2FCF', ink: '#6C4DF2' },
   history: { face: '#f59e0b', edge: '#b45309', ink: '#b45309' },
   other: { face: '#0ea5e9', edge: '#0369a1', ink: '#0284c7' },

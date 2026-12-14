@@ -175,6 +175,26 @@ export const ENGINES = {
     pool: (u) => u.areas,
     props: usual,
   },
+  // IGCSE Chemistry 6.2 (14 December 2026): the Dashboard's Equations (SYMBOL_EQ). Turn a
+  // word equation into a balanced symbol equation: a formula from the bank and a number
+  // in front for each slot; utils/chemFormula.js counts the atoms. Two tries, then the
+  // answer is filled in (½). The unit's `symbolEq`: { title, items }.
+  Equations: {
+    nativeMax: 10,
+    component: task('SymbolEquation'),
+    pool: (u) => u.symbolEq,
+    props: usual,
+  },
+  // IGCSE Chemistry 6.2: the Dashboard's Spectator Strike (IONIC_EQ). The book's three
+  // steps for an ionic equation (split into ions, strike out the spectators, what is left)
+  // and the kind of reaction it shows; utils/ionicEquation.js derives every ion. The
+  // unit's `ionicEq`: { title, items }.
+  SpectatorStrike: {
+    nativeMax: 10,
+    component: task('SpectatorStrike'),
+    pool: (u) => u.ionicEq,
+    props: usual,
+  },
   // Upper Secondary English: find the mistakes in a passage and type the fixes. It is
   // handed the task's XP to show the running total (full XP at 3/4 of the mistakes).
   FindFix: {

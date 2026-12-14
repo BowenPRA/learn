@@ -112,10 +112,11 @@ const load = () => {
   return db
 }
 // Tutoring (supabase/learn-tutoring.sql): the demo tutor (Mr. David here) has two
-// made-up students; Learner T signs in as learnert, code 902, and has Additional Maths.
+// made-up students; Learner T signs in as learnert, code 902, and has Additional Maths and
+// IGCSE Chemistry.
 const TUTEE = 'demo-t-1'
 const seedTutees = () => [
-  { id: TUTEE, name: 'Learner T', username: 'learnert', courses: ['ADD_MATH'], login: 'on', last_seen: iso(Date.now() - 2 * DAY), created_at: iso(Date.now() - 9 * DAY) },
+  { id: TUTEE, name: 'Learner T', username: 'learnert', courses: ['ADD_MATH', 'IGCSE_CHEM'], login: 'on', last_seen: iso(Date.now() - 2 * DAY), created_at: iso(Date.now() - 9 * DAY) },
   { id: 'demo-t-2', name: 'Learner U', username: null, courses: [], login: 'none', last_seen: null, created_at: iso(Date.now() - 8 * DAY) },
 ]
 const TUTEE_PROGRESS = [
