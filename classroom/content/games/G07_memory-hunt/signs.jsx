@@ -42,7 +42,9 @@ const SIGN_CSS = `
 .hs-tile .qr { width: 58mm; height: 58mm; display: block }
 .hs-tile .qr text { font-family: Poppins, system-ui, sans-serif; font-weight: 800 }
 .hs-tile .cap { font-size: 2.7mm; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: #7A8BA3 }
-.hs-staff { padding: 16mm }
+.hs-page.long { height: auto; min-height: 297mm; overflow: visible }
+.hs-staff { padding: 16mm; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+.hs-staff tr { break-inside: avoid; page-break-inside: avoid }
 .hs-staff h2 { margin: 0 0 2mm; font-size: 8mm; color: #0E2A5C }
 .hs-staff p { margin: 0 0 6mm; font-size: 4mm; color: #55657A; font-weight: 600 }
 .hs-staff table { width: 100%; border-collapse: collapse; font-size: 4.2mm }
@@ -51,14 +53,18 @@ const SIGN_CSS = `
 .hs-staff td.code { font-family: ui-monospace, Consolas, monospace; font-weight: 800; letter-spacing: .1em; white-space: nowrap }
 .hs-staff td.box { width: 8mm } .hs-staff td.box span { display: inline-block; width: 5mm; height: 5mm; border: .4mm solid #9FB3CC; border-radius: 1mm }
 @page { size: A4; margin: 0 }
+/* Print only the sheets. Every box that holds them (the TV screen is a 100%-high
+   box with overflow hidden) becomes a plain block that grows with them, and
+   everything beside them is dropped, so all the pages print, not just the first
+   (14 Dec 2026: only the poster came out). */
 @media print {
-  body * { visibility: hidden !important }
-  .hs-print, .hs-print * { visibility: visible !important }
-  .hs { position: static; background: none; display: block }
-  .hs-bar { display: none }
-  .hs-scroll { position: absolute; left: 0; top: 0; padding: 0; gap: 0; display: block; overflow: visible }
+  *:has(.hs-print) { position: static !important; display: block !important; overflow: visible !important; height: auto !important;
+    min-height: 0 !important; max-height: none !important; inset: auto !important; transform: none !important; contain: none !important;
+    margin: 0 !important; padding: 0 !important; background: #fff !important }
+  *:has(.hs-print) > :not(.hs-print):not(:has(.hs-print)) { display: none !important }
+  .hs-scroll { position: static; padding: 0; gap: 0; display: block; overflow: visible; background: #fff }
   .hs-page { box-shadow: none; break-after: page; page-break-after: always }
-  html, body, #root, .app-screen { height: auto !important; overflow: visible !important; background: #fff !important }
+  .hs-page:last-child { break-after: auto; page-break-after: auto }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
 }
 `
@@ -121,13 +127,13 @@ export function HuntSigns({ hunt, onClose }) {
   const memories = hunt.memories.filter(playable)
   const sheets = []
   for (let i = 0; i < memories.length; i += PER_PAGE) sheets.push(memories.slice(i, i + PER_PAGE))
-  const pages = 1 + sheets.length + 1
+  const pages = 1 + sheets.length
   return (
     <div className="hs">
       <style>{SIGN_CSS}</style>
       <div className="hs-bar">
         <b>Print the signs</b>
-        <span>{pages} A4 pages: the start poster, {memories.length} small memory signs (eight to a page, cut on the dashed lines) and a list for staff. Print at 100%, no margins.</span>
+        <span>{pages} A4 pages of signs: the start poster and {memories.length} small memory signs (eight to a page, cut on the dashed lines); then the list for staff. Print at 100%, no margins.</span>
         <span className="sp" />
         <button type="button" className="hs-btn" onClick={onClose}><X />Close</button>
         <button type="button" className="hs-btn main" onClick={() => window.print()}><Printer />Print</button>
@@ -155,7 +161,7 @@ export function HuntSigns({ hunt, onClose }) {
             </div>
           </div>
         ))}
-        <div className="hs-page">
+        <div className="hs-page long">
           <div className="hs-staff">
             <h2>Where the signs go</h2>
             <p>For staff: keep this page, don’t post it. The number in the middle of each sign’s QR is its # here. If a phone won’t scan a sign, read the family its code: they type it under Scan a memory.</p>
