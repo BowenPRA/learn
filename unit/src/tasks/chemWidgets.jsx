@@ -23,10 +23,14 @@ export function Formula({ text, className = '' }) {
   );
 }
 
-/** Render an ion charge as a superscript: mag 2, sign '+' → ²⁺ ; mag 1 → just the sign. */
+/**
+ * Render an ion charge at the top right of its symbol: mag 2, sign '+' → ²⁺ ; mag 1 → just the sign.
+ * Not <sup>: inside the Ion's flex row a <sup> is lifted twice and floats above the symbol
+ * (seen in PRA Learn's Formulae, 14 December 2026), so it is a small span at the row's top.
+ */
 export function Charge({ mag, sign, className = '' }) {
   if (!sign) return null;
-  return <sup className={`text-[0.62em] font-black ${className}`}>{mag > 1 ? mag : ''}{sign === '+' ? '+' : '−'}</sup>;
+  return <span className={`text-[0.62em] font-black leading-none mt-[0.1em] ml-[1px] ${className}`}>{mag > 1 ? mag : ''}{sign === '+' ? '+' : '−'}</span>;
 }
 
 /** An ion written in full: symbol + superscript charge, e.g. Pb²⁺, Br⁻, SO₄²⁻. */

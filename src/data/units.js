@@ -456,7 +456,22 @@ UNITS.push(
 // the Dashboard's ids (M06_2 = Module 6, topic 2). A tutoring course, English only, in the
 // shape of Additional Maths 2: lesson, key words, the topic's own tasks, two step sets, quiz.
 // The Dashboard's Practice, Questions and Source Analysis became the two step sets; Games went.
+// 6.1 followed the pilot the same day ("now do 6.1").
 UNITS.push(
+  {
+    track: 'IGCSE_CHEM', unit: 'M06_1', classKey: 'chemistry:IGCSE', label: '6.1', teacher: 'Mr. Bowen',
+    tutoring: true, englishOnly: true,
+    title: 'Acids, Bases and Alkalis',
+    subtitle: 'The lab acids and alkalis, bases, indicators, the pH scale, and strong and weak acids.',
+    tasks: [
+      { id: 'lesson', kind: 'notes', xp: 15 },
+      { id: 'words', kind: 'words', xp: 10 },
+      { id: 'formulae', kind: 'engine', engine: 'Formulae', xp: 20, title: 'Formulae', icon: 'FlaskConical', tone: 'teal', note: '10 compounds' },
+      { id: 'questions', kind: 'steps', set: 'questions', xp: 25, title: 'Exam questions', icon: 'NotebookPen', tone: 'orange' },
+      { id: 'challenge', kind: 'steps', set: 'challenge', xp: 20, title: 'Exam challenge', icon: 'Flame', tone: 'rose' },
+      { id: 'quiz', kind: 'quiz', xp: 20 },
+    ],
+  },
   {
     track: 'IGCSE_CHEM', unit: 'M06_2', classKey: 'chemistry:IGCSE', label: '6.2', teacher: 'Mr. Bowen',
     tutoring: true, englishOnly: true,

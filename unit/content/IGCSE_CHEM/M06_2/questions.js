@@ -291,9 +291,9 @@ const items = [
         line: 'zinc oxide + hydrochloric acid → zinc chloride + water',
         hint: 'You need the right acid and the right kind of substance.',
         slips: [
-          { value: 'metal', key: 'metal', step: 'kind', msg: 'Zinc and hydrochloric acid give zinc chloride and hydrogen. You want water, not a gas.' },
-          { value: 'carb', key: 'carb', step: 'kind', msg: 'Zinc carbonate gives carbon dioxide too. "Nothing else" needs a base.' },
-          { value: 'sulf', key: 'sulf', step: 'acid', msg: 'Zinc oxide and sulfuric acid make zinc sulfate. A chloride needs hydrochloric acid.' },
+          { value: 'metal', key: 'metal', step: 'kind', msg: 'Zinc and hydrochloric acid give off a gas. What kind of substance gives a salt and water only?' },
+          { value: 'carb', key: 'carb', step: 'kind', msg: 'Zinc carbonate gives carbon dioxide too. What kind of substance gives nothing else?' },
+          { value: 'sulf', key: 'sulf', step: 'acid', msg: 'Zinc oxide and sulfuric acid make zinc sulfate. Which acid makes chlorides?' },
         ],
       },
     ],

@@ -185,6 +185,15 @@ export const ENGINES = {
     pool: (u) => u.symbolEq,
     props: usual,
   },
+  // IGCSE Chemistry 6.1 (14 December 2026): the Dashboard's Formulae (FORMULA_WRITE). A
+  // name to a formula: the charge on each ion, then how many of each, with a live charge
+  // balance. Two tries, then the answer is filled in (½). The unit's `formulaWrite`: { title, items }.
+  Formulae: {
+    nativeMax: 10,
+    component: task('FormulaWrite'),
+    pool: (u) => u.formulaWrite,
+    props: usual,
+  },
   // IGCSE Chemistry 6.2: the Dashboard's Spectator Strike (IONIC_EQ). The book's three
   // steps for an ionic equation (split into ions, strike out the spectators, what is left)
   // and the kind of reaction it shows; utils/ionicEquation.js derives every ion. The
