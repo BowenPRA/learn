@@ -83,7 +83,7 @@ const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] acti
 
 function StagePill({ icon: Icon, label, active, done, ink }) {
   return (
-    <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all
+    <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[12px] sm:text-xs font-black uppercase tracking-widest transition-all
       ${done ? 'bg-[#d7ffb8] dark:bg-lime-900/30 border-[#58a700] text-[#3e7500] dark:text-lime-300'
         : active ? 'text-white border-transparent' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400'}`}
       style={active && !done ? { backgroundColor: ink } : undefined}>
@@ -430,13 +430,13 @@ function ExpLabScreen({ pool, mode = 'logs', onComplete, onQuit, savedData = {},
           <div className="rounded-2xl border-2 bg-white dark:bg-slate-800 shadow-sm overflow-hidden" style={{ borderColor: ink }}>
             <div className="px-4 py-2.5 text-white flex items-center gap-3" style={{ backgroundColor: ink }}>
               <HeadIcon className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-              <div className="text-[11px] font-black uppercase tracking-widest opacity-90">{model.head}</div>
-              <div className="ms-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared} / {items.length} {t.solved}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest opacity-90">{model.head}</div>
+              <div className="ms-auto text-[12px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared} / {items.length} {t.solved}</div>
             </div>
             <div className="px-4 pt-3 flex flex-wrap items-center gap-2">
               {levelName && (
                 <>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-widest text-white" style={{ backgroundColor: theme.dark }}>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[12px] font-black uppercase tracking-widest text-white" style={{ backgroundColor: theme.dark }}>
                     <TrendingUp className="w-3 h-3" strokeWidth={3} /> {t.level} {item.level}
                   </span>
                   <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{levelName}</span>
@@ -470,14 +470,14 @@ function ExpLabScreen({ pool, mode = 'logs', onComplete, onQuit, savedData = {},
 
           {!itemDone && working.length > 1 && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-slate-800 dark:text-slate-100 overflow-x-auto">
-              <div className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.soFar}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.soFar}</div>
               {working.map((l, i) => <Line key={i} line={l} className="text-lg" />)}
             </div>
           )}
         </div>
 
         {/* the stage, or the finished working, and the picture under it */}
-        <div className="mt-3 lg:mt-0 flex flex-col gap-3">
+        <div className="lap-big mt-3 lg:mt-0 flex flex-col gap-3">
           {stage && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-4 sm:p-5">
               <div className="font-black text-slate-800 dark:text-slate-100 text-lg leading-snug">{stage.title}</div>
@@ -500,7 +500,7 @@ function ExpLabScreen({ pool, mode = 'logs', onComplete, onQuit, savedData = {},
               </div>
               {showHints ? (
                 <div className="mt-3 rounded-xl border-2 border-dashed p-3 text-slate-800 dark:text-slate-100" style={{ borderColor: ink, backgroundColor: theme.soft }}>
-                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.hints}</div>
+                  <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.hints}</div>
                   {stage.hints.map((h, i) => <Line key={i} line={h} className="text-base" />)}
                 </div>
               ) : null}
@@ -521,7 +521,7 @@ function ExpLabScreen({ pool, mode = 'logs', onComplete, onQuit, savedData = {},
                 <div className="font-black">{helped ? t.helped : slipped ? t.slipped : t.clean}</div>
               </div>
               <div className="bg-white dark:bg-slate-900 p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                <div className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-slate-400 mb-2">
                   <Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}
                 </div>
                 <div className="rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 sm:p-4 text-slate-800 dark:text-slate-100 text-lg overflow-x-auto">
@@ -529,14 +529,14 @@ function ExpLabScreen({ pool, mode = 'logs', onComplete, onQuit, savedData = {},
                 </div>
                 <div className="mt-3 flex items-center gap-3 rounded-xl border-2 p-3" style={{ borderColor: ink, backgroundColor: theme.soft }}>
                   <ListChecks className="w-5 h-5 shrink-0" style={{ color: ink }} strokeWidth={3} />
-                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
+                  <div className="text-[12px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
                   {model.answerWords
                     ? <div className="text-xl font-black text-slate-900 dark:text-slate-100">{model.answerWords}</div>
                     : <div dir="ltr" className="text-xl text-slate-900 dark:text-slate-100 overflow-x-auto"><SafeInlineMath math={model.answerLatex} /></div>}
                 </div>
                 {(model.checkLines || []).length > 0 && (
                   <div className="mt-3 rounded-xl border-2 p-3 text-slate-800 dark:text-slate-100" style={{ borderColor: GREEN, backgroundColor: 'rgba(88,204,2,0.08)' }}>
-                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.checkIt}</div>
+                    <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.checkIt}</div>
                     <div className="overflow-x-auto">{model.checkLines.map((l, i) => <Line key={i} line={l} />)}</div>
                   </div>
                 )}
@@ -551,7 +551,7 @@ function ExpLabScreen({ pool, mode = 'logs', onComplete, onQuit, savedData = {},
 
           {showLines && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white shadow-sm p-3">
-              <div className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.curve}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.curve}</div>
               <ExpCurve base={model.figure.base} baseText={model.figure.baseTex} candidates={model.figure.candidates} showLines showX={showX} lang={lang} />
             </div>
           )}

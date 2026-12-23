@@ -355,14 +355,14 @@ export function StateModel({ lang = 'en', isDisplayMode = false }) {
   return (
     <div className="w-full h-full flex flex-col bg-slate-50 dark:bg-slate-950 overflow-hidden select-none">
       {/* Header + substance selector */}
-      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 short:!py-1 border-b-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 rounded-xl bg-[#14b8a6] text-white shadow-inner border border-black/10 shrink-0">
+          <div className="p-2 short:!hidden rounded-xl bg-[#14b8a6] text-white shadow-inner border border-black/10 shrink-0">
             <Thermometer className={big ? 'w-7 h-7' : 'w-5 h-5'} strokeWidth={2.5} />
           </div>
           <div className="min-w-0">
             <div className={`font-black tracking-tight text-slate-800 dark:text-slate-100 leading-none ${big ? 'text-2xl' : 'text-lg sm:text-xl'}`}>{t(lang, 'title')}</div>
-            <div className={`font-bold text-slate-400 dark:text-slate-500 truncate ${big ? 'text-sm' : 'text-[11px] sm:text-xs'}`}>{t(lang, 'subtitle')}</div>
+            <div className={`font-bold text-slate-400 dark:text-slate-500 truncate short:!hidden ${big ? 'text-sm' : 'text-[11px] sm:text-xs'}`}>{t(lang, 'subtitle')}</div>
           </div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
@@ -380,10 +380,10 @@ export function StateModel({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* Split: macro beaker | particle zoom */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 p-3 sm:p-4">
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row short:!flex-row gap-3 sm:gap-4 p-3 sm:p-4 short:!gap-2 short:!p-2">
         {/* LEFT — what you see */}
-        <div className="flex-1 min-h-0 flex flex-col rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-          <div className={`px-4 py-2 font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 ${big ? 'text-sm' : 'text-[10px] sm:text-xs'}`}>{t(lang, 'see')}</div>
+        <div className="flex-1 min-h-0 flex flex-col short:!flex-row rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className={`px-4 py-2 short:!hidden font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 ${big ? 'text-sm' : 'text-[10px] sm:text-xs'}`}>{t(lang, 'see')}</div>
           <div className="flex-1 min-h-0 flex items-center justify-center gap-2 p-2">
             <svg viewBox="0 0 300 280" className="h-full max-h-full w-auto" style={{ maxWidth: '100%' }}>
               {/* thermometer */}
@@ -420,7 +420,7 @@ export function StateModel({ lang = 'en', isDisplayMode = false }) {
             </svg>
           </div>
           {/* read-out */}
-          <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="px-4 py-3 short:!flex-col short:!justify-center short:!border-t-0 short:!px-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
             <div>
               <div className={`font-black tabular-nums text-slate-800 dark:text-slate-100 leading-none ${big ? 'text-4xl' : 'text-2xl sm:text-3xl'}`}>{degC(temp)}</div>
               <div className={`font-bold text-slate-400 ${big ? 'text-sm' : 'text-[11px]'}`}>{pick(lang, sub.name[0], sub.name[1])}</div>
@@ -433,8 +433,8 @@ export function StateModel({ lang = 'en', isDisplayMode = false }) {
         </div>
 
         {/* RIGHT — the particles */}
-        <div className="flex-1 min-h-0 flex flex-col rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-          <div className={`px-4 py-2 font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between ${big ? 'text-sm' : 'text-[10px] sm:text-xs'}`}>
+        <div className="flex-1 min-h-0 flex flex-col short:!flex-row rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className={`px-4 py-2 short:!hidden font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between ${big ? 'text-sm' : 'text-[10px] sm:text-xs'}`}>
             <span>{t(lang, 'particles')}</span>
             {evaporating && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#0ea5a4]/15 text-[#0e7c7b] dark:text-[#5eded0] px-2.5 py-0.5 font-black normal-case tracking-normal animate-pulse">
@@ -450,7 +450,7 @@ export function StateModel({ lang = 'en', isDisplayMode = false }) {
               ))}
             </svg>
           </div>
-          <div className={`px-4 py-3 border-t border-slate-100 dark:border-slate-800 font-bold text-slate-600 dark:text-slate-300 leading-snug ${big ? 'text-base min-h-[4.5rem]' : 'text-xs sm:text-sm min-h-[3.5rem]'}`}>{desc}</div>
+          <div className={`px-4 py-3 short:!w-[42%] short:!min-h-0 short:!self-center short:!border-t-0 short:!px-3 border-t border-slate-100 dark:border-slate-800 font-bold text-slate-600 dark:text-slate-300 leading-snug ${big ? 'text-base min-h-[4.5rem]' : 'text-xs sm:text-sm min-h-[3.5rem]'}`}>{desc}</div>
         </div>
       </div>
 
@@ -516,12 +516,12 @@ export function StateModel({ lang = 'en', isDisplayMode = false }) {
             </button>
           </div>
 
-          <div className={`mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-bold text-slate-600 dark:text-slate-300 ${big ? 'text-sm' : 'text-[11px] sm:text-xs'}`}>
+          <div className={`mt-2.5 short:!hidden flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-bold text-slate-600 dark:text-slate-300 ${big ? 'text-sm' : 'text-[11px] sm:text-xs'}`}>
             <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-[#1e293b] dark:bg-slate-200" />{t(lang, 'meltingPoint')} · <span className="tabular-nums font-black">{degC(sub.mp)}</span></span>
             <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-[#1e293b] dark:bg-slate-200" />{t(lang, 'boilingPoint')} · <span className="tabular-nums font-black">{degC(sub.bp)}</span></span>
             <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-full bg-[#64748b]" />{t(lang, 'roomTemp')} · <span className="tabular-nums font-black">20°C</span></span>
           </div>
-          <div className={`mt-1.5 flex items-center justify-center gap-2 font-bold text-slate-400 dark:text-slate-500 ${big ? 'text-sm' : 'text-[11px]'}`}>
+          <div className={`mt-1.5 short:!hidden flex items-center justify-center gap-2 font-bold text-slate-500 dark:text-slate-400 ${big ? 'text-sm' : 'text-[11px]'}`}>
             <Hand className={big ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={2.5} />
             {t(lang, 'drag')} · {t(lang, 'atRoom')} {pick(lang, sub[roomStateKey][0], sub[roomStateKey][1])}
           </div>

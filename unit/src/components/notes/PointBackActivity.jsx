@@ -87,13 +87,13 @@ export function PointBackActivity({ activity, lang, result, onResult, parseText 
       {/* the verdict writes the answer just below, so no number under the tiles */}
       <PointTiles row={m.spec.row} k={m.spec.want} tone={result.correct ? 'good' : 'shown'} lang={lang} compact readout={false} />
       <div className={`rounded-xl border-2 p-3 ${result.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-        <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+        <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
           {result.correct ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
           {result.correct ? t.correct : t.notQuite}
         </div>
         <div className={`font-bold leading-relaxed text-sm lg:text-base ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
           {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}
-          <div className="mb-1 text-lg"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={`${m.latex} = ${m.simpleText}`} /></div>
+          <div className="mb-1 text-lg"><span className="text-[12px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={`${m.latex} = ${m.simpleText}`} /></div>
           {m.fact && (
             <div className="mb-1 flex items-center gap-1.5 text-sm"><Target className="w-4 h-4" strokeWidth={3} />{t.estimate}: <SafeInlineMath math={`${plain(m.spec.sum.est.a)} ${m.spec.sum.op === '÷' ? '\\div' : '\\times'} ${plain(m.spec.sum.est.b)} = ${plain(m.spec.sum.est.value)}`} /></div>
           )}

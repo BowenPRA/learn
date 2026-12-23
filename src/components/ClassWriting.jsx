@@ -95,14 +95,14 @@ export default function ClassWriting({ classKey, students, lang }) {
                   <table className="w-full min-w-[30rem] border-collapse text-left">
                     <thead>
                       <tr className="bg-pra-paper text-xs font-extrabold uppercase tracking-wide text-pra-ink-soft">
-                        <th scope="col" className="px-4 py-2">{t('student')}</th>
-                        {tasks.map(([tid, title]) => <th key={tid} scope="col" className="px-2 py-2 text-center normal-case tracking-normal">{title}<span className="block font-bold opacity-70">/ {tid === PAPER_TASK ? 100 : 12}</span></th>)}
+                        <th scope="col" className="sticky left-0 z-10 bg-pra-paper px-4 py-2">{t('student')}</th>
+                        {tasks.map(([tid, title]) => <th key={tid} scope="col" className="px-2 py-2 text-center normal-case tracking-normal">{title}<span className="block font-bold">/ {tid === PAPER_TASK ? 100 : 12}</span></th>)}
                       </tr>
                     </thead>
                     <tbody>
                       {sorted.map((s) => (
                         <tr key={s.id} className="border-t-2 border-pra-line">
-                          <th scope="row" className="px-4 py-2 font-extrabold text-pra-ink">
+                          <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-2 font-extrabold text-pra-ink">
                             <a href={studentHref(classKey, s.id)} className="hover:text-[#6C4DF2] hover:underline">{s.name}</a>
                           </th>
                           {tasks.map(([tid]) => {
@@ -130,7 +130,7 @@ export default function ClassWriting({ classKey, students, lang }) {
                         </tr>
                       ))}
                       <tr className="border-t-2 border-pra-line bg-pra-paper">
-                        <th scope="row" className="px-4 py-2 text-sm font-extrabold text-pra-ink-soft">{t('average')}</th>
+                        <th scope="row" className="sticky left-0 z-10 bg-pra-paper px-4 py-2 text-sm font-extrabold text-pra-ink-soft">{t('average')}</th>
                         {tasks.map(([tid]) => <td key={tid} className="px-2 py-2 text-center text-sm font-black tabular-nums text-pra-ink">{avg(tid)}</td>)}
                       </tr>
                     </tbody>

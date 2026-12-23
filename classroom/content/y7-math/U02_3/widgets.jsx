@@ -332,7 +332,7 @@ const CARDS = [
 function TermTile({ text, verdict, big }) {
   const border = verdict === true ? 'border-[#4a8b23]' : verdict === false ? 'border-[#c8102e]' : 'border-slate-300'
   return (
-    <div className={`rounded-3xl border-[6px] bg-white flex items-center justify-center font-black text-[#2b2b2b] leading-none shadow-sm px-8 ${border} ${big ? 'min-w-[clamp(12rem,28vh,20rem)] h-[clamp(10rem,26vh,18rem)] text-[clamp(5rem,14vh,10rem)]' : 'min-w-[10rem] h-[9rem] text-7xl'}`}>
+    <div className={`rounded-3xl border-[6px] bg-white flex items-center justify-center font-black text-[#2b2b2b] leading-none shadow-sm px-8 ${border} ${big ? 'min-w-[clamp(12rem,28vh,20rem)] h-[clamp(10rem,26vh,18rem)] text-[clamp(5rem,14vh,10rem)]' : 'min-w-[8rem] sm:min-w-[10rem] h-[9rem] text-5xl sm:text-7xl short:!h-20 short:!text-4xl'}`}>
       {text}
     </div>
   )
@@ -399,7 +399,7 @@ export function LikeOrNot({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* Card */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(1rem,4vh,2.5rem)] p-4">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(1rem,4vh,2.5rem)] p-4 short:!gap-2 short:!p-2">
         {done ? (
           <>
             <div className="p-4 rounded-2xl bg-emerald-500 text-white"><Sparkles className="w-12 h-12" strokeWidth={2} /></div>
@@ -417,7 +417,7 @@ export function LikeOrNot({ lang = 'en', isDisplayMode = false }) {
               <TermTile text={card.b} verdict={shown ? card.like : null} big={big} />
             </div>
 
-            <div className="min-h-[clamp(6rem,17vh,11rem)] flex flex-col items-center justify-center gap-3">
+            <div className="min-h-[clamp(6rem,17vh,11rem)] short:!min-h-[3.5rem] flex flex-col items-center justify-center gap-3">
               {shown ? (
                 <>
                   <div className={`rounded-full text-white font-black px-8 py-2 ${card.like ? 'bg-[#4a8b23]' : 'bg-[#c8102e]'} ${big ? 'text-[clamp(1.8rem,4.5vh,3rem)]' : 'text-3xl'}`}>
@@ -428,7 +428,7 @@ export function LikeOrNot({ lang = 'en', isDisplayMode = false }) {
                   </div>
                 </>
               ) : (
-                <div className={`font-black text-slate-300 dark:text-slate-700 ${big ? 'text-8xl' : 'text-6xl'}`}>?</div>
+                <div className={`font-black text-slate-300 dark:text-slate-700 ${big ? 'text-8xl' : 'text-6xl short:!text-4xl'}`}>?</div>
               )}
             </div>
           </>

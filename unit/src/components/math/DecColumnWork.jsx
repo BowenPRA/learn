@@ -108,7 +108,7 @@ function SlideControl({ label, leftLabel, rightLabel, onLeft, onRight, canLeft, 
       <button type="button" onClick={onLeft} disabled={!canLeft} aria-label={leftLabel} className={b} style={colours}>
         <ArrowLeft className={icon} strokeWidth={3} />
       </button>
-      <span className="max-w-[8.5rem] sm:max-w-none text-center text-[11px] sm:text-xs font-black uppercase tracking-widest leading-tight text-[#00697f] dark:text-cyan-300">{label}</span>
+      <span className="max-w-[8.5rem] sm:max-w-none text-center text-[12px] sm:text-xs font-black uppercase tracking-widest leading-tight text-[#00697f] dark:text-cyan-300">{label}</span>
       <button type="button" onClick={onRight} disabled={!canRight} aria-label={rightLabel} className={b} style={colours}>
         <ArrowRight className={icon} strokeWidth={3} />
       </button>

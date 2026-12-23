@@ -51,7 +51,7 @@ function Panel({ essay, me, onSaved }) {
   return (
     <div className="space-y-4 rounded-[1.5rem] border-2 border-violet-200 bg-white p-5 shadow-sm dark:border-violet-900 dark:bg-slate-900">
       <div>
-        <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{paper ? 'Mark out of 100' : 'The AI’s mark'}</p>
+        <p className="text-[12px] font-black uppercase tracking-widest text-slate-400">{paper ? 'Mark out of 100' : 'The AI’s mark'}</p>
         <p className="text-2xl font-black text-slate-800 dark:text-white">{paper ? (ps ? `${ps.total}/100` : 'Not marked yet') : essay.report?.notMarked ? 'Not marked' : `${essay.score}/12`}</p>
         {paper && <p className="mt-1 text-xs font-semibold text-slate-400">{ps?.by ? `By ${ps.by}. ` : ''}Paper marks are set in the SQL editor.</p>}
       </div>
@@ -116,7 +116,7 @@ export default function ClassReader({ classKey, id, studentId, onOpen, onStudent
         <a href={classPage(classKey)} aria-label="Back to the class" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><ChevronLeft className="h-6 w-6" strokeWidth={3} /></a>
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7C5CFF] text-white"><PenLine className="h-5 w-5" strokeWidth={2.5} /></span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[11px] font-black uppercase tracking-widest text-slate-400">{className(classKey, 'en')} · Writing</p>
+          <p className="truncate text-[12px] font-black uppercase tracking-widest text-slate-400">{className(classKey, 'en')} · Writing</p>
           <h1 className="truncate text-xl font-black tracking-tight text-slate-800 dark:text-white">{essay ? nameOf(essay.studentId) : 'Writing'}</h1>
         </div>
         <button type="button" onClick={toggleDark} aria-label="Light or dark" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">{isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5" />}</button>

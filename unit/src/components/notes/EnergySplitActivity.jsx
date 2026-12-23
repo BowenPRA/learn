@@ -46,7 +46,7 @@ export function EnergySplitActivity({ activity, lang, result, onResult, parseTex
       {!checked && <Runner key={activity.id} model={model} lang={lang} onResult={onResult} picture={activity.picture} />}
       {checked && (
         <div className={`rounded-xl border-2 mt-1 p-3 ${result.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-          <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+          <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
             {result.correct ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
             {result.correct ? t.correct : t.notQuite}
           </div>

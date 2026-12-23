@@ -15,7 +15,7 @@ export function Planner({ type, plan, onChange, onStart, compact = false, minute
     <div className={compact ? '' : 'rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900'}>
       {!compact && (
         <>
-          <p className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">
+          <p className="mb-1 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">
             <ClipboardList className="h-4 w-4" strokeWidth={2.5} /> Plan · about {minutes} {minutes === 1 ? 'minute' : 'minutes'}
           </p>
           <h2 className="mb-5 text-2xl font-black text-slate-800 dark:text-white">A few words for each line. Each line becomes part of your writing.</h2>

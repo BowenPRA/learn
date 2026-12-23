@@ -97,7 +97,7 @@ function Tag({ x, y, children, color, size = 16, anchor = 'middle' }) {
 function Chip({ on, color, onClick, children }) {
   return (
     <button onClick={onClick}
-      className={`px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider border-2 transition-colors ${on ? 'text-white' : 'text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`}
+      className={`px-3 py-1.5 rounded-xl text-[12px] font-black uppercase tracking-wider border-2 transition-colors ${on ? 'text-white' : 'text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`}
       style={on ? { backgroundColor: color, borderColor: color } : undefined}>
       {children}
     </button>
@@ -299,7 +299,7 @@ export default function VectorLab({
               <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1" />
               {[['same', t.same], ['right', t.right], ['against', t.against]].map(([id, label]) => (
                 <button key={id} onClick={() => preset(id)}
-                  className="px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border-2 border-slate-200 dark:border-slate-600 active:scale-95 transition-transform">
+                  className="px-3 py-1.5 rounded-xl text-[12px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border-2 border-slate-200 dark:border-slate-600 active:scale-95 transition-transform">
                   {label}
                 </button>
               ))}
@@ -307,7 +307,7 @@ export default function VectorLab({
           )}
         </div>
 
-        <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 text-center">
+        <p className="text-[12px] font-bold text-slate-400 dark:text-slate-500 text-center">
           {t.drag} 1 {lang === 'vn' ? 'ô' : 'square'} = {step} N
         </p>
       </div>

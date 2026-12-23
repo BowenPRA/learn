@@ -86,15 +86,15 @@ export function Note({ note, lang = 'en', isDisplayMode = false }) {
   return (
     <div className={`overflow-hidden rounded-xl border-2 ${tone.border} shadow-sm`}>
       {showBadge && (
-        <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-[10px] sm:text-[11px] px-3.5 py-2'}`}
+        <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-xs px-3.5 py-2 short:!py-1'}`}
           style={{ backgroundColor: tone.accent }}>
           <Ic name={iconName} className={isDisplayMode ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={3} />
           {badgeText}
         </div>
       )}
-      <div className={`${tone.card} ${tone.text} font-semibold leading-relaxed space-y-2 ${isDisplayMode ? 'p-[clamp(1rem,1.7vw,1.6rem)]' : 'p-3.5 sm:p-5'}`}>
+      <div className={`${tone.card} ${tone.text} font-semibold leading-relaxed space-y-2 ${isDisplayMode ? 'p-[clamp(1rem,1.7vw,1.6rem)]' : 'p-3.5 sm:p-5 short:!p-3'}`}>
         {lines.map((line, i) => (
-          <p key={i} className={isDisplayMode ? 'text-[clamp(1.05rem,1.7vw,1.55rem)]' : 'text-[15px] sm:text-base lg:text-lg'}>
+          <p key={i} className={isDisplayMode ? 'text-[clamp(1.05rem,1.7vw,1.55rem)]' : 'text-[15px] sm:text-base md:text-lg short:!text-[15px] short:!leading-snug'}>
             {parseInlineText(line, { strongClass: tone.strong })}
           </p>
         ))}
@@ -192,7 +192,7 @@ export function Media({ slide, source, ctx, drawThis = (source || slide).drawThi
           widget's stage keep their left-to-right layout; a widget turns its
           own Hebrew text right to left where it draws it. */}
       {hasWidget ? (
-        <div dir="ltr" className={`w-full h-full flex items-center justify-center ${isDisplayMode ? 'p-6' : 'p-2 sm:p-4'}`}>
+        <div dir="ltr" data-no-swipe className={`w-full h-full min-h-0 flex items-center justify-center ${isDisplayMode ? 'p-6 short:!p-1.5' : 'p-2 sm:p-4 short:!p-1.5'}`}>
           <WidgetErrorBoundary><WidgetRenderer config={src.widget} lang={lang} isDisplayMode={isDisplayMode} /></WidgetErrorBoundary>
         </div>
       ) : hasSvg ? (
@@ -204,9 +204,10 @@ export function Media({ slide, source, ctx, drawThis = (source || slide).drawThi
       )}
       <button
         onClick={onExpand}
-        className="absolute top-2 lg:top-4 right-2 lg:right-4 p-2.5 lg:p-3 bg-white/90 backdrop-blur hover:bg-slate-100 text-slate-600 hover:text-[#1cb0f6] rounded-xl shadow-sm border-2 border-slate-200 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-30 active:scale-95 border-b-4 active:border-b-2 active:translate-y-0.5"
-        title="Expand">
-        <Maximize2 className="w-5 h-5 lg:w-6 lg:h-6" strokeWidth={2.5} />
+        data-expand
+        className="absolute top-1 sm:top-2 lg:top-4 right-1 sm:right-2 lg:right-4 p-2 sm:p-2.5 lg:p-3 bg-white/90 backdrop-blur hover:bg-slate-100 text-slate-600 hover:text-[#1cb0f6] rounded-xl shadow-sm border-2 border-slate-200 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:!opacity-100 [@media(hover:none)]:!opacity-100 transition-all z-30 active:scale-95 border-b-4 active:border-b-2 active:translate-y-0.5"
+        title={tr(lang, 'Expand', 'Phóng to', 'Agrandir', 'הגדלה')}>
+        <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" strokeWidth={2.5} />
       </button>
     </div>
   )
@@ -215,16 +216,16 @@ export function Media({ slide, source, ctx, drawThis = (source || slide).drawThi
 // ── Header bar (accent strip + icon + title) ─────────────────────────────────
 export function HeaderBar({ title, icon = 'BookOpen', accent = '#1cb0f6', eyebrow, isDisplayMode = false }) {
   return (
-    <div className={`text-white flex items-center relative overflow-hidden flex-shrink-0 border-b-4 border-black/10 ${isDisplayMode ? 'p-2 sm:p-3 lg:p-4' : 'p-4 lg:p-6'}`}
+    <div className={`text-white flex items-center relative overflow-hidden flex-shrink-0 border-b-4 border-black/10 ${isDisplayMode ? 'p-2 sm:p-3 lg:p-4 short:!p-1.5' : 'p-3 sm:p-4 lg:px-6 short:!px-3 short:!py-1.5'}`}
       style={{ backgroundColor: accent }}>
-      <div className={`bg-white/20 rounded-xl me-3 sm:me-4 shadow-inner border border-white/30 z-10 ${isDisplayMode ? 'p-2' : 'p-2.5 lg:p-3'}`}>
-        <Ic name={icon} className={`drop-shadow-sm ${isDisplayMode ? 'w-6 h-6' : 'w-5 h-5 lg:w-8 lg:h-8'}`} strokeWidth={2.5} />
+      <div className={`bg-white/20 rounded-xl me-3 sm:me-4 shadow-inner border border-white/30 z-10 ${isDisplayMode ? 'p-2' : 'p-2.5'} short:!p-1.5`}>
+        <Ic name={icon} className={`drop-shadow-sm ${isDisplayMode ? 'w-6 h-6' : 'w-5 h-5 lg:w-7 lg:h-7'} short:!h-4 short:!w-4`} strokeWidth={2.5} />
       </div>
       <div className="z-10 min-w-0">
         {eyebrow && (
-          <div className={`font-black uppercase tracking-[0.2em] opacity-80 ${isDisplayMode ? 'text-[clamp(0.6rem,0.9vw,0.95rem)]' : 'text-[10px] sm:text-xs'}`}>{eyebrow}</div>
+          <div className={`font-black uppercase tracking-[0.2em] opacity-80 ${isDisplayMode ? 'text-[clamp(0.6rem,0.9vw,0.95rem)]' : 'text-xs'} short:!hidden`}>{eyebrow}</div>
         )}
-        <h2 className={`font-black tracking-tight drop-shadow-md truncate ${isDisplayMode ? 'text-[clamp(1.25rem,2vw,2rem)]' : 'text-xl sm:text-2xl lg:text-4xl'}`}>{title}</h2>
+        <h2 className={`font-black tracking-tight drop-shadow-md line-clamp-2 max-sm:leading-tight sm:line-clamp-none sm:truncate ${isDisplayMode ? 'text-[clamp(1.25rem,2vw,2rem)]' : 'text-xl sm:text-2xl lg:text-4xl'} short:!text-lg`}>{title}</h2>
       </div>
     </div>
   )
@@ -235,7 +236,7 @@ export function Pill({ children, filled = false, accent = '#1cb0f6', isDisplayMo
   if (!children) return null
   return (
     <span
-      className={`inline-block font-black uppercase tracking-[0.2em] rounded-full border ${isDisplayMode ? 'text-[clamp(0.7rem,1.1vw,1.1rem)] px-5 py-2' : 'text-[10px] sm:text-xs px-4 py-1.5'} ${filled ? 'text-white border-transparent shadow-sm' : 'border-current'}`}
+      className={`inline-block font-black uppercase tracking-[0.2em] rounded-full border ${isDisplayMode ? 'text-[clamp(0.7rem,1.1vw,1.1rem)] px-5 py-2' : 'text-xs px-4 py-1.5'} ${filled ? 'text-white border-transparent shadow-sm' : 'border-current'}`}
       style={filled ? { backgroundColor: accent } : { color: accent }}>
       {children}
     </span>

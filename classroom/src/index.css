@@ -8,6 +8,13 @@ body,
   height: 100%;
 }
 
+/* A swipe right is the slide before (useSwipe.js): without this Chrome takes it as
+   "back a page" and leaves the lesson. */
+html,
+body {
+  overscroll-behavior-x: none;
+}
+
 /* The deck fills the visible viewport. 100vh overshoots on a phone, where the
    address bar is counted; dvh tracks what is actually visible, and the vh line
    is the fallback for browsers without it. No rubber-band pull-to-refresh
@@ -51,6 +58,15 @@ body {
 }
 .dark .accent-glow {
   background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%);
+}
+
+/* Centred while it fits. Taller than its box, it starts at the top instead, so the
+   first line can always be scrolled to (plain centring cuts it off above the box). */
+@layer utilities {
+  .safe-center {
+    justify-content: center;
+    justify-content: safe center;
+  }
 }
 
 /* Thin, theme-aware scrollbar used inside scrolling slide panels. */
@@ -136,4 +152,14 @@ body {
 }
 [lang='he'] text[direction='rtl'] {
   font-family: 'Deck Hebrew', Inter, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Someone who has asked their device for less motion: slides and panels appear without
+   zooming or sliding, and nothing pulses. A widget's own teaching animation still runs. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
 }

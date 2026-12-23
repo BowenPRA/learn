@@ -71,7 +71,7 @@ export function ScaleRow({ onPick, marks = {}, chips = {}, numbers = true, disab
           {SCALE.map((c) => (
             <div key={c.pH} className="flex flex-col items-center gap-0.5 min-w-0">
               {(chips[c.pH] || []).map((ch) => (
-                <span key={ch.id} className={`max-w-full truncate rounded-md border-2 px-0.5 text-[9px] sm:text-[10px] font-black leading-tight ${ch.tone === 'good' ? GOOD : ch.tone === 'bad' ? BAD : ch.tone === 'answer' ? 'bg-white border-[#58a700] text-[#3e7500]' : 'bg-[#1cb0f6] border-[#1899d6] text-white'}`} title={ch.label}>{ch.short}</span>
+                <span key={ch.id} className={`max-w-full truncate rounded-md border-2 px-0.5 text-[12px] sm:text-[12px] font-black leading-tight ${ch.tone === 'good' ? GOOD : ch.tone === 'bad' ? BAD : ch.tone === 'answer' ? 'bg-white border-[#58a700] text-[#3e7500]' : 'bg-[#1cb0f6] border-[#1899d6] text-white'}`} title={ch.label}>{ch.short}</span>
               ))}
             </div>
           ))}
@@ -90,7 +90,7 @@ export function ScaleRow({ onPick, marks = {}, chips = {}, numbers = true, disab
         </div>
       </div>
       {ends && (
-        <div className="flex justify-between text-[10px] font-black uppercase tracking-widest mt-1 px-0.5">
+        <div className="flex justify-between text-[12px] font-black uppercase tracking-widest mt-1 px-0.5">
           <span className="text-[#c0392b] dark:text-rose-300">← {t.acidEnd}</span>
           <span className="text-[#2f8f3f] dark:text-emerald-300">7 {t.neutral}</span>
           <span className="text-[#2c6fbb] dark:text-sky-300">{t.alkaliEnd} →</span>
@@ -134,7 +134,7 @@ export function LitmusRows({ pick = {}, onPick, want = null, disabled, lang = 'e
         <div key={paper} className="flex items-center gap-2">
           <Strip paper={paper} does={want ? want[paper] : null} className="w-7 sm:w-8" />
           <div className="flex-1 min-w-0">
-            <div className="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">{paper === 'blue' ? t.blue : t.red}</div>
+            <div className="text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">{paper === 'blue' ? t.blue : t.red}</div>
             <div className="grid grid-cols-3 gap-1.5">
               {LITMUS_CHOICES.map((c) => {
                 const on = pick[paper] === c;
@@ -142,7 +142,7 @@ export function LitmusRows({ pick = {}, onPick, want = null, disabled, lang = 'e
                 const style = want ? (right ? GOOD : on ? BAD : 'opacity-40 border-slate-200 dark:border-slate-700 text-slate-400') : on ? PICKED : IDLE;
                 return (
                   <button key={c} type="button" disabled={disabled} onClick={() => onPick?.(paper, c)}
-                    className={`px-1 py-2 rounded-lg border-2 border-b-[3px] text-[11px] sm:text-xs font-black leading-tight ${style}`}>
+                    className={`px-1 py-2 rounded-lg border-2 border-b-[3px] text-[12px] sm:text-xs font-black leading-tight ${style}`}>
                     {pickL(lang, LITMUS_DOES[c].en, LITMUS_DOES[c].vn, LITMUS_DOES[c].fr)}
                   </button>
                 );
@@ -186,7 +186,7 @@ export function DropControls({ start, drops, onDrop, onStop, disabled, lang = 'e
   const adding = start < NEUTRAL ? t.alkali : t.acid;
   return (
     <div className="flex flex-col gap-2 min-w-0">
-      <div className="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{t.adding(adding)}</div>
+      <div className="text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{t.adding(adding)}</div>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={disabled} onClick={onDrop} className={`${btn} bg-[#7c3aed] border-[#6d28d9] text-white hover:bg-[#6d28d9] inline-flex items-center gap-1.5`}>
           <Droplet className="w-4 h-4" strokeWidth={3} />{t.addDrop}
@@ -207,7 +207,7 @@ function Verdict({ ok, lang, children, className = 'mt-3', small = false }) {
   const t = PH_T[lang] || PH_T.en;
   return (
     <div className={`rounded-xl border-2 p-3 ${className} ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {ok ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
         {ok ? t.correct : t.notQuite}
       </div>
@@ -279,14 +279,14 @@ function PlaceAsk({ m, lang, checked, answer, finish }) {
           return (
             <button key={id} type="button" disabled={checked} onClick={() => setSel(id)}
               className={`inline-flex items-center gap-1.5 rounded-xl border-2 border-b-[4px] px-2.5 py-1.5 text-sm font-bold ${style}`}>
-              <span className="w-5 h-5 rounded-full bg-slate-900/10 dark:bg-white/10 flex items-center justify-center text-[11px] font-black">{num(id)}</span>
+              <span className="w-5 h-5 rounded-full bg-slate-900/10 dark:bg-white/10 flex items-center justify-center text-[12px] font-black">{num(id)}</span>
               {cap(pickL(lang, SUBSTANCES[id].en, SUBSTANCES[id].vn, SUBSTANCES[id].fr))}
-              {!checked && where[id] != null && <span className="text-[11px] opacity-70">· {where[id]}</span>}
-              {checked && <span className="text-[11px] opacity-80">· pH {m.answer[id]}</span>}
+              {!checked && where[id] != null && <span className="text-[12px] opacity-70">· {where[id]}</span>}
+              {checked && <span className="text-[12px] opacity-80">· pH {m.answer[id]}</span>}
             </button>
           );
         })}
-        {!checked && <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 px-1">{m.subs.length === 1 ? t.tapCell : t.tapChip}</span>}
+        {!checked && <span className="text-[12px] font-bold text-slate-400 dark:text-slate-500 px-1">{m.subs.length === 1 ? t.tapCell : t.tapChip}</span>}
         {!checked && <button type="button" onClick={() => finish(placed)} disabled={m.subs.some((id) => placed[id] == null)} className={`${primary} ml-auto`}>{t.check}</button>}
       </div>
       <ScaleRow onPick={checked ? undefined : put} chips={chips} disabled={checked} lang={lang} />

@@ -117,13 +117,13 @@ function IssueRow({ issue, n, done }) {
       </span>
 
       <div className="flex-1 min-w-0">
-        <span className="inline-block text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">
+        <span className="inline-block text-[12px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">
           {issue.kind}
         </span>
 
         <div className="flex flex-col sm:flex-row sm:items-stretch gap-2 mb-2">
           <div className="flex-1 rounded-xl border-2 border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 px-3 py-2">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-rose-400 dark:text-rose-500 mb-1">
+            <span className="block text-[12px] font-black uppercase tracking-widest text-rose-400 dark:text-rose-500 mb-1">
               You wrote
             </span>
             <span className="text-[15px] font-bold text-slate-700 dark:text-slate-200 leading-snug">
@@ -136,7 +136,7 @@ function IssueRow({ issue, n, done }) {
           </div>
 
           <div className="flex-1 rounded-xl border-2 border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-emerald-500 dark:text-emerald-500 mb-1">
+            <span className="block text-[12px] font-black uppercase tracking-widest text-emerald-500 dark:text-emerald-500 mb-1">
               Write this
             </span>
             <span className="text-[15px] font-bold text-slate-700 dark:text-slate-200 leading-snug">
@@ -149,7 +149,7 @@ function IssueRow({ issue, n, done }) {
           <p className="text-sm font-medium text-slate-600 dark:text-slate-400 leading-relaxed">{issue.why}</p>
         )}
         {issue.rule && (
-          <p className="mt-1.5 inline-flex items-center text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2.5 py-1 rounded-lg">
+          <p className="mt-1.5 inline-flex items-center text-[12px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2.5 py-1 rounded-lg">
             <Lightbulb className="w-3.5 h-3.5 mr-1.5" strokeWidth={3} /> {issue.rule}
           </p>
         )}
@@ -269,14 +269,14 @@ export default function RevisionWorkshop({
   const header = (
     <div className="mb-6">
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-[11px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+        <span className="text-[12px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
           Part 2 of 2 · Revision
         </span>
         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
         {onBackToScore && (
           <button
             onClick={onBackToScore}
-            className="flex items-center text-[11px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+            className="flex items-center text-[12px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 mr-1.5" strokeWidth={3} /> Score
           </button>
@@ -327,7 +327,7 @@ export default function RevisionWorkshop({
         })}
       </div>
 
-      <span className="text-[11px] font-black uppercase tracking-widest text-slate-400 whitespace-nowrap">
+      <span className="text-[12px] font-black uppercase tracking-widest text-slate-400 whitespace-nowrap">
         {fixedCount} of {cards.length} fixed
       </span>
     </div>
@@ -342,21 +342,21 @@ export default function RevisionWorkshop({
       }`}>
 
         <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-          <span className="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+          <span className="text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
             Sentence {index + 1} of {cards.length}
             <span className="ml-2 normal-case tracking-normal text-slate-400 dark:text-slate-500">
               · {card.issues.length} correction{card.issues.length === 1 ? '' : 's'}
             </span>
           </span>
           {isFixed && (
-            <span className="flex items-center text-[11px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+            <span className="flex items-center text-[12px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="w-4 h-4 mr-1.5" strokeWidth={3} /> Fixed
             </span>
           )}
         </div>
 
         <div className="px-6 sm:px-8 py-6">
-          <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
+          <span className="block text-[12px] font-black uppercase tracking-widest text-slate-400 mb-2">
             In your essay
           </span>
           <p className="text-lg font-medium text-slate-700 dark:text-slate-300 leading-[1.9] mb-7">
@@ -370,7 +370,7 @@ export default function RevisionWorkshop({
             />
           </p>
 
-          <span className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+          <span className="block text-[12px] font-black uppercase tracking-widest text-slate-400 mb-3">
             What to change
           </span>
           <ol className="space-y-5 mb-7">
@@ -387,7 +387,7 @@ export default function RevisionWorkshop({
           <div className="pt-6 border-t-2 border-dashed border-slate-200 dark:border-slate-800">
             <label
               htmlFor={`rewrite-${card.id}`}
-              className="block text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3"
+              className="block text-[12px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3"
             >
               <PenLine className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" strokeWidth={3} />
               Now write the sentence correctly
@@ -429,7 +429,7 @@ export default function RevisionWorkshop({
 
             {revealed[card.id] && !isFixed && (
               <div className="mt-4 rounded-2xl border-2 border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-3">
-                <span className="block text-[10px] font-black uppercase tracking-widest text-indigo-500 mb-1.5">
+                <span className="block text-[12px] font-black uppercase tracking-widest text-indigo-500 mb-1.5">
                   Type this
                 </span>
                 <p className="text-[15px] font-bold text-slate-700 dark:text-slate-200 leading-relaxed">
@@ -502,7 +502,7 @@ export default function RevisionWorkshop({
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-[12px] font-black uppercase tracking-widest transition-colors ${
                   view === v
                     ? 'bg-indigo-600 text-white'
                     : 'text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-100'
@@ -514,12 +514,12 @@ export default function RevisionWorkshop({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-black uppercase tracking-widest tabular-nums text-slate-400">
+            <span className="text-[12px] font-black uppercase tracking-widest tabular-nums text-slate-400">
               {countWords(finalText)} words
             </span>
             <button
               onClick={handleCopy}
-              className={`flex items-center px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest border-2 transition-colors ${
+              className={`flex items-center px-4 py-2 rounded-xl text-[12px] font-black uppercase tracking-widest border-2 transition-colors ${
                 copied
                   ? 'bg-emerald-500 border-emerald-600 text-white'
                   : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600'
@@ -555,7 +555,7 @@ export default function RevisionWorkshop({
           <ul className="space-y-2">
             {kinds.map((k) => (
               <li key={k.kind} className="flex items-start">
-                <span className="flex-shrink-0 mr-3 mt-0.5 text-[11px] font-black tabular-nums text-blue-500 bg-white dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-md px-2 py-0.5">
+                <span className="flex-shrink-0 mr-3 mt-0.5 text-[12px] font-black tabular-nums text-blue-500 bg-white dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-md px-2 py-0.5">
                   ×{k.count}
                 </span>
                 <span className="text-slate-700 dark:text-slate-300 font-medium leading-relaxed">

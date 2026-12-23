@@ -412,7 +412,7 @@ export function ElementOrCompound({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* Card */}
-      <div className="flex-1 min-h-0 flex items-center justify-center gap-[clamp(1rem,4vw,4rem)] p-4">
+      <div className="flex-1 min-h-0 flex items-center justify-center max-sm:flex-wrap max-sm:content-center gap-[clamp(1rem,4vw,4rem)] p-4">
         {done ? (
           <div className="flex flex-col items-center gap-4">
             <div className="p-4 rounded-2xl bg-emerald-500 text-white"><Sparkles className="w-12 h-12" strokeWidth={2} /></div>
@@ -422,7 +422,7 @@ export function ElementOrCompound({ lang = 'en', isDisplayMode = false }) {
           <>
             <VoteSide side="left" label={tr(lang, 'Element', 'Nguyên tố', 'Élément')} active={verdict === null ? null : !verdict} big={big} />
 
-            <div className="flex flex-col items-center gap-[clamp(0.75rem,3vh,2rem)] min-w-0">
+            <div className="flex flex-col items-center gap-[clamp(0.75rem,3vh,2rem)] min-w-0 max-sm:order-first max-sm:basis-full">
               <div className={`rounded-3xl border-[6px] bg-white flex items-center justify-center font-black text-[#2b2b2b] leading-none shadow-sm px-10 ${verdict === null ? 'border-slate-300' : verdict ? 'border-[#c25e12]' : 'border-[#1a5fa8]'} ${big ? 'min-w-[clamp(16rem,36vh,26rem)] h-[clamp(11rem,28vh,19rem)] text-[clamp(5rem,15vh,11rem)]' : 'min-w-[14rem] h-[10rem] text-7xl'}`}>
                 <Formula text={card.f} />
               </div>

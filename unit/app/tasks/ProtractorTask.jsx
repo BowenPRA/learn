@@ -225,27 +225,27 @@ function Item({ item, t, head, onScore, onNext, isLast }) {
   const ask = item.reflex ? t.askReflex : item.tri ? t.askTri : t.ask
 
   return (
-    <div className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 pb-10 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-5 lg:items-start">
+    <div className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 pb-10 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-5 lg:items-start short:!grid short:!grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)] short:!gap-3 short:!items-start">
       <div className="rounded-2xl border-2 bg-white shadow-sm overflow-hidden min-w-0" style={{ borderColor: KEY }}>
         {head}
-        <div className="relative aspect-[4/3] w-full bg-white">
+        <div className="relative aspect-[4/3] short:!aspect-auto short:!h-[calc(100dvh-7.5rem)] w-full bg-white">
           <Board item={item} prot={prot} setProt={setProt} done={!!result} zoom={zoom} />
           <div className="absolute left-2 bottom-2 flex gap-1.5">
             {!result && [[t.left, RotateCcw, 5], [t.right, RotateCw, -5]].map(([label, Icon, by]) => (
               <button key={label} type="button" onClick={() => turn(by)} aria-label={label} title={label}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-slate-200 bg-white/90 text-slate-600 active:translate-y-px">
+                className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-slate-200 bg-white/90 text-slate-600 active:translate-y-px">
                 <Icon className="h-5 w-5" strokeWidth={2.6} />
               </button>
             ))}
           </div>
           <button type="button" onClick={() => setZoom(!zoom)}
-            className="absolute right-2 bottom-2 flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white/90 border-2 border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-600">
+            className="absolute right-2 bottom-2 flex items-center gap-1 min-h-[44px] px-3 rounded-lg bg-white/90 border-2 border-slate-200 text-[12px] font-black uppercase tracking-widest text-slate-600">
             {zoom ? <ZoomOut className="w-3.5 h-3.5" strokeWidth={3} /> : <ZoomIn className="w-3.5 h-3.5" strokeWidth={3} />} {zoom ? t.whole : t.closer}
           </button>
         </div>
       </div>
 
-      <div className="mt-3 lg:mt-0 flex flex-col gap-3 min-w-0">
+      <div className="mt-3 lg:mt-0 short:!mt-0 flex flex-col gap-3 min-w-0">
         {!result && (
           <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-4">
             <p className="text-xl font-black text-slate-800 dark:text-slate-100 leading-snug">{ask}</p>
@@ -259,7 +259,7 @@ function Item({ item, t, head, onScore, onNext, isLast }) {
             </div>
             {msg && <p role="alert" className="mt-3 rounded-xl border-2 border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-900/30 p-3 text-sm font-bold text-rose-700 dark:text-rose-200">{msg}</p>}
             <div className="mt-3 flex justify-end">
-              <button type="button" onClick={() => reveal('helped')} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 text-[11px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+              <button type="button" onClick={() => reveal('helped')} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 text-[12px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
                 <Lightbulb className="w-4 h-4" strokeWidth={2.5} /> {t.show}
               </button>
             </div>
@@ -320,8 +320,8 @@ export default function ProtractorTask({ pool, savedData = {}, onComplete, onPro
   const earned = items.reduce((s, it) => s + (results[it.id] || 0), 0)
   const head = (
     <div className="px-4 py-2 text-white flex items-center gap-3" style={{ backgroundColor: KEY }}>
-      <div className="text-[11px] font-black uppercase tracking-widest">{tr(lang, 'Angle', null, 'Angle')} {pos + 1} {t.of} {items.length}</div>
-      <div className="ml-auto text-[11px] font-black uppercase tracking-widest opacity-90 whitespace-nowrap">{earned % 1 === 0 ? earned : earned.toFixed(1)} / {items.length}</div>
+      <div className="text-[12px] font-black uppercase tracking-widest">{tr(lang, 'Angle', null, 'Angle')} {pos + 1} {t.of} {items.length}</div>
+      <div className="ml-auto text-[12px] font-black uppercase tracking-widest opacity-90 whitespace-nowrap">{earned % 1 === 0 ? earned : earned.toFixed(1)} / {items.length}</div>
     </div>
   )
   return (

@@ -95,7 +95,7 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
 
   return (
     <div className={shell}>
-      <div className={`flex flex-wrap items-center gap-y-1 text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest ${compact ? 'mb-2' : 'mb-3'} ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[10px] lg:text-xs'}`}>
+      <div className={`flex flex-wrap items-center gap-y-1 text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest ${compact ? 'mb-2' : 'mb-3'} ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[12px] lg:text-xs'}`}>
         <HelpCircle className={isDisplayMode ? 'w-5 h-5 mr-2' : 'w-4 h-4 mr-2'} strokeWidth={3} />
         {/* "Question 3 of 5": where this question sits among the deck's
             scored items, so a student knows how many are left. */}
@@ -141,7 +141,7 @@ function CheckBlock({ check, lang, answer, onAnswer, isDisplayMode, parseText, c
 
       {answer && (
         <div className={`rounded-xl border-2 ${compact ? 'mt-2.5' : 'mt-4'} ${answer.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'} ${isDisplayMode ? 'p-[clamp(1rem,1.5vw,1.5rem)]' : (compact ? 'p-3' : 'p-4')}`}>
-          <div className={`flex items-center font-black uppercase tracking-widest mb-1.5 ${answer.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'} ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[10px] lg:text-xs'}`}>
+          <div className={`flex items-center font-black uppercase tracking-widest mb-1.5 ${answer.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'} ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[12px] lg:text-xs'}`}>
             {answer.correct
               ? <><CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} />{tr(lang, 'Correct', 'Chính xác', 'Correct !', 'נכון')}</>
               : <><AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />{tr(lang, 'Not quite', 'Chưa đúng', 'Pas tout à fait', 'לא בדיוק')}</>}
@@ -608,14 +608,15 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
       const focused = document.activeElement;
       if (e.key === 'Enter' && focused?.tagName === 'BUTTON' && !focused.disabled) return;
 
+      // An open picture covers the slide: only Esc does anything.
+      if (zoomedImage) { if (e.key === 'Escape') setZoomedImage(null); return; }
+
       if (e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
         handleNext();
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         handlePrev();
-      } else if (e.key === 'Escape' && zoomedImage) {
-        setZoomedImage(null);
       } else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && view === 'deck' && !confirmRestart) {
         // (Bare F only — Ctrl/Cmd+F is the browser's find.)
         e.preventDefault();
@@ -782,7 +783,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
   // "Have another go" beside the check's or activity's heading while it is
   // reopened — with a promise that the right parts are kept, where they are.
   const retryBadge = (activity = null) => (slideRetrying ? (
-    <span className="ms-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 normal-case tracking-normal font-black text-[11px] leading-tight">
+    <span className="ms-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 normal-case tracking-normal font-black text-[12px] leading-tight">
       <RotateCcw className="w-3 h-3 shrink-0" strokeWidth={3} />
       {t.again}{activity && retryKeepsParts(activity) && slideStored && !slideStored.restored ? ` · ${t.kept}` : ''}
     </span>
@@ -945,12 +946,12 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
     ? { long: t.finish, short: t.finish, green: true, chevron: false }
     : fixing
       ? { long: fixNext, short: fixNext, green: lastFix, chevron: !lastFix }
-      : { long: lastSlide ? 'Finish' : 'Continue', short: lastSlide ? 'End' : 'Next', green: lastSlide, chevron: !lastSlide };
+      : { long: lastSlide ? tr(lang, 'Finish', 'Hoàn thành', 'Terminer', 'סיום') : tr(lang, 'Continue', 'Tiếp tục', 'Continuer', 'המשך'), short: lastSlide ? tr(lang, 'End', 'Xong', 'Fin', 'סוף') : tr(lang, 'Next', 'Tiếp', 'Suivant', 'הבא'), green: lastSlide, chevron: !lastSlide };
 
   return (
     <div 
       ref={containerRef} 
-      className={`h-screen flex flex-col bg-slate-50 dark:bg-slate-950 font-sans selection:bg-indigo-100 overflow-hidden relative transition-colors duration-300 ${isDisplayMode && isIdle ? 'cursor-none' : ''}`}
+      className={`h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950 font-sans selection:bg-indigo-100 overflow-hidden relative transition-colors duration-300 ${isDisplayMode && isIdle ? 'cursor-none' : ''}`}
     >
       <style dangerouslySetInnerHTML={{__html: `
         .custom-scrollbar::-webkit-scrollbar { height: 6px; }
@@ -964,12 +965,13 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           onQuit={handleQuit}
           current={view === 'review' ? rightCount : fixing ? fixing.pos + 1 : currentIndex + 1}
           total={view === 'review' ? items.length : fixing ? fixing.queue.length : slides.length}
-          modeTitle={view === 'review' ? t.modeResults : fixing ? t.modeFix : 'Lesson Notes'}
+          modeTitle={view === 'review' ? t.modeResults : fixing ? t.modeFix : tr(lang, 'Lesson Notes', 'Bài học', 'Leçon', 'שיעור')}
+          lang={lang}
         />
       )}
 
       {/* Main Content Area */}
-      <div className={`flex-1 flex justify-center items-center z-10 overflow-hidden relative min-h-0 ${isDisplayMode ? 'p-0' : 'p-2.5 sm:p-4 lg:p-5'}`}>
+      <div className={`flex-1 flex justify-center items-center z-10 overflow-hidden relative min-h-0 ${isDisplayMode ? 'p-0' : 'p-2.5 sm:p-3 lg:px-6 lg:py-4'} short:!p-1.5`}>
 
         {/* Animated Wrapper for Cross-fade on slide change. A layout slide
             with a side panel lays out as a row from lg; the legacy `type`
@@ -997,10 +999,10 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           dir={rtl ? 'rtl' : undefined}
           lang={rtl ? 'he' : undefined}
           className={`w-full max-h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden transition-all duration-500 animate-in fade-in zoom-in-[0.98]
-          ${sidePanel ? 'lg:flex-row' : ''}
+          ${sidePanel ? 'lg:flex-row short:!flex-row' : ''}
           ${isDisplayMode
             ? 'h-full max-w-none rounded-none border-0'
-            : `rounded-2xl lg:rounded-3xl shadow-sm border-2 border-slate-200 dark:border-slate-800 h-full ${(rightPanelExists || hasLayout) ? 'max-w-7xl' : 'max-w-4xl'}`
+            : `rounded-2xl lg:rounded-3xl shadow-sm border-2 border-slate-200 dark:border-slate-800 h-full ${(rightPanelExists || hasLayout) ? 'max-w-[1600px]' : 'max-w-4xl'}`
           }`}
         >
 
@@ -1019,7 +1021,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                   wider than a check's — a sort has bins, a plot has a grid. */}
               {slideCheck && !focusSlide && (
                 <div className={`shrink-0 max-h-[50%] overflow-y-auto custom-scrollbar border-t-2 border-[#1cb0f6]/30 bg-[#1cb0f6]/[0.05] dark:bg-[#1cb0f6]/[0.08] px-4 sm:px-6 py-3
-                  lg:max-h-none lg:h-auto lg:w-[34%] lg:max-w-[26rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col`}>
+                  short:!max-h-none short:!w-[42%] short:!border-t-0 short:!border-s-2 short:!px-3 lg:max-h-none lg:h-auto lg:w-[34%] lg:max-w-[26rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col`}>
                   {/* my-auto, not justify-center: centring a scroll box's
                       content clips its top once it overflows. */}
                   <div className="w-full lg:my-auto">
@@ -1029,7 +1031,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
               )}
               {slideActivity && !focusSlide && (
                 <div className={`shrink-0 max-h-[55%] overflow-y-auto custom-scrollbar border-t-2 border-[#1cb0f6]/30 bg-[#1cb0f6]/[0.05] dark:bg-[#1cb0f6]/[0.08] px-4 sm:px-6 py-3
-                  ${sidePanel ? 'lg:max-h-none lg:h-auto lg:w-[42%] lg:max-w-[34rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col' : 'lg:px-8'}`}>
+                  ${sidePanel ? 'short:!max-h-none short:!w-1/2 short:!border-t-0 short:!border-s-2 short:!px-3 lg:max-h-none lg:h-auto lg:w-[42%] lg:max-w-[34rem] lg:border-t-0 lg:border-s-2 lg:px-5 lg:py-5 lg:flex lg:flex-col' : 'lg:px-8'}`}>
                   <div className="w-full lg:my-auto">
                     {activityEl(sidePanel)}
                   </div>
@@ -1053,7 +1055,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
               </h1>
               {slideObjective ? (
                 <div className={`bg-white/15 backdrop-blur-sm rounded-2xl border-2 border-white/25 shadow-inner max-w-3xl mx-auto ${isDisplayMode ? 'px-8 py-6' : 'px-5 py-4'}`}>
-                  <div className={`font-black uppercase tracking-[0.2em] opacity-80 mb-1.5 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.1rem)]' : 'text-[10px] sm:text-xs'}`}>
+                  <div className={`font-black uppercase tracking-[0.2em] opacity-80 mb-1.5 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.1rem)]' : 'text-[12px] sm:text-xs'}`}>
                     {tr(lang, 'Objective', 'Mục tiêu', 'Objectif')}
                   </div>
                   <p className={`font-bold opacity-95 drop-shadow-sm leading-snug ${isDisplayMode ? 'text-[clamp(1.4rem,2.6vw,2.6rem)]' : 'text-lg lg:text-2xl'}`}>
@@ -1068,7 +1070,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
 
               {slideWarmUp && (
                 <div className={`bg-white rounded-2xl shadow-xl border-2 border-amber-300 text-left max-w-3xl mx-auto ${isDisplayMode ? 'mt-8 px-8 py-6' : 'mt-6 px-5 py-4'}`}>
-                  <div className={`flex items-center gap-2 text-amber-600 font-black uppercase tracking-[0.15em] mb-2 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.15rem)]' : 'text-[11px] sm:text-xs'}`}>
+                  <div className={`flex items-center gap-2 text-amber-600 font-black uppercase tracking-[0.15em] mb-2 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.15rem)]' : 'text-[12px] sm:text-xs'}`}>
                     <Pencil className={isDisplayMode ? 'w-5 h-5' : 'w-4 h-4'} strokeWidth={3} />
                     {tr(lang, 'Warm-Up · Do this now in your book', 'Khởi động · Làm ngay vào vở', 'Échauffement · À faire tout de suite dans ton cahier')}
                   </div>
@@ -1083,7 +1085,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                       toggleAudio(currentSlide.audio);
                     }} className="mt-12 mx-auto flex items-center bg-white text-slate-800 rounded-2xl font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-transform shadow-md border-b-[4px] border-slate-200 active:border-b-0 active:translate-y-[4px] px-6 py-3 text-sm">
                    {isPlayingAudio ? <PauseCircle className="w-6 h-6 mr-3 text-slate-800" /> : <PlayCircle className="w-6 h-6 mr-3 text-slate-800" />}
-                   {isPlayingAudio ? "Stop Audio" : "Listen"}
+                   {isPlayingAudio ? tr(lang, 'Stop', 'Dừng', 'Arrêter', 'עצירה') : tr(lang, 'Listen', 'Nghe', 'Écouter', 'האזנה')}
                  </button>
               )}
             </div>
@@ -1129,7 +1131,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                       {/* Only render example on Left side if the Right side is occupied by a Diagram */}
                       {hasExample && hasDiagram && (
                         <div className={`bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-2xl lg:rounded-3xl relative shadow-sm shrink-0 ${isDisplayMode ? 'mt-6 p-[clamp(1.25rem,2vw,2rem)]' : 'mt-6 lg:mt-8 p-4 lg:p-6'}`}>
-                          <div className={`absolute -top-3.5 lg:-top-4 left-4 lg:left-6 ${themeColor} text-white font-black uppercase tracking-widest rounded-lg lg:rounded-xl shadow-sm ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)] px-5 py-2' : 'text-[9px] lg:text-xs px-3 lg:px-4 py-1'}`}>
+                          <div className={`absolute -top-3.5 lg:-top-4 left-4 lg:left-6 ${themeColor} text-white font-black uppercase tracking-widest rounded-lg lg:rounded-xl shadow-sm ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)] px-5 py-2' : 'text-[12px] lg:text-xs px-3 lg:px-4 py-1'}`}>
                             {displayLabel}
                           </div>
                           
@@ -1167,7 +1169,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                           ${currentSlide.drawThis ? 'border-[3px] lg:border-[4px] border-[#ffc800]' : 'border-2 border-slate-200 dark:border-slate-700'}`}>
                           
                           {currentSlide.drawThis && (
-                            <div className={`absolute top-0 right-0 bg-[#ffc800] text-amber-950 font-black uppercase tracking-widest rounded-bl-2xl lg:rounded-bl-3xl z-20 shadow-sm flex items-center border-b-2 border-l-2 border-[#cca000] ${isDisplayMode ? 'text-[clamp(0.75rem,1vw,1.1rem)] px-5 py-2.5' : 'text-[9px] sm:text-xs px-3 lg:px-4 py-1.5 lg:py-2'}`}>
+                            <div className={`absolute top-0 right-0 bg-[#ffc800] text-amber-950 font-black uppercase tracking-widest rounded-bl-2xl lg:rounded-bl-3xl z-20 shadow-sm flex items-center border-b-2 border-l-2 border-[#cca000] ${isDisplayMode ? 'text-[clamp(0.75rem,1vw,1.1rem)] px-5 py-2.5' : 'text-[12px] sm:text-xs px-3 lg:px-4 py-1.5 lg:py-2'}`}>
                               <Pencil className={`${isDisplayMode ? 'w-4 h-4 mr-2' : 'w-3 h-3 lg:w-4 lg:h-4 mr-1.5 lg:mr-2'}`} strokeWidth={3} />
                               {tr(lang, 'Draw This', 'Vẽ Hình Này', 'À dessiner')}
                             </div>
@@ -1202,8 +1204,8 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                                   ? { type: 'svg', content: currentSlide.inlineSvg } 
                                   : { type: 'url', src: currentSlide.image }
                             )}
-                            className="absolute top-2 lg:top-4 right-2 lg:right-4 p-2.5 lg:p-3 bg-white/90 backdrop-blur hover:bg-slate-100 text-slate-600 hover:text-[#1cb0f6] rounded-xl shadow-sm border-2 border-slate-200 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-30 scale-95 hover:scale-100 active:scale-95 border-b-[4px] active:border-b-[2px] active:translate-y-[2px]"
-                            title="Expand"
+                            className="absolute top-2 lg:top-4 right-2 lg:right-4 p-2.5 lg:p-3 bg-white/90 backdrop-blur hover:bg-slate-100 text-slate-600 hover:text-[#1cb0f6] rounded-xl shadow-sm border-2 border-slate-200 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:!opacity-100 [@media(hover:none)]:!opacity-100 transition-all z-30 scale-95 hover:scale-100 active:scale-95 border-b-[4px] active:border-b-[2px] active:translate-y-[2px]"
+                            title={tr(lang, 'Expand', 'Phóng to', 'Agrandir', 'הגדלה')}
                           >
                             <Maximize2 className="w-5 h-5 lg:w-6 lg:h-6" strokeWidth={2.5} />
                           </button>
@@ -1242,7 +1244,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                       toggleAudio(currentSlide.audio);
                     }} className="mt-12 mx-auto flex items-center bg-white text-slate-800 rounded-2xl font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-transform shadow-md border-b-[4px] border-slate-200 active:border-b-0 active:translate-y-[4px] px-6 py-3 text-sm">
                    {isPlayingAudio ? <PauseCircle className="w-6 h-6 mr-3 text-slate-800" /> : <PlayCircle className="w-6 h-6 mr-3 text-slate-800" />}
-                   {isPlayingAudio ? "Stop Audio" : "Listen"}
+                   {isPlayingAudio ? tr(lang, 'Stop', 'Dừng', 'Arrêter', 'עצירה') : tr(lang, 'Listen', 'Nghe', 'Écouter', 'האזנה')}
                  </button>
               )}
             </div>
@@ -1260,7 +1262,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                   <h2 className={`font-black tracking-tight drop-shadow-md ${isDisplayMode ? 'text-[clamp(1.25rem,2vw,2rem)]' : 'text-xl sm:text-2xl lg:text-4xl'}`}>
                     {slideTitle || 'Do Now'}
                   </h2>
-                  <div className={`ml-auto bg-white/20 text-white font-black uppercase tracking-[0.2em] rounded-full border border-white/30 shadow-inner ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)] px-5 py-2' : 'text-[9px] sm:text-xs px-3 py-1.5'}`}>
+                  <div className={`ml-auto bg-white/20 text-white font-black uppercase tracking-[0.2em] rounded-full border border-white/30 shadow-inner ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)] px-5 py-2' : 'text-[12px] sm:text-xs px-3 py-1.5'}`}>
                     {tr(lang, 'Write it down', 'Viết vào vở', 'Écris-le dans ton cahier')}
                   </div>
                 </div>
@@ -1303,7 +1305,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
       {/* Top-Right Floating Presenter Control Dock (Display Mode Only) */}
       {isDisplayMode && (
         <div className={`absolute top-2.5 sm:top-3 right-3 sm:right-4 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md p-1.5 rounded-2xl shadow-2xl border border-white/15 z-50 transition-all duration-500 pointer-events-auto ${isIdle ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'}`}>
-          <button onClick={handlePrev} disabled={currentIndex === 0} className="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 transition-colors">
+          <button onClick={handlePrev} aria-label={tr(lang, 'Slide before', 'Trang trước', 'Diapo précédente', 'השקופית הקודמת')} disabled={currentIndex === 0} className="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 transition-colors">
             <ChevronLeft className="w-5 h-5" strokeWidth={3} />
           </button>
           
@@ -1331,7 +1333,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
              <Minimize2 className="w-5 h-5" strokeWidth={2.5} />
           </button>
 
-          <button onClick={handleNext} disabled={pendingCheck} className="p-2 rounded-xl bg-[#58cc02] text-white hover:bg-[#46a802] transition-colors shadow-sm ml-0.5 disabled:opacity-30 disabled:pointer-events-none">
+          <button onClick={handleNext} aria-label={tr(lang, 'Next', 'Tiếp', 'Suivant', 'הבא')} disabled={pendingCheck} className="p-2 rounded-xl bg-[#58cc02] text-white hover:bg-[#46a802] transition-colors shadow-sm ml-0.5 disabled:opacity-30 disabled:pointer-events-none">
             <ChevronRight className="w-5 h-5" strokeWidth={3} />
           </button>
         </div>
@@ -1353,7 +1355,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           which mistake is being fixed, or — on a finished deck being read
           again — the score and the way back to the results. */}
       {!isDisplayMode && view === 'deck' && (fixing || (finished && items.length > 0) || resumedAt !== null) && (
-        <div className={`border-t-2 px-4 py-2 z-20 flex-shrink-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm font-bold animate-in fade-in
+        <div className={`border-t-2 px-4 py-2 z-20 flex-shrink-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm short:!py-0.5 short:!text-xs font-bold animate-in fade-in
           ${fixing
             ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300/70 dark:border-amber-700/60 text-amber-800 dark:text-amber-200'
             : 'bg-[#1cb0f6]/10 dark:bg-[#1cb0f6]/15 border-[#1cb0f6]/30 text-[#1899d6] dark:text-[#5cc8ff]'}`}>
@@ -1363,7 +1365,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
               <span>{t.fixing(fixing.pos + 1, fixing.queue.length)}</span>
               <button
                 onClick={backToResults}
-                className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 hover:border-amber-500 text-amber-700 dark:text-amber-300 font-black uppercase tracking-widest text-[10px] sm:text-xs transition-colors"
+                className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 hover:border-amber-500 text-amber-700 dark:text-amber-300 font-black uppercase tracking-widest text-[12px] sm:text-xs transition-colors"
               >
                 {t.results}
               </button>
@@ -1374,7 +1376,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
               <span>{t.finishedBar(rightCount, items.length)}</span>
               <button
                 onClick={backToResults}
-                className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border-2 border-[#1cb0f6]/40 hover:border-[#1cb0f6] text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest text-[10px] sm:text-xs transition-colors"
+                className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border-2 border-[#1cb0f6]/40 hover:border-[#1cb0f6] text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest text-[12px] sm:text-xs transition-colors"
               >
                 {t.results}
               </button>
@@ -1391,7 +1393,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
               </span>
               <button
                 onClick={() => setConfirmRestart(true)}
-                className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border-2 border-[#1cb0f6]/40 hover:border-[#1cb0f6] text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest text-[10px] sm:text-xs transition-colors"
+                className="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border-2 border-[#1cb0f6]/40 hover:border-[#1cb0f6] text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest text-[12px] sm:text-xs transition-colors"
               >
                 {t.startOver}
               </button>
@@ -1402,16 +1404,18 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
 
       {/* Standard Bottom Navigation (Hidden in Display Mode) */}
       {!isDisplayMode && (
-        <div className="bg-white dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 px-3 py-2 sm:px-5 sm:py-2.5 z-20 flex-shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
-          <div className="max-w-5xl mx-auto flex items-center justify-between px-1 sm:px-2 gap-3 sm:gap-4">
+        <div className="bg-white dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5 z-20 flex-shrink-0 short:!absolute short:!left-[calc(3rem+env(safe-area-inset-left))] short:!right-[calc(10rem+env(safe-area-inset-right))] short:!top-0 short:!h-[2.625rem] short:!border-0 short:!bg-transparent short:!p-0">
+          {/* On a phone held sideways these sit in the middle of the top bar, so the slide gets the height. */}
+          <div className="max-w-5xl mx-auto flex items-center justify-between px-1 sm:px-2 gap-3 sm:gap-4 short:!h-full short:!gap-2 short:!px-0">
 
             {view === 'review' ? (
               <div className="w-11 h-11 sm:w-12 sm:h-12" aria-hidden="true" />
             ) : (
               <button
                 onClick={handlePrev}
+                aria-label={tr(lang, 'Slide before', 'Trang trước', 'Diapo précédente', 'השקופית הקודמת')}
                 disabled={fixing ? fixing.pos === 0 : currentIndex === 0}
-                className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-xl border-2 border-b-[4px] border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 active:border-b-2 active:translate-y-[2px] transition-all disabled:opacity-30 disabled:pointer-events-none bg-white dark:bg-slate-900"
+                className="w-11 h-11 sm:w-12 sm:h-12 short:!h-9 short:!w-12 shrink-0 flex items-center justify-center rounded-xl border-2 border-b-[4px] border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 active:border-b-2 active:translate-y-[2px] transition-all disabled:opacity-30 disabled:pointer-events-none bg-white dark:bg-slate-900"
               >
                 <ChevronLeft className="w-6 h-6" strokeWidth={3} />
               </button>
@@ -1424,12 +1428,12 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
                   buttons share the room two had, so each is a little narrower
                   on a phone. */}
               {offered.length > 1 && (
-                <div className="flex bg-slate-100 dark:bg-slate-800 rounded-xl border-2 border-slate-200 dark:border-slate-700 p-1 flex-shrink-0">
+                <div className="flex bg-slate-100 dark:bg-slate-800 rounded-xl border-2 border-slate-200 dark:border-slate-700 p-0.5 flex-shrink-0">
                   {offered.map((l) => (
                     <button
                       key={l}
                       onClick={() => setLang(l)}
-                      className={`${offered.length > 2 ? 'px-2 sm:px-4' : 'px-3 sm:px-5'} py-1.5 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all ${lang === l ? 'bg-white dark:bg-slate-700 text-[#1cb0f6] shadow-sm border-2 border-slate-200 dark:border-slate-600' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 border-2 border-transparent'}`}
+                      className={`${offered.length > 2 ? 'px-2 sm:px-3.5' : 'px-3 sm:px-5'} h-9 short:!h-7 min-w-[2.6rem] rounded-lg text-xs font-black uppercase tracking-wider transition-all ${lang === l ? 'bg-white dark:bg-slate-700 text-[#1cb0f6] shadow-sm border-2 border-slate-200 dark:border-slate-600' : 'text-slate-500 dark:text-slate-400 hover:text-slate-600 border-2 border-transparent'}`}
                     >
                       {l.toUpperCase()}
                     </button>
@@ -1442,24 +1446,24 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
               {view === 'deck' && hasLayout && currentSlide.audio && (
                 <button
                   onClick={() => toggleAudio(currentSlide.audio)}
-                  className={`flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl transition-all border-2 active:scale-95 ${isPlayingAudio
+                  className={`flex items-center justify-center h-11 px-3 sm:px-4 short:!h-9 short:!px-2.5 rounded-xl transition-all border-2 active:scale-95 ${isPlayingAudio
                     ? 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
                     : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#1cb0f6]'}`}
-                  title={isPlayingAudio ? 'Stop audio' : 'Listen to this slide'}
+                  title={isPlayingAudio ? tr(lang, 'Stop', 'Dừng', 'Arrêter', 'עצירה') : tr(lang, 'Listen', 'Nghe', 'Écouter', 'האזנה')} aria-label={isPlayingAudio ? tr(lang, 'Stop', 'Dừng', 'Arrêter', 'עצירה') : tr(lang, 'Listen', 'Nghe', 'Écouter', 'האזנה')}
                 >
                   {isPlayingAudio ? <Volume2 className="w-5 h-5 sm:mr-2 animate-pulse" strokeWidth={2.5} /> : <PlayCircle className="w-5 h-5 sm:mr-2" strokeWidth={2.5} />}
-                  <span className="hidden sm:inline text-xs font-black uppercase tracking-widest">{isPlayingAudio ? 'Stop' : 'Listen'}</span>
+                  <span className="hidden sm:inline short:!hidden text-xs font-black uppercase tracking-widest">{isPlayingAudio ? tr(lang, 'Stop', 'Dừng', 'Arrêter', 'עצירה') : tr(lang, 'Listen', 'Nghe', 'Écouter', 'האזנה')}</span>
                 </button>
               )}
 
               {view === 'deck' && (
                 <button
                   onClick={toggleDisplayMode}
-                  className="hidden md:flex items-center justify-center px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-500 hover:text-[#1cb0f6] transition-all border-2 border-slate-200 dark:border-slate-700 active:scale-95"
+                  className="hidden md:flex short:!hidden items-center justify-center h-11 px-4 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-500 hover:text-[#1cb0f6] transition-all border-2 border-slate-200 dark:border-slate-700 active:scale-95"
                   title="Project to TV (Fullscreen)"
                 >
                   <MonitorPlay className="w-5 h-5 mr-2" strokeWidth={2.5} />
-                  <span className="text-xs font-black uppercase tracking-widest">Project</span>
+                  <span className="text-xs font-black uppercase tracking-widest">{tr(lang, 'Project', 'Trình chiếu', 'Projeter', 'הקרנה')}</span>
                 </button>
               )}
             </div>
@@ -1467,14 +1471,14 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
             <button
               onClick={view === 'review' ? complete : handleNext}
               disabled={pendingCheck}
-              title={pendingCheck ? 'Answer the check question first' : undefined}
-              className={`flex items-center px-5 sm:px-7 py-2.5 sm:py-3 rounded-xl font-black text-sm sm:text-base tracking-widest uppercase transition-all border-b-[4px] active:border-b-0 active:translate-y-[4px] disabled:opacity-40 disabled:pointer-events-none
+              title={pendingCheck ? tr(lang, 'Answer the check question first', 'Em hãy trả lời câu hỏi trước', 'Réponds d’abord à la question', 'ענו קודם על השאלה') : undefined}
+              className={`flex items-center h-11 sm:h-12 px-5 sm:px-7 short:!h-9 short:!px-3 short:!text-xs rounded-xl font-black text-sm sm:text-base tracking-widest uppercase transition-all border-b-[4px] active:border-b-0 active:translate-y-[4px] disabled:opacity-40 disabled:pointer-events-none
                 ${next.green
                   ? 'bg-[#58cc02] border-[#58a700] text-white hover:bg-[#46a802]'
                   : 'bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]'}`}
             >
-              <span className="hidden sm:inline">{next.long}</span>
-              <span className="sm:hidden">{next.short}</span>
+              <span className="hidden sm:inline short:!hidden">{next.long}</span>
+              <span className="sm:hidden short:!inline">{next.short}</span>
               {next.chevron && <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 ml-1 sm:ml-2 -mr-1 sm:-mr-2" strokeWidth={3} />}
             </button>
 
@@ -1516,7 +1520,8 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
       {zoomedImage && (
         <div className="fixed inset-0 z-[9999] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200 pointer-events-auto cursor-auto">
           <button 
-            onClick={() => setZoomedImage(null)} 
+            onClick={() => setZoomedImage(null)}
+            aria-label={tr(lang, 'Close', 'Đóng', 'Fermer', 'סגירה')}
             className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 sm:p-3 bg-white hover:bg-slate-100 text-slate-800 rounded-xl transition-colors shadow-xl border-2 border-slate-200 active:scale-95 z-50 border-b-[4px] active:border-b-[2px] active:translate-y-[2px]"
           >
             <X className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />

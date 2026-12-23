@@ -37,6 +37,10 @@ export default function ItemRunner({ item, lang, left, big = false, roomy = fals
     if (!moved.current) { moved.current = true; return; }
     if (typeof window !== 'undefined' && window.innerWidth < 1024) panel.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }, [s.at, s.msg]);
+  // A hint opens at the foot of the step, which on a small screen can be under the buttons
+  // or off the page: bring it into sight (nothing moves when it is there already).
+  const hintAt = useRef(null);
+  useEffect(() => { if (s.hintOpen) hintAt.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [s.hintOpen]);
 
   const apply = (next) => {
     if (next.at !== s.at) { setDraft(null); setStruck([]); }
@@ -79,7 +83,7 @@ export default function ItemRunner({ item, lang, left, big = false, roomy = fals
             <PrevNote note={prev} big={size} />
             <div>
               <p className={`font-black text-slate-700 dark:text-slate-200 flex items-baseline gap-2 ${size ? 'text-xl lg:text-2xl' : 'text-[15px]'}`}>
-                {s.visible.length > 1 && <span className={`shrink-0 uppercase tracking-widest dark:brightness-[1.9] ${size ? 'text-xs' : 'text-[11px]'}`} style={{ color: ink }}>{t.step} {n}</span>}
+                {s.visible.length > 1 && <span className={`shrink-0 uppercase tracking-widest dark:brightness-[1.9] ${size ? 'text-xs' : 'text-[12px]'}`} style={{ color: ink }}>{t.step} {n}</span>}
                 <StepText text={txt(step, 'title', lang)} />
                 {/* Calculator / No calculator (Year 12 Maths 2): a step's `calc`, else its item's. */}
                 <CalcBadge calc={step.calc ?? item.calc} lang={lang} big={size} />
@@ -92,7 +96,7 @@ export default function ItemRunner({ item, lang, left, big = false, roomy = fals
                 onEnter={() => answer(draft)} onPick={answer} struck={struck} big={size} signed={signed} />
             </div>
             {now && <Feedback tone={now.tone} text={now.text} extra={now.extra} big={size} />}
-            {s.hintOpen && !hintShown && <Feedback tone="hint" text={hint} big={size} />}
+            {s.hintOpen && !hintShown && <div ref={hintAt} className="scroll-mb-24 scroll-mt-3"><Feedback tone="hint" text={hint} big={size} /></div>}
           </div>
         ) : (
           <ResultCard lang={lang} result={resultOf(s)} big={size} shown={s.msg?.tone === 'shown' ? said?.text : null} />

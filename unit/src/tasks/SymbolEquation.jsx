@@ -52,9 +52,9 @@ function Slot({ side, idx, ans, selected, locked, verdict, onSelect, onCoeff }) 
       {/* coefficient stepper */}
       <span className="flex flex-col justify-center border-r-2 border-slate-200/70 dark:border-slate-700">
         <button disabled={locked} onClick={() => onCoeff(side, idx, +1)} aria-label="bigger number in front"
-          className="px-2.5 py-1 text-slate-400 hover:text-[#0087a8] disabled:opacity-40 text-xs font-black leading-none">▲</button>
+          className="flex min-h-[34px] min-w-[40px] items-center justify-center text-slate-500 hover:text-[#0087a8] disabled:opacity-40 text-xs font-black leading-none">▲</button>
         <button disabled={locked} onClick={() => onCoeff(side, idx, -1)} aria-label="smaller number in front"
-          className="px-2.5 py-1 text-slate-400 hover:text-[#0087a8] disabled:opacity-40 text-xs font-black leading-none border-t-2 border-slate-200/70 dark:border-slate-700">▼</button>
+          className="flex min-h-[34px] min-w-[40px] items-center justify-center text-slate-500 hover:text-[#0087a8] disabled:opacity-40 text-xs font-black leading-none border-t-2 border-slate-200/70 dark:border-slate-700">▼</button>
       </span>
       {/* coefficient + formula (tap to select) */}
       <button disabled={locked} onClick={() => onSelect(side, idx)}
@@ -215,7 +215,7 @@ export default function SymbolEquation({ pool, savedData = {}, onProgress, onCom
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 font-sans transition-colors duration-300">
       <TopBar onQuit={quit} modeTitle={pool?.title || 'Equations'} current={pos + (done ? 1 : 0)} total={items.length} />
 
-      <div className="flex-1 w-full max-w-2xl mx-auto p-3 sm:p-5 pb-10 flex flex-col gap-4">
+      <div className="flex-1 w-full max-w-2xl lg:max-w-4xl mx-auto p-3 sm:p-5 pb-10 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 rounded-xl px-3 py-1.5 border-2" style={{ borderColor: CHEM.teal, backgroundColor: CHEM.tealSoft }}>
             <FlaskConical className="w-4 h-4" style={{ color: CHEM.tealDark }} strokeWidth={2.5} />
@@ -226,13 +226,13 @@ export default function SymbolEquation({ pool, savedData = {}, onProgress, onCom
 
         {/* word equation */}
         <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-5 py-4 text-center">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Word equation</div>
+          <div className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Word equation</div>
           <div className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100 leading-snug">{item.wordEquation}</div>
         </div>
 
         {/* the builder */}
         <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-4 py-5">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 text-center">
+          <div className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 text-center">
             Build the balanced symbol equation
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -246,7 +246,7 @@ export default function SymbolEquation({ pool, savedData = {}, onProgress, onCom
           {/* formula bank */}
           {!done && (
             <div className="mt-5 pt-4 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400 mb-2.5">
+              <div className="flex items-center justify-center gap-1.5 text-[12px] font-black uppercase tracking-[0.18em] text-slate-400 mb-2.5">
                 <Hand className="w-3.5 h-3.5" strokeWidth={2.5} />
                 {selected ? 'Now tap a formula' : 'Tap a slot above, then a formula'}
               </div>
@@ -296,7 +296,7 @@ export default function SymbolEquation({ pool, savedData = {}, onProgress, onCom
         {/* actions */}
         <div className="flex items-center justify-between gap-3">
           {!done ? (
-            <button type="button" onClick={showMe} className="text-xs font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Show me</button>
+            <button type="button" onClick={showMe} className="min-h-[44px] px-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Show me</button>
           ) : <span />}
           {!done ? (
             <button onClick={check} disabled={!allFilled}

@@ -24,7 +24,7 @@ export function HowItWorks({ steps, ink, big = false }) {
     <ol className={`flex flex-wrap gap-x-4 gap-y-1.5 font-bold text-slate-600 dark:text-slate-300 ${big ? 'text-base' : 'text-[13px]'}`}>
       {steps.map((h, n) => (
         <li key={h} className="flex items-center gap-1.5">
-          <span className={`inline-grid place-items-center rounded-full text-white font-black shrink-0 ${big ? 'w-6 h-6 text-sm' : 'w-5 h-5 text-[11px]'}`} style={{ backgroundColor: ink }}>{n + 1}</span>{h}
+          <span className={`inline-grid place-items-center rounded-full text-white font-black shrink-0 ${big ? 'w-6 h-6 text-sm' : 'w-5 h-5 text-[12px]'}`} style={{ backgroundColor: ink }}>{n + 1}</span>{h}
         </li>
       ))}
     </ol>
@@ -42,13 +42,13 @@ export function Stepper({ steps, ink, big = false }) {
           ? 'bg-amber-100 text-amber-900 border-amber-400 ring-2 ring-amber-300 animate-pulse dark:bg-amber-900/40 dark:text-amber-100'
           : s.state === 'shown' ? 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700'
             : done ? 'bg-[#effbe5] text-[#2f5d00] border-[#9bd36b] dark:bg-lime-900/30 dark:text-lime-200 dark:border-lime-700'
-              : now ? 'text-white' : 'bg-white text-slate-400 border-slate-200 dark:bg-slate-900 dark:text-slate-500 dark:border-slate-700';
+              : now ? 'text-white' : 'bg-white text-slate-500 border-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-700';
         return (
           <li key={s.key} className="flex items-center gap-1" aria-current={now ? 'step' : undefined}>
             {i > 0 && <span className={`w-3 h-0.5 rounded ${done || now ? 'bg-slate-300 dark:bg-slate-600' : 'bg-slate-200 dark:bg-slate-800'}`} />}
             <span className={`inline-flex items-center gap-1.5 ps-1 pe-2.5 py-0.5 rounded-full border-2 font-black ${big ? 'text-sm' : 'text-xs'} ${pill}`}
               style={now ? { backgroundColor: ink, borderColor: ink } : undefined}>
-              <span className={`inline-grid place-items-center w-5 h-5 rounded-full text-[11px] ${done ? 'bg-white/70 dark:bg-black/20' : now ? 'bg-white' : 'bg-slate-100 dark:bg-slate-800'}`} style={now ? { color: ink } : undefined}>
+              <span className={`inline-grid place-items-center w-5 h-5 rounded-full text-[12px] ${done ? 'bg-white/70 dark:bg-black/20' : now ? 'bg-white' : 'bg-slate-100 dark:bg-slate-800'}`} style={now ? { color: ink } : undefined}>
                 {done && s.state !== 'look' ? <Check className="w-3 h-3" strokeWidth={4} /> : i + 1}
               </span>
               {s.label}
@@ -91,7 +91,7 @@ export function Feedback({ tone = 'info', text, extra, big = false }) {
   );
 }
 
-const pillBtn = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-[11px] uppercase tracking-widest border-2 transition-colors';
+const pillBtn = 'inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl font-black text-[12px] uppercase tracking-widest border-2 transition-colors';
 export function HelpRow({ lang, onHint, onShowMe }) {
   const t = words(lang);
   return (
@@ -105,7 +105,7 @@ export function HelpRow({ lang, onHint, onShowMe }) {
 export function CheckButton({ onClick, disabled, lang, big = false }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#58cc02] border-b-[4px] border-[#46a302] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'px-4 py-2 text-sm'}`}>
+      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#58cc02] border-b-[4px] border-[#46a302] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'min-h-[44px] px-4 py-2 text-sm'}`}>
       <Check className="w-4 h-4" strokeWidth={3} /> {words(lang).check}
     </button>
   );
@@ -147,8 +147,8 @@ export function QuestionCard({ item, lang, prompt, how, done, doneText, run = nu
     <div className="rounded-2xl border-2 bg-white dark:bg-slate-800 shadow-sm overflow-hidden" style={{ borderColor: ink }}>
       <div className="px-4 py-2.5 text-white flex items-center gap-2.5" style={{ backgroundColor: ink }}>
         <Icon className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-        <div className={`font-black uppercase tracking-widest ${big ? 'text-sm' : 'text-[11px]'}`}>{t.levels[item.level]}</div>
-        {doneText && <div className="ms-auto text-[11px] font-black uppercase tracking-widest opacity-85 whitespace-nowrap">{doneText}</div>}
+        <div className={`font-black uppercase tracking-widest ${big ? 'text-sm' : 'text-[12px]'}`}>{t.levels[item.level]}</div>
+        {doneText && <div className="ms-auto text-[12px] font-black uppercase tracking-widest opacity-85 whitespace-nowrap">{doneText}</div>}
       </div>
       <div className="px-4 py-3 flex flex-col gap-3">
         <p className={`font-bold text-slate-800 dark:text-slate-100 leading-snug ${big ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'}`}><StepText text={prompt} done={done} /></p>
@@ -177,10 +177,10 @@ export function Notebook({ lines, lang, bare = false, big = false, todo = [], ti
     <ol className="flex flex-col gap-1">
       {lines.map((l, i) => (
         <li key={l.key} className={`flex items-start gap-2.5 rounded-xl px-2 py-1 ${l.fresh ? 'bg-[#effbe5] dark:bg-lime-950/30 animate-in fade-in slide-in-from-left-2 duration-300' : ''}`}>
-          <span className="shrink-0 w-6 text-end font-black text-slate-300 dark:text-slate-600 tabular-nums">{i + 1}</span>
+          <span className="shrink-0 w-6 text-end font-black text-slate-500 dark:text-slate-400 tabular-nums">{i + 1}</span>
           {/* dir="auto" in Hebrew: a line of working that starts with maths reads left to right. */}
           <span dir={lang === 'he' ? 'auto' : undefined} className={`min-w-0 flex-1 text-slate-800 dark:text-slate-100 font-bold leading-snug ${big ? 'text-xl' : 'text-base sm:text-lg'} ${l.tag === 'head' ? 'opacity-70' : ''}`}><StepText text={l.text} /></span>
-          {l.tag === 'head' && <span className="shrink-0 text-[10px] font-black uppercase tracking-widest text-slate-500 bg-slate-100 dark:bg-slate-800 rounded px-1.5 py-0.5 mt-1">{t.inHead}</span>}
+          {l.tag === 'head' && <span className="shrink-0 text-[12px] font-black uppercase tracking-widest text-slate-500 bg-slate-100 dark:bg-slate-800 rounded px-1.5 py-0.5 mt-1">{t.inHead}</span>}
           {l.tag === 'shown' && <Lightbulb className="shrink-0 w-4 h-4 text-amber-500 mt-1" strokeWidth={2.5} />}
           {l.fresh && <Sparkles className="shrink-0 w-4 h-4 text-[#58a700] mt-1" strokeWidth={2.5} />}
         </li>
@@ -188,7 +188,7 @@ export function Notebook({ lines, lang, bare = false, big = false, todo = [], ti
       {todo.map((d, i) => (
         <li key={`todo-${d.key}`} className="flex items-start gap-2.5 px-2 py-1.5 border-b-2 border-dashed border-slate-200 dark:border-slate-700">
           <span className="shrink-0 w-6 text-end font-black text-slate-200 dark:text-slate-700 tabular-nums">{lines.length + i + 1}</span>
-          <span className={`min-w-0 flex-1 font-bold leading-snug text-slate-300 dark:text-slate-600 ${big ? 'text-lg' : 'text-sm sm:text-base'}`}><StepText text={d.label || ''} /></span>
+          <span className={`min-w-0 flex-1 font-bold leading-snug text-slate-500 dark:text-slate-400 ${big ? 'text-lg' : 'text-sm sm:text-base'}`}><StepText text={d.label || ''} /></span>
         </li>
       ))}
     </ol>
@@ -196,7 +196,7 @@ export function Notebook({ lines, lang, bare = false, big = false, todo = [], ti
   if (bare) return body;
   return (
     <div className={`rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3 ${fill ? 'h-full' : ''}`}>
-      <div className="px-2 pb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400">{title || t.working}</div>
+      <div className="px-2 pb-1 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{title || t.working}</div>
       {body}
     </div>
   );
@@ -216,7 +216,7 @@ export function ProgressChips({ states, ink, large = false }) {
           className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-colors ${large ? 'w-9 h-9 text-sm' : 'w-7 h-7 text-xs'} ${
             c.state === 'clean' ? 'bg-[#d7ffb8] border-[#58cc02] text-[#2f5d00] dark:bg-lime-900/40 dark:text-lime-200'
               : c.state === 'help' ? 'bg-amber-100 border-amber-400 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
-                : c.state === 'now' ? 'text-white scale-110 shadow' : 'bg-white border-slate-200 text-slate-400 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-500'}`}
+                : c.state === 'now' ? 'text-white scale-110 shadow' : 'bg-white border-slate-200 text-slate-500 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400'}`}
           style={c.state === 'now' ? { backgroundColor: ink, borderColor: ink } : undefined}>
           {c.state === 'clean' ? <Check className={large ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={4} /> : c.n}
         </li>
@@ -225,7 +225,7 @@ export function ProgressChips({ states, ink, large = false }) {
   );
 }
 
-const barBtn = (large) => `inline-flex items-center justify-center gap-1.5 rounded-xl font-black uppercase tracking-widest border-2 border-b-[4px] active:border-b-2 active:translate-y-[2px] transition-all ${large ? 'px-4 py-3 text-sm' : 'px-3 py-2 text-xs'}`;
+const barBtn = (large) => `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl font-black uppercase tracking-widest border-2 border-b-[4px] active:border-b-2 active:translate-y-[2px] transition-all ${large ? 'px-4 py-3 text-sm' : 'px-3 py-2 text-xs'}`;
 
 /**
  * The buttons at the foot of a problem: Hint and Show me, then Check (or Next) taking the
@@ -279,7 +279,7 @@ export function ResultCard({ lang, result, shown, big = false }) {
         <div className={`grid place-items-center rounded-full ${big ? 'w-20 h-20' : 'w-14 h-14'}`} style={{ backgroundColor: `${colour}22`, color: colour }}>
           <Icon className={big ? 'w-10 h-10' : 'w-7 h-7'} strokeWidth={2.5} />
         </div>
-        <div className={`flex items-center gap-2 font-black uppercase tracking-widest text-slate-500 ${big ? 'text-sm' : 'text-[11px]'}`}><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
+        <div className={`flex items-center gap-2 font-black uppercase tracking-widest text-slate-500 ${big ? 'text-sm' : 'text-[12px]'}`}><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
       </div>
     </div>
   );

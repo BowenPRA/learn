@@ -159,8 +159,8 @@ function Student({ s, courses, records, busy, run, load, toCards }) {
     const look = subjectLook(c.subject)
     return (
       <button key={c.track} type="button" aria-pressed={on} disabled={!!busy} onClick={() => setCourse(c.track, !on)}
-        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-sm font-extrabold transition ${on ? 'text-white' : 'border-pra-line bg-white text-pra-ink-soft hover:border-pra-blue-tint'}`}
-        style={on ? { background: look.face, borderColor: look.edge } : undefined}>
+        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 px-4 text-sm font-extrabold transition ${on ? 'text-white' : 'border-pra-line bg-white text-pra-ink-soft hover:border-pra-blue-tint'}`}
+        style={on ? { background: look.edge, borderColor: look.edge } : undefined}>
         {busy === key(`c:${c.track}`) ? <Loader2 className="h-4 w-4 animate-spin" /> : on ? <Check className="h-4 w-4" strokeWidth={3} /> : null}{c.name}
       </button>
     )
@@ -230,14 +230,14 @@ function Student({ s, courses, records, busy, run, load, toCards }) {
             <div className="flex items-center gap-3">
               <span className="font-extrabold text-pra-ink">{c.name}</span>
               <Bar value={max ? xp / max : 0} tone={subjectLook(c.subject).face} className="h-3 flex-1" />
-              <span className="whitespace-nowrap text-xs font-black tabular-nums text-pra-ink">{xp}<span className="text-slate-400"> / {max} XP</span></span>
+              <span className="whitespace-nowrap text-xs font-black tabular-nums text-pra-ink">{xp}<span className="text-slate-500"> / {max} XP</span></span>
             </div>
-            <ul className="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+            <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
               {sums.map(({ u, xp: ux, done }) => (
                 <li key={unitKey(u)} className="flex items-center gap-2">
                   <span className="w-6 shrink-0 text-right font-black tabular-nums text-pra-ink-soft">{u.label}</span>
                   <span className="min-w-0 flex-1 truncate font-semibold text-pra-ink">{u.title}</span>
-                  <span className={`whitespace-nowrap text-xs font-black tabular-nums ${done ? 'text-pra-green-deep' : ux ? 'text-pra-ink' : 'text-slate-400'}`}>{done ? <Check className="mr-0.5 inline h-3.5 w-3.5" strokeWidth={3.5} /> : null}{ux} XP</span>
+                  <span className={`whitespace-nowrap text-xs font-black tabular-nums ${done ? 'text-pra-green-deep' : ux ? 'text-pra-ink' : 'text-slate-500'}`}>{done ? <Check className="mr-0.5 inline h-3.5 w-3.5" strokeWidth={3.5} /> : null}{ux} XP</span>
                 </li>
               ))}
             </ul>

@@ -95,7 +95,7 @@ export function Stepper({ steps, accent }) {
             {i > 0 && <span className={`w-3 h-0.5 rounded ${done || now ? 'bg-slate-300 dark:bg-slate-600' : 'bg-slate-200 dark:bg-slate-800'}`} />}
             <span className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border-2 text-xs font-black ${pill}`}
               style={now && accent ? { backgroundColor: accent, borderColor: accent, color: '#ffffff' } : undefined}>
-              <span className={`inline-grid place-items-center w-5 h-5 rounded-full text-[11px] ${done ? 'bg-white/70 dark:bg-black/20' : now ? 'bg-[#e8590c] text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
+              <span className={`inline-grid place-items-center w-5 h-5 rounded-full text-[12px] ${done ? 'bg-white/70 dark:bg-black/20' : now ? 'bg-[#e8590c] text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
                 style={now && accent ? { backgroundColor: '#ffffff', color: accent } : undefined}>
                 {done ? <Check className="w-3 h-3" strokeWidth={4} /> : i + 1}
               </span>
@@ -112,7 +112,7 @@ export function Stepper({ steps, accent }) {
 export function StepTitle({ n, lang, accent, children }) {
   return (
     <p className="text-[15px] font-black text-slate-700 dark:text-slate-200 flex items-baseline gap-2">
-      {n != null && <span className={`shrink-0 text-[11px] uppercase tracking-widest text-[#e8590c] dark:text-orange-400 ${accent ? 'dark:brightness-[1.9]' : ''}`} style={accent ? { color: accent } : undefined}>{kt(lang).step} {n}</span>}
+      {n != null && <span className={`shrink-0 text-[12px] uppercase tracking-widest text-[#e8590c] dark:text-orange-400 ${accent ? 'dark:brightness-[1.9]' : ''}`} style={accent ? { color: accent } : undefined}>{kt(lang).step} {n}</span>}
       <span>{children}</span>
     </p>
   );
@@ -195,7 +195,7 @@ export function Feedback({ tone = 'soft', children }) {
 
 export function HelpRow({ lang, onHint, onShowMe }) {
   const t = kt(lang);
-  const b = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-[11px] uppercase tracking-widest border-2 transition-colors';
+  const b = 'inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl font-black text-[12px] uppercase tracking-widest border-2 transition-colors';
   return (
     <div className="flex flex-wrap gap-2 justify-end">
       {onHint && <button type="button" onClick={onHint} className={`${b} text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800 hover:bg-sky-50 dark:hover:bg-sky-900/20`}><Lightbulb className="w-4 h-4" strokeWidth={2.5} /> {t.hint}</button>}
@@ -244,7 +244,7 @@ export function Notebook({ lines, lang, title, bare = false, big = false }) {
             <div className="flex flex-wrap items-center gap-x-2">
               {l.parts && <Eq parts={l.parts} className={big ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} />}
               {!l.parts && l.say && <Said words={l.say} lang={lang} className={`text-slate-700 dark:text-slate-200 ${big ? 'text-lg' : 'text-[15px]'}`} />}
-              {l.tag === 'stone' && <span className="text-[10px] font-black uppercase tracking-widest text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/30 rounded px-1.5 py-0.5">{t.onTheWay}</span>}
+              {l.tag === 'stone' && <span className="text-[12px] font-black uppercase tracking-widest text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/30 rounded px-1.5 py-0.5">{t.onTheWay}</span>}
               {l.tag === 'helped' && <Lightbulb className="w-4 h-4 text-amber-500" strokeWidth={2.5} />}
               {l.fresh && <Sparkles className="w-4 h-4 text-[#58a700]" strokeWidth={2.5} />}
             </div>
@@ -258,7 +258,7 @@ export function Notebook({ lines, lang, title, bare = false, big = false }) {
   if (bare) return body;
   return (
     <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3">
-      <div className="px-2 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{title || t.working}</div>
+      <div className="px-2 pb-1 text-[12px] font-black uppercase tracking-widest text-slate-400">{title || t.working}</div>
       {body}
     </div>
   );

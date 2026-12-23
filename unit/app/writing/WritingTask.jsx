@@ -326,11 +326,11 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
         <div className="mx-auto max-w-4xl space-y-5 px-4 pt-6 sm:px-6">
           {best && (
             <section className="rounded-[1.5rem] border-2 border-b-4 border-violet-200 bg-white p-5 sm:p-6 dark:border-violet-900 dark:bg-slate-900">
-              <p className="mb-3 text-[11px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{marked.length > 1 ? `Your mark · best of ${marked.length}` : 'Your mark'}</p>
+              <p className="mb-3 text-[12px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{marked.length > 1 ? `Your mark · best of ${marked.length}` : 'Your mark'}</p>
               <button type="button" onClick={() => onOpenEssay?.(best.id)} className="group flex w-full items-center gap-4 text-left">
                 <span className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-b-4 text-white" style={{ background: markTone(markOf(best)).face, borderColor: markTone(markOf(best)).edge }}>
                   <span className="text-2xl font-black leading-none tabular-nums">{best.report?.notMarked ? '–' : markOf(best)}</span>
-                  <span className="text-[10px] font-black text-white/85">/ 12</span>
+                  <span className="text-[12px] font-black text-white/85">/ 12</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-lg font-black text-slate-800 dark:text-white">{best.prompt?.title}</span>
@@ -349,7 +349,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
           )}
 
           <section className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-[11px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{kind.label} · {minutes} minutes</p>
+            <p className="text-[12px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{kind.label} · {minutes} minutes</p>
             <h1 className="mt-1 text-3xl font-black leading-tight text-slate-800 sm:text-4xl dark:text-white">{current.title}</h1>
             <p className="mt-4 text-lg font-bold leading-relaxed text-slate-700 dark:text-slate-200">{taskText(current)}</p>
             {guide(current).length > 0 && (
@@ -364,7 +364,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
           </section>
 
           <section className="rounded-[1.5rem] border-2 border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-            <p className="mb-3 text-[11px] font-black uppercase tracking-widest text-slate-500">The rules</p>
+            <p className="mb-3 text-[12px] font-black uppercase tracking-widest text-slate-500">The rules</p>
             <ul className="grid gap-3 text-[15px] font-semibold text-slate-700 sm:grid-cols-2 dark:text-slate-200">
               <li className="flex gap-3"><Clock className="h-5 w-5 shrink-0 text-violet-500" strokeWidth={2.5} />{`${minutes} minutes, with about ${planMinutes} to plan. The clock keeps going if you leave.`}</li>
               <li className="flex gap-3"><Lock className="h-5 w-5 shrink-0 text-violet-500" strokeWidth={2.5} />No copy and paste, no spell check, no Grammarly or other add-ons.</li>
@@ -375,7 +375,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
 
           {watch.length > 0 && (
             <section className="rounded-[1.5rem] border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
-              <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Watch for these: they keep coming back</p>
+              <p className="mb-2 text-[12px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Watch for these: they keep coming back</p>
               <ul className="space-y-1 text-[15px] font-semibold text-amber-900 dark:text-amber-100">
                 {watch.map((w) => <li key={w.kind}><b>{w.kind}</b>{w.rule ? `: ${w.rule}` : ''}</li>)}
               </ul>
@@ -412,7 +412,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
         {top}
         <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section className="h-fit rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{p.title}</p>
+            <p className="text-[12px] font-black uppercase tracking-widest text-slate-400">{p.title}</p>
             <p className="mt-2 text-[17px] font-bold leading-relaxed text-slate-800 dark:text-white">{taskText(promptSrc)}</p>
             <ul className="mt-3 space-y-1">{guide(promptSrc).map((g, i) => <li key={i} className="text-[14px] font-semibold text-slate-500 dark:text-slate-400">· {g}</li>)}</ul>
           </section>
@@ -434,7 +434,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
               <div className="flex gap-1 border-b border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
                 {panes.map(([id, Icon, label]) => (
                   <button key={id} type="button" onClick={() => setPane(id)}
-                    className={`flex items-center rounded-lg px-3 py-1.5 text-[11px] font-black uppercase tracking-widest transition ${pane === id ? 'bg-violet-600 text-white' : 'text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-800'}`}>
+                    className={`flex items-center rounded-lg px-3 py-1.5 text-[12px] font-black uppercase tracking-widest transition ${pane === id ? 'bg-violet-600 text-white' : 'text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-800'}`}>
                     <Icon className="mr-1.5 h-3.5 w-3.5" strokeWidth={2.5} />{label}
                   </button>
                 ))}
@@ -442,7 +442,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
               <div className="overflow-y-auto">
                 {pane === 'task' && (
                   <div className="px-6 py-5">
-                    <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{p.title}</p>
+                    <p className="text-[12px] font-black uppercase tracking-widest text-slate-400">{p.title}</p>
                     <p className="mt-2 text-[17px] font-bold leading-relaxed text-slate-800 dark:text-white">{taskText(promptSrc)}</p>
                     <ul className="mt-3 space-y-1.5">{guide(promptSrc).map((g, i) => <li key={i} className="flex gap-2 text-[15px] font-semibold text-slate-600 dark:text-slate-300"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />{g}</li>)}</ul>
                     <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-bold text-slate-400 dark:border-slate-800">{paras === 1 ? lengthLine : `${lengthLine} Press Enter to start a new paragraph.`}</p>
@@ -461,10 +461,10 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
                   <button type="button" onClick={undo} title="Undo (Ctrl+Z)" className="rounded-lg p-2 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700"><Undo2 className="h-4 w-4" strokeWidth={2.5} /></button>
                   <button type="button" onClick={redo} title="Redo (Ctrl+Y)" className="rounded-lg p-2 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700"><Redo2 className="h-4 w-4" strokeWidth={2.5} /></button>
                   <span className="mx-1.5 h-5 w-px bg-slate-200 dark:bg-slate-700" />
-                  <span className="flex items-center text-[10px] font-black uppercase tracking-widest text-slate-400"><Lock className="mr-1.5 h-3.5 w-3.5" strokeWidth={2.5} />No paste · no spell check · no add-ons</span>
+                  <span className="flex items-center text-[12px] font-black uppercase tracking-widest text-slate-400"><Lock className="mr-1.5 h-3.5 w-3.5" strokeWidth={2.5} />No paste · no spell check · no add-ons</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className={`text-[11px] font-black uppercase tracking-widest tabular-nums ${words >= minWords ? 'text-emerald-600' : 'text-slate-400'}`}>{words} / {minWords}</span>
+                  <span className={`text-[12px] font-black uppercase tracking-widest tabular-nums ${words >= minWords ? 'text-emerald-600' : 'text-slate-400'}`}>{words} / {minWords}</span>
                   <span className={`flex items-center rounded-xl border-2 px-3 py-1 text-sm font-black tabular-nums ${low ? 'border-rose-300 bg-rose-100 text-rose-600 dark:border-rose-800 dark:bg-rose-950/40' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}>
                     <Clock className="mr-1.5 h-4 w-4" strokeWidth={3} />{mmss(secondsLeft)}
                   </span>
@@ -552,7 +552,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
         <EssayReport essay={essay} />
         {r && !r.notMarked ? (
           <section className="mt-8 rounded-[1.5rem] border-2 border-violet-200 bg-white p-6 shadow-sm sm:p-8 dark:border-violet-900 dark:bg-slate-900">
-            <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">Part 2 of 2 · Corrections</p>
+            <p className="mb-2 text-[12px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">Part 2 of 2 · Corrections</p>
             <h2 className="mb-2 text-2xl font-black text-slate-800 dark:text-white">
               {n ? `Now fix the ${n} mistake${n === 1 ? '' : 's'}` : 'No mistakes to fix'}
             </h2>

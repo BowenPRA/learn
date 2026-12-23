@@ -111,7 +111,7 @@ export function UnitQuickFire({ lang = 'en', isDisplayMode = false }) {
         )}
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(1rem,4vh,2.5rem)] p-4">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(1rem,4vh,2.5rem)] p-4 short:!gap-2 short:!p-2">
         {done ? (
           <>
             <div className="p-4 rounded-2xl bg-emerald-500 text-white"><Sparkles className="w-12 h-12" strokeWidth={2} /></div>
@@ -125,7 +125,7 @@ export function UnitQuickFire({ lang = 'en', isDisplayMode = false }) {
               {t(lang, `From ${card.s}`, `Tiré de ${card.s}`)}
             </div>
 
-            <div className={`rounded-3xl border-[6px] border-slate-300 bg-white flex items-center justify-center font-black text-[#2b2b2b] leading-none shadow-sm px-10 ${big ? 'h-[clamp(9rem,24vh,16rem)] text-[clamp(4rem,11vh,8rem)]' : 'h-[8rem] text-6xl'}`}>
+            <div className={`rounded-3xl border-[6px] border-slate-300 bg-white flex items-center justify-center font-black text-[#2b2b2b] leading-none shadow-sm px-4 sm:px-10 short:!h-20 short:!text-4xl ${big ? 'h-[clamp(9rem,24vh,16rem)] text-[clamp(4rem,11vh,8rem)]' : 'h-[8rem] text-4xl sm:text-6xl'}`}>
               {card.q}
             </div>
 

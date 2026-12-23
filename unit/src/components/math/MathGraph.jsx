@@ -164,12 +164,12 @@ export default function MathGraph({ equation = 'e^x', xRange = [-3, 3], yRange =
       <div className="w-full max-w-2xl bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] shadow-sm border-2 border-slate-200 dark:border-slate-700 z-20 flex-shrink-0 mt-2">
         <div className="flex justify-between items-end mb-5">
           <div className="bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 px-4 py-2 rounded-xl flex items-center shadow-inner">
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-400 mr-2 sm:mr-3">Domain (x)</span>
+            <span className="text-[12px] sm:text-xs font-black uppercase tracking-widest text-slate-400 mr-2 sm:mr-3">Domain (x)</span>
             <span className="text-xl sm:text-2xl font-black text-slate-700 dark:text-slate-200 font-mono w-20 text-right">{parseFloat(sliderX).toFixed(2)}</span>
           </div>
           
           <div className="bg-[#1cb0f6]/10 border-2 border-[#1cb0f6]/30 px-4 py-2 rounded-xl flex items-center shadow-inner">
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#1899d6] mr-2 sm:mr-3">Range (y)</span>
+            <span className="text-[12px] sm:text-xs font-black uppercase tracking-widest text-[#1899d6] mr-2 sm:mr-3">Range (y)</span>
             <span className="text-xl sm:text-2xl font-black text-[#1cb0f6] font-mono w-20 text-right">
                {currentY > 999 ? '∞' : parseFloat(currentY).toFixed(2)}
             </span>

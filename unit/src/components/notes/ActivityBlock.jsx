@@ -163,7 +163,7 @@ T.he = {
 function Header({ activity, lang, parseText, isDisplayMode, badge }) {
   return (
     <>
-      <div className={`flex flex-wrap items-center gap-y-1 text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest mb-2 ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[10px] lg:text-xs'}`}>
+      <div className={`flex flex-wrap items-center gap-y-1 text-[#1899d6] dark:text-[#5cc8ff] font-black uppercase tracking-widest mb-2 ${isDisplayMode ? 'text-[clamp(0.75rem,1.1vw,1.1rem)]' : 'text-[12px] lg:text-xs'}`}>
         <MousePointerClick className="w-4 h-4 me-2" strokeWidth={3} />
         {tr(lang, 'Try it', 'Hoạt động', 'À toi de jouer', 'נסו בעצמכם')}
         {/* Calculator / No calculator (Year 12 Maths 2): the activity's `calc`, or, for a
@@ -182,7 +182,7 @@ function Verdict({ ok, lang, children }) {
   const t = T[lang] || T.en;
   return (
     <div className={`rounded-xl border-2 mt-3 p-3 ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {ok ? <CheckCircle2 className="w-4 h-4 me-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 me-2" strokeWidth={3} />}
         {ok ? t.correct : t.notQuite}
       </div>
@@ -241,7 +241,7 @@ function SortActivity({ activity, lang, result, onResult, parseText, retry, side
         {/* one inline run, so a long card wraps at its spaces instead of running out of a narrow bin */}
         <span className="min-w-0">{parseText(pickL(lang, c.name, c.nameVn, c.nameFr))}</span>
         {checked && !ok && (
-          <span className="ml-1 text-[10px] uppercase tracking-widest opacity-80">
+          <span className="ml-1 text-[12px] uppercase tracking-widest opacity-80">
             → {field(activity.bins.find((b) => b.id === c.bin), 'name', lang)}
           </span>
         )}
@@ -279,7 +279,7 @@ function SortActivity({ activity, lang, result, onResult, parseText, retry, side
               </div>
               <div className={`p-2.5 flex flex-wrap gap-2 items-center ${compact ? 'min-h-[40px] py-1.5' : 'min-h-[56px]'}`}>
                 {here.length === 0 && (
-                  <span className={`flex items-center gap-1.5 font-black uppercase tracking-widest text-[10px] ${active ? 'text-[#1cb0f6] animate-pulse' : 'text-slate-300 dark:text-slate-600'}`}>
+                  <span className={`flex items-center gap-1.5 font-black uppercase tracking-widest text-[12px] ${active ? 'text-[#1cb0f6] animate-pulse' : 'text-slate-300 dark:text-slate-600'}`}>
                     <CornerDownRight className="w-3.5 h-3.5" />{active ? t.dropHere : t.tapCard}
                   </span>
                 )}
@@ -346,7 +346,7 @@ function OrderActivity({ activity, lang, result, onResult, parseText, retry }) {
               <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-500 flex items-center justify-center font-black text-xs shrink-0">{i + 1}</span>
               <span className="flex-1">{parseText(pickL(lang, s.name, s.nameVn, s.nameFr))}</span>
               {checked
-                ? (ok ? <CheckCircle2 className="w-5 h-5" strokeWidth={3} /> : <span className="text-[10px] uppercase tracking-widest">{t.shouldBe} #{steps.findIndex((x) => x.id === id) + 1}</span>)
+                ? (ok ? <CheckCircle2 className="w-5 h-5" strokeWidth={3} /> : <span className="text-[12px] uppercase tracking-widest">{t.shouldBe} #{steps.findIndex((x) => x.id === id) + 1}</span>)
                 : (
                   <span className="flex gap-1">
                     <button onClick={() => move(i, i - 1)} disabled={i === 0} className="p-1 rounded-lg border-2 border-slate-200 dark:border-slate-600 disabled:opacity-30" title={t.up}><ChevronUp className="w-4 h-4" strokeWidth={3} /></button>
@@ -393,7 +393,7 @@ function EstimateActivity({ activity, lang, result, onResult, parseText }) {
       <div className="relative pt-8 pb-2 px-2">
         {checked && (
           <div className="absolute top-0 -translate-x-1/2 flex flex-col items-center" style={{ left: `calc(${pct(answer)} * 0.96 + 2%)` }}>
-            <span className="px-2 py-0.5 rounded-lg bg-[#58cc02] text-white text-[10px] font-black uppercase tracking-widest whitespace-nowrap">{t.answer}: {fmt(answer)}</span>
+            <span className="px-2 py-0.5 rounded-lg bg-[#58cc02] text-white text-[12px] font-black uppercase tracking-widest whitespace-nowrap">{t.answer}: {fmt(answer)}</span>
             <span className="w-0.5 h-3 bg-[#58cc02]" />
           </div>
         )}
@@ -402,19 +402,19 @@ function EstimateActivity({ activity, lang, result, onResult, parseText }) {
           onChange={(e) => setValue(Number(e.target.value))}
           className="w-full accent-[#1cb0f6] h-3 cursor-pointer"
         />
-        <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">
+        <div className="flex justify-between text-[12px] font-black uppercase tracking-widest text-slate-400 mt-1">
           <span>{fmt(min)}</span><span>{fmt(max)}</span>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 mt-2">
         <div className="font-black text-slate-800 dark:text-slate-100 text-lg">
-          <span className="text-[10px] uppercase tracking-widest text-slate-400 mr-2">{t.yourGuess}</span>{fmt(value)}
+          <span className="text-[12px] uppercase tracking-widest text-slate-400 mr-2">{t.yourGuess}</span>{fmt(value)}
         </div>
         {!checked && <button onClick={lock} className={primary}>{t.lockIn}</button>}
       </div>
       {checked && (
         <Verdict ok={result.correct} lang={lang}>
-          <span className="mr-2 px-2 py-0.5 rounded-lg bg-white/60 text-[10px] uppercase tracking-widest">{closeness()}</span>
+          <span className="mr-2 px-2 py-0.5 rounded-lg bg-white/60 text-[12px] uppercase tracking-widest">{closeness()}</span>
           {parseText(pickL(lang, activity.explain, activity.explainVn, activity.explainFr))}
         </Verdict>
       )}
@@ -708,7 +708,7 @@ function NumberLineActivity({ activity, lang, result, onResult, parseText }) {
       </div>
       {!checked && (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-bold text-slate-400">{tr(lang,
+          <span className="text-[12px] font-bold text-slate-400">{tr(lang,
             'Tap a number for an open circle, again to fill it, again to remove it. Tap above the line to shade.',
             'Chạm một số để đặt vòng tròn (chạm lần nữa: đặc, lần nữa: bỏ). Chạm phía trên trục để tô.',
             'Touche un nombre pour un cercle vide, encore pour le remplir, encore pour l’enlever. Touche au-dessus de la droite pour colorier.')}</span>
@@ -738,7 +738,7 @@ function ReflectActivity({ activity, lang, result, onResult, parseText, retry })
       </div>
       {!checked && (
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold text-slate-400">{sel.length} {tr(lang, 'piece(s) selected', 'đoạn đã chọn', 'morceau(x) choisi(s)')}</span>
+          <span className="text-[12px] font-bold text-slate-400">{sel.length} {tr(lang, 'piece(s) selected', 'đoạn đã chọn', 'morceau(x) choisi(s)')}</span>
           <button onClick={check} disabled={!sel.length} className={primary}>{tr(lang, 'Reflect', 'Phản chiếu', 'Retourner')}</button>
         </div>
       )}
@@ -767,7 +767,7 @@ function VennActivity({ activity, lang, result, onResult, parseText, retry }) {
       </div>
       {!checked && (
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold text-slate-400">{sel.length} {tr(lang, `region${sel.length === 1 ? '' : 's'} shaded — tap to shade or clear`, 'vùng đã tô', `zone${sel.length > 1 ? 's' : ''} coloriée${sel.length > 1 ? 's' : ''} — touche pour colorier ou effacer`)}</span>
+          <span className="text-[12px] font-bold text-slate-400">{sel.length} {tr(lang, `region${sel.length === 1 ? '' : 's'} shaded — tap to shade or clear`, 'vùng đã tô', `zone${sel.length > 1 ? 's' : ''} coloriée${sel.length > 1 ? 's' : ''} — touche pour colorier ou effacer`)}</span>
           <button onClick={check} disabled={!sel.length} className={primary}>{(T[lang] || T.en).check}</button>
         </div>
       )}

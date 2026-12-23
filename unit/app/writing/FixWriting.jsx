@@ -18,7 +18,7 @@ import { bare, countWords, tidy } from './revision.js'
 
 const KEY = '#ff9600', KEY_DARK = '#cc7800', GREEN = '#58cc02'
 const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none'
-const small = 'text-[11px] font-black uppercase tracking-widest text-slate-400'
+const small = 'text-[12px] font-black uppercase tracking-widest text-slate-400'
 const SHOW_AFTER = 3
 
 // What is wrong, for a join item (an exact item says it in its own `note`).
@@ -45,8 +45,8 @@ function Original({ item }) {
 function Header({ item, index, total }) {
   return (
     <div className="px-4 py-2 text-white flex items-center gap-3" style={{ backgroundColor: KEY }}>
-      <div className="text-[11px] font-black uppercase tracking-widest">{item.kind === 'write' ? 'Writing' : 'Sentence'} {index + 1} of {total}</div>
-      <div className="text-[11px] font-black uppercase tracking-widest rounded-full bg-white/25 px-2.5 py-0.5">{item.label}</div>
+      <div className="text-[12px] font-black uppercase tracking-widest">{item.kind === 'write' ? 'Writing' : 'Sentence'} {index + 1} of {total}</div>
+      <div className="text-[12px] font-black uppercase tracking-widest rounded-full bg-white/25 px-2.5 py-0.5">{item.label}</div>
     </div>
   )
 }
@@ -137,7 +137,7 @@ function SentenceItem({ item, index, total, saved, onAnswer, onNext, isLast }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               {tries >= SHOW_AFTER && !shown ? (
                 <button type="button" onClick={showMe}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 text-[11px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 text-[12px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
                   <Lightbulb className="w-4 h-4" strokeWidth={2.5} /> Show me
                 </button>
               ) : <span />}
@@ -235,7 +235,7 @@ function Finished({ fx, onBack }) {
           const a = fx.answers[it.id] || {}
           return (
             <li key={it.id} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-[11px] font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">{it.label}{a.shown ? ' · after Show me' : ''}</p>
+              <p className="text-[12px] font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">{it.label}{a.shown ? ' · after Show me' : ''}</p>
               {it.kind === 'write'
                 ? <p className="mt-1 text-[15px] font-semibold italic text-slate-500 dark:text-slate-400">{it.ask}</p>
                 : <p className="mt-1 text-[15px] font-medium italic text-slate-500 dark:text-slate-400">“{it.original}”</p>}

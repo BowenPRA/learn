@@ -80,7 +80,7 @@ const hashOf = (s) => { let h = 7; for (const ch of String(s)) h = (Math.imul(h,
 function Verdict({ ok, lang, children }) {
   return (
     <div className={`rounded-xl border-2 mt-3 p-3 ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {ok ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
         {ok ? tr(lang, 'Correct', 'Chính xác', 'Correct !') : tr(lang, 'Not quite', 'Chưa đúng', 'Pas tout à fait')}
       </div>
@@ -181,7 +181,7 @@ export function TermsActivity({ activity, lang, result, onResult, parseText, ret
               </div>
               <div className="p-2 min-h-[52px] flex flex-wrap gap-1.5 items-center">
                 {here.length === 0 && (
-                  <span className={`flex items-center gap-1.5 font-black uppercase tracking-widest text-[10px] ${active ? 'text-[#1cb0f6] animate-pulse' : 'text-slate-300 dark:text-slate-600'}`}>
+                  <span className={`flex items-center gap-1.5 font-black uppercase tracking-widest text-[12px] ${active ? 'text-[#1cb0f6] animate-pulse' : 'text-slate-300 dark:text-slate-600'}`}>
                     <CornerDownRight className="w-3.5 h-3.5" />{active ? t.dropHere : t.tapTerm}
                   </span>
                 )}
@@ -249,12 +249,12 @@ export function AlgebraActivity({ activity, lang, result, onResult, parseText })
         {!checked && <button onClick={check} disabled={!typed.trim()} className={primary}>{t.check}</button>}
       </div>
       {!checked && msg && (
-        <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg.d)}</Hint>
+        <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[12px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg.d)}</Hint>
       )}
       {checked && (
         <Verdict ok={result.correct} lang={lang}>
           {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}
-          <div className="mb-1 text-lg"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={answerLatex} /></div>
+          <div className="mb-1 text-lg"><span className="text-[12px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={answerLatex} /></div>
           {parseText(pickL(lang, activity.explain, activity.explainVn, activity.explainFr))}
         </Verdict>
       )}
@@ -303,7 +303,7 @@ export function GridActivity({ activity, lang, result, onResult, parseText, retr
           ))}
           {checked && !result.correct && (
             <>
-              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center justify-center">{t.answer}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 flex items-center justify-center">{t.answer}</div>
               {b.cells.map((c, i) => <div key={`a${i}`} className="text-center text-lg text-[#3e7500]"><SafeInlineMath math={c.latex} /></div>)}
             </>
           )}
@@ -391,7 +391,7 @@ export function FlowActivity({ activity, lang, result, onResult, parseText, retr
   return (
     <div>
       <div className="text-2xl text-slate-800 dark:text-slate-100 mb-2"><SafeInlineMath math={model.eqLatex} /></div>
-      <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.forward}</div>
+      <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.forward}</div>
       <div className="flex flex-wrap items-center gap-1.5 mb-3">
         {box(<SafeInlineMath math={model.letter} />)}
         {model.ops.map((o, k) => (
@@ -401,7 +401,7 @@ export function FlowActivity({ activity, lang, result, onResult, parseText, retr
           </span>
         ))}
       </div>
-      <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.backward}</div>
+      <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.backward}</div>
       <div className="flex flex-wrap items-stretch gap-1.5">
         <div className="flex items-center">{box(<SafeInlineMath math={numTex(model.target)} />, 'target')}</div>
         {model.inverse.map((inv, k) => {
@@ -498,7 +498,7 @@ export function PeriodicActivity({ activity, lang, result, onResult, parseText, 
       )}
       {!checked && !single && (
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold text-slate-400">{sel.length} {t.selected}</span>
+          <span className="text-[12px] font-bold text-slate-400">{sel.length} {t.selected}</span>
           <button onClick={check} disabled={!sel.length} className={primary}>{t.check}</button>
         </div>
       )}
@@ -513,7 +513,7 @@ function AtomKey({ symbols, lang }) {
   const t = T[lang] || T.en;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-      <span className="uppercase tracking-widest text-[10px] text-slate-400">{t.key}</span>
+      <span className="uppercase tracking-widest text-[12px] text-slate-400">{t.key}</span>
       {keyOfElements(symbols).map((k) => (
         <span key={k.el} className="flex items-center gap-1">
           <span className="inline-block w-3.5 h-3.5 rounded-full border-2" style={{ background: k.fill, borderColor: k.stroke }} />
@@ -566,7 +566,7 @@ export function ParticlesActivity({ activity, lang, result, onResult, parseText,
 
   return (
     <div>
-      {ask === 'find' && !checked && <div className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.tapBoxes}</div>}
+      {ask === 'find' && !checked && <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.tapBoxes}</div>}
       <div className={`grid gap-2 ${boxes.length > 1 ? 'grid-cols-2' : 'grid-cols-1 max-w-xs mx-auto'}`}>
         {boxes.map((_, i) => {
           const right = checked ? (ask === 'find' ? !!answers[i] === truth(i) : answers[i] === truth(i)) : null;
@@ -584,12 +584,12 @@ export function ParticlesActivity({ activity, lang, result, onResult, parseText,
                     const style = checked ? (isTruth ? GOOD : on ? BAD : 'opacity-40 border-slate-200 text-slate-400') : on ? 'bg-[#1cb0f6] border-[#1899d6] text-white' : IDLE;
                     return (
                       <button key={val} disabled={checked} onClick={() => setAnswers((a) => ({ ...a, [i]: val }))}
-                        className={`px-1 py-1.5 rounded-lg border-2 border-b-[3px] text-[11px] sm:text-xs font-black ${style}`}>{label}</button>
+                        className={`px-1 py-1.5 rounded-lg border-2 border-b-[3px] text-[12px] sm:text-xs font-black ${style}`}>{label}</button>
                     );
                   })}
                 </div>
               )}
-              {checked && <div className={`mt-1 text-[11px] font-bold text-center ${right ? 'text-[#3e7500]' : 'text-[#c9362a]'}`}>{verdictWords(verdicts[i], lang)}</div>}
+              {checked && <div className={`mt-1 text-[12px] font-bold text-center ${right ? 'text-[#3e7500]' : 'text-[#c9362a]'}`}>{verdictWords(verdicts[i], lang)}</div>}
             </div>
           );
         })}
@@ -640,7 +640,7 @@ export function FormulaActivity({ activity, lang, result, onResult, parseText, r
             </div>
           </div>
         </div>
-        {!checked && msg && <Hint><span className="mr-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>{said(lang, msg)}</Hint>}
+        {!checked && msg && <Hint><span className="mr-1 uppercase text-[12px] tracking-widest">{t.tryAgain} ·</span>{said(lang, msg)}</Hint>}
         {checked && (
           <Verdict ok={result.correct} lang={lang}>
             {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}

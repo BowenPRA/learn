@@ -105,11 +105,11 @@ export default function TideLab({ pool, savedData = {}, onComplete, onProgress, 
         <div className="rounded-2xl border-2 bg-white dark:bg-slate-800 shadow-sm overflow-hidden" style={{ borderColor: INK }}>
           <div className="px-4 py-2.5 text-white flex items-center gap-3" style={{ backgroundColor: INK }}>
             <Waves className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-            <div className="text-[11px] font-black uppercase tracking-widest opacity-90">{t.heads[model.kind]}</div>
-            <div className="ml-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / {items.length} {t.solved}</div>
+            <div className="text-[12px] font-black uppercase tracking-widest opacity-90">{t.heads[model.kind]}</div>
+            <div className="ml-auto text-[12px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / {items.length} {t.solved}</div>
           </div>
           <div className="px-4 py-2.5 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 text-[10px] font-black uppercase tracking-widest">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 text-[12px] font-black uppercase tracking-widest">
               <TrendingUp className="w-3 h-3" strokeWidth={3} /> {t.level} {item.level}
             </span>
             {levelName && <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{levelName}</span>}

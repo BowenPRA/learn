@@ -91,7 +91,7 @@ function powersList(base, upTo) {
 
 function Stage({ icon: Icon, label, active, done }) {
   return (
-    <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all
+    <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[12px] sm:text-xs font-black uppercase tracking-widest transition-all
       ${done ? 'bg-[#d7ffb8] dark:bg-lime-900/30 border-[#58a700] text-[#3e7500] dark:text-lime-300'
         : active ? 'text-white border-transparent' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400'}`}
       style={active && !done ? { backgroundColor: INK } : undefined}>
@@ -201,33 +201,35 @@ function PowerLadder({ base, approx, exact, showMarker, argText, caption }) {
     ? `${logText(base, argText)} = ${ratText(exact)}`
     : `${logText(base, argText)} ≈ ${Number.isFinite(approx) ? approx.toFixed(2) : '?'}`;
   return (
+    <>
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={caption}>
       <rect x="0" y="0" width={W} height={H} rx="12" fill="#ffffff" />
       <line x1={padL - 18} y1={lineY} x2={W - padR + 18} y2={lineY} stroke="#94a3b8" strokeWidth="3" strokeLinecap="round" />
       {subs.map((s) => (
         <g key={`s${s.at}`}>
           <line x1={X(s.at)} y1={lineY - 7} x2={X(s.at)} y2={lineY + 7} stroke="#cbd5e1" strokeWidth="2" />
-          <text x={X(s.at)} y={lineY + 24} textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="700" fontSize="10" fill="#94a3b8">{s.label}</text>
+          <text x={X(s.at)} y={lineY + 24} textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="700" fontSize="12" fill="#64748b">{s.label}</text>
         </g>
       ))}
       {rungs.map((j) => (
         <g key={j}>
           <line x1={X(j)} y1={lineY - 16} x2={X(j)} y2={lineY + 16} stroke="#1e293b" strokeWidth="3" strokeLinecap="round" />
-          <text x={X(j)} y={lineY - 24} textAnchor="middle" fontFamily="ui-monospace, Consolas, monospace" fontWeight="900" fontSize={small ? 11 : 14} fill="#1e293b">{rungText(base, j)}</text>
-          <rect x={X(j) - 13} y={lineY + 30} width="26" height="18" rx="9" fill="#e0f2fe" />
-          <text x={X(j)} y={lineY + 43} textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="900" fontSize="11" fill={INK_DARK}>{j}</text>
+          <text x={X(j)} y={lineY - 24} textAnchor="middle" fontFamily="ui-monospace, Consolas, monospace" fontWeight="900" fontSize={small ? 13 : 19} fill="#1e293b">{rungText(base, j)}</text>
+          <rect x={X(j) - 16} y={lineY + 28} width="32" height="24" rx="12" fill="#e0f2fe" />
+          <text x={X(j)} y={lineY + 46} textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="900" fontSize="17" fill={INK_DARK}>{j}</text>
         </g>
       ))}
-      <text x={W / 2} y={H - 8} textAnchor="middle" fontFamily="Inter, Rubik, system-ui, sans-serif" fontWeight="800" fontSize="11" fill="#64748b">{caption}</text>
       {showMarker && markerX != null && (
         <g>
           <path d={`M${markerX} ${lineY - 2} l-8 -14 l16 0 z`} fill={exact ? '#16a34a' : AMBER} />
           <circle cx={markerX} cy={lineY} r="7" fill={exact ? '#16a34a' : AMBER} stroke="#ffffff" strokeWidth="2.5" />
           <rect x={Math.min(Math.max(markerX - 80, 4), W - 164)} y="4" width="160" height="22" rx="11" fill={exact ? '#dcfce7' : '#fef3c7'} stroke={exact ? '#16a34a' : AMBER} strokeWidth="1.5" />
-          <text x={Math.min(Math.max(markerX, 84), W - 84)} y="19" textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="900" fontSize="12" fill={exact ? '#166534' : '#92400e'}>{logLabel}</text>
+          <text x={Math.min(Math.max(markerX, 84), W - 84)} y="19" textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="900" fontSize="14" fill={exact ? '#166534' : '#92400e'}>{logLabel}</text>
         </g>
       )}
     </svg>
+    <p className="mt-1 text-center text-[13px] font-extrabold leading-snug text-slate-600 dark:text-slate-300">{caption}</p>
+    </>
   );
 }
 
@@ -563,12 +565,12 @@ export default function LogSimplify({ pool, onComplete, onQuit, savedData = {}, 
           <div className="rounded-2xl border-2 bg-white dark:bg-slate-800 shadow-sm overflow-hidden" style={{ borderColor: INK }}>
             <div className="px-4 py-2.5 text-white flex items-center gap-3" style={{ backgroundColor: INK }}>
               <Superscript className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-              <div className="text-[11px] font-black uppercase tracking-widest opacity-90">{headline}</div>
-              <div className="ms-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared} / {items.length} {t.solved}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest opacity-90">{headline}</div>
+              <div className="ms-auto text-[12px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared} / {items.length} {t.solved}</div>
             </div>
             {item.level && (
               <div className="px-4 pt-3 flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 text-[10px] font-black uppercase tracking-widest">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 text-[12px] font-black uppercase tracking-widest">
                   <TrendingUp className="w-3 h-3" strokeWidth={3} /> {t.level} {item.level}
                 </span>
                 {levelName && <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{levelName}</span>}
@@ -595,14 +597,14 @@ export default function LogSimplify({ pool, onComplete, onQuit, savedData = {}, 
 
           {working.length > 1 && !itemDone && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-slate-800 dark:text-slate-100 overflow-x-auto">
-              <div className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.working}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.working}</div>
               <div dir="ltr">{working.map((l, i) => <div key={i} className="text-lg py-0.5"><SafeInlineMath math={l} /></div>)}</div>
             </div>
           )}
         </div>
 
         {/* the stage */}
-        <div className="mt-3 lg:mt-0 flex flex-col gap-3">
+        <div className="lap-big mt-3 lg:mt-0 flex flex-col gap-3">
           {!itemDone && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-4 sm:p-5">
               {st === 'rewrite' && (
@@ -744,7 +746,7 @@ export default function LogSimplify({ pool, onComplete, onQuit, savedData = {}, 
                 <div className="font-black">{helped ? t.helped : slipped ? t.slipped : t.clean}</div>
               </div>
               <div className="bg-white dark:bg-slate-900 p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                <div className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-slate-400 mb-2">
                   <Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}
                 </div>
                 <div dir="ltr" className="rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 sm:p-4 text-slate-800 dark:text-slate-100 text-lg overflow-x-auto">
@@ -752,7 +754,7 @@ export default function LogSimplify({ pool, onComplete, onQuit, savedData = {}, 
                 </div>
                 <div className="mt-3 flex items-center gap-3 rounded-xl border-2 p-3" style={{ borderColor: INK, backgroundColor: 'rgba(2,132,199,0.07)' }}>
                   <ListChecks className="w-5 h-5 shrink-0" style={{ color: INK }} strokeWidth={3} />
-                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
+                  <div className="text-[12px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
                   <div dir="ltr" className="text-xl text-slate-900 dark:text-slate-100"><SafeInlineMath math={logAnswerLatex(model)} /></div>
                 </div>
                 {!model.evaluates && (

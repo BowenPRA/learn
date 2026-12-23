@@ -288,7 +288,7 @@ export function AcidSnap({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* Card */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(0.75rem,3vh,2rem)] p-4">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(0.75rem,3vh,2rem)] p-4 short:!gap-2 short:!p-2">
         {done ? (
           <>
             <div className="p-4 rounded-2xl bg-emerald-500 text-white"><Sparkles className="w-12 h-12" strokeWidth={2} /></div>
@@ -308,7 +308,7 @@ export function AcidSnap({ lang = 'en', isDisplayMode = false }) {
               </div>
             </div>
 
-            <div className="min-h-[clamp(9rem,26vh,17rem)] flex flex-col items-center justify-center gap-3">
+            <div className="min-h-[clamp(9rem,26vh,17rem)] short:!min-h-[3.5rem] flex flex-col items-center justify-center gap-3">
               {shown ? (
                 <>
                   <div
@@ -325,7 +325,7 @@ export function AcidSnap({ lang = 'en', isDisplayMode = false }) {
                   </div>
                 </>
               ) : (
-                <div className={`font-black text-slate-300 dark:text-slate-700 ${big ? 'text-8xl' : 'text-6xl'}`}>?</div>
+                <div className={`font-black text-slate-300 dark:text-slate-700 ${big ? 'text-8xl' : 'text-6xl short:!text-4xl'}`}>?</div>
               )}
             </div>
           </>

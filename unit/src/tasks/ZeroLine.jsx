@@ -137,7 +137,7 @@ function ScreenItem({ item, model, lang, t, head, onScore, onNext, isLast }) {
             place={zl.place} onPlace={zl.stage === 'place' ? zl.movePlace : null} foot={zl.foot} ruler={zl.ruler}
             finished={model.kind === 'sketch' && zl.done} reveal={zl.done && model.read && model.kind !== 'reflex' ? `${Math.round(model.answer)}°` : null} zoom={zoom} />
           <button type="button" onClick={() => setZoom(!zoom)}
-            className="absolute right-2 bottom-2 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/90 border-2 border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-600">
+            className="absolute right-2 bottom-2 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/90 border-2 border-slate-200 text-[12px] font-black uppercase tracking-widest text-slate-600">
             {zoom ? <ZoomOut className="w-3.5 h-3.5" strokeWidth={3} /> : <ZoomIn className="w-3.5 h-3.5" strokeWidth={3} />} {zoom ? t.whole : t.closer}
           </button>
         </div>
@@ -183,7 +183,7 @@ function PaperItem({ model, lang, t, head, onScore, onSkip, onNext, isLast }) {
       </div>
       <div className="mt-3 lg:mt-0 flex flex-col gap-3 min-w-0">
         <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-3 sm:p-4">
-          <div className="flex items-center gap-2 mb-2 text-[11px] font-black uppercase tracking-widest" style={{ color: INK }}><PencilRuler className="w-4 h-4" strokeWidth={3} /> {p.head}</div>
+          <div className="flex items-center gap-2 mb-2 text-[12px] font-black uppercase tracking-widest" style={{ color: INK }}><PencilRuler className="w-4 h-4" strokeWidth={3} /> {p.head}</div>
           <p className="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-200 leading-relaxed">{model.shape === 'square' ? p.square(model.side) : p.quad(model.q)}</p>
           <p className="mt-1 text-xs font-bold text-slate-500 dark:text-slate-400">{p.tol}</p>
           <div className="mt-3 flex flex-col gap-2">
@@ -213,7 +213,7 @@ function PaperItem({ model, lang, t, head, onScore, onSkip, onNext, isLast }) {
           {skipped && <ZMessage msg={{ tone: 'info', en: T.en.paper.skipped, fr: T.fr.paper.skipped }} lang={lang} />}
           {!res && !skipped && (
             <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-              <button type="button" onClick={skip} className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest text-slate-500 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+              <button type="button" onClick={skip} className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-bold text-[12px] uppercase tracking-widest text-slate-500 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
                 <SkipForward className="w-4 h-4" strokeWidth={2.5} /> {p.skip}
               </button>
               <button type="button" onClick={check} className={`px-5 py-2.5 text-white text-xs ${btn}`} style={{ backgroundColor: GREEN, borderColor: '#3e7500' }}>{p.check}</button>
@@ -290,8 +290,8 @@ export default function ZeroLine({ pool, savedData = {}, onComplete, onProgress,
     <div>
       <div className="px-4 py-2 text-white flex items-center gap-3" style={{ backgroundColor: INK }}>
         <TrendingUp className="w-4 h-4 shrink-0" strokeWidth={3} />
-        <div className="text-[11px] font-black uppercase tracking-widest opacity-90 truncate">{t.level} {item.level}{levelName ? ` · ${levelName}` : ''}</div>
-        <div className="ml-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / {items.length} {t.solved}</div>
+        <div className="text-[12px] font-black uppercase tracking-widest opacity-90 truncate">{t.level} {item.level}{levelName ? ` · ${levelName}` : ''}</div>
+        <div className="ml-auto text-[12px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / {items.length} {t.solved}</div>
       </div>
       {intro && <p className="px-4 pt-2 text-sm font-bold text-slate-500 dark:text-slate-400">{intro}</p>}
     </div>

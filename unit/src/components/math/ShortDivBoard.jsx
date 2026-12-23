@@ -54,14 +54,14 @@ const SIZES = {
     q: 'w-9 h-11 sm:w-[3.25rem] sm:h-[3.75rem] text-2xl sm:text-4xl', digit: 'text-3xl sm:text-5xl',
     carry: 'h-6 sm:h-8 text-sm sm:text-xl', carryW: ['w-5 sm:w-7', 'w-7 sm:w-10'], carryAt: '-left-1.5 top-0.5 sm:-left-2 sm:top-1',
     rem: 'h-11 sm:h-[3.75rem] text-2xl sm:text-4xl', remW: ['w-9 sm:w-[3.25rem]', 'w-12 sm:w-[4.5rem]'], r: 'text-2xl sm:text-4xl',
-    btn: 'h-11', btnWord: 'text-[11px] sm:text-xs',
+    btn: 'h-11', btnWord: 'text-[12px] sm:text-xs',
   },
   compact: {
     col: 'w-9 sm:w-10', top: 'h-11', bottom: 'h-14', point: 'w-2.5 sm:w-3', dot: 'text-3xl',
     q: 'w-8 h-10 sm:w-9 text-xl', digit: 'text-3xl',
     carry: 'h-6 text-sm', carryW: ['w-5', 'w-7'], carryAt: '-left-1.5 top-0.5',
     rem: 'h-10 text-xl', remW: ['w-8 sm:w-9', 'w-11 sm:w-12'], r: 'text-xl',
-    btn: 'h-10', btnWord: 'text-[11px]',
+    btn: 'h-10', btnWord: 'text-[12px]',
   },
 };
 

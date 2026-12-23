@@ -114,7 +114,7 @@ export function PointReminder({ kind = 'product', icon: Icon, label, children })
   return (
     <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 text-sm sm:text-base font-black ${CHIP[kind] || CHIP.product}`}>
       {Icon && <Icon className="w-4 h-4 shrink-0" strokeWidth={3} />}
-      {label && <span className="text-[10px] sm:text-[11px] uppercase tracking-widest opacity-80">{label}</span>}
+      {label && <span className="text-[12px] sm:text-[12px] uppercase tracking-widest opacity-80">{label}</span>}
       <span className="text-base sm:text-lg">{children}</span>
     </span>
   );

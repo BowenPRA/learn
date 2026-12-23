@@ -125,7 +125,7 @@ export default function GrammarEdit({
               setChoices({ ...choices, [blank.id]: e.target.value })
             }
             className={[
-              'rounded-lg border-2 px-2 py-1 font-bold outline-none transition',
+              'min-h-[44px] max-w-full rounded-xl border-2 px-2 font-bold outline-none transition',
               'text-base sm:text-lg',
               right
                 ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'

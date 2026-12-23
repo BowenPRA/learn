@@ -113,7 +113,7 @@ export default function NotesReview({
             <HeadIcon className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.5} />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] opacity-85">{t.lessonDone}</div>
+            <div className="text-[12px] sm:text-xs font-black uppercase tracking-[0.2em] opacity-85">{t.lessonDone}</div>
             <div className="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-sm">{t.right(right, items.length)}</div>
           </div>
         </div>
@@ -144,7 +144,7 @@ export default function NotesReview({
           </div>
         )}
 
-        <div className="mt-5 mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{t.questions}</div>
+        <div className="mt-5 mb-2 text-[12px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{t.questions}</div>
         <ol className="flex flex-col gap-2">
           {items.map((item) => {
             const { i } = item;
@@ -165,13 +165,13 @@ export default function NotesReview({
                     {ok ? <Check className="w-4 h-4" strokeWidth={3.5} /> : <X className="w-4 h-4" strokeWidth={3.5} />}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                    <span className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
                       {t.slide(i + 1)}
                       {fixed && <span className="px-1.5 py-px rounded-md bg-[#d7ffb8] text-[#3e7500]">{t.fixed}</span>}
                     </span>
                     <span className="block font-bold text-sm text-slate-700 dark:text-slate-200 leading-snug line-clamp-2">{parseText(label)}</span>
                   </span>
-                  <span className={`shrink-0 flex items-center gap-0.5 text-[10px] sm:text-xs font-black uppercase tracking-widest ${ok ? 'text-slate-400 dark:text-slate-500' : 'text-[#ea2b2b]'}`}>
+                  <span className={`shrink-0 flex items-center gap-0.5 text-[12px] sm:text-xs font-black uppercase tracking-widest ${ok ? 'text-slate-400 dark:text-slate-500' : 'text-[#ea2b2b]'}`}>
                     {ok ? t.view : t.redo}
                     <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" strokeWidth={3} />
                   </span>
@@ -185,14 +185,14 @@ export default function NotesReview({
       <div className="shrink-0 border-t-2 border-slate-100 dark:border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
         <button
           onClick={onReadAgain}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border-2 border-b-[4px] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 font-black uppercase tracking-widest text-[10px] sm:text-xs hover:bg-slate-50 dark:hover:bg-slate-700 active:border-b-2 active:translate-y-[2px] transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border-2 border-b-[4px] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 font-black uppercase tracking-widest text-[12px] sm:text-xs hover:bg-slate-50 dark:hover:bg-slate-700 active:border-b-2 active:translate-y-[2px] transition-all"
         >
           <BookOpen className="w-4 h-4" strokeWidth={2.5} />
           {t.readAgain}
         </button>
         <button
           onClick={onStartOver}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-400 dark:text-slate-500 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-black uppercase tracking-widest text-[10px] sm:text-xs transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-400 dark:text-slate-500 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-black uppercase tracking-widest text-[12px] sm:text-xs transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" strokeWidth={3} />
           {t.startOver}

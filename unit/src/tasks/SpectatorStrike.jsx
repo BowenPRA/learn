@@ -292,7 +292,7 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
       <div className={`rounded-2xl border-2 bg-white dark:bg-slate-900 p-4 transition-opacity ${open ? '' : 'opacity-40'} ${now ? 'shadow-sm' : 'border-slate-200 dark:border-slate-700'}`}
         style={now ? { borderColor: INK } : undefined}>
         <div className="flex items-center gap-2 mb-3">
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black ${past(s) ? 'bg-[#58cc02] text-white' : now ? 'text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-black ${past(s) ? 'bg-[#58cc02] text-white' : now ? 'text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}
             style={now && !past(s) ? { backgroundColor: INK } : undefined}>{past(s) ? '✓' : STAGES.indexOf(s) + 1}</span>
           <Icon className="w-4 h-4 text-slate-400" strokeWidth={2.5} />
           <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">{title}</span>
@@ -308,10 +308,10 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
       <div className={`rounded-xl border-2 px-2.5 pt-2 pb-2 flex flex-col items-center gap-2 bg-white ${ring(stage === 'split' ? marks[s.id] : undefined)}`}>
         <span className="text-xl"><Entry e={asEntry(s)} colour="#1e293b" /></span>
         {/* The tile is white in dark mode too (the formula is drawn in dark ink), so its two buttons are. */}
-        <div className="flex rounded-lg overflow-hidden border-2 border-slate-200 text-[10px] font-black uppercase tracking-wider">
+        <div className="flex rounded-lg overflow-hidden border-2 border-slate-200 text-[12px] font-black uppercase tracking-wider">
           {[['whole', 'stays whole'], ['ions', 'splits']].map(([v, label]) => (
             <button key={v} type="button" disabled={past('split')} onClick={() => setWork((w) => ({ ...w, split: { ...w.split, [s.id]: v } }))}
-              className={`px-2 py-1.5 ${mine === v ? 'text-white' : 'bg-white text-slate-500'}`}
+              className={`min-h-[44px] px-2.5 ${mine === v ? 'text-white' : 'bg-white text-slate-500'}`}
               style={mine === v ? { backgroundColor: v === 'ions' ? INK : GREY } : undefined}>{label}</button>
           ))}
         </div>
@@ -363,10 +363,10 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
               const done = itemDone || i < stageAt;
               const now = !itemDone && i === stageAt;
               return (
-                <div key={s} className={`flex items-center gap-1.5 rounded-full border-2 pl-1 pr-3 py-0.5 text-[11px] font-black
+                <div key={s} className={`flex items-center gap-1.5 rounded-full border-2 pl-1 pr-3 py-0.5 text-[12px] font-black
                   ${now ? 'text-white' : done ? 'border-[#58a700] text-[#3e7500] dark:text-lime-400 bg-white dark:bg-slate-900' : 'border-slate-200 dark:border-slate-700 text-slate-400 bg-white dark:bg-slate-900'}`}
                   style={now ? { backgroundColor: INK, borderColor: INK } : undefined}>
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${now ? 'bg-white/25' : done ? 'bg-[#58cc02] text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{done ? '✓' : i + 1}</span>
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[12px] ${now ? 'bg-white/25' : done ? 'bg-[#58cc02] text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{done ? '✓' : i + 1}</span>
                   <span className={now ? '' : 'hidden sm:inline'}>{STAGE_NAME[s]}</span>
                 </div>
               );
@@ -376,7 +376,7 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
         </div>
 
         <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-4 py-3">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-0.5">Reaction {pos + 1} of {items.length}</div>
+          <div className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400 mb-0.5">Reaction {pos + 1} of {items.length}</div>
           <div className="text-lg font-black text-slate-800 dark:text-slate-100 leading-tight">{item.name}</div>
           <div className="text-sm font-bold text-slate-500 dark:text-slate-400">{item.wordEquation}</div>
         </div>
@@ -448,7 +448,7 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
 
         <div className="flex items-center justify-between gap-3">
           {!itemDone && !locked && stage !== 'kind' ? (
-            <button type="button" onClick={showMe} className="text-xs font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Show me</button>
+            <button type="button" onClick={showMe} className="min-h-[44px] px-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Show me</button>
           ) : <span />}
           {itemDone ? (
             isLast ? (

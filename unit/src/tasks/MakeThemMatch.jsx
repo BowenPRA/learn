@@ -406,7 +406,7 @@ function NumberLine({ model, tapped, tappedBad, found, onTap, t }) {
             {t.table(fracs[r].d)}
           </div>
         ))}
-        <div className="absolute end-1 text-sm font-black text-slate-400" style={{ top: NL.line - 10 }}>0</div>
+        <div className="absolute end-1 text-sm font-black text-slate-500 dark:text-slate-400" style={{ top: NL.line - 10 }}>0</div>
       </div>
       <div className="relative flex-1 me-6" style={{ height: NL.h }}>
         <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${M} ${NL.h}`} preserveAspectRatio="none" aria-hidden="true">
@@ -518,6 +518,13 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
     document.addEventListener('visibilitychange', hide);
     return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
   }, []);
+
+  // What a hint or a check says can open under the buttons on a small screen: bring it into
+  // sight (nothing moves when it is there already).
+  const stepBox = useRef(null);
+  useEffect(() => {
+    if (S?.msg) stepBox.current?.querySelector('[role="status"]')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [S?.msg]);
 
   const focus = (id) => setTimeout(() => document.getElementById(`${UID}-${id}`)?.focus(), 30);
   // Enter from one answer box to the next: the box is already there, so at once.
@@ -1056,13 +1063,13 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
               question={t.question} big={<div dir="ltr"><SafeInlineMath math={bigSum} /></div>}>
               {segs.length > 0 && (
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-700">
-                  <div className="pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{t.working}</div>
+                  <div className="pb-1 text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{t.working}</div>
                   {workingLine}
                 </div>
               )}
             </QuestionCard>
           </div>
-          <div className="sp-step">
+          <div ref={stepBox} className="sp-step [&_[role=status]]:scroll-mb-24 [&_[role=status]]:scroll-mt-3">
             {!done ? (
               <div className="h-full rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-3 sm:p-5 flex flex-col gap-3">
                 <StepPanel plain ink={INK} lang={lang} steps={stepPills} n={pillAt + 1} title={stageTitle} sub={stageSub} msg={kitMsg}>
@@ -1086,7 +1093,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
                   </div>
                   {/* The label over the working it names. */}
                   <div>
-                    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest" style={{ color: INK }}><Pencil className="w-4 h-4" strokeWidth={3} /> {S.solo ? t.bookCheck : t.bookCopy}</div>
+                    <div className="mb-1.5 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest" style={{ color: INK }}><Pencil className="w-4 h-4" strokeWidth={3} /> {S.solo ? t.bookCheck : t.bookCopy}</div>
                     <div className="flex items-center justify-center rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(14,116,144,0.07)' }}>
                       <div dir="ltr" className="text-xl sm:text-2xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={studentWorking} /></div>
                     </div>
@@ -1097,7 +1104,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
           </div>
           <div className="sp-work">
             <div className="h-full rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3">
-              <div className="px-2 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{t.yourAnswers}</div>
+              <div className="px-2 pb-1 text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{t.yourAnswers}</div>
               <ol className="grid grid-cols-2 gap-x-3">
                 {items.map((it, i) => {
                   const r = results[it.id];

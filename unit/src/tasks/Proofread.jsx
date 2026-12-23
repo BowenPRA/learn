@@ -270,7 +270,7 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 mb-3 text-[11px] font-black uppercase tracking-widest">
+        <div className="flex flex-wrap items-center gap-3 mb-3 text-[12px] font-black uppercase tracking-widest">
           <span className="text-emerald-600 dark:text-emerald-400">{fixedHere} fixed</span>
           <span className="text-slate-400">·</span>
           <span className="text-slate-500 dark:text-slate-400">{placed.length - resolved} to find</span>
@@ -301,12 +301,12 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
 
         {selectedError && !done && status[selectedError.id] === STATUS.TODO && (
           <div className="mt-5 rounded-2xl border-2 border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-900 p-5 sm:p-6 animate-in fade-in slide-in-from-bottom-2">
-            <span className="block text-[10px] font-black uppercase tracking-widest text-rose-500 mb-1">You found a mistake</span>
+            <span className="block text-[12px] font-black uppercase tracking-widest text-rose-500 mb-1">You found a mistake</span>
             <p className="text-slate-700 dark:text-slate-200 font-bold mb-3">
               <span className="text-rose-600 dark:text-rose-400">“{selectedError.wrong}”</span>
-              <span className="ml-3 text-[11px] font-black uppercase tracking-widest text-slate-400">{selectedError.kind}</span>
+              <span className="ml-3 text-[12px] font-black uppercase tracking-widest text-slate-400">{selectedError.kind}</span>
             </p>
-            <label className="block text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
+            <label className="block text-[12px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
               Type these words correctly
             </label>
             <input
@@ -378,7 +378,7 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
               {placed.map((e, n) => (
                 <li key={e.id} className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3">
                   <div className="flex items-start gap-3">
-                    <span className={`flex-shrink-0 w-6 h-6 rounded-full grid place-items-center text-[11px] font-black ${status[e.id] === STATUS.FIXED ? 'bg-emerald-500 text-white' : 'bg-amber-200 text-amber-800'}`}>
+                    <span className={`flex-shrink-0 w-6 h-6 rounded-full grid place-items-center text-[12px] font-black ${status[e.id] === STATUS.FIXED ? 'bg-emerald-500 text-white' : 'bg-amber-200 text-amber-800'}`}>
                       {status[e.id] === STATUS.FIXED ? <Check className="w-3.5 h-3.5" strokeWidth={3.5} /> : n + 1}
                     </span>
                     <div className="min-w-0">
@@ -386,7 +386,7 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
                         <span className="line-through text-rose-500 decoration-2">{e.wrong}</span>
                         <ArrowRight className="inline w-4 h-4 mx-2 text-slate-400" />
                         <span className="text-emerald-700 dark:text-emerald-300">{e.right}</span>
-                        <span className="ml-3 text-[10px] font-black uppercase tracking-widest text-slate-400">{e.kind}</span>
+                        <span className="ml-3 text-[12px] font-black uppercase tracking-widest text-slate-400">{e.kind}</span>
                       </div>
                       <div className="text-slate-700 dark:text-slate-300 text-sm mt-1">{e.expEn}</div>
                       {bilingual && e.expVn && <div className="text-slate-500 dark:text-slate-400 text-sm italic mt-0.5">{e.expVn}</div>}

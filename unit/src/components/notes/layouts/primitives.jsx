@@ -138,7 +138,7 @@ export function Note({ note, lang = 'en', isDisplayMode = false }) {
     return (
       <div className={`overflow-hidden rounded-xl border-2 ${tone.border} shadow-sm`}>
         {showBadge && (
-          <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-[10px] sm:text-[11px] px-3.5 py-1'}`}
+          <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-[12px] sm:text-[12px] px-3.5 py-1'}`}
             style={{ backgroundColor: tone.accent }}>
             <Ic name={iconName} className={isDisplayMode ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={3} />
             {badgeText}
@@ -163,13 +163,13 @@ export function Note({ note, lang = 'en', isDisplayMode = false }) {
   return (
     <div className={`overflow-hidden rounded-xl border-2 ${tone.border} shadow-sm`}>
       {showBadge && (
-        <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-[10px] sm:text-[11px] px-3.5 py-2'}`}
+        <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-[12px] sm:text-[12px] px-3.5 py-2'}`}
           style={{ backgroundColor: tone.accent }}>
           <Ic name={iconName} className={isDisplayMode ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={3} />
           {badgeText}
         </div>
       )}
-      <div className={`${tone.card} ${tone.text} font-semibold leading-relaxed space-y-2 ${isDisplayMode ? 'p-[clamp(1rem,1.7vw,1.6rem)]' : 'p-3.5 sm:p-5'}`}>
+      <div className={`${tone.card} ${tone.text} font-semibold leading-relaxed space-y-2 ${isDisplayMode ? 'p-[clamp(1rem,1.7vw,1.6rem)]' : 'p-3.5 sm:p-5 short:!p-3'}`}>
         {lines.map((line, i) => (isStripLine(line) ? renderStrip(line, i, { isDisplayMode }) : (
           <p key={i} className={isDisplayMode ? 'text-[clamp(1.05rem,1.7vw,1.55rem)]' : 'text-[15px] sm:text-base lg:text-lg'}>
             {parseInlineText(line, { strongClass: tone.strong })}
@@ -257,7 +257,7 @@ export function Media({ slide, source, ctx, drawThis = (source || slide).drawThi
   return (
     <div dir="ltr" className={`relative w-full h-full bg-white dark:bg-slate-800 shadow-sm flex flex-col items-center justify-center overflow-hidden group transition-all ${isDisplayMode ? 'rounded-[2rem]' : 'rounded-2xl lg:rounded-[2rem]'} ${drawThis ? 'border-[3px] lg:border-[4px] border-[#ffc800]' : 'border-2 border-slate-200 dark:border-slate-700'} ${className}`}>
       {drawThis && (
-        <div className={`absolute top-0 right-0 bg-[#ffc800] text-amber-950 font-black uppercase tracking-widest rounded-bl-2xl lg:rounded-bl-3xl z-20 shadow-sm flex items-center border-b-2 border-l-2 border-[#cca000] ${isDisplayMode ? 'text-[clamp(0.75rem,1vw,1.1rem)] px-5 py-2.5' : 'text-[9px] sm:text-xs px-3 lg:px-4 py-1.5 lg:py-2'}`}>
+        <div className={`absolute top-0 right-0 bg-[#ffc800] text-amber-950 font-black uppercase tracking-widest rounded-bl-2xl lg:rounded-bl-3xl z-20 shadow-sm flex items-center border-b-2 border-l-2 border-[#cca000] ${isDisplayMode ? 'text-[clamp(0.75rem,1vw,1.1rem)] px-5 py-2.5' : 'text-[12px] sm:text-xs px-3 lg:px-4 py-1.5 lg:py-2'}`}>
           <Pencil className={isDisplayMode ? 'w-4 h-4 mr-2' : 'w-3 h-3 lg:w-4 lg:h-4 mr-1.5 lg:mr-2'} strokeWidth={3} />
           {tr(lang, 'Draw This', 'Vẽ Hình Này', 'À dessiner', 'ציירו')}
         </div>
@@ -289,14 +289,14 @@ export function HeaderBar({ title, icon = 'BookOpen', accent = '#1cb0f6', eyebro
     // Sized as a strip, not a banner: at lg the old p-6 + text-4xl header took
     // 100px of a card that has ~540px on a laptop, before the slide began.
     // Display mode (a TV across the room) keeps its own clamp() sizes.
-    <div className={`text-white flex items-center relative overflow-hidden flex-shrink-0 border-b-4 border-black/10 ${isDisplayMode ? 'p-2 sm:p-3 lg:p-4' : 'px-4 py-3 lg:px-5 lg:py-3.5'}`}
+    <div className={`text-white flex items-center relative overflow-hidden flex-shrink-0 border-b-4 border-black/10 ${isDisplayMode ? 'p-2 sm:p-3 lg:p-4' : 'px-4 py-3 lg:px-5 lg:py-3.5'} short:!px-3 short:!py-1.5`}
       style={{ backgroundColor: accent }}>
       <div className={`bg-white/20 rounded-xl me-3 sm:me-4 shadow-inner border border-white/30 z-10 ${isDisplayMode ? 'p-2' : 'p-2 lg:p-2.5'}`}>
         <Ic name={icon} className={`drop-shadow-sm ${isDisplayMode ? 'w-6 h-6' : 'w-5 h-5 lg:w-6 lg:h-6'}`} strokeWidth={2.5} />
       </div>
       <div className="z-10 min-w-0 flex-1">
         {eyebrow && (
-          <div className={`font-black uppercase tracking-[0.2em] opacity-80 ${isDisplayMode ? 'text-[clamp(0.6rem,0.9vw,0.95rem)]' : 'text-[10px] sm:text-[11px]'}`}>{eyebrow}</div>
+          <div className={`font-black uppercase tracking-[0.2em] opacity-80 ${isDisplayMode ? 'text-[clamp(0.6rem,0.9vw,0.95rem)]' : 'text-[12px] sm:text-[12px]'}`}>{eyebrow}</div>
         )}
         <h2 className={`font-black tracking-tight drop-shadow-md truncate ${isDisplayMode ? 'text-[clamp(1.25rem,2vw,2rem)]' : 'text-lg sm:text-xl lg:text-2xl'}`}>{title}</h2>
       </div>
@@ -310,7 +310,7 @@ export function Pill({ children, filled = false, accent = '#1cb0f6', isDisplayMo
   if (!children) return null;
   return (
     <span
-      className={`inline-block font-black uppercase tracking-[0.2em] rounded-full border ${isDisplayMode ? 'text-[clamp(0.7rem,1.1vw,1.1rem)] px-5 py-2' : 'text-[10px] sm:text-xs px-4 py-1.5'} ${filled ? 'text-white border-transparent shadow-sm' : 'border-current'}`}
+      className={`inline-block font-black uppercase tracking-[0.2em] rounded-full border ${isDisplayMode ? 'text-[clamp(0.7rem,1.1vw,1.1rem)] px-5 py-2' : 'text-[12px] sm:text-xs px-4 py-1.5'} ${filled ? 'text-white border-transparent shadow-sm' : 'border-current'}`}
       style={filled ? { backgroundColor: accent } : { color: accent }}>
       {children}
     </span>

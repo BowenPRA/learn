@@ -3,17 +3,17 @@
 // blank screen and countdown the phone remote can call up, and the notice for
 // a slide with no layout. Deck.jsx owns the state; this file only draws it, so
 // the deck's logic and its buttons can be read separately.
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
   ChevronLeft, ChevronRight, ArrowLeft, Sun, Moon, Maximize, Minimize,
-  FileText, Rocket, X, AlertTriangle, Smartphone, Timer,
+  FileText, LayoutGrid, Rocket, X, AlertTriangle, Smartphone, Timer,
 } from 'lucide-react'
 import WidgetRenderer, { WidgetErrorBoundary } from './WidgetRenderer.jsx'
 import { PickButton } from './RandomStudent.jsx'
 import { isRtl, tr } from '../lib/lang.js'
 
 // Secondary toolbar buttons: an icon always, a label only where there is room.
-const SECONDARY = 'shrink-0 flex items-center gap-2 px-3 lg:px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-500 transition-all border-2 border-slate-200 dark:border-slate-700 active:scale-95'
+const SECONDARY = 'shrink-0 flex items-center gap-2 h-11 px-3 lg:px-4 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-500 dark:text-slate-300 transition-all border-2 border-slate-200 dark:border-slate-700 active:scale-95'
 const LABEL = 'text-xs font-black uppercase tracking-widest whitespace-nowrap'
 
 /**
@@ -26,7 +26,7 @@ export function LangToggle({ langs = ['en', 'vn'], lang, setLang, tone = 'light'
     return (
       <div className="flex items-center gap-1 px-1.5 border-r border-l border-white/20">
         {langs.map((l) => (
-          <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1.5 rounded-lg font-black text-xs tracking-wider ${lang === l ? 'bg-[#1cb0f6] text-white' : 'text-white/50 hover:text-white'}`}>
+          <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1.5 rounded-lg font-black text-xs tracking-wider ${lang === l ? 'bg-[#1cb0f6] text-white' : 'text-white/80 hover:text-white'}`}>
             {l.toUpperCase()}
           </button>
         ))}
@@ -34,12 +34,12 @@ export function LangToggle({ langs = ['en', 'vn'], lang, setLang, tone = 'light'
     )
   }
   return (
-    <div className="flex bg-slate-100 dark:bg-slate-800 rounded-2xl border-2 border-slate-200 dark:border-slate-700 p-1">
+    <div className="flex bg-slate-100 dark:bg-slate-800 rounded-2xl border-2 border-slate-200 dark:border-slate-700 p-0.5">
       {langs.map((l) => (
         <button
           key={l}
           onClick={() => setLang(l)}
-          className={`px-3 sm:px-4 py-1.5 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all ${lang === l ? 'bg-white dark:bg-slate-700 text-[#1cb0f6] shadow-sm border-2 border-slate-200 dark:border-slate-600' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 border-2 border-transparent'}`}
+          className={`h-9 min-w-[2.6rem] px-2 sm:px-3.5 short:!h-8 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${lang === l ? 'bg-white dark:bg-slate-700 text-[#0b7fb8] dark:text-[#5cc8ff] shadow-sm border-2 border-slate-200 dark:border-slate-600' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 border-2 border-transparent'}`}
         >
           {l}
         </button>
@@ -56,7 +56,7 @@ export function LangToggle({ langs = ['en', 'vn'], lang, setLang, tone = 'light'
 function RemoteButton({ remote, lang, tone = 'light' }) {
   if (!remote) return null
   const { on, phones, onOpen } = remote
-  const title = tr(lang, 'Phone remote', 'Điều khiển bằng điện thoại', 'Télécommande sur téléphone')
+  const title = tr(lang, 'Phone remote', 'Điều khiển bằng điện thoại', 'Télécommande sur téléphone', 'שלט בטלפון')
   const dot = phones > 0 ? 'bg-[#58cc02]' : on ? 'bg-amber-400' : ''
   const ring = tone === 'light' ? 'ring-white dark:ring-slate-900' : 'ring-slate-900'
   const badge = dot && <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ring-2 ${ring} ${dot}`} />
@@ -86,26 +86,39 @@ function Progress({ index, total, className = '' }) {
   )
 }
 
-/**
- * Top bar while previewing. The slide counter is always visible; the progress
- * bar appears from `sm`, the lesson title from `md`. On a phone the EN/VN
- * switch lives here because the bottom bar has no room for it.
- */
-export function TopBar({ title, index, total, bilingual, langs, lang, setLang, isDark, onToggleDark, onBack }) {
+/** The counter, 4/19: a button that opens the list of slides. */
+function SlideCounter({ index, total, lang, onList, className = '' }) {
   return (
-    <div className="flex items-center gap-3 px-3 sm:px-4 h-14 sm:h-16 lg:h-20 border-b-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm z-20 shrink-0">
-      <button onClick={onBack} className="flex items-center gap-2 text-slate-500 dark:text-slate-300 hover:text-[#1cb0f6] font-black uppercase tracking-widest text-xs sm:text-sm transition-colors active:scale-95 shrink-0">
-        <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={3} />
-        <span className="hidden sm:inline">Back</span>
+    <button onClick={onList} title={tr(lang, 'All slides (G)', 'Tất cả các trang (G)', 'Toutes les diapos (G)', 'כל השקופיות (G)')}
+      className={`shrink-0 flex items-center justify-center gap-2 h-11 short:!h-9 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-black tabular-nums text-slate-600 dark:text-slate-300 hover:border-[#1cb0f6] hover:text-[#0b7fb8] transition-colors active:scale-95 ${className}`}>
+      <LayoutGrid className="w-4 h-4" strokeWidth={2.75} />
+      {index + 1}/{total}
+    </button>
+  )
+}
+
+/**
+ * Top bar while previewing: the progress bar from `sm`, the lesson title from
+ * `md`, the counter from `sm` (on a phone it sits in the bottom bar, under the
+ * thumb). On a phone the EN/VN switch lives here because the bottom bar has no
+ * room for it. On a phone held sideways this is the only bar: the bottom bar's
+ * two arrows sit in its right end (the padding), so the slide gets the height.
+ */
+export function TopBar({ title, index, total, bilingual, langs, lang, setLang, isDark, onToggleDark, onBack, onList }) {
+  return (
+    <div className="flex items-center gap-3 px-3 sm:px-4 h-14 short:!h-11 short:!pl-[max(0.75rem,env(safe-area-inset-left))] short:!pr-[calc(8.25rem+env(safe-area-inset-right))] short:!gap-2 border-b-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm z-20 shrink-0">
+      <button onClick={onBack} className="flex items-center gap-2 text-slate-500 dark:text-slate-300 hover:text-[#1cb0f6] font-black uppercase tracking-widest text-xs sm:text-sm transition-colors active:scale-95 shrink-0 h-11 min-w-[2.75rem] -ms-2 ps-2 pe-2" title={tr(lang, 'Back to the lessons', 'Về danh sách bài', 'Retour aux leçons', 'חזרה לשיעורים')}>
+        <ArrowLeft className="w-6 h-6" strokeWidth={3} />
+        <span className="hidden sm:inline short:!hidden">{tr(lang, 'Back', 'Quay lại', 'Retour', 'חזרה')}</span>
       </button>
       <div className="flex-1 min-w-0 max-w-2xl mx-auto flex items-center justify-end sm:justify-center gap-3">
         <span className="hidden md:block text-slate-700 dark:text-slate-200 font-black text-sm truncate">{title}</span>
-        <Progress index={index} total={total} className="hidden sm:block flex-1" />
-        <span className="text-xs font-black text-slate-400 tabular-nums shrink-0">{index + 1}/{total}</span>
+        <Progress index={index} total={total} className="hidden sm:block flex-1 short:!hidden" />
+        <SlideCounter index={index} total={total} lang={lang} onList={onList} className="!hidden short:!flex sm:!flex" />
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        {bilingual && <div className="sm:hidden"><LangToggle langs={langs} lang={lang} setLang={setLang} /></div>}
-        <button onClick={onToggleDark} className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition-colors active:scale-95 border-2 border-transparent hover:border-slate-200 dark:hover:border-slate-700" title="Toggle dark mode">
+        {bilingual && <div className="sm:hidden short:!block"><LangToggle langs={langs} lang={lang} setLang={setLang} /></div>}
+        <button onClick={onToggleDark} className="short:!hidden flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition-colors active:scale-95 border-2 border-transparent hover:border-slate-200 dark:hover:border-slate-700" title={tr(lang, 'Light or dark', 'Sáng hoặc tối', 'Clair ou sombre', 'בהיר או כהה')}>
           {isDark ? <Sun className="w-5 h-5 text-amber-400" strokeWidth={2.5} /> : <Moon className="w-5 h-5" strokeWidth={2.5} />}
         </button>
       </div>
@@ -118,28 +131,32 @@ export function TopBar({ title, index, total, bilingual, langs, lang, setLang, i
  * stay one row on a laptop (1024 px and up), with three languages and a long
  * picked name: only the language switch, Pick and Full screen carry words, the
  * teacher shortcuts (Phone remote, Plan, Self-study) are icons with a tooltip
- * and drop out below `md`, and a long name ends in "…" rather than wrapping
- * the row. On a narrow tablet the middle cluster wraps instead.
+ * and drop out below `md` with Pick (R still draws a name), and a long name
+ * ends in "…" rather than wrapping the row. A phone has the counter in the
+ * middle instead. On a phone held sideways only the two arrows are left, at the
+ * right end of the top bar. Next stays the last button on the page: the check
+ * scripts press the last one.
  */
-export function BottomBar({ index, total, bilingual, langs, lang, setLang, picker, onManage, onPrev, onNext, onFullscreen, onPlan, selfStudyUrl, remote }) {
+export function BottomBar({ index, total, bilingual, langs, lang, setLang, picker, onManage, onPrev, onNext, onList, onFullscreen, onPlan, selfStudyUrl, remote }) {
   const last = index === total - 1
   return (
-    <div className="bg-white dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 px-3 sm:px-5 pt-3 sm:pt-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] z-20 shrink-0">
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-        <button onClick={onPrev} disabled={index === 0} className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center rounded-xl border-2 border-b-4 border-slate-200 dark:border-slate-700 text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-30 bg-white dark:bg-slate-900" title="Back (←)">
-          <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={3} />
+    <div className="bg-white dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 px-3 sm:px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] z-20 shrink-0 short:!absolute short:!right-0 short:!top-0 short:!h-[2.625rem] short:!border-0 short:!bg-transparent short:!p-0 short:!pr-[calc(0.5rem+env(safe-area-inset-right))] short:flex short:items-center">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4 short:!gap-1.5">
+        <button onClick={onPrev} disabled={index === 0} className="w-12 h-12 short:!h-9 short:!w-12 shrink-0 flex items-center justify-center rounded-xl border-2 border-b-4 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-30 bg-white dark:bg-slate-900" title={tr(lang, 'Back (←)', 'Trang trước (←)', 'Diapo précédente (←)', 'השקופית הקודמת (←)')}>
+          <ChevronLeft className="w-6 h-6" strokeWidth={3} />
         </button>
 
-        <div className="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2 sm:gap-3 min-w-0 short:!hidden">
+          <SlideCounter index={index} total={total} lang={lang} onList={onList} className="sm:!hidden" />
           {bilingual && <div className="hidden sm:block shrink-0"><LangToggle langs={langs} lang={lang} setLang={setLang} /></div>}
-          <PickButton picker={picker} lang={lang} onManage={onManage} shrink />
-          <button onClick={onFullscreen} className={`${SECONDARY} hover:text-[#1cb0f6]`} title="Full screen (F)">
+          <div className="hidden md:flex min-w-0 h-11"><PickButton picker={picker} lang={lang} onManage={onManage} shrink /></div>
+          <button onClick={onFullscreen} className={`${SECONDARY} hover:text-[#1cb0f6]`} title={tr(lang, 'Full screen (F)', 'Toàn màn hình (F)', 'Plein écran (F)', 'מסך מלא (F)')}>
             <Maximize className="w-5 h-5" strokeWidth={2.5} />
             <span className={`hidden xl:inline ${LABEL}`}>Full screen</span>
           </button>
           <RemoteButton remote={remote} lang={lang} />
           {onPlan && (
-            <button onClick={onPlan} className={`${SECONDARY} hidden md:flex hover:text-[#8b5cf6]`} title="Teacher lesson plan">
+            <button onClick={onPlan} className={`${SECONDARY} hidden md:flex hover:text-[#8b5cf6]`} title={tr(lang, 'Teacher lesson plan', 'Giáo án', 'Plan du cours', 'מערך השיעור')}>
               <FileText className="w-5 h-5" strokeWidth={2.5} />
             </button>
           )}
@@ -152,10 +169,10 @@ export function BottomBar({ index, total, bilingual, langs, lang, setLang, picke
           )}
         </div>
 
-        <button onClick={onNext} className={`shrink-0 flex items-center px-5 sm:px-8 py-3 sm:py-4 rounded-xl font-black text-sm sm:text-lg tracking-widest uppercase transition-all border-b-4 active:border-b-0 active:translate-y-1 ${last ? 'bg-[#58cc02] border-[#58a700] text-white hover:bg-[#46a802]' : 'bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]'}`} title={last ? 'Finish' : 'Continue (→)'}>
-          <span className="hidden sm:inline">{last ? 'Finish' : 'Continue'}</span>
-          <span className="sm:hidden">{last ? 'End' : 'Next'}</span>
-          {!last && <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 ml-1 sm:ml-2 -mr-1 sm:-mr-2" strokeWidth={3} />}
+        <button onClick={onNext} className={`shrink-0 flex items-center justify-center h-12 px-5 sm:px-8 short:!h-9 short:!w-14 short:!px-0 rounded-xl font-black text-sm sm:text-lg tracking-widest uppercase transition-all border-b-4 active:border-b-0 active:translate-y-1 ${last ? 'bg-[#58cc02] border-[#58a700] text-white hover:bg-[#46a802]' : 'bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]'}`} title={last ? tr(lang, 'Finish', 'Hoàn thành', 'Terminer', 'סיום') : tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}>
+          <span className="hidden sm:inline short:!hidden">{last ? tr(lang, 'Finish', 'Hoàn thành', 'Terminer', 'סיום') : tr(lang, 'Continue', 'Tiếp tục', 'Continuer', 'המשך')}</span>
+          <span className={last ? 'sm:hidden short:!inline short:!text-xs short:!tracking-normal' : 'sm:hidden short:!hidden'}>{last ? tr(lang, 'End', 'Xong', 'Fin', 'סוף') : tr(lang, 'Next', 'Tiếp', 'Suivant', 'הבא')}</span>
+          {!last && <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 ml-1 sm:ml-2 -mr-1 sm:-mr-2 short:!m-0" strokeWidth={3} />}
         </button>
       </div>
     </div>
@@ -170,12 +187,12 @@ export function ProjectorDock({ index, total, bilingual, langs, lang, setLang, p
   return (
     <>
       <div className={`absolute top-2.5 sm:top-3 right-3 sm:right-4 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md p-1.5 rounded-2xl shadow-2xl border border-white/15 z-50 transition-all duration-500 ${idle ? 'opacity-0 -translate-y-4 pointer-events-none' : 'opacity-100'}`}>
-        <button onClick={onPrev} disabled={index === 0} className="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 disabled:opacity-30" title="Back (←)"><ChevronLeft className="w-5 h-5" strokeWidth={3} /></button>
+        <button onClick={onPrev} disabled={index === 0} className="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 disabled:opacity-30" title={tr(lang, 'Back (←)', 'Trang trước (←)', 'Diapo précédente (←)', 'השקופית הקודמת (←)')}><ChevronLeft className="w-5 h-5" strokeWidth={3} /></button>
         {bilingual && <LangToggle langs={langs} lang={lang} setLang={setLang} tone="dark" />}
         <PickButton picker={picker} lang={lang} onManage={onManage} tone="dark" large />
         <RemoteButton remote={remote} lang={lang} tone="dark" />
-        <button onClick={onExit} className="p-2 rounded-xl bg-white/10 text-slate-300 hover:bg-rose-500 hover:text-white" title="Exit full screen (Esc)"><Minimize className="w-5 h-5" strokeWidth={2.5} /></button>
-        <button onClick={onNext} className="p-2 rounded-xl bg-[#58cc02] text-white hover:bg-[#46a802] ml-0.5" title="Continue (→)"><ChevronRight className="w-5 h-5" strokeWidth={3} /></button>
+        <button onClick={onExit} className="p-2 rounded-xl bg-white/10 text-slate-300 hover:bg-rose-500 hover:text-white" title={tr(lang, 'Exit full screen (Esc)', 'Thoát toàn màn hình (Esc)', 'Quitter le plein écran (Échap)', 'יציאה ממסך מלא (Esc)')}><Minimize className="w-5 h-5" strokeWidth={2.5} /></button>
+        <button onClick={onNext} className="p-2 rounded-xl bg-[#58cc02] text-white hover:bg-[#46a802] ml-0.5" title={tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}><ChevronRight className="w-5 h-5" strokeWidth={3} /></button>
       </div>
       <div className={`absolute bottom-0 left-0 right-0 h-1.5 bg-slate-200/20 z-50 transition-opacity duration-500 ${idle ? 'opacity-0' : 'opacity-100'}`}>
         <div className="h-full bg-[#58cc02] transition-all duration-500 shadow-[0_-1px_10px_rgba(88,204,2,0.4)]" style={{ width: `${((index + 1) / total) * 100}%` }} />
@@ -254,13 +271,16 @@ export function TimerBadge({ end, isDisplayMode, onDone }) {
 
 /** The expanded view of a slide's media. `zoomed` = { type, config | content | src }. */
 export function ZoomModal({ zoomed, lang, isDisplayMode, onClose }) {
+  // On an upright phone the picture is drawn wider than the screen and pans sideways (at the
+  // screen's own width it would be no bigger than on the slide). It opens on its middle.
+  const middle = useCallback((el) => { if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2 }, [])
   return (
     // lang: a widget's Hebrew labels pick up the Hebrew font here too (index.css).
-    <div lang={isRtl(lang) ? lang : undefined} className="fixed inset-0 z-[9999] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8 animate-in fade-in duration-200" onClick={onClose}>
-      <button onClick={onClose} className="absolute top-3 right-3 sm:top-6 sm:right-6 p-2 sm:p-3 bg-white hover:bg-slate-100 text-slate-800 rounded-xl shadow-xl border-2 border-slate-200 active:scale-95 z-50 border-b-4 active:border-b-2 active:translate-y-0.5" title="Close (Esc)">
+    <div role="dialog" aria-modal="true" aria-label={tr(lang, 'Expanded picture', 'Hình phóng to', 'Image agrandie', 'תמונה מוגדלת')} lang={isRtl(lang) ? lang : undefined} className="fixed inset-0 z-[9999] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8 animate-in fade-in duration-200" onClick={onClose}>
+      <button onClick={onClose} className="absolute top-3 right-3 sm:top-6 sm:right-6 p-2 sm:p-3 bg-white hover:bg-slate-100 text-slate-800 rounded-xl shadow-xl border-2 border-slate-200 active:scale-95 z-50 border-b-4 active:border-b-2 active:translate-y-0.5" title={tr(lang, 'Close (Esc)', 'Đóng (Esc)', 'Fermer (Échap)', 'סגירה (Esc)')}>
         <X className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
       </button>
-      <div className="relative w-full h-full max-w-7xl flex items-center justify-center bg-slate-50 dark:bg-slate-900 rounded-2xl sm:rounded-[2rem] shadow-2xl overflow-hidden p-2 sm:p-6 animate-in zoom-in-95 duration-300 border-4 border-slate-200 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
+      <div ref={middle} className="relative w-full h-full max-w-7xl flex items-center justify-center max-sm:portrait:justify-start max-sm:portrait:overflow-x-auto max-sm:portrait:[&>*]:!w-[760px] max-sm:portrait:[&>*]:shrink-0 bg-slate-50 dark:bg-slate-900 rounded-2xl sm:rounded-[2rem] shadow-2xl overflow-hidden p-2 sm:p-6 animate-in zoom-in-95 duration-300 border-4 border-slate-200 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
         {zoomed.type === 'widget' ? (
           <WidgetErrorBoundary><WidgetRenderer config={zoomed.config} lang={lang} isDisplayMode={isDisplayMode} /></WidgetErrorBoundary>
         ) : zoomed.type === 'svg' ? (
@@ -289,7 +309,7 @@ export function UnknownLayout({ slide, index }) {
       <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 mb-2">Slide {index + 1} has no layout</h2>
       <p className="font-bold text-slate-500 dark:text-slate-400 max-w-md">
         {slide.layout ? `“${slide.layout}” is not a registered layout.` : 'Give this slide a `layout` (see README, "The layouts").'}
-        {slide.title && <span className="block mt-2 text-slate-400 dark:text-slate-500">{slide.title}</span>}
+        {slide.title && <span className="block mt-2 text-slate-500 dark:text-slate-400">{slide.title}</span>}
       </p>
     </div>
   )

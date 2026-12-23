@@ -198,7 +198,7 @@ const CARDS = [
 function Tile({ text, verdict, big }) {
   const border = verdict === true ? 'border-[#4a8b23]' : verdict === false ? 'border-[#c8102e]' : 'border-slate-300'
   return (
-    <div className={`rounded-3xl border-[6px] bg-white flex items-center justify-center font-black leading-none shadow-sm text-[#2b2b2b] px-8 ${border} ${big ? 'min-w-[clamp(12rem,26vh,20rem)] h-[clamp(9rem,22vh,15rem)] text-[clamp(3.5rem,10vh,7rem)]' : 'min-w-[10rem] h-[8rem] text-6xl'}`}>
+    <div className={`rounded-3xl border-[6px] bg-white flex items-center justify-center font-black leading-none shadow-sm text-[#2b2b2b] px-8 ${border} ${big ? 'min-w-[clamp(12rem,26vh,20rem)] h-[clamp(9rem,22vh,15rem)] text-[clamp(3.5rem,10vh,7rem)]' : 'min-w-[8rem] sm:min-w-[10rem] h-[8rem] text-5xl sm:text-6xl short:!h-20 short:!text-4xl'}`}>
       {text}
     </div>
   )
@@ -265,7 +265,7 @@ export function RightOrWrong({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* Card */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(0.75rem,3vh,2rem)] p-4">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(0.75rem,3vh,2rem)] p-4 short:!gap-2 short:!p-2">
         {done ? (
           <>
             <div className="p-4 rounded-2xl bg-emerald-500 text-white"><Sparkles className="w-12 h-12" strokeWidth={2} /></div>
@@ -283,7 +283,7 @@ export function RightOrWrong({ lang = 'en', isDisplayMode = false }) {
               <Tile text={card.a} verdict={shown ? card.ok : null} big={big} />
             </div>
 
-            <div className="min-h-[clamp(6rem,17vh,11rem)] flex flex-col items-center justify-center gap-3">
+            <div className="min-h-[clamp(6rem,17vh,11rem)] short:!min-h-[3.5rem] flex flex-col items-center justify-center gap-3">
               {shown ? (
                 <>
                   <div className={`rounded-full text-white font-black px-8 py-2 ${card.ok ? 'bg-[#4a8b23]' : 'bg-[#c8102e]'} ${big ? 'text-[clamp(1.6rem,4vh,2.6rem)]' : 'text-2xl'}`}>
@@ -296,7 +296,7 @@ export function RightOrWrong({ lang = 'en', isDisplayMode = false }) {
                   </div>
                 </>
               ) : (
-                <div className={`font-black text-slate-300 dark:text-slate-700 ${big ? 'text-8xl' : 'text-6xl'}`}>?</div>
+                <div className={`font-black text-slate-300 dark:text-slate-700 ${big ? 'text-8xl' : 'text-6xl short:!text-4xl'}`}>?</div>
               )}
             </div>
           </>

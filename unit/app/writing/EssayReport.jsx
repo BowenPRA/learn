@@ -26,7 +26,7 @@ export function MarkedText({ text, revisions = [] }) {
     if (s.start > i) out.push(<span key={`t${i}`}>{text.slice(i, s.start)}</span>)
     out.push(
       <mark key={`m${s.start}`} className="rounded bg-rose-100 px-0.5 text-inherit underline decoration-rose-400 decoration-2 underline-offset-4 dark:bg-rose-900/40">
-        {text.slice(s.start, s.end)}<sup className="ml-0.5 text-[10px] font-black text-rose-500">{s.n}</sup>
+        {text.slice(s.start, s.end)}<sup className="ml-0.5 text-[12px] font-black text-rose-500">{s.n}</sup>
       </mark>,
     )
     i = s.end
@@ -64,7 +64,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
             <span className="text-xs font-black uppercase tracking-widest text-white/80">/ 12</span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{[unitLabelOf(UNITS, essay), 'Timed writing', fmtDate(essay.submittedAt || essay.startedAt)].filter(Boolean).join(' · ')}</p>
+            <p className="text-[12px] font-black uppercase tracking-widest text-slate-400">{[unitLabelOf(UNITS, essay), 'Timed writing', fmtDate(essay.submittedAt || essay.startedAt)].filter(Boolean).join(' · ')}</p>
             <h3 className="mt-1 text-2xl font-black leading-tight text-slate-800 dark:text-white">{p.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-500 dark:text-slate-400">
               <span>{r.wordCount} words</span>
@@ -85,7 +85,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
 
       {essay.teacherNote && (
         <section className="rounded-[1.5rem] border-2 border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
-          <p className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
+          <p className="mb-1 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
             <MessageSquare className="h-4 w-4" strokeWidth={2.5} /> {essay.teacherBy || 'Your teacher'}
           </p>
           <p className="whitespace-pre-wrap text-[16px] font-semibold leading-relaxed text-amber-900 dark:text-amber-100">{essay.teacherNote}</p>
@@ -112,13 +112,13 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
         <section className="grid gap-4 md:grid-cols-2">
           {r.strengths?.length > 0 && (
             <div className="rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
-              <p className="mb-2 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400"><ThumbsUp className="h-4 w-4" strokeWidth={2.5} /> What worked</p>
+              <p className="mb-2 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400"><ThumbsUp className="h-4 w-4" strokeWidth={2.5} /> What worked</p>
               <ul className="space-y-1 text-[15px] font-semibold text-emerald-900 dark:text-emerald-100">{r.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
             </div>
           )}
           {r.focus?.label && (
             <div className="rounded-[1.5rem] border border-violet-200 bg-violet-50 p-5 dark:border-violet-900 dark:bg-violet-950/30">
-              <p className="mb-2 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-violet-700 dark:text-violet-400"><Target className="h-4 w-4" strokeWidth={2.5} /> This unit: {r.focus.label}</p>
+              <p className="mb-2 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-violet-700 dark:text-violet-400"><Target className="h-4 w-4" strokeWidth={2.5} /> This unit: {r.focus.label}</p>
               <p className="text-[15px] font-semibold text-violet-900 dark:text-violet-100">
                 {r.focus.count === 0 ? 'No mistakes of this kind. ' : `${r.focus.count} mistake${r.focus.count === 1 ? '' : 's'} of this kind. `}
                 {r.focus.note}
@@ -127,7 +127,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
           )}
           {r.nextStep && (
             <div className="rounded-[1.5rem] border border-sky-200 bg-sky-50 p-5 md:col-span-2 dark:border-sky-900 dark:bg-sky-950/30">
-              <p className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-sky-700 dark:text-sky-400"><TrendingUp className="h-4 w-4" strokeWidth={2.5} /> Next time</p>
+              <p className="mb-1 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-sky-700 dark:text-sky-400"><TrendingUp className="h-4 w-4" strokeWidth={2.5} /> Next time</p>
               <p className="text-[16px] font-bold text-sky-900 dark:text-sky-100">{r.nextStep}</p>
             </div>
           )}
@@ -136,7 +136,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
 
       {(r.scoreNotes?.length > 0 || flags.length > 0) && (
         <section className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/60">
-          <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-slate-500">Worth knowing</p>
+          <p className="mb-2 text-[12px] font-black uppercase tracking-widest text-slate-500">Worth knowing</p>
           <ul className="space-y-1.5 text-[14px] font-semibold text-slate-600 dark:text-slate-300">
             {r.scoreNotes.map((n, i) => <li key={`n${i}`}>{n}</li>)}
             {flags.map((f, i) => <li key={`f${i}`} className={f.warn ? 'text-rose-600 dark:text-rose-400' : ''}>{f.text}</li>)}
@@ -147,7 +147,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
       {/* The essay itself, with every mistake numbered. */}
       {showText && (
         <section className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="border-b border-slate-200 bg-slate-50 px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+          <p className="border-b border-slate-200 bg-slate-50 px-6 py-3 text-[12px] font-black uppercase tracking-widest text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
             {teacherView ? 'What the student wrote' : 'What you wrote'}
           </p>
           <div className="px-6 py-5 sm:px-8"><MarkedText text={essay.body} revisions={r.revisions} /></div>
@@ -163,7 +163,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
                       <span className="text-emerald-700 dark:text-emerald-300">{x.correction}</span>
                     </p>
                     <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                      <span className="mr-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:bg-slate-800">{x.kind}</span>
+                      <span className="mr-2 rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-black uppercase tracking-wider text-slate-500 dark:bg-slate-800">{x.kind}</span>
                       {x.why}
                     </p>
                   </div>
@@ -177,7 +177,7 @@ export default function EssayReport({ essay, showText = true, teacherView = fals
       {showText && essay.revision?.revisedText && (
         <section className="overflow-hidden rounded-[1.5rem] border border-emerald-200 bg-white shadow-sm dark:border-emerald-900 dark:bg-slate-900">
           <button type="button" onClick={() => setOpenRevised((o) => !o)} className="flex w-full items-center justify-between px-6 py-4 text-left">
-            <span className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+            <span className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
               <Sparkles className="h-4 w-4" strokeWidth={2.5} />
               Corrected version · {essay.revision.fixed}/{essay.revision.total} fixed
             </span>

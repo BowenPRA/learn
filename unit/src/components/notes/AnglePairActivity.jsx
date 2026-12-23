@@ -49,7 +49,7 @@ function Finished({ activity, lang, result, parseText }) {
 function Verdict({ ok, lang, children }) {
   return (
     <div className={`rounded-xl border-2 mt-2 p-3 ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {ok ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
         {ok ? tr(lang, 'Correct', null, 'Correct !') : tr(lang, 'Not quite', null, 'Pas tout à fait')}
       </div>

@@ -28,7 +28,7 @@ function Chip({ e, lang }) {
   return (
     <span className="inline-flex flex-col items-center rounded-lg border-2 border-[#58a700] bg-white px-1.5 py-0.5 leading-tight">
       <span className="text-xs font-black text-slate-800">{ENERGIES[e].en}</span>
-      {lang === 'fr' && <span className="text-[9px] font-bold text-slate-500">{ENERGIES[e].fr}</span>}
+      {lang === 'fr' && <span className="text-[12px] font-bold text-slate-500">{ENERGIES[e].fr}</span>}
     </span>
   );
 }
@@ -60,7 +60,7 @@ export function EnergyChangeActivity({ activity, lang, result, onResult, parseTe
   }
   return (
     <div className={`rounded-xl border-2 mt-1 p-3 ${result.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-2 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-2 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {result.correct ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
         {result.correct ? t.correct : t.notQuite}
       </div>

@@ -86,7 +86,7 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
           </div>
           <div className="space-y-3 ms-3">
             {bumpers.map((line, idx) => (
-              <p key={idx} className={`text-slate-800 dark:text-amber-50 font-semibold leading-relaxed ${isDisplayMode ? 'text-[clamp(1.15rem,1.8vw,1.6rem)]' : 'text-sm sm:text-base lg:text-lg'}`}>
+              <p key={idx} className={`text-slate-800 dark:text-amber-50 font-semibold leading-relaxed ${isDisplayMode ? 'text-[clamp(1.15rem,1.8vw,1.6rem)]' : 'text-[15px] sm:text-base md:text-lg short:!text-[15px] short:!leading-snug'}`}>
                 {parseInlineText(line, { strongClass: BUMPER_STRONG })}
               </p>
             ))}
@@ -115,7 +115,7 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
         } else {
           flush()
           elements.push(
-            <p key={`p-${i}-${j}`} className={`${isExample ? 'mb-1' : 'mb-3'} text-slate-700 dark:text-slate-300 font-medium ${isDisplayMode ? 'text-[clamp(1rem,1.8vw,1.6rem)] leading-relaxed tracking-tight' : 'text-[15px] sm:text-base lg:text-lg leading-relaxed'}`}>
+            <p key={`p-${i}-${j}`} className={`${isExample ? 'mb-1' : 'mb-3'} text-slate-700 dark:text-slate-300 font-medium ${isDisplayMode ? 'text-[clamp(1rem,1.8vw,1.6rem)] leading-relaxed tracking-tight' : 'text-[15px] sm:text-base md:text-lg leading-relaxed short:!text-[15px] short:!leading-snug short:!mb-1.5'}`}>
               {parseInlineText(line)}
             </p>,
           )

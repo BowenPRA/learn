@@ -271,7 +271,7 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
       {!isReviewing && (
         <div className="bg-slate-100 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 border-dashed rounded-2xl p-4 sm:p-6 min-h-[120px] flex flex-wrap gap-3 items-center justify-center shadow-inner">
           {availableBank.length === 0 ? (
-            <span className="text-slate-400 font-bold uppercase tracking-widest text-sm flex items-center">
+            <span className="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest text-sm flex items-center">
               <Check className="w-5 h-5 mr-2" /> All items placed
             </span>
           ) : (
@@ -481,7 +481,7 @@ const FillBlankQuestion = ({ question, value, onChange, isReviewing }) => {
 
 const HotSpotQuestion = () => {
   return (
-    <div className="w-full p-10 border-4 border-dashed border-slate-300 dark:border-slate-700 rounded-[2rem] flex flex-col items-center justify-center text-slate-400 bg-slate-50 dark:bg-slate-800/50 shadow-inner">
+    <div className="w-full p-10 border-4 border-dashed border-slate-300 dark:border-slate-700 rounded-[2rem] flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 shadow-inner">
       <MapPin className="w-16 h-16 mb-4 text-slate-300 dark:text-slate-600" strokeWidth={2} />
       <span className="font-black uppercase tracking-widest text-lg text-slate-500">Interactive Hotspot Map</span>
       <span className="text-sm text-center mt-2 max-w-xs leading-relaxed font-bold">Vector coordinate selection logic currently requires spatial definitions in the configuration.</span>
@@ -902,11 +902,11 @@ export default function Assessment(props) {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 overflow-hidden selection:bg-indigo-100">
+    <div className="h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 overflow-hidden selection:bg-indigo-100">
       
       <TopBar 
         onQuit={phase === 'review' ? finishAndExit : quitTest}
-        quitLabel={phase === 'testing' && !saving ? 'Exit' : 'Save & Quit'}
+        quitLabel={phase === 'testing' && !saving ? tr(lang, 'Exit', 'Thoát', 'Quitter', 'יציאה') : undefined}
         modeTitle={phase === 'review' ? tr(lang, 'Results', 'Kết Quả', 'Résultats', 'תוצאות') : (L.mode || tr(lang, 'Quiz', 'Bài Đánh Giá', 'Quiz', 'בוחן'))}
         current={phase === 'review' ? scoreData?.correctCount : (phase === 'testing' ? currentIdx + 1 : undefined)}
         total={phase === 'setup' ? undefined : phase === 'review' ? allTotal : totalQuestions}
@@ -919,16 +919,16 @@ export default function Assessment(props) {
       <div dir={rtl ? 'rtl' : undefined} lang={rtl ? 'he' : undefined} className="flex-1 overflow-hidden flex flex-col relative min-h-0 w-full">
         
         {phase === 'setup' && (
-          <div className="h-full overflow-y-auto flex flex-col items-center justify-center p-6 max-w-3xl mx-auto w-full text-center">
-            <div className="w-32 h-32 bg-[#1CB0F6]/10 rounded-[2.5rem] flex items-center justify-center mb-8 shadow-inner border-4 border-[#1CB0F6]/20">
+          <div className="h-full overflow-y-auto flex flex-col items-center justify-center p-6 short:!justify-start short:!p-3 max-w-3xl mx-auto w-full text-center">
+            <div className="w-32 h-32 short:!hidden bg-[#1CB0F6]/10 rounded-[2.5rem] flex items-center justify-center mb-8 shadow-inner border-4 border-[#1CB0F6]/20">
               <Edit3 className="w-16 h-16 text-[#1CB0F6]" strokeWidth={2.5} />
             </div>
             
-            <h1 className="text-4xl sm:text-5xl font-black mb-4 tracking-tight drop-shadow-sm text-slate-800 dark:text-white">
+            <h1 className="text-4xl sm:text-5xl short:!mb-1 short:!text-3xl font-black mb-4 tracking-tight drop-shadow-sm text-slate-800 dark:text-white">
               {handedIn ? tr(lang, 'Handed in', null, 'Rendu', 'הוגש') : L.ready || tr(lang, 'Ready?', 'Sẵn Sàng Chưa?', 'On commence ?', 'מוכנים?')}
             </h1>
 
-            <p className="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 mb-10 max-w-xl leading-relaxed">
+            <p className="text-lg sm:text-xl font-bold text-slate-500 dark:text-slate-400 mb-10 short:!mb-3 max-w-xl leading-relaxed">
               {handedIn ? (marked && lastRes.score
                 ? tr(lang, `You scored ${lastRes.score.got} of ${lastRes.score.of} marks. That is your XP for the review: it counts once.`, null,
                   `Tu as eu ${lastRes.score.got} points sur ${lastRes.score.of}. C’est ton XP pour la révision : elle compte une seule fois.`,
@@ -948,25 +948,25 @@ export default function Assessment(props) {
                     'ענו על כל השאלות, ואז תראו מה עניתם נכון.')}
             </p>
 
-            {!handedIn && <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-12 w-full justify-center">
-              <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex items-center shadow-sm w-full sm:w-auto">
+            {!handedIn && <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-12 short:!mb-4 w-full justify-center">
+              <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 short:!px-5 short:!py-3 flex items-center shadow-sm w-full sm:w-auto">
                 <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center mr-5 shadow-inner">
                   <Target className="w-7 h-7 text-indigo-500 dark:text-indigo-400" strokeWidth={2.5} />
                 </div>
                 <div className="text-left">
-                  <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">
+                  <div className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
                     {marked ? tr(lang, 'Marks', null, 'Points', 'נקודות') : tr(lang, 'Total Questions', 'Tổng câu hỏi', 'Nombre de questions', 'מספר השאלות')}
                   </div>
                   <div className="text-3xl font-black text-slate-700 dark:text-white">{marked ? allMarks : totalQuestions}</div>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex items-center shadow-sm w-full sm:w-auto">
+              <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 short:!px-5 short:!py-3 flex items-center shadow-sm w-full sm:w-auto">
                 <div className="w-14 h-14 bg-amber-100 dark:bg-amber-900/30 rounded-2xl flex items-center justify-center mr-5 shadow-inner">
                   <Clock className="w-7 h-7 text-amber-500 dark:text-amber-400" strokeWidth={2.5} />
                 </div>
                 <div className="text-left">
-                  <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">
+                  <div className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
                     {tr(lang, 'Time Limit', 'Thời gian', 'Temps limite', 'זמן')}
                   </div>
                   <div className="text-3xl font-black font-mono text-slate-700 dark:text-white">
@@ -1012,7 +1012,7 @@ export default function Assessment(props) {
           <div className="h-full flex flex-col">
             {/* A chip a question: answered ones filled, the one in hand ringed; tap one to go back to it. */}
             {totalQuestions > 1 && (
-              <div className="shrink-0 px-3 pt-3 pb-2 flex flex-col items-center gap-2 bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800">
+              <div className="shrink-0 px-3 pt-3 pb-2 short:!py-1 flex flex-col items-center gap-2 bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800">
                 {round?.kind === 'fix' && (
                   <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1 text-xs font-black uppercase tracking-widest">
                     <RefreshCcw className="w-3.5 h-3.5" strokeWidth={3} /> {tr(lang, 'Putting right what you got wrong', null, 'Tu corriges tes erreurs', 'מתקנים את מה שטעיתם בו')}
@@ -1026,7 +1026,7 @@ export default function Assessment(props) {
                     return (
                       <li key={q.id}>
                         <button type="button" onClick={() => { setCurrentIdx(i); setActiveGlossaryTerm(null); }} aria-current={here ? 'step' : undefined}
-                          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-all h-8 text-xs sm:h-9 sm:text-sm ${q.chip ? 'min-w-8 px-1.5 sm:min-w-9' : 'w-8 sm:w-9'} ${here ? 'border-[#1CB0F6] bg-white dark:bg-slate-900 text-[#1899D6] ring-4 ring-[#1CB0F6]/25' : has ? 'border-[#1899D6] bg-[#1CB0F6] text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'}`}>
+                          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-all h-8 text-xs sm:h-9 sm:text-sm ${q.chip ? 'min-w-8 px-1.5 sm:min-w-9' : 'w-8 sm:w-9'} ${here ? 'border-[#1CB0F6] bg-white dark:bg-slate-900 text-[#1899D6] ring-4 ring-[#1CB0F6]/25' : has ? 'border-[#1899D6] bg-[#1CB0F6] text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400'}`}>
                           {q.chip || extractedQuestions.indexOf(q) + 1}
                         </button>
                       </li>
@@ -1035,11 +1035,11 @@ export default function Assessment(props) {
                 </ol>
               </div>
             )}
-            <div className="flex-1 overflow-hidden flex flex-col lg:flex-row min-h-0">
+            <div className="flex-1 overflow-hidden flex flex-col lg:flex-row short:!flex-row min-h-0">
               {hasLHS && (
-                <div className="flex-none lg:flex-1 w-full lg:w-1/2 h-[40%] min-h-[250px] lg:h-full bg-slate-100 dark:bg-slate-900 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-200 dark:border-slate-800 flex flex-col p-4 sm:p-6 lg:p-10 relative overflow-y-auto custom-scrollbar shrink-0">
+                <div className="flex-none lg:flex-1 w-full lg:w-1/2 h-[40%] min-h-[250px] lg:h-full short:!h-full short:!min-h-0 short:!w-1/2 short:!border-b-0 short:!p-3 bg-slate-100 dark:bg-slate-900 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-200 dark:border-slate-800 flex flex-col p-4 sm:p-6 lg:p-10 relative overflow-y-auto custom-scrollbar shrink-0">
                   {hasPassage && (
-                    <div className={`w-full max-w-2xl mx-auto bg-white dark:bg-slate-800 p-6 sm:p-8 lg:p-10 rounded-3xl shadow-sm border-2 border-slate-200 dark:border-slate-700 mb-6 ${hasGraphic ? 'shrink-0' : ''}`}>
+                    <div className={`w-full max-w-2xl mx-auto bg-white dark:bg-slate-800 p-6 sm:p-8 lg:p-10 short:!p-4 rounded-3xl shadow-sm border-2 border-slate-200 dark:border-slate-700 mb-6 ${hasGraphic ? 'shrink-0' : ''}`}>
                       <h2 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight mb-6 leading-tight">
                         {twin(currentPassage.title, currentPassage.vnTitle, currentPassage.frTitle)}
                       </h2>
@@ -1068,12 +1068,12 @@ export default function Assessment(props) {
                 </div>
               )}
 
-              <div className={`flex-1 overflow-y-auto custom-scrollbar flex justify-center bg-white dark:bg-slate-950 ${hasLHS ? 'lg:w-1/2' : 'w-full'}`}>
-                <div className={`w-full max-w-4xl p-6 sm:p-8 lg:p-14 flex flex-col min-h-full`}>
-                  <div className="mb-8 lg:mb-12">
+              <div className={`flex-1 overflow-y-auto custom-scrollbar flex justify-center bg-white dark:bg-slate-950 ${hasLHS ? 'lg:w-1/2 short:!w-1/2' : 'w-full'}`}>
+                <div className={`w-full max-w-4xl p-6 sm:p-8 lg:p-10 short:!p-3 flex flex-col min-h-full`}>
+                  <div className="mb-8 lg:mb-10 short:!mb-3">
                     {/* Calculator / No calculator (Year 12 Maths 2): only where the question sets `calc`. */}
                     {(currentQ.calc === true || currentQ.calc === false) && <div className="mb-3 -ms-2"><CalcBadge calc={currentQ.calc} lang={lang} big /></div>}
-                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-800 dark:text-white leading-snug tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl short:!text-xl font-black text-slate-800 dark:text-white leading-snug tracking-tight">
                       {parseText(currentQ.title)}
                     </h2>
                   </div>
@@ -1089,11 +1089,11 @@ export default function Assessment(props) {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 p-4 sm:p-6 z-30 shrink-0 flex items-center justify-between shadow-[0_-4px_10px_rgba(0,0,0,0.02)] relative">
+            <div className="bg-white dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 p-3 sm:px-6 sm:py-3.5 short:!p-1.5 z-30 shrink-0 flex items-center justify-between shadow-[0_-4px_10px_rgba(0,0,0,0.02)] relative">
               <button 
                 onClick={handlePrev}
                 disabled={currentIdx === 0}
-                className="px-6 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-black text-slate-400 uppercase tracking-widest text-base hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+                className="min-h-[48px] px-5 sm:px-6 py-3 short:!min-h-[40px] short:!py-1 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-black text-slate-500 dark:text-slate-300 uppercase tracking-widest text-sm sm:text-base hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
               >
                 {tr(lang, 'Previous', 'Quay Lại', 'Précédent', 'הקודמת')}
               </button>
@@ -1102,7 +1102,7 @@ export default function Assessment(props) {
                 onClick={handleNext}
                 disabled={!isAnswered}
                 className={`
-                  px-10 sm:px-14 py-4 rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl transition-all border-b-[6px] flex items-center shadow-sm
+                  px-8 sm:px-14 py-3 rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl short:!py-1 short:!text-base short:!border-b-[3px] transition-all border-b-[6px] flex items-center shadow-sm
                   ${isAnswered 
                     ? 'bg-[#1CB0F6] border-[#1899D6] text-white hover:bg-[#159BD9] active:border-b-0 active:translate-y-[6px]' 
                     : 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-600 pointer-events-none'}
@@ -1112,7 +1112,7 @@ export default function Assessment(props) {
                   {currentIdx === totalQuestions - 1 ? tr(lang, 'Submit', 'Nộp Bài', 'Valider', 'הגשה') : tr(lang, 'Continue', 'Tiếp Theo', 'Continuer', 'המשך')}
                 </span>
                 <span className="sm:hidden">
-                  {currentIdx === totalQuestions - 1 ? 'Submit' : 'Next'}
+                  {currentIdx === totalQuestions - 1 ? tr(lang, 'Submit', 'Nộp Bài', 'Valider', 'הגשה') : tr(lang, 'Next', 'Tiếp', 'Suivant', 'הבא')}
                 </span>
                 {currentIdx !== totalQuestions - 1 && <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 ms-2 -me-2 rtl:-scale-x-100" strokeWidth={3} />}
               </button>
@@ -1150,7 +1150,7 @@ export default function Assessment(props) {
                           {res.isCorrect ? <CheckCircle2 className="w-6 h-6" strokeWidth={3} /> : <XCircle className="w-6 h-6" strokeWidth={3} />}
                         </div>
                         <div className="flex-1">
-                          <div className="font-black text-xs sm:text-sm text-slate-400 uppercase tracking-widest mb-1 flex flex-wrap items-center gap-2">
+                          <div className="font-black text-xs sm:text-sm text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1 flex flex-wrap items-center gap-2">
                             <span className={res.label ? 'normal-case' : undefined}>{tr(lang, 'Question', 'Câu hỏi', 'Question', 'שאלה')} {res.label || extractedQuestions.findIndex((q) => q.id === res.id) + 1 || i + 1}</span>
                             {marked && (
                               <span className={`normal-case tracking-normal rounded-full px-2.5 py-0.5 text-xs font-black ${res.got === res.max ? 'bg-[#D7FFD7] text-[#3E7500]' : res.got > 0 ? 'bg-amber-100 text-amber-800' : 'bg-[#FFE5E5] text-[#A32D23]'}`}>
@@ -1162,7 +1162,7 @@ export default function Assessment(props) {
                             {parseText(res.title)}
                           </div>
                         </div>
-                        <div className="shrink-0 text-slate-400 mt-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
+                        <div className="shrink-0 text-slate-500 dark:text-slate-400 mt-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
                           {expandedReviewId === res.id ? <ChevronUp className="w-6 h-6" strokeWidth={3} /> : <ChevronDown className="w-6 h-6" strokeWidth={3} />}
                         </div>
                       </button>

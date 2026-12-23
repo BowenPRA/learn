@@ -140,7 +140,7 @@ export default function NotebookWorking({ spec, isDisplayMode = false }) {
               Check: <M text={model.check} /> ✓
             </span>
             {steps > 0 && (
-              <button type="button" onClick={() => setShown(0)} className={`${btn} px-3 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800`}>
+              <button type="button" onClick={() => setShown(0)} className={`${btn} px-3 py-1.5 text-[12px] text-slate-500 dark:text-slate-400 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800`}>
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={3} /> Again
               </button>
             )}
@@ -150,7 +150,7 @@ export default function NotebookWorking({ spec, isDisplayMode = false }) {
             <button type="button" onClick={() => setShown((n) => n + 1)} className={`${btn} px-4 py-2 text-xs bg-[#1cb0f6] border-b-[4px] border-[#1899d6] text-white hover:bg-[#159bd9] active:border-b-0 active:translate-y-[4px]`}>
               Next step <ArrowRight className="w-4 h-4" strokeWidth={3} />
             </button>
-            <button type="button" onClick={() => setShown(steps)} className={`${btn} px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800`}>
+            <button type="button" onClick={() => setShown(steps)} className={`${btn} px-3 py-2 text-[12px] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800`}>
               <ChevronsDown className="w-3.5 h-3.5" strokeWidth={3} /> Show all
             </button>
             <span className="text-slate-400 dark:text-slate-500 font-bold">Step {shown} of {steps}</span>
@@ -169,7 +169,7 @@ export function TermGroups({ expr, sums = true, chips = true, isDisplayMode = fa
   const g = useMemo(() => groupModel(expr), [expr]);
   const chip = isDisplayMode ? 'text-[clamp(1.5rem,2.6vw,2.4rem)] px-4 py-1.5' : sums ? 'text-2xl px-3 py-1' : 'text-3xl px-3.5 py-1.5';
   const box = isDisplayMode ? 'text-[clamp(1.3rem,2.2vw,2rem)]' : 'text-xl sm:text-2xl';
-  const label = isDisplayMode ? 'text-[clamp(0.8rem,1.2vw,1.1rem)]' : 'text-[11px]';
+  const label = isDisplayMode ? 'text-[clamp(0.8rem,1.2vw,1.1rem)]' : 'text-[12px]';
   return (
     <div className="w-full flex flex-col items-center gap-2">
       {chips && <div className="flex flex-wrap justify-center gap-1.5">

@@ -101,7 +101,7 @@ export default function ClassView() {
 
       {/* Lessons */}
       <section className="mb-8">
-        <SectionHead icon={BookOpen} tone="#116DFF">{t('lessons')}</SectionHead>
+        {(data.packs.length > 0 || !decks.length) && <SectionHead icon={BookOpen} tone="#116DFF">{t('lessons')}</SectionHead>}
         {!data.packs.length && !decks.length && <div className="card p-5 font-semibold text-pra-ink-soft">{t('noLessons')}</div>}
         <div className="space-y-3">
           {data.packs.map((p) => {
@@ -166,7 +166,7 @@ export default function ClassView() {
             : <span className="text-sm font-bold text-pra-ink-soft">{t('everyoneHasLogin')}</span>}
         </div>
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className={`w-full text-left text-sm ${shown.length ? 'min-w-[720px]' : ''}`}>
             <thead>
               <tr className="border-b-2 border-pra-line bg-pra-paper text-xs font-extrabold uppercase tracking-wider text-pra-ink-soft">
                 <th className="sticky left-0 bg-pra-paper px-4 py-3">{t('student')}</th>

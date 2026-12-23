@@ -659,7 +659,7 @@ export function Formation({ lang = 'en', isDisplayMode = false }) {
         {/* Controls */}
         <div className="absolute inset-x-0 bottom-0 p-2 sm:p-3 pointer-events-none">
           <GlassPanel className="pointer-events-auto mx-auto w-fit max-w-full px-4 py-3 flex flex-col gap-2.5">
-            <div className="flex items-center gap-1">
+            <div className="flex max-w-full items-center gap-1 overflow-x-auto">
               {STAGES.map((sg, i) => {
                 const done = scrub >= i + 1 - 1e-3
                 const here = stage === i

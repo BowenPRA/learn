@@ -169,7 +169,7 @@ const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] acti
 
 function StagePill({ icon: Icon, label, active, done }) {
   return (
-    <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all
+    <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[12px] sm:text-xs font-black uppercase tracking-widest transition-all
       ${done ? 'bg-[#d7ffb8] dark:bg-lime-900/30 border-[#58a700] text-[#3e7500] dark:text-lime-300'
         : active ? 'text-white border-transparent' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400'}`}
       style={active && !done ? { backgroundColor: INK } : undefined}>
@@ -225,7 +225,7 @@ function CalcBox({ value, onChange, onEnter, state, disabled, label, wide, list,
         className={`${wide ? 'w-60 sm:w-72' : 'w-32 sm:w-36'} px-2 py-1.5 rounded-xl border-2 border-b-[4px] font-mono font-black text-lg text-center text-slate-800 dark:text-slate-100 placeholder:text-orange-300 focus:outline-none focus:border-[#e8590c] disabled:opacity-90 ${RING[state] || IDLE}`}
       />
       <span className="min-h-[1.6rem] flex items-center gap-1.5 text-xs font-bold text-slate-400">
-        {tex ? <><span className="uppercase tracking-widest text-[9px]">{t.readAs}</span><span className="text-base text-slate-700 dark:text-slate-200"><SafeInlineMath math={tex} /></span></> : tex === null ? '…' : null}
+        {tex ? <><span className="uppercase tracking-widest text-[12px]">{t.readAs}</span><span className="text-base text-slate-700 dark:text-slate-200"><SafeInlineMath math={tex} /></span></> : tex === null ? '…' : null}
       </span>
     </span>
   );
@@ -564,13 +564,13 @@ export default function Investigate({ pool, onComplete, onQuit, savedData = {}, 
           <div className="shrink-0 rounded-2xl border-2 bg-white dark:bg-slate-800 shadow-sm overflow-hidden" style={{ borderColor: INK }}>
             <div className="px-4 py-2.5 text-white flex items-center gap-3" style={{ backgroundColor: INK }}>
               <ChartSpline className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-              <div className="text-[11px] font-black uppercase tracking-widest opacity-90">{t.head}</div>
-              <div className="ms-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared} / {items.length} {t.solved}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest opacity-90">{t.head}</div>
+              <div className="ms-auto text-[12px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{cleared} / {items.length} {t.solved}</div>
             </div>
             <div className="px-4 pt-3 flex flex-wrap items-center gap-2">
               {levelName && (
                 <>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-widest text-white" style={{ backgroundColor: DARK }}>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[12px] font-black uppercase tracking-widest text-white" style={{ backgroundColor: DARK }}>
                     <TrendingUp className="w-3 h-3" strokeWidth={3} /> {t.level} {item.level}
                   </span>
                   <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{levelName}</span>
@@ -594,14 +594,14 @@ export default function Investigate({ pool, onComplete, onQuit, savedData = {}, 
 
           {!itemDone && working.length > 1 && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-slate-800 dark:text-slate-100 overflow-x-auto">
-              <div className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.soFar}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.soFar}</div>
               {working.map((l, i) => <Line key={i} line={l} className="text-lg" />)}
             </div>
           )}
         </div>
 
         {/* the stage, or the finished working, and the sketch under it */}
-        <div className="mt-3 lg:mt-0 flex flex-col gap-3">
+        <div className="lap-big mt-3 lg:mt-0 flex flex-col gap-3">
           {stage && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-4 sm:p-5">
               <div className="font-black text-slate-800 dark:text-slate-100 text-lg leading-snug">{t.titles[stage]}</div>
@@ -699,7 +699,7 @@ export default function Investigate({ pool, onComplete, onQuit, savedData = {}, 
                 <div className="font-black">{helped ? t.helped : slipped ? t.slipped : t.clean}</div>
               </div>
               <div className="bg-white dark:bg-slate-900 p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                <div className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-slate-400 mb-2">
                   <Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}
                 </div>
                 <div className="rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 sm:p-4 text-slate-800 dark:text-slate-100 text-lg overflow-x-auto">
@@ -716,7 +716,7 @@ export default function Investigate({ pool, onComplete, onQuit, savedData = {}, 
 
           {showSketch && (
             <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white shadow-sm p-3">
-              <div className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.sketch}</div>
+              <div className="text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1">{t.sketch}</div>
               <CurveSketch m={m} show={sketch} lang={lang} />
             </div>
           )}

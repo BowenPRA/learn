@@ -117,7 +117,7 @@ const Body = ({ slide, lang }) => (
 function Hero({ slide, lang }) {
   const card = slide.card
   return (
-    <div className="flex min-h-[320px] flex-col justify-center rounded-3xl bg-gradient-to-br from-pra-blue to-pra-blue-deep p-6 text-white sm:p-10">
+    <div className="flex min-h-[320px] flex-col justify-center rounded-3xl border-b-[6px] border-pra-blue-deep bg-pra-blue p-6 text-white sm:p-10">
       {pick(slide, 'eyebrow', lang) && <p className="mb-2 text-sm font-extrabold uppercase tracking-[0.16em] text-white/85">{pick(slide, 'eyebrow', lang)}</p>}
       <h2 className="text-3xl font-extrabold leading-tight sm:text-5xl"><Inline text={pick(slide, 'title', lang)} /></h2>
       {(pick(slide, 'objective', lang) || pick(slide, 'subtitle', lang)) && (

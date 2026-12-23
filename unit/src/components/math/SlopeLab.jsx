@@ -162,7 +162,7 @@ export default function SlopeLab({ show = 'mb', mStart = '1', bStart = 0, triang
         <div className="flex items-center gap-3">
           <span className="flex-1 min-w-0">
             <span className="block font-black text-xl sm:text-2xl tabular-nums leading-tight" style={{ color: SKY }}>{equationOf(m, b)}</span>
-            <span className="block text-[11px] font-black uppercase tracking-widest leading-tight" style={{ color: SKY }}>{feel}</span>
+            <span className="block text-[12px] font-black uppercase tracking-widest leading-tight" style={{ color: SKY }}>{feel}</span>
           </span>
           <button onClick={() => { setMi(start); setB(bStart); }} disabled={!moved}
             className="shrink-0 px-4 py-2 rounded-xl font-black text-xs uppercase tracking-widest text-white bg-slate-400 dark:bg-slate-600 disabled:opacity-40 active:scale-95 transition-all">

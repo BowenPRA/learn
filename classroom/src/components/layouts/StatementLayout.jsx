@@ -14,8 +14,8 @@ export default function StatementLayout({ slide: s, ctx }) {
   const label = pick(s.label, s.labelVn, s.labelFr, s.labelHe)
 
   return (
-    <div className={`flex-1 flex flex-col items-center justify-center overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-slate-900 min-h-0 ${isDisplayMode ? 'p-[clamp(2rem,5vw,5rem)]' : 'p-6 sm:p-8 lg:p-10'}`}>
-      <div className="w-full max-w-4xl mx-auto flex flex-col items-center text-center gap-5">
+    <div className={`flex-1 flex flex-col items-center safe-center overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-slate-900 min-h-0 ${isDisplayMode ? 'p-[clamp(2rem,5vw,5rem)]' : 'p-5 sm:p-8 lg:p-10'} short:!p-3`}>
+      <div className="w-full max-w-4xl mx-auto flex flex-col items-center text-center gap-5 short:!gap-2">
         {eyebrow && <Pill accent={accent} isDisplayMode={isDisplayMode}>{eyebrow}</Pill>}
 
         {s.icon && (
@@ -30,14 +30,14 @@ export default function StatementLayout({ slide: s, ctx }) {
 
         <div className="relative w-full rounded-[1.75rem] bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm"
           style={{ borderInlineStartWidth: 8, borderInlineStartColor: accent }}>
-          <div className={isDisplayMode ? 'p-[clamp(1.75rem,3.5vw,3.5rem)]' : 'p-6 sm:p-10'}>
+          <div className={isDisplayMode ? 'p-[clamp(1.75rem,3.5vw,3.5rem)]' : 'p-6 sm:p-10 short:!p-4'}>
             {label && (
-              <div className={`inline-flex items-center gap-1.5 rounded-full text-white font-black uppercase tracking-widest mb-4 shadow-sm ${isDisplayMode ? 'text-[clamp(0.65rem,1vw,1rem)] px-4 py-1.5' : 'text-[10px] sm:text-xs px-3 py-1'}`} style={{ backgroundColor: accent }}>
+              <div className={`inline-flex items-center gap-1.5 rounded-full text-white font-black uppercase tracking-widest mb-4 shadow-sm ${isDisplayMode ? 'text-[clamp(0.65rem,1vw,1rem)] px-4 py-1.5' : 'text-xs px-3 py-1'}`} style={{ backgroundColor: accent }}>
                 <Ic name={s.labelIcon || 'Pencil'} className={isDisplayMode ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={3} />
                 {label}
               </div>
             )}
-            <p className={`font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight ${isDisplayMode ? 'text-[clamp(1.75rem,4vw,4rem)]' : 'text-3xl sm:text-4xl lg:text-5xl'}`}>
+            <p className={`font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight ${isDisplayMode ? 'text-[clamp(1.75rem,4vw,4rem)]' : 'text-3xl sm:text-4xl lg:text-5xl'} short:!text-2xl`}>
               {parseInlineText(text)}
             </p>
             {sub && (

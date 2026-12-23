@@ -65,7 +65,7 @@ export function LinkCard({ n, look = 'idle', onClick, disabled, children, note, 
     <Tag type={Tag === 'button' ? 'button' : undefined} onClick={onClick}
       className={`w-full min-w-0 flex items-start gap-2 text-left rounded-xl border-2 border-b-[4px] px-2.5 ${dense && (look === 'empty' || look === 'slot') ? 'py-0.5' : dense || look === 'empty' || look === 'slot' ? 'py-1' : 'py-1.5 sm:py-2'} font-bold text-[13px] sm:text-sm leading-snug transition-all ${Tag === 'button' ? 'active:border-b-2 active:translate-y-[2px] cursor-pointer' : ''} ${LOOK[look] || LOOK.idle}`}>
       {n != null && (
-        <span className={`${dense ? 'w-4 h-4 text-[10px]' : 'w-5 h-5 text-[11px]'} mt-px rounded-md bg-black/5 dark:bg-white/10 flex items-center justify-center font-black shrink-0`}>{n}</span>
+        <span className={`${dense ? 'w-4 h-4 text-[12px]' : 'w-5 h-5 text-[12px]'} mt-px rounded-md bg-black/5 dark:bg-white/10 flex items-center justify-center font-black shrink-0`}>{n}</span>
       )}
       <span className="flex-1 min-w-0">
         {children}
@@ -81,14 +81,14 @@ export function LinkCard({ n, look = 'idle', onClick, disabled, children, note, 
 function Swap({ wrong, right, label }) {
   return (
     <>
-      <span className="block truncate line-through decoration-2 opacity-75 text-[11px] sm:text-xs">{label ? `${label}: ` : ''}{wrong}</span>
+      <span className="block truncate line-through decoration-2 opacity-75 text-[12px] sm:text-xs">{label ? `${label}: ` : ''}{wrong}</span>
       <span className="block text-[#3e7500] dark:text-[#3e7500]">→ {right}</span>
     </>
   );
 }
 
 const Label = ({ children, className = 'flex' }) => (
-  <div className={`text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 items-center gap-1.5 ${className}`}>{children}</div>
+  <div className={`text-[12px] font-black uppercase tracking-widest text-slate-400 mb-1.5 items-center gap-1.5 ${className}`}>{children}</div>
 );
 
 /**
@@ -122,7 +122,7 @@ export function BuildBoard({ round, slots, onChange, checked, lang, wide = false
           if (!id) {
             return (
               <li key={i}><LinkCard n={i + 1} dense={dense} look={i === firstEmpty && !checked ? 'slot' : 'empty'}>
-                <span className="font-black uppercase tracking-widest text-[10px]">{i === firstEmpty ? t.next : t.empty}</span>
+                <span className="font-black uppercase tracking-widest text-[12px]">{i === firstEmpty ? t.next : t.empty}</span>
               </LinkCard></li>
             );
           }
@@ -256,7 +256,7 @@ export function ChainActivity({ activity, lang, result, onResult, parseText = (x
       )}
       {checked && (
         <div className={`rounded-xl border-2 mt-3 p-3 ${result.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-          <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+          <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
             {result.correct ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
             {result.correct ? t.correct : t.notQuite}
           </div>

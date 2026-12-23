@@ -94,11 +94,11 @@ export default function RemotePanel({ lang = 'en', remote, isDisplayMode = false
           </div>
 
           <div className="min-w-0 flex-1 w-full">
-            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
+            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
               {t('Room code', 'Mã phòng', 'Code de la salle')}
             </div>
             <div className="font-black text-5xl tracking-[0.25em] text-slate-900 dark:text-white leading-tight tabular-nums">{room}</div>
-            <div className="mt-1 text-xs font-bold text-slate-400 dark:text-slate-500 break-all">{url.replace(/^https?:\/\//, '')}</div>
+            <div className="mt-1 text-xs font-bold text-slate-500 dark:text-slate-400 break-all">{url.replace(/^https?:\/\//, '')}</div>
 
             <ol className="mt-5 space-y-2">
               {steps.map((step, k) => (
@@ -117,7 +117,7 @@ export default function RemotePanel({ lang = 'en', remote, isDisplayMode = false
         </div>
 
         <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t-2 border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-bold text-slate-400 dark:text-slate-500">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
             {t('Stays on in this tab until you close it.', 'Giữ kết nối trong tab này cho đến khi bạn đóng tab.', 'Reste actif dans cet onglet jusqu’à sa fermeture.')}
           </p>
           <div className="flex items-center gap-2 sm:gap-3 ml-auto">

@@ -235,13 +235,13 @@ export function MakeEasyActivity({ activity, lang, result, onResult, parseText }
           {workLine}
           <EasySteps compact steps={steps} vals={shownVals} upTo={steps.length} lang={lang} inputLabel={t.answer} />
           <div className={`rounded-xl border-2 p-3 ${result.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-            <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+            <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
               {result.correct ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
               {result.correct ? t.correct : t.notQuite}
             </div>
             {slip && <p className="font-bold leading-relaxed text-sm lg:text-base text-[#a32d23] mb-1.5">{slip}</p>}
             <div className={`font-bold leading-relaxed text-sm lg:text-base ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
-              <div className="mb-1 text-base overflow-x-auto overflow-y-hidden"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={chainLatex(model, used)} /></div>
+              <div className="mb-1 text-base overflow-x-auto overflow-y-hidden"><span className="text-[12px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={chainLatex(model, used)} /></div>
               {parseText(tr(lang, activity.explain, null, activity.explainFr))}
             </div>
           </div>

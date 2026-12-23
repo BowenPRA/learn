@@ -69,7 +69,7 @@ function EssayRow({ e, onOpen, tries = 1 }) {
       className="flex w-full items-center gap-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-4 py-3 text-left transition hover:border-violet-300 active:translate-y-0.5 active:border-b-2 dark:border-slate-800 dark:bg-slate-900">
       <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-white" style={{ background: markTone(mark).face }}>
         <span className="text-lg font-black leading-none">{e.report?.notMarked ? '–' : mark}</span>
-        <span className="text-[9px] font-black text-white/80">/12</span>
+        <span className="text-[12px] font-black text-white/80">/12</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-black text-slate-800 dark:text-white">{e.prompt?.title}</span>
@@ -165,14 +165,14 @@ export default function MyWriting({ id, onOpen, onBack, essays = null, title = '
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 <div>
-                  <p className="mb-1.5 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{'Timed writing · online · out of 12'}</p>
+                  <p className="mb-1.5 px-1 text-[12px] font-black uppercase tracking-widest text-slate-400">{'Timed writing · online · out of 12'}</p>
                   {r.best ? <EssayRow e={r.best} onOpen={onOpen} tries={r.tries} />
                     : !teacher && r.open?.status === 'draft' ? <Empty href={unitHref(r.unit, search, r.task.id)} icon={PenLine} text={`Not finished: ${r.open.wordCount} words so far`} warn />
                       : r.open ? <Empty href={teacher ? '' : unitHref(r.unit, search, r.task.id)} icon={Hourglass} text={'Handed in, waiting for the mark'} />
                         : <Empty href={teacher ? '' : unitHref(r.unit, search, r.task.id)} icon={PenLine} text={teacher ? 'Not written yet' : 'Not written yet · start it'} />}
                 </div>
                 <div>
-                  <p className="mb-1.5 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{'Writing on paper · in class · out of 100'}</p>
+                  <p className="mb-1.5 px-1 text-[12px] font-black uppercase tracking-widest text-slate-400">{'Writing on paper · in class · out of 100'}</p>
                   {r.paper ? <PaperCard e={r.paper} onOpen={onOpen} />
                     : <Empty href={teacher || !r.paperTask ? '' : unitHref(r.unit, search, r.paperTask.id)} icon={NotebookPen} text={'Not written yet'} />}
                 </div>

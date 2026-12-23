@@ -79,7 +79,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
           </button>
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-base sm:text-xl font-black tracking-tight" style={{ color: theme.ink }}>{className(units[0].classKey, 'en')}</p>
-            <p className="truncate text-[10px] font-black uppercase tracking-widest text-slate-400">{units[0].teacher}</p>
+            <p className="truncate text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{units[0].teacher}</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-amber-200 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1.5 text-xs sm:text-sm font-black tabular-nums text-amber-700 dark:text-amber-300">
             <Trophy className="h-4 w-4" strokeWidth={2.5} /> {total}<span className="font-bold opacity-60"><span className="hidden sm:inline">/ {units.length * UNIT_XP} </span>XP</span>
@@ -91,7 +91,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
               {lang === 'fr' ? 'FR' : 'EN'}
             </button>
           )}
-          <button type="button" onClick={toggleDark} aria-label="Light or dark" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button type="button" onClick={toggleDark} aria-label="Light or dark" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
             {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5" />}
           </button>
         </div>
@@ -118,7 +118,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: taskLook(next.task).face }}><Play className="h-3.5 w-3.5 fill-current" strokeWidth={2.5} /></span>
                     <span className="truncate">{taskTitle(next.task, lang)}</span>
                   </button>
-                  <button type="button" onClick={() => onOpenUnit(go)} className="flex min-h-[32px] items-center justify-center gap-1 rounded-lg text-xs font-black uppercase tracking-wider opacity-90 hover:opacity-100 sm:justify-end">
+                  <button type="button" onClick={() => onOpenUnit(go)} className="flex min-h-[44px] items-center justify-center gap-1 rounded-lg text-xs font-black uppercase tracking-wider opacity-90 hover:opacity-100 sm:justify-end">
                     {T('See all tasks', 'Voir toutes les tâches')} <ChevronRight className="h-3.5 w-3.5" strokeWidth={3} />
                   </button>
                 </div>
@@ -130,7 +130,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
         {/* The units: one card a unit, with its tasks as small tiles and its XP bar. */}
         <div className="mb-3 mt-7 flex items-end justify-between gap-3 px-1">
           <h2 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{T('Units', 'Unités')}</h2>
-          <p className="text-xs font-black tabular-nums text-slate-400 dark:text-slate-500">
+          <p className="text-xs font-black tabular-nums text-slate-500 dark:text-slate-400">
             <span className="text-slate-700 dark:text-slate-200">{sums.filter((x) => x.done).length}</span> / {units.length} {T('finished', 'terminées')}
           </p>
         </div>
@@ -154,12 +154,12 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
                       <span className="block text-lg font-black leading-snug tracking-tight text-slate-800 dark:text-white sm:text-xl">
                         <span className="mr-1.5 tabular-nums" style={{ color: theme.ink }}>{u.label}</span>{T(u.title, u.titleFr)}
                       </span>
-                      <span className="mt-0.5 hidden truncate text-sm font-semibold text-slate-500 dark:text-slate-400 sm:block">{T(u.subtitle, u.subtitleFr)}</span>
+                      <span className="mt-0.5 hidden leading-snug text-sm font-semibold text-slate-500 dark:text-slate-400 sm:block">{T(u.subtitle, u.subtitleFr)}</span>
                     </span>
                     {full ? <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-black tabular-nums text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"><Star className="h-3.5 w-3.5 fill-current" /> 100</span>
                       : sum.done ? <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-black text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"><Check className="h-3.5 w-3.5" strokeWidth={4} /> {T('Done', 'Fini')} · {sum.xp}</span>
-                        : <span className="shrink-0 whitespace-nowrap text-right leading-none"><span className={`text-lg font-black tabular-nums ${sum.xp > 0 ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>{sum.xp}</span><span className="text-[11px] font-black text-slate-400">/100 XP</span></span>}
-                    <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 transition-colors group-hover:bg-slate-200 group-hover:text-slate-600 dark:bg-slate-800 dark:text-slate-500 sm:flex">
+                        : <span className="shrink-0 whitespace-nowrap text-right leading-none"><span className={`text-lg font-black tabular-nums ${sum.xp > 0 ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500'}`}>{sum.xp}</span><span className="text-[12px] font-black text-slate-500">/100 XP</span></span>}
+                    <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors group-hover:bg-slate-200 group-hover:text-slate-600 dark:bg-slate-800 dark:text-slate-400 sm:flex">
                       <ChevronRight className="h-5 w-5" strokeWidth={3} />
                     </span>
                   </span>
@@ -177,7 +177,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
                             {done ? <Check className="h-3.5 w-3.5" strokeWidth={4} /> : <look.Icon className="h-3.5 w-3.5" strokeWidth={2.6} />}
                           </span>
                           {taskTitle(task, lang)}
-                          <span className="tabular-nums font-bold text-slate-400 dark:text-slate-500">{taskXP(task, record)}/{task.xp}</span>
+                          <span className="tabular-nums font-bold text-slate-500 dark:text-slate-400">{taskXP(task, record)}/{task.xp}</span>
                         </span>
                       )
                     })}
@@ -198,8 +198,8 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
             <span className="block text-2xl font-black leading-tight tracking-tight">Arcade</span>
             <span className="block text-sm font-bold text-slate-300">{T('Every XP you earn is 1 gold. Spend it on games.', 'Chaque XP gagné vaut 1 pièce d’or. Dépense-les en jouant.')}</span>
             <span className="mt-2 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-400/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-sky-200"><Shield className="h-3 w-3" strokeWidth={3} /> Tower Defense</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-400/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-rose-200"><Skull className="h-3 w-3" strokeWidth={3} /> Swarm Survivor</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-400/15 px-2.5 py-0.5 text-[12px] font-black uppercase tracking-widest text-sky-200"><Shield className="h-3 w-3" strokeWidth={3} /> Tower Defense</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-400/15 px-2.5 py-0.5 text-[12px] font-black uppercase tracking-widest text-rose-200"><Skull className="h-3 w-3" strokeWidth={3} /> Swarm Survivor</span>
             </span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5 rounded-xl border-b-[3px] border-amber-600 bg-amber-400 px-3 py-1.5 text-sm font-black tabular-nums text-amber-950"><Coins className="h-4 w-4" strokeWidth={2.6} /> {gold}</span>

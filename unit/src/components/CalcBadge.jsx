@@ -21,7 +21,7 @@ export default function CalcBadge({ calc, lang = 'en', big = false }) {
     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600';
   return (
     <span data-calc={calc ? 'yes' : 'no'}
-      className={`ms-2 inline-flex items-center gap-1 rounded-full border normal-case tracking-normal font-black leading-tight whitespace-nowrap ${big ? 'px-2.5 py-1 text-xs' : 'px-2 py-0.5 text-[11px]'} ${tone}`}>
+      className={`ms-2 inline-flex items-center gap-1 rounded-full border normal-case tracking-normal font-black leading-tight whitespace-nowrap ${big ? 'px-2.5 py-1 text-xs' : 'px-2 py-0.5 text-[12px]'} ${tone}`}>
       <Icon className={big ? 'w-3.5 h-3.5 shrink-0' : 'w-3 h-3 shrink-0'} strokeWidth={3} />
       {label}
     </span>

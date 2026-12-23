@@ -48,7 +48,7 @@ function LessonRow({ lesson, lang, tone, newest = false, plan = false }) {
         style={{ background: `${tone}14`, color: tone }}>
         {lesson.unit}
       </span>
-      <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         <div className="min-w-0 flex-1">
           <h4 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-extrabold leading-snug text-pra-ink">
             <a href={classroomLink(lesson)}
@@ -56,21 +56,21 @@ function LessonRow({ lesson, lang, tone, newest = false, plan = false }) {
               {classroomTitle(lesson, lang)}
             </a>
             {newest && (
-              <span className="rounded-md px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white" style={{ background: tone }}>{t('classNewest')}</span>
+              <span className="rounded-md px-1.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white" style={{ background: tone }}>{t('classNewest')}</span>
             )}
           </h4>
-          {sub && <p className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-pra-ink-soft sm:line-clamp-1">{sub}</p>}
+          {sub && <p className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-pra-ink-soft sm:line-clamp-1 lg:line-clamp-2">{sub}</p>}
         </div>
         {plan && (
-          <div className="relative z-10 mt-2 shrink-0 sm:mt-0">
+          <div className="relative z-10 shrink-0">
             <a href={classroomPlanLink(lesson)} title={t('classPlanTitle')}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-pra-line bg-white px-3 text-sm font-extrabold text-pra-ink-soft shadow-[0_2px_0_#D6E0EB] transition active:translate-y-[2px] active:shadow-none hover:border-pra-blue-tint hover:text-pra-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pra-blue">
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-pra-line bg-white px-3 text-sm font-extrabold text-pra-ink-soft shadow-[0_2px_0_#D6E0EB] transition active:translate-y-[2px] active:shadow-none hover:border-pra-blue-tint hover:text-pra-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pra-blue">
               <FileText className="h-4 w-4 text-pra-green-deep" strokeWidth={2.4} aria-hidden /> {t('classPlan')}
             </a>
           </div>
         )}
       </div>
-      <Presentation className="h-5 w-5 shrink-0 transition group-hover:scale-110" style={{ color: tone }} strokeWidth={2.4} aria-hidden />
+      <Presentation className={`h-5 w-5 shrink-0 transition group-hover:scale-110 ${plan ? 'hidden sm:block' : ''}`} style={{ color: tone }} strokeWidth={2.4} aria-hidden />
     </li>
   )
 }
@@ -87,12 +87,15 @@ function Rows({ lessons, lang, tone, newestKey, plan }) {
 
 /** A class's lessons under its book units, newest unit first. The newest unit starts
  *  open and the earlier ones folded; each unit's heading opens and folds it. */
-function UnitGroups({ group, lang, tone, plan }) {
+function UnitGroups({ group, lang, tone, plan, openAll = false }) {
   const { t } = useT()
   const [open, setOpen] = useState(() => new Set([group.units[0]?.unit]))
-  const newestKey = keyOf(group.lessons[0])
+  // Search results (`openAll`) are only some of the class's lessons: none is marked newest.
+  const newestKey = openAll ? null : keyOf(group.lessons[0])
   const headed = group.units.length > 1 && group.units.every((u) => u.unit != null)
   if (!headed) return <Rows lessons={group.lessons} lang={lang} tone={tone} newestKey={newestKey} plan={plan} />
+  // In search results every unit is open, so its heading is only a heading.
+  const Head = openAll ? 'div' : 'button'
   const toggle = (unit) => setOpen((s) => {
     const next = new Set(s)
     if (next.has(unit)) next.delete(unit)
@@ -102,12 +105,12 @@ function UnitGroups({ group, lang, tone, plan }) {
   return (
     <div className="divide-y-2 divide-pra-line">
       {group.units.map((u) => {
-        const isOpen = open.has(u.unit)
+        const isOpen = openAll || open.has(u.unit)
         const name = u.name && (lang === 'vn' ? u.name[1] : u.name[0])
         return (
           <section key={u.unit}>
-            <button type="button" onClick={() => toggle(u.unit)} aria-expanded={isOpen}
-              className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-pra-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pra-blue sm:px-5">
+            <Head {...(openAll ? {} : { type: 'button', onClick: () => toggle(u.unit), 'aria-expanded': isOpen })}
+              className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors enabled:hover:bg-pra-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pra-blue sm:px-5">
               <span className="min-w-0 flex-1">
                 {name ? (
                   <>
@@ -119,8 +122,8 @@ function UnitGroups({ group, lang, tone, plan }) {
                 )}
               </span>
               <span className="shrink-0 text-sm font-bold text-pra-ink-soft">{countText(t, u.lessons.length)}</span>
-              <ChevronDown className={`h-5 w-5 shrink-0 text-pra-ink-soft transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
-            </button>
+              {!openAll && <ChevronDown className={`h-5 w-5 shrink-0 text-pra-ink-soft transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden />}
+            </Head>
             {isOpen && (
               <div className="border-t-2 border-pra-line">
                 <Rows lessons={u.lessons} lang={lang} tone={tone} newestKey={newestKey} plan={plan} />
@@ -135,7 +138,7 @@ function UnitGroups({ group, lang, tone, plan }) {
 
 /** One class's lessons in a card. Students see the newest few and a button that opens
  *  every lesson by unit; staff see every lesson by unit, with a Plan link on each. */
-function ClassCard({ group, lang, showClass, staff, newestCount }) {
+function ClassCard({ group, lang, showClass, staff, newestCount, open = false }) {
   const { t } = useT()
   const [all, setAll] = useState(false)
   const [subject] = splitClass(group.classKey)
@@ -156,7 +159,7 @@ function ClassCard({ group, lang, showClass, staff, newestCount }) {
         </div>
       </div>
       {staff || all
-        ? <UnitGroups group={group} lang={lang} tone={tone} plan={staff} />
+        ? <UnitGroups group={group} lang={lang} tone={tone} plan={staff} openAll={open} />
         : <Rows lessons={group.lessons.slice(0, newestCount)} lang={lang} tone={tone} newestKey={keyOf(group.lessons[0])} plan={false} />}
       {canExpand && (
         <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all}
@@ -174,7 +177,8 @@ function ClassCard({ group, lang, showClass, staff, newestCount }) {
  * The classroom decks under a heading the page supplies: one card per class (Maths,
  * then Science), each by book unit. `staff` lists every lesson with a Plan link;
  * otherwise (a student's home) each card shows the newest `newestCount` and opens the
- * rest on request. `showClass` names the class ('Year 7 Science') for staff.
+ * rest on request. `showClass` names the class ('Year 7 Science') for staff; `open` opens
+ * every unit (the staff home's search results).
  */
 /** The classroom games (CLASSROOM_GAMES), staff pages only: one card, each game a row
  *  with its Plan link. The chip says "Game" where a lesson's says its unit. */
@@ -182,21 +186,21 @@ export function ClassroomGameList({ games, lang }) {
   const { t } = useT()
   const tone = '#F5A623'
   return (
-    <div className="card relative overflow-hidden lg:max-w-[calc(50%-0.5rem)]">
+    <div className="card relative overflow-hidden">
       <span aria-hidden className="absolute inset-x-0 top-0 h-2" style={{ background: tone }} />
       <div className="pt-2">
-        <Rows lessons={games.map((g) => ({ ...g, unit: t('classGame') }))} lang={lang} tone={tone} newestKey={null} plan />
+        <Rows lessons={games.map((g) => ({ ...g, unit: t('classGame') }))} lang={lang} tone="#7A5000" newestKey={null} plan />
       </div>
     </div>
   )
 }
 
-export function ClassroomLessonList({ lessons, lang, showClass = false, staff = false, newestCount = 3 }) {
+export function ClassroomLessonList({ lessons, lang, showClass = false, staff = false, newestCount = 3, open = false }) {
   const groups = classroomGroups(lessons)
   return (
     <div className={`grid items-start gap-4 ${groups.length > 1 ? 'lg:grid-cols-2' : ''}`}>
       {groups.map((g) => (
-        <ClassCard key={g.classKey} group={g} lang={lang} showClass={showClass} staff={staff} newestCount={newestCount} />
+        <ClassCard key={g.classKey} group={g} lang={lang} showClass={showClass} staff={staff} newestCount={newestCount} open={open} />
       ))}
     </div>
   )

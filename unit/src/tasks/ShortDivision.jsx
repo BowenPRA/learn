@@ -665,13 +665,13 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
                   </div>
                   <div className="flex items-center gap-3 rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(124,58,237,0.07)' }}>
                     <ListChecks className="w-5 h-5 shrink-0" style={{ color: INK }} strokeWidth={3} />
-                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
+                    <div className="text-[12px] font-black uppercase tracking-widest text-slate-400">{t.answer}</div>
                     <div className="text-xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={answerLatex} /></div>
                   </div>
                   {verdict && (
                     <p className="text-sm font-bold text-slate-600 dark:text-slate-300 leading-relaxed">{say(verdict)}</p>
                   )}
-                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">{t.bookCopy}</div>
+                  <div className="text-[12px] font-black uppercase tracking-widest text-slate-400">{t.bookCopy}</div>
                 </div>
               </div>
             )}
@@ -680,7 +680,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
           {/* every problem's sum, and its answer once done */}
           <div className="sp-work">
             <div className="h-full rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3">
-              <div className="px-2 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{t.yourAnswers}</div>
+              <div className="px-2 pb-1 text-[12px] font-black uppercase tracking-widest text-slate-400">{t.yourAnswers}</div>
               <ol className="grid grid-cols-2 gap-x-3">
                 {items.map((it, i) => {
                   const r = results[it.id];

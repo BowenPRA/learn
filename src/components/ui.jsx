@@ -135,7 +135,7 @@ export function Notice({ tone = 'info', children }) {
 }
 
 // One icon per learning area, beside its accent colour (subjectTone).
-const SUBJECT_ICONS = { math: Calculator, english: MessageSquare, science: FlaskConical, history: Globe2, technology: Box }
+const SUBJECT_ICONS = { math: Calculator, english: MessageSquare, science: FlaskConical, chemistry: FlaskConical, history: Globe2, technology: Box }
 
 /** A rounded tile with the subject's icon in its accent colour. */
 export function SubjectTile({ subject, tone, size = 'h-14 w-14', icon = 'h-7 w-7' }) {

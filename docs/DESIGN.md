@@ -561,6 +561,15 @@ Office has no separate pages yet: the same class pages for every class.
   subject's colour, and take PRA's fonts through `.pra-ui` (`unit/unit.css`); the Arcade
   stays dark.
 
+- **Small screens since 23 December 2026** (Bowen: "more responsive and better designed";
+  measured at 390×844, 844×390, 820×1180 and 1366×768): labels are 12px or more and buttons
+  44px or more (36px in the one slim bar of a phone held sideways). `short:` in
+  `classroom/tailwind.deck.js` and `unit/tailwind.unit.js` is a phone held sideways (at most
+  520px high, at least 560px wide); write it with `!` (`lg:h-14 short:!h-11`), because a
+  plugin variant comes before the screens in the CSS. There a two-column slide stays two
+  columns and the bars become one. On an upright phone or tablet a slide's words take the
+  height they need and its picture takes the rest. A step's task tiles fill their row.
+
 ## 11. Domain and hosting
 
 From the Dashboard-domain agent's notes (`C:\Users\sbowe\code\wt-portal\PROGRESS.md`):

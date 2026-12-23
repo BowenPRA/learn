@@ -185,7 +185,7 @@ export function PairBoard({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* The four topics */}
-      <div className="flex-1 min-h-0 grid grid-cols-4 gap-[clamp(0.5rem,1.2vw,1rem)] p-[clamp(0.6rem,1.4vw,1.25rem)]">
+      <div className="flex-1 min-h-0 grid grid-cols-4 max-sm:grid-cols-2 max-sm:grid-rows-2 gap-[clamp(0.5rem,1.2vw,1rem)] p-[clamp(0.6rem,1.4vw,1.25rem)]">
         {TOPICS.map((tp) => {
           const isSel = selected === tp.id
           const groups = board[tp.id]

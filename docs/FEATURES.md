@@ -38,10 +38,11 @@ are hash routes (`/#/...`), because GitHub Pages has no server rewrites.
 
 - **Staff sign-in**: The Current login, email + password (a short name maps to the old Dashboard form). `src/pages/SignIn.jsx`, `src/lib/live.js`
 - **Who is signed in**: student, staff with classes, or neither (turned away). `src/lib/auth.jsx`, `src/App.jsx`
-- **My classes (teacher home)**: classes by year group, with students, logins, packs, decks. `src/pages/TeacherHome.jsx` · `/`
-- **Units (teacher home)**: every unit, for staff to open. `src/pages/TeacherHome.jsx`, `src/components/UnitCards.jsx`
-- **Lessons from class (staff)**: every deck with its class, folded by unit, with Plan links. `src/components/ClassroomLessons.jsx`
-- **Classroom games**: staff-only list of games (Jeopardy, Guess Who, Guess the Teacher, Memory Photo Safari), with a shortcut down to it under the staff home's title (office logins see every class above it). `src/components/ClassroomLessons.jsx`, `src/data/classroomLessons.js`, `src/pages/TeacherHome.jsx`
+- **My classes (teacher home)**: a teacher's classes in one grid (students, logins, packs, decks), and Tutoring for a tutor; with more than nine classes (office, heads) they keep a heading a year group and a button down to the slides, units and games. `src/pages/TeacherHome.jsx` · `/`
+- **Slides, units and games (teacher home)**: three tabs with a class filter and one search box over all three; the tab and the class are remembered on the device. `src/components/StaffLibrary.jsx`
+- **Units (teacher home)**: every unit as a row under its class, for staff to open (the Units tab). `src/components/StaffLibrary.jsx`, `src/components/UnitCards.jsx`
+- **Lessons from class (staff)**: every deck with its class, folded by unit, with Plan links (the Slides tab). `src/components/ClassroomLessons.jsx`
+- **Classroom games**: staff-only list of games (Jeopardy, Guess Who, Guess the Teacher, Memory Photo Safari) (the Games tab). `src/components/ClassroomLessons.jsx`, `src/data/classroomLessons.js`, `src/components/StaffLibrary.jsx`
 - **Class page**: one class's packs, results, logins, unit XP and decks. `src/pages/ClassView.jsx` · `/t/:classKey`
 - **Open / Hide / Due date**: staff publish, hide and date a pack for the class. `src/pages/ClassView.jsx`, `src/lib/live.js`
 - **Most missed + Common slips**: the questions most of the class got wrong, slips and who hit them. `src/pages/ClassView.jsx`, `src/stepPractice/model.js`
@@ -70,7 +71,9 @@ are hash routes (`/#/...`), because GitHub Pages has no server rewrites.
 - **Lesson folder**: an index.js exporting meta, slides, plan, plus its files. `classroom/content/<course>/<slug>/`
 - **One lesson at a time**: lazy registry, each deck its own download. `classroom/content/registry.js`
 - **Viewer**: out, student, staff or other; only staff get plans and games, and out gets no Phone remote button. `classroom/viewer.js`
-- **Deck player**: slides, reveals, arrow keys, toolbars, zoom. `classroom/src/components/Deck.jsx`, `classroom/src/components/DeckChrome.jsx`
+- **Deck player**: slides, reveals, arrow keys, toolbars, zoom; on a phone held sideways one slim bar, so the slide gets the height. `classroom/src/components/Deck.jsx`, `classroom/src/components/DeckChrome.jsx`
+- **All slides (the slide list)**: every slide by number and title, to go straight to one: press the 4/19 counter, or G. `classroom/src/components/SlideList.jsx`
+- **Swipe**: on a touch screen, left for the next slide and right for the one before; never on a widget, and never out of the lesson. `classroom/src/lib/useSwipe.js`
 - **Slide layouts**: callout, compare, gallery, game, hero, showcase, split, stack, statement, steps. `classroom/src/components/layouts/`
 - **Widgets**: a slide's interactive React component, given `lang`. `classroom/src/components/WidgetRenderer.jsx`
 - **Project mode (display mode)**: full screen, no toolbars, type about 40% larger. `classroom/src/lib/useDisplayMode.js`

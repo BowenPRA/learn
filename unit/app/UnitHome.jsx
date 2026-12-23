@@ -40,7 +40,17 @@ function whyNote(next, records, lang) {
   return tr(lang, `${left} more XP to win here`, null, `Encore ${left} XP à gagner ici`, `עוד ${left} XP לזכות בהם כאן`)
 }
 
-function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen, locked = null }) {
+// How a step's tiles fill their row, so no row is left half empty: on a phone two a row
+// (an odd last one takes the whole row), from `sm` out of six columns: 2 tasks halves,
+// 3 thirds, 4 two and two, 5 three then two.
+const spanOf = (i, n) => {
+  const phone = n % 2 && i === n - 1 ? 'col-span-2' : 'col-span-1'
+  const wide = n === 1 ? 'sm:col-span-6' : n === 2 || n === 4 || (n % 3 === 2 && i >= n - 2) || (n % 3 === 1 && i >= n - 4) ? 'sm:col-span-3' : 'sm:col-span-2'
+  return `${phone} ${wide}`
+}
+
+/** `alone`: the only task of its step, a wide tile lying down. */
+function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen, locked = null, alone = false }) {
   const { Icon, face, edge } = taskLook(task)
   // Locked (`after` not handed in yet): grey, with the task's own `locked` words.
   if (locked) {
@@ -53,7 +63,7 @@ function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen, locked 
           <span className="text-center text-base sm:text-lg font-black leading-tight">{taskTitle(task, lang)}</span>
           <span className="mt-0.5 text-center text-xs font-bold">{tr(lang, task.locked || `Opens once ${taskTitle(locked, lang)} is done`, null, task.lockedFr || task.locked, task.lockedHe || task.locked)}</span>
         </span>
-        <span className="mt-auto w-full rounded-xl bg-black/10 py-1.5 text-center text-[11px] font-black uppercase tracking-[0.15em] tabular-nums">0 / {task.xp} XP</span>
+        <span className="mt-auto w-full rounded-xl bg-black/10 py-1.5 text-center text-[12px] font-black uppercase tracking-[0.15em] tabular-nums">0 / {task.xp} XP</span>
       </div>
     )
   }
@@ -63,17 +73,17 @@ function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen, locked 
   const name = taskTitle(task, lang)
   return (
     <button type="button" onClick={onOpen} title={name}
-      className={`relative flex h-full min-h-[10rem] sm:min-h-[11rem] w-full flex-col items-center justify-between gap-2 rounded-3xl border-b-[6px] p-3 sm:p-4 text-white transition-all duration-100 hover:brightness-105 active:translate-y-[4px] active:border-b-2 ${isNext ? 'ring-4 ring-amber-300 ring-offset-2 ring-offset-white dark:ring-offset-slate-900' : ''}`}
+      className={`relative flex h-full w-full items-center justify-between rounded-3xl border-b-[6px] text-white ${alone ? 'min-h-[7rem] gap-4 px-4 pb-4 pt-7 sm:gap-6 sm:px-6 sm:pt-5' : 'min-h-[10rem] flex-col gap-2 p-3 sm:min-h-[11rem] sm:p-4'} transition-all duration-100 hover:brightness-105 active:translate-y-[4px] active:border-b-2 ${isNext ? 'ring-4 ring-amber-300 ring-offset-2 ring-offset-white dark:ring-offset-slate-900' : ''}`}
       style={{ background: face, borderColor: edge }}>
       {isNext && (
-        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-950 shadow-sm">
+        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[12px] font-black uppercase tracking-widest text-amber-950 shadow-sm">
           <Play className="h-2.5 w-2.5 fill-current" strokeWidth={3} /> {tr(lang, 'Next', null, 'Ensuite', 'הבא')}
         </span>
       )}
       {/* A finished task with something left to fix (a lesson's wrong answers, problems done with
           help, the quiz's wrong questions): it reopens one tap from redoing just those. */}
       {fix > 0 && !isNext && (
-        <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-950 shadow-sm">
+        <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-[12px] font-black uppercase tracking-widest text-amber-950 shadow-sm">
           <Wrench className="h-3 w-3" strokeWidth={3} /> {tr(lang, `Fix ${fix}`, null, `Corriger ${fix}`, `לתקן ${fix}`)}
         </span>
       )}
@@ -83,18 +93,20 @@ function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen, locked 
         </span>
       )}
       {half && !full && !isNext && !fix && (
-        <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-slate-700 shadow-sm">
+        <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[12px] font-black uppercase tracking-widest text-slate-700 shadow-sm">
           <History className="h-3 w-3" strokeWidth={3} /> {tr(lang, 'Continue', null, 'Continuer', 'המשך')}
         </span>
       )}
-      <span className="mt-4 flex flex-col items-center">
-        <Icon className="mb-1.5 h-9 w-9 sm:h-10 sm:w-10" strokeWidth={2.5} />
-        <span className="text-center text-base sm:text-lg font-black leading-tight">{name}</span>
-        {note && <span className="mt-0.5 text-xs font-bold text-white/90">{note}</span>}
+      <span className={alone ? 'flex min-w-0 items-center gap-4 text-start sm:gap-5' : 'mt-6 flex flex-col items-center text-center sm:mt-4'}>
+        <Icon className={`h-9 w-9 shrink-0 sm:h-10 sm:w-10 ${alone ? '' : 'mb-1.5'}`} strokeWidth={2.5} />
+        <span className="min-w-0">
+          <span className={`block font-black leading-tight ${alone ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`}>{name}</span>
+          {note && <span className="mt-0.5 block text-[13px] font-bold text-white/90">{note}</span>}
+        </span>
       </span>
-      <span className="relative mt-auto flex w-full items-center justify-center overflow-hidden rounded-xl bg-black/20 py-1.5">
+      <span className={`relative flex items-center ${alone ? 'w-28 shrink-0 sm:w-52' : 'mt-auto w-full'} justify-center overflow-hidden rounded-xl bg-black/20 py-1.5`}>
         <span className="absolute inset-y-0 left-0 bg-white/30 transition-all duration-700 motion-reduce:transition-none" style={{ width: `${(mark ? mark.value : task.xp ? xp / task.xp : 0) * 100}%` }} />
-        <span className="relative text-[11px] font-black uppercase tracking-[0.15em] tabular-nums text-white/95">{mark ? mark.label : `${xp} / ${task.xp} XP`}</span>
+        <span className="relative text-[12px] font-black uppercase tracking-[0.15em] tabular-nums text-white/95">{mark ? mark.label : `${xp} / ${task.xp} XP`}</span>
       </span>
     </button>
   )
@@ -152,9 +164,10 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
           </button>
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-base sm:text-xl font-black tracking-tight" style={{ color: theme.ink }}>{unit.groupLabel}</p>
-            {unit.teacher && <p className="truncate text-[10px] font-black uppercase tracking-widest text-slate-400">{unit.teacher}</p>}
+            {unit.teacher && <p className="truncate text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{unit.teacher}</p>}
           </div>
-          <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-amber-200 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1.5 text-xs sm:text-sm font-black tabular-nums text-amber-700 dark:text-amber-300" aria-label={`${sum.xp} / ${UNIT_XP} XP`}>
+          {/* On a phone the banner under it already says the XP: it shows here only to pop up what was just won. */}
+          <span className={`relative ${flash > 0 ? 'inline-flex' : 'hidden sm:inline-flex'} h-11 shrink-0 items-center gap-1.5 rounded-xl border-2 border-amber-200 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1.5 text-xs sm:text-sm font-black tabular-nums text-amber-700 dark:text-amber-300`} aria-label={`${sum.xp} / ${UNIT_XP} XP`}>
             <Trophy className="h-4 w-4" strokeWidth={2.5} /> {sum.xp}<span className="font-bold opacity-60"><span className="hidden sm:inline">/ {UNIT_XP} </span>XP</span>
             {flash > 0 && (
               <span role="status" className="absolute -bottom-9 right-0 z-30 whitespace-nowrap rounded-full bg-emerald-500 px-3 py-1 text-sm font-black text-white shadow-lg animate-in fade-in zoom-in-50 slide-in-from-top-2 duration-500">
@@ -164,7 +177,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
           </span>
           {gold != null && (
             <button type="button" onClick={onArcade} title={tr(lang, 'Arcade: play with your gold', null, 'Arcade : joue avec ton or', 'ארקייד: שחקו עם הזהב שלכם')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-b-[3px] border-amber-600 bg-amber-400 px-2.5 py-1.5 text-xs sm:text-sm font-black tabular-nums text-amber-950 transition-all hover:brightness-105 active:translate-y-0.5 active:border-b">
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border-b-[3px] border-amber-600 bg-amber-400 px-3 text-xs sm:text-sm font-black tabular-nums text-amber-950 transition-all hover:brightness-105 active:translate-y-0.5 active:border-b">
               <Coins className="h-4 w-4" strokeWidth={2.6} /> {gold}
             </button>
           )}
@@ -173,7 +186,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
               {lang === 'fr' ? 'FR' : lang === 'vn' ? 'VN' : lang === 'he' ? 'HE' : 'EN'}
             </button>
           )}
-          <button type="button" onClick={toggleDark} aria-label={tr(lang, 'Light or dark', null, 'Clair ou sombre', 'בהיר או כהה')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button type="button" onClick={toggleDark} aria-label={tr(lang, 'Light or dark', null, 'Clair ou sombre', 'בהיר או כהה')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
             {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5" />}
           </button>
         </div>
@@ -185,7 +198,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
         <section className="relative overflow-hidden rounded-3xl border-b-[6px] p-5 sm:p-7 text-white" style={{ background: theme.face, borderColor: theme.edge }}>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest opacity-85">
+              <p className="flex items-center gap-1.5 text-[12px] font-black uppercase tracking-widest opacity-85">
                 {full ? <Star className="h-3.5 w-3.5 fill-current" /> : sum.done ? <Check className="h-3.5 w-3.5" strokeWidth={4} /> : null} {eyebrow}
               </p>
               <h1 className="mt-1 text-2xl sm:text-3xl font-black leading-tight tracking-tight">
@@ -198,7 +211,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                 </span>
                 <span className="whitespace-nowrap text-xs font-black tabular-nums">{sum.xp} / {UNIT_XP} XP</span>
               </div>
-              {!sum.done && <p className="mt-1.5 text-[11px] font-bold text-white/75">{finishNote}</p>}
+              {!sum.done && <p className="mt-1.5 text-[12px] font-bold text-white/75">{finishNote}</p>}
             </div>
 
             <div className="flex items-end gap-3 sm:flex-col sm:items-end sm:gap-2">
@@ -240,12 +253,14 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                     </span>
                     <h2 className="min-w-0 text-base sm:text-lg font-black tracking-tight text-slate-800 dark:text-slate-100">{tr(lang, step.name[0], null, step.name[1], step.name[2])}</h2>
                     <span className="flex-1" />
-                    <span className={`whitespace-nowrap text-[11px] sm:text-xs font-black tabular-nums ${done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>{got} / {max} XP</span>
+                    <span className={`whitespace-nowrap text-[12px] sm:text-xs font-black tabular-nums ${done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>{got} / {max} XP</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 sm:pl-11">
-                    {step.tasks.map((task) => (
-                      <Tile key={task.id} task={task} record={records[task.id]} note={notes[task.id]} mark={marks[task.id]} fix={fixes[task.id] || 0} isNext={next?.task.id === task.id} lang={lang} onOpen={() => onOpen(task.id)}
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-6 sm:gap-3 sm:ps-11">
+                    {step.tasks.map((task, at) => (
+                      <div key={task.id} className={spanOf(at, step.tasks.length)}>
+                      <Tile task={task} alone={step.tasks.length === 1} record={records[task.id]} note={notes[task.id]} mark={marks[task.id]} fix={fixes[task.id] || 0} isNext={next?.task.id === task.id} lang={lang} onOpen={() => onOpen(task.id)}
                         locked={task.after && !taskDone(records[task.after]) ? unit.tasks.find((x) => x.id === task.after) : null} />
+                      </div>
                     ))}
                   </div>
                 </li>
@@ -255,7 +270,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
 
           {unit.classroom && (
             <div className="mt-6 flex flex-wrap items-center gap-2 border-t-2 border-slate-100 dark:border-slate-800 pt-4">
-              <span className="me-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              <span className="me-1 flex items-center gap-1.5 text-[12px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 <MonitorPlay className="h-4 w-4" strokeWidth={2.5} /> {tr(lang, 'From the classroom', null, 'Vu en classe', 'מהשיעור בכיתה')}
               </span>
               {/* One deck, or several (Maths 7.2 has two): each link then names its deck. */}
@@ -264,7 +279,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                 const named = several && CLASSROOM_LESSONS.find((l) => l.course === deck.course && l.slug === deck.slug)
                 return (
                   <a key={deck.slug} href={classroomHref(deck, window.location.search)}
-                    className="flex items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-black text-slate-600 dark:text-slate-300 transition-all hover:border-[#1cb0f6] hover:text-[#1899d6] active:translate-y-[1px] active:border-b-2">
+                    className="flex items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 min-h-[44px] px-4 text-sm font-black text-slate-600 dark:text-slate-300 transition-all hover:border-[#1cb0f6] hover:text-[#1899d6] active:translate-y-[1px] active:border-b-2">
                     {named ? named.title : tr(lang, 'The slides from class', null, 'Les diapos du cours', 'השקפים מהשיעור')}
                   </a>
                 )

@@ -102,7 +102,7 @@ function Stepper({ shown, steps, setShown, small, lang, children }) {
       {done ? (
         <>
           {children}
-          <button type="button" onClick={() => setShown(0)} className={`${btn} px-3 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800`}>
+          <button type="button" onClick={() => setShown(0)} className={`${btn} px-3 py-1.5 text-[12px] text-slate-500 dark:text-slate-400 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800`}>
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={3} /> {t.again}
           </button>
         </>
@@ -111,7 +111,7 @@ function Stepper({ shown, steps, setShown, small, lang, children }) {
           <button type="button" onClick={() => setShown((n) => n + 1)} className={`${btn} px-4 py-2 text-xs bg-[#1cb0f6] border-b-[4px] border-[#1899d6] text-white hover:bg-[#159bd9] active:border-b-0 active:translate-y-[4px]`}>
             {t.next} <ArrowRight className="w-4 h-4 rtl:rotate-180" strokeWidth={3} />
           </button>
-          <button type="button" onClick={() => setShown(steps)} className={`${btn} px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800`}>
+          <button type="button" onClick={() => setShown(steps)} className={`${btn} px-3 py-2 text-[12px] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800`}>
             <ChevronsDown className="w-3.5 h-3.5" strokeWidth={3} /> {t.all}
           </button>
           <span className="text-slate-400 dark:text-slate-500 font-bold">{t.step(shown, steps)}</span>
@@ -168,7 +168,7 @@ export function LogPair({ specs, lang = 'en', isDisplayMode = false }) {
           const at = Math.min(shown, m.rows.length - 1);
           return (
             <div key={k} className="flex flex-col items-center min-w-0">
-              {specs[k].label && <div dir={lang === 'he' ? 'rtl' : 'ltr'} className="mb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{label(specs[k])}</div>}
+              {specs[k].label && <div dir={lang === 'he' ? 'rtl' : 'ltr'} className="mb-1 text-[12px] font-black uppercase tracking-widest text-slate-400">{label(specs[k])}</div>}
               <Rows rows={m.rows} shown={shown} size={size} lang={lang} margin={false} />
               {at > 0 && m.rows[at].say && <p key={at} className={`mt-1 text-center ${fade}`}><Say say={m.rows[at].say} lang={lang} className={`${PINK} ${size.small}`} /></p>}
               {shown >= steps && <p className="mt-1 text-center"><End end={m.end} lang={lang} small={size.small} /></p>}

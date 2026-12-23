@@ -22,7 +22,7 @@ export function PaperCard({ e, onOpen, unitLabel = '' }) {
       className="flex w-full items-center gap-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-4 py-3 text-left transition hover:border-violet-300 active:translate-y-0.5 active:border-b-2 dark:border-slate-800 dark:bg-slate-900">
       <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-white" style={{ background: tone.face }}>
         <span className="text-lg font-black leading-none">{mark ?? '–'}</span>
-        <span className="text-[9px] font-black text-white/80">/100</span>
+        <span className="text-[12px] font-black text-white/80">/100</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-black text-slate-800 dark:text-white">{e.prompt?.title}</span>
@@ -166,7 +166,7 @@ export default function PaperEssay({ essay, studentView = false, fixFrom = '' })
   const { wordCount, paragraphs } = measure(essay.body || '', p)
   const plan = essay.plan && typeof essay.plan === 'object' ? ['p1', 'p2', 'p3'].map((k) => essay.plan[k] || '') : []
   const card = 'overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900'
-  const head = 'border-b border-slate-200 bg-slate-50 px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:border-slate-800 dark:bg-slate-800/50'
+  const head = 'border-b border-slate-200 bg-slate-50 px-6 py-3 text-[12px] font-black uppercase tracking-widest text-slate-500 dark:border-slate-800 dark:bg-slate-800/50'
   return (
     <div className="space-y-5">
       <section className={card}>
@@ -176,7 +176,7 @@ export default function PaperEssay({ essay, studentView = false, fixFrom = '' })
             <span className="text-xs font-black uppercase tracking-widest text-white/80">/ 100</span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">{[unitLabelOf(UNITS, essay), 'Writing on paper', fmtDate(essay.submittedAt || essay.startedAt)].filter(Boolean).join(' · ')}</p>
+            <p className="text-[12px] font-black uppercase tracking-widest text-slate-400">{[unitLabelOf(UNITS, essay), 'Writing on paper', fmtDate(essay.submittedAt || essay.startedAt)].filter(Boolean).join(' · ')}</p>
             <h3 className="mt-1 text-2xl font-black leading-tight text-slate-800 dark:text-white">{p.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-500 dark:text-slate-400">
               <span>{wordCount} words</span>
@@ -193,7 +193,7 @@ export default function PaperEssay({ essay, studentView = false, fixFrom = '' })
 
       {essay.teacherNote && (
         <section className="rounded-[1.5rem] border-2 border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
-          <p className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
+          <p className="mb-1 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
             <MessageSquare className="h-4 w-4" strokeWidth={2.5} /> {studentView ? 'Your teacher' : essay.teacherBy || 'Your note'}
           </p>
           <p className="whitespace-pre-wrap text-[16px] font-semibold leading-relaxed text-amber-900 dark:text-amber-100">{essay.teacherNote}</p>

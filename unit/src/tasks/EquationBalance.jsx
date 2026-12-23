@@ -258,7 +258,7 @@ function Working({ history, v = 'x' }) {
                 </div>
                 {flipped && (
                   <div className="flex justify-center my-2 animate-in fade-in zoom-in-95 duration-300">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500 text-white font-black text-[10px] sm:text-xs uppercase tracking-widest shadow-sm font-sans">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500 text-white font-black text-[12px] sm:text-xs uppercase tracking-widest shadow-sm font-sans">
                       <FlipHorizontal2 className="w-4 h-4 shrink-0" strokeWidth={3} />
                       {T.flipped}
                     </span>
@@ -381,7 +381,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
       <div className="flex flex-col gap-4 min-w-0">
         <div className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
           <Beam eq={current} />
-          <p className="mt-6 text-center text-[11px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1.5">
+          <p className="mt-6 text-center text-[12px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1.5">
             <Scale className="w-4 h-4 shrink-0" strokeWidth={2.5} /> {unequal ? T.tilts : T.stays}
           </p>
         </div>
@@ -395,7 +395,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
 
       {!solved && (
         <div className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 lg:sticky lg:top-4">
-          <div className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-400 mb-3">{T.pick}</div>
+          <div className="text-[12px] sm:text-xs font-black uppercase tracking-widest text-slate-400 mb-3">{T.pick}</div>
 
           <div className="grid grid-cols-4 gap-2 mb-3">
             {OPS.map((o) => (
@@ -500,7 +500,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
 
           <div className="min-h-6 mb-2">
             {flipPreview && (
-              <p className="flex items-center justify-center gap-1.5 text-center text-[11px] sm:text-xs font-bold text-rose-500 animate-in fade-in duration-200">
+              <p className="flex items-center justify-center gap-1.5 text-center text-[12px] sm:text-xs font-bold text-rose-500 animate-in fade-in duration-200">
                 <FlipHorizontal2 className="w-4 h-4 shrink-0" strokeWidth={3} /> {T.flipWhy}
               </p>
             )}
@@ -625,7 +625,7 @@ export default function EquationBalance({ pool = [], savedData = {}, onComplete,
           footer={(stepsTaken) => (
             <div className="mt-5 pt-5 border-t-2 border-dashed border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-300">
               <div className="bg-[#ffc800]/10 dark:bg-amber-900/15 border-l-[6px] border-[#ffc800] rounded-r-2xl p-4 sm:p-5 mb-5">
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-black uppercase tracking-widest text-[11px] sm:text-xs mb-1.5">
+                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-black uppercase tracking-widest text-[12px] sm:text-xs mb-1.5">
                   <Pencil className="w-4 h-4 shrink-0" strokeWidth={3} />
                   {T.copyTitle}
                 </div>

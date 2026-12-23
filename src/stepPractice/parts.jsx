@@ -19,7 +19,7 @@ export function HowItWorks({ steps, ink, big = false }) {
     <ol className={`flex flex-wrap gap-x-4 gap-y-1.5 font-bold text-slate-600 dark:text-slate-300 ${big ? 'text-base' : 'text-[13px]'}`}>
       {steps.map((h, n) => (
         <li key={h} className="flex items-center gap-1.5">
-          <span className={`inline-grid place-items-center rounded-full text-white font-black shrink-0 ${big ? 'w-6 h-6 text-sm' : 'w-5 h-5 text-[11px]'}`} style={{ backgroundColor: ink }}>{n + 1}</span>{h}
+          <span className={`inline-grid place-items-center rounded-full text-white font-black shrink-0 ${big ? 'w-6 h-6 text-sm' : 'w-5 h-5 text-[12px]'}`} style={{ backgroundColor: ink }}>{n + 1}</span>{h}
         </li>
       ))}
     </ol>
@@ -43,7 +43,7 @@ export function Stepper({ steps, ink, big = false }) {
             {i > 0 && <span className={`w-3 h-0.5 rounded ${done || now ? 'bg-slate-300 dark:bg-slate-600' : 'bg-slate-200 dark:bg-slate-800'}`} />}
             <span className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border-2 font-black ${big ? 'text-sm' : 'text-xs'} ${pill}`}
               style={now ? { backgroundColor: ink, borderColor: ink } : undefined}>
-              <span className={`inline-grid place-items-center w-5 h-5 rounded-full text-[11px] ${done ? 'bg-white/70 dark:bg-black/20' : now ? 'bg-white' : 'bg-slate-100 dark:bg-slate-800'}`} style={now ? { color: ink } : undefined}>
+              <span className={`inline-grid place-items-center w-5 h-5 rounded-full text-[12px] ${done ? 'bg-white/70 dark:bg-black/20' : now ? 'bg-white' : 'bg-slate-100 dark:bg-slate-800'}`} style={now ? { color: ink } : undefined}>
                 {done && s.state !== 'look' ? <Check className="w-3 h-3" strokeWidth={4} /> : i + 1}
               </span>
               {s.label}
@@ -86,7 +86,7 @@ export function Feedback({ tone = 'info', text, extra, big = false }) {
   );
 }
 
-const pillBtn = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-[11px] uppercase tracking-widest border-2 transition-colors';
+const pillBtn = 'inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl font-black text-[12px] uppercase tracking-widest border-2 transition-colors';
 export function HelpRow({ lang, onHint, onShowMe }) {
   const t = words(lang);
   return (
@@ -100,7 +100,7 @@ export function HelpRow({ lang, onHint, onShowMe }) {
 export function CheckButton({ onClick, disabled, lang, big = false }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#58cc02] border-b-[4px] border-[#46a302] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'px-4 py-2 text-sm'}`}>
+      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#58cc02] border-b-[4px] border-[#46a302] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'min-h-[44px] px-4 py-2 text-sm'}`}>
       <Check className="w-4 h-4" strokeWidth={3} /> {words(lang).check}
     </button>
   );
@@ -141,8 +141,8 @@ export function QuestionCard({ item, lang, prompt, how, done, doneText, big = fa
     <div className="rounded-2xl border-2 bg-white dark:bg-slate-800 shadow-sm overflow-hidden" style={{ borderColor: ink }}>
       <div className="px-4 py-2.5 text-white flex items-center gap-2.5" style={{ backgroundColor: ink }}>
         <Icon className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-        <div className={`font-black uppercase tracking-widest ${big ? 'text-sm' : 'text-[11px]'}`}>{t.levels[item.level]}</div>
-        {doneText && <div className="ml-auto text-[11px] font-black uppercase tracking-widest opacity-85 whitespace-nowrap">{doneText}</div>}
+        <div className={`font-black uppercase tracking-widest ${big ? 'text-sm' : 'text-[12px]'}`}>{t.levels[item.level]}</div>
+        {doneText && <div className="ml-auto text-[12px] font-black uppercase tracking-widest opacity-85 whitespace-nowrap">{doneText}</div>}
       </div>
       <div className="px-4 py-3 flex flex-col gap-3">
         <p className={`font-bold text-slate-800 dark:text-slate-100 leading-snug ${big ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'}`}><StepText text={prompt} done={done} /></p>
@@ -163,7 +163,7 @@ export function Notebook({ lines, lang, bare = false, big = false }) {
         <li key={l.key} className={`flex items-start gap-2.5 rounded-xl px-2 py-1 ${l.fresh ? 'bg-[#effbe5] dark:bg-lime-950/30 animate-in fade-in slide-in-from-left-2 duration-300' : ''}`}>
           <span className="shrink-0 w-6 text-right font-black text-slate-300 dark:text-slate-600 tabular-nums">{i + 1}</span>
           <span className={`min-w-0 flex-1 text-slate-800 dark:text-slate-100 font-bold leading-snug ${big ? 'text-xl' : 'text-base sm:text-lg'} ${l.tag === 'head' ? 'opacity-70' : ''}`}><StepText text={l.text} /></span>
-          {l.tag === 'head' && <span className="shrink-0 text-[10px] font-black uppercase tracking-widest text-slate-500 bg-slate-100 dark:bg-slate-800 rounded px-1.5 py-0.5 mt-1">{t.inHead}</span>}
+          {l.tag === 'head' && <span className="shrink-0 text-[12px] font-black uppercase tracking-widest text-slate-500 bg-slate-100 dark:bg-slate-800 rounded px-1.5 py-0.5 mt-1">{t.inHead}</span>}
           {l.tag === 'shown' && <Lightbulb className="shrink-0 w-4 h-4 text-amber-500 mt-1" strokeWidth={2.5} />}
           {l.fresh && <Sparkles className="shrink-0 w-4 h-4 text-[#58a700] mt-1" strokeWidth={2.5} />}
         </li>
@@ -173,7 +173,7 @@ export function Notebook({ lines, lang, bare = false, big = false }) {
   if (bare) return body;
   return (
     <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3">
-      <div className="px-2 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{t.working}</div>
+      <div className="px-2 pb-1 text-[12px] font-black uppercase tracking-widest text-slate-400">{t.working}</div>
       {body}
     </div>
   );
@@ -192,7 +192,7 @@ export function DoneCard({ lang, item, result, lines, shown, isLast, onNext, big
       </div>
       <div className="bg-white dark:bg-slate-900 p-3 sm:p-5 flex flex-col gap-3">
         {shown && <PrevNote note={{ tone: 'shown', text: shown }} big={big} />}
-        <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400"><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
+        <div className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-slate-400"><Pencil className="w-4 h-4" strokeWidth={3} /> {t.bookCopy}</div>
         <Notebook lines={lines.map((l) => ({ ...l, fresh: false }))} lang={lang} bare big />
         <div className="flex justify-end">
           <button type="button" onClick={onNext} autoFocus

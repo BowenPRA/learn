@@ -44,7 +44,7 @@ function ChargeChip({ mag, sign, active, disabled, onClick }) {
     <button
       disabled={disabled}
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-lg border-2 font-mono font-black text-base leading-none transition-all
+      className={`h-11 w-11 sm:w-14 rounded-xl border-2 font-mono font-black text-lg leading-none transition-all
         ${active
           ? 'bg-[#0087a8] border-[#026e88] text-white'
           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:border-[#0087a8]'}
@@ -58,9 +58,9 @@ function IonCard({ role, ion, chosenMag, locked, verdict, onPick }) {
   const sign = role === 'cation' ? '+' : '-';
   const accent = role === 'cation' ? '#1a5fa8' : '#2f8f5b';
   return (
-    <div className={`flex-1 rounded-2xl border-2 p-4 bg-white dark:bg-slate-900
+    <div className={`min-w-0 flex-1 rounded-2xl border-2 p-2.5 sm:p-4 bg-white dark:bg-slate-900
       ${verdict === true ? 'border-[#58a700]' : verdict === false ? 'border-[#ff4b4b]' : 'border-slate-200 dark:border-slate-700'}`}>
-      <div className="text-[10px] font-black uppercase tracking-[0.18em] mb-2" style={{ color: accent }}>
+      <div className="text-[12px] font-black uppercase tracking-wider sm:tracking-[0.18em] mb-2 dark:brightness-[1.9]" style={{ color: accent }}>
         {role === 'cation' ? 'Positive ion (＋)' : 'Negative ion (－)'}
       </div>
       <div className="flex items-center justify-center h-14 mb-3">
@@ -89,9 +89,9 @@ function CountStepper({ symbol, count, locked, verdict, onBump }) {
       </span>
       <span className="flex flex-col border-l-2 border-slate-200 dark:border-slate-700">
         <button disabled={locked} onClick={() => onBump(+1)} aria-label={`more ${symbol}`}
-          className="px-2.5 py-1 text-slate-400 hover:text-[#0087a8] disabled:opacity-40 text-xs font-black leading-none">▲</button>
+          className="flex h-10 w-12 items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-[#0087a8] disabled:opacity-40 text-sm font-black leading-none dark:hover:bg-slate-800">▲</button>
         <button disabled={locked} onClick={() => onBump(-1)} aria-label={`fewer ${symbol}`}
-          className="px-2.5 py-1 text-slate-400 hover:text-[#0087a8] disabled:opacity-40 text-xs font-black leading-none border-t-2 border-slate-200 dark:border-slate-700">▼</button>
+          className="flex h-10 w-12 items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-[#0087a8] disabled:opacity-40 text-sm font-black leading-none dark:hover:bg-slate-800 border-t-2 border-slate-200 dark:border-slate-700">▼</button>
       </span>
     </div>
   );
@@ -206,25 +206,25 @@ export default function FormulaWrite({ pool, savedData = {}, onProgress, onCompl
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 font-sans transition-colors duration-300">
       <TopBar onQuit={quit} modeTitle={pool?.title || 'Formulae'} current={pos + (done ? 1 : 0)} total={items.length} />
 
-      <div className="flex-1 w-full max-w-2xl mx-auto p-3 sm:p-5 pb-10 flex flex-col gap-4">
+      <div className="flex-1 w-full max-w-2xl lg:max-w-5xl mx-auto p-3 sm:p-5 pb-10 flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:content-start lg:gap-5 lg:[&>*]:col-span-2 lg:[&>.half]:col-span-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 rounded-xl px-3 py-1.5 border-2" style={{ borderColor: CHEM.teal, backgroundColor: CHEM.tealSoft }}>
             <FlaskConical className="w-4 h-4" style={{ color: CHEM.tealDark }} strokeWidth={2.5} />
             <span className="font-black text-sm text-slate-800 dark:text-slate-100">Compound {pos + 1} of {items.length}</span>
           </div>
-          <div className="text-xs font-black uppercase tracking-widest text-slate-400">{rightCount} / {items.length} right</div>
+          <div className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{rightCount} / {items.length} right</div>
         </div>
 
         {/* the name */}
-        <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-5 py-4 text-center">
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Write the formula of</div>
+        <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-5 py-3 text-center">
+          <div className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-1">Write the formula of</div>
           <div className="text-2xl font-black text-slate-800 dark:text-slate-100">{item.name}</div>
         </div>
 
-        {/* step 1: charges */}
-        <div>
+        {/* step 1: charges (beside step 2 from lg, so Check stays on the screen) */}
+        <div className="half">
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-5 h-5 rounded-full bg-[#0087a8] text-white text-[11px] font-black flex items-center justify-center">1</span>
+            <span className="w-5 h-5 rounded-full bg-[#0087a8] text-white text-[12px] font-black flex items-center justify-center">1</span>
             <span className="text-xs font-black uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Set each ion's charge (the superscript)</span>
           </div>
           <div className="flex gap-3">
@@ -234,9 +234,9 @@ export default function FormulaWrite({ pool, savedData = {}, onProgress, onCompl
         </div>
 
         {/* step 2: subscripts + balance meter */}
-        <div>
+        <div className="half">
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-5 h-5 rounded-full bg-[#0087a8] text-white text-[11px] font-black flex items-center justify-center">2</span>
+            <span className="w-5 h-5 rounded-full bg-[#0087a8] text-white text-[12px] font-black flex items-center justify-center">2</span>
             <span className="text-xs font-black uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">How many of each? (the subscript)</span>
           </div>
           <div className="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-5 flex flex-col items-center gap-4">
@@ -252,7 +252,7 @@ export default function FormulaWrite({ pool, savedData = {}, onProgress, onCompl
 
             {/* charge balance meter */}
             <div className="w-full max-w-xs">
-              <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-widest mb-1">
+              <div className="flex items-center justify-between text-[12px] font-black uppercase tracking-widest mb-1">
                 <span className="text-[#1a5fa8]">＋ charge {chargesPicked ? posCharge : '·'}</span>
                 <span className="text-[#2f8f5b]">－ charge {chargesPicked ? negCharge : '·'}</span>
               </div>
@@ -260,14 +260,14 @@ export default function FormulaWrite({ pool, savedData = {}, onProgress, onCompl
                 <div className="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex justify-end">
                   <div className="h-full bg-[#1a5fa8] transition-all" style={{ width: `${Math.min(100, posCharge * 25)}%` }} />
                 </div>
-                <span className={`text-xs font-black ${balanced ? 'text-[#3e7500]' : 'text-slate-400'}`}>
+                <span className={`text-xs font-black ${balanced ? 'text-[#3e7500]' : 'text-slate-500 dark:text-slate-400'}`}>
                   {balanced ? 'balanced' : '≠'}
                 </span>
                 <div className="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   <div className="h-full bg-[#2f8f5b] transition-all" style={{ width: `${Math.min(100, negCharge * 25)}%` }} />
                 </div>
               </div>
-              <div className="text-center text-[11px] font-bold text-slate-400 mt-1.5 flex items-center justify-center gap-1">
+              <div className="text-center text-[12px] font-bold text-slate-500 dark:text-slate-400 mt-1.5 flex items-center justify-center gap-1">
                 <Scale className="w-3.5 h-3.5" strokeWidth={2.5} /> a correct formula has no overall charge
               </div>
             </div>
@@ -303,7 +303,7 @@ export default function FormulaWrite({ pool, savedData = {}, onProgress, onCompl
         {/* actions */}
         <div className="flex items-center justify-between gap-3">
           {!done ? (
-            <button type="button" onClick={showMe} className="text-xs font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Show me</button>
+            <button type="button" onClick={showMe} className="min-h-[44px] px-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Show me</button>
           ) : <span />}
           {!done ? (
             <button onClick={check} disabled={!chargesPicked}

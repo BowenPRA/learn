@@ -46,7 +46,7 @@ function ReadAs({ value, v, list, lang }) {
   if (tex === '') return null;
   return (
     <div dir="ltr" className="flex items-center gap-2 text-sm font-bold text-slate-500 dark:text-slate-400 min-h-[1.75rem]">
-      <span className="uppercase tracking-widest text-[10px]">{READ_AS[lang] || READ_AS.en}</span>
+      <span className="uppercase tracking-widest text-[12px]">{READ_AS[lang] || READ_AS.en}</span>
       {tex ? <StepText text={`$${tex}$`} className="text-lg text-slate-800 dark:text-slate-100" /> : <span>…</span>}
     </div>
   );

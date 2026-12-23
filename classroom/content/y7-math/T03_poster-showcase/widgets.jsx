@@ -169,7 +169,7 @@ export function PosterBoard({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* The ten topics */}
-      <div className="flex-1 min-h-0 grid grid-cols-5 grid-rows-2 gap-[clamp(0.5rem,1.2vw,1rem)] p-[clamp(0.6rem,1.4vw,1.25rem)]">
+      <div className="flex-1 min-h-0 grid grid-cols-5 grid-rows-2 max-sm:grid-cols-2 max-sm:grid-rows-5 gap-[clamp(0.5rem,1.2vw,1rem)] p-[clamp(0.6rem,1.4vw,1.25rem)]">
         {TOPICS.map((t) => {
           const name = board[t.id]
           const isSel = selected === t.id
@@ -205,7 +205,7 @@ export function PosterBoard({ lang = 'en', isDisplayMode = false }) {
                     {name}
                   </span>
                 ) : (
-                  <span className="font-black text-slate-200 dark:text-slate-700 text-[clamp(1.6rem,6vh,4rem)]">?</span>
+                  <span className="max-sm:hidden font-black text-slate-200 dark:text-slate-700 text-[clamp(1.6rem,6vh,4rem)]">?</span>
                 )}
               </div>
             </button>

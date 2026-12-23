@@ -94,7 +94,7 @@ function Pan({ side, target, ghost }) {
         {ghost && (
           <span key={ghost.key} className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-xl text-base sm:text-lg animate-in fade-in zoom-in-95 duration-200 ${GHOST}`}>
             <SafeInlineMath math={ghost.tex} />
-            {ghost.whole && <span className="text-[11px] font-black uppercase tracking-widest">{T.wholeSide}</span>}
+            {ghost.whole && <span className="text-[12px] font-black uppercase tracking-widest">{T.wholeSide}</span>}
           </span>
         )}
       </div>
@@ -222,7 +222,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
         {!solved && (
           <div className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
             <Beam eq={current} target={target} ghost={ghost} />
-            <p className="mt-5 text-center text-[11px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1.5">
+            <p className="mt-5 text-center text-[12px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1.5">
               <Scale className="w-4 h-4 shrink-0" strokeWidth={2.5} /> {T.stays}
             </p>
           </div>
@@ -246,7 +246,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
             </div>
           )}
 
-          <div className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-400 mb-3">{T.pick}</div>
+          <div className="text-[12px] sm:text-xs font-black uppercase tracking-widest text-slate-400 mb-3">{T.pick}</div>
           <div className="grid grid-cols-5 gap-2 mb-3">
             {OPS.map((o) => (
               <button key={o.kind} type="button" aria-label={o.label} title={o.label}
@@ -387,7 +387,7 @@ export default function IsolateIt({ pool = [], savedData = {}, onComplete, onPro
           <div className="px-4 sm:px-5 py-3 bg-[#4f46e5] text-white flex flex-wrap items-center gap-x-4 gap-y-1">
             <Target className="w-5 h-5 shrink-0" strokeWidth={2.5} />
             <div className="min-w-0">
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">{T.make}</div>
+              <div className="text-[12px] font-black uppercase tracking-[0.2em] opacity-80">{T.make}</div>
               <div className="text-2xl"><SafeInlineMath math={p.for} /></div>
             </div>
             <div className="ml-auto text-2xl sm:text-3xl text-white/95 overflow-x-auto"><SafeInlineMath math={p.tex || formulaLatex(p.start)} /></div>
@@ -403,7 +403,7 @@ export default function IsolateIt({ pool = [], savedData = {}, onComplete, onPro
           footer={(movesTaken) => (
             <div className="w-full mt-5 pt-5 border-t-2 border-dashed border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-300">
               <div className="bg-[#ffc800]/10 dark:bg-amber-900/15 border-l-[6px] border-[#ffc800] rounded-r-2xl p-4 sm:p-5 mb-5">
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-black uppercase tracking-widest text-[11px] sm:text-xs mb-1.5">
+                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-black uppercase tracking-widest text-[12px] sm:text-xs mb-1.5">
                   <Pencil className="w-4 h-4 shrink-0" strokeWidth={3} />
                   {T.copyTitle}
                 </div>

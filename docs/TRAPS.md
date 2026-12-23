@@ -166,6 +166,13 @@ and `lg:` variants do nothing; `npm run build` is correct. Fix: touch
 `classroom/tailwind.deck.js` and reload, or check `dist/assets/classroom-*.css` before
 believing the browser.
 
+- **Phones, since 23 December 2026.** A phone held sideways is `short:` (at most 520px high,
+  at least 560px wide; `classroom/tailwind.deck.js`), and each use needs `!`
+  (`p-4 short:!p-2`), or an `sm:` or `lg:` class beats it. A widget with a fixed height
+  (`h-[9rem]`, `min-h-[220px]`) prints over its own header there: give it a `short:!` size.
+  Upright, use `max-sm:`. A tap on a widget never turns the slide (`data-no-swipe` in
+  `Media`).
+
 ## SVG and the audit
 
 **`svg-audit` sees only literal `<text>`.** Text produced by a `${helper(...)}` call is

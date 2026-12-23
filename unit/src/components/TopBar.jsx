@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, X as XIcon, Sun, Moon, Clock, Languages } from 'lucide-react';
 import useDarkMode from '../hooks/useDarkMode';
+import { tr } from '../utils/lang.js';
 
 export default function TopBar({ 
   onQuit, 
@@ -13,8 +14,10 @@ export default function TopBar({
   onLangToggle,
   // What the X does. Nearly every task now saves on the way out, so the
   // default says so; a task that discards (a timed quiz) passes 'Exit'.
-  quitLabel = 'Save & Quit',
+  quitLabel,
 }) {
+  const L = (en, vn, fr, he) => tr(lang, en, vn, fr, he);
+  const quit = quitLabel || L('Save & Quit', 'Lưu và thoát', 'Enregistrer et quitter', 'שמירה ויציאה');
   const displayScore = current !== undefined ? current : 0;
   const displayTotal = total !== undefined ? total : 0;
   const displayProgress = progress !== undefined ? progress : (displayTotal > 0 ? (displayScore / displayTotal) * 100 : 0);
@@ -29,7 +32,7 @@ export default function TopBar({
   };
 
   return (
-    <div className="flex justify-between items-center px-3 sm:px-4 border-b-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm z-20 relative h-14 sm:h-16 transition-colors duration-300 shrink-0">
+    <div className="flex justify-between items-center px-3 sm:px-4 border-b-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm z-20 relative h-14 short:!h-11 short:!pl-[max(0.75rem,env(safe-area-inset-left))] short:!pr-[max(0.5rem,env(safe-area-inset-right))] transition-colors duration-300 shrink-0">
 
       {/* Left: Title & Module Identifier.
           The boxed 1/4-width columns only engage at lg (≥1024) — at tablet
@@ -39,7 +42,7 @@ export default function TopBar({
       <div className="flex items-center min-w-0 text-slate-700 dark:text-slate-200 font-black text-lg w-auto lg:w-1/4">
         <div className="flex items-center min-w-0 text-[#1CB0F6]">
           <BookOpen className="w-6 h-6 mr-2 shrink-0 drop-shadow-sm" strokeWidth={2.5} />
-          <span className="hidden sm:inline truncate tracking-wide">{modeTitle || 'Assessment Module'}</span>
+          <span className="hidden sm:inline short:!hidden truncate tracking-wide">{modeTitle || 'Assessment Module'}</span>
         </div>
       </div>
 
@@ -75,8 +78,8 @@ export default function TopBar({
         {onLangToggle && (
           <button 
             onClick={onLangToggle}
-            className="flex items-center bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#1CB0F6] rounded-xl px-2 sm:px-3 py-1.5 border-2 border-slate-200 dark:border-slate-700 transition-colors active:scale-95 shadow-sm"
-            title="Toggle Language"
+            className="flex items-center bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#1CB0F6] rounded-xl h-11 min-w-[2.75rem] justify-center px-2 sm:px-3 short:!h-9 border-2 border-slate-200 dark:border-slate-700 transition-colors active:scale-95 shadow-sm"
+            title={L('Change language', 'Đổi ngôn ngữ', 'Changer de langue', 'החלפת שפה')}
           >
             <Languages className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-1.5" strokeWidth={2.5}/>
             <span className="font-black uppercase tracking-widest text-xs sm:text-sm hidden sm:inline">{lang}</span>
@@ -86,8 +89,8 @@ export default function TopBar({
         {/* Dark Mode Toggle */}
         <button 
           onClick={toggleDarkMode}
-          className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition-colors active:scale-95 border-2 border-transparent hover:border-slate-200 dark:hover:border-slate-700"
-          title="Toggle Dark Mode"
+          className="flex short:!hidden h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition-colors active:scale-95 border-2 border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+          title={L('Light or dark', 'Sáng hoặc tối', 'Clair ou sombre', 'בהיר או כהה')}
         >
           {isDark ? <Sun className="w-5 h-5 text-amber-400" strokeWidth={2.5} /> : <Moon className="w-5 h-5" strokeWidth={2.5} />}
         </button>
@@ -103,7 +106,7 @@ export default function TopBar({
 
         {/* Mobile Minimal Score */}
         {displayTotal > 0 && (
-          <div className="sm:hidden font-black text-sm text-slate-400 tracking-wider pl-1">
+          <div className="sm:hidden font-black text-sm text-slate-500 dark:text-slate-400 tracking-wider pl-1">
             {displayScore}/{displayTotal}
           </div>
         )}
@@ -112,10 +115,10 @@ export default function TopBar({
             saving" and were leaving decks half-way through because of it. */}
         <button
           onClick={onQuit}
-          className="flex items-center gap-1.5 text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 font-black text-[10px] sm:text-xs uppercase tracking-wider transition-colors active:scale-95 group ml-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border-2 border-transparent hover:border-rose-200 dark:hover:border-rose-900"
-          title={quitLabel}
+          className="flex items-center gap-1.5 text-slate-500 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 font-black text-xs uppercase tracking-wider transition-colors active:scale-95 group h-11 min-w-[2.75rem] justify-center short:!h-9 px-1.5 sm:px-2.5 rounded-xl border-2 border-transparent hover:border-rose-200 dark:hover:border-rose-900"
+          title={quit} aria-label={quit}
         >
-          <span className="hidden lg:inline whitespace-nowrap">{quitLabel}</span>
+          <span className="hidden lg:inline whitespace-nowrap">{quit}</span>
           <XIcon className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={3} />
         </button>
       </div>

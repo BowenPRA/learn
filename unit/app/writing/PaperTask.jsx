@@ -37,7 +37,7 @@ export default function PaperTask({ unit, data, onQuit }) {
   const state = paperState(essay)
 
   const card = 'rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900'
-  const head = 'mb-3 text-[11px] font-black uppercase tracking-widest text-slate-500'
+  const head = 'mb-3 text-[12px] font-black uppercase tracking-widest text-slate-500'
 
   return (
     <div className="min-h-screen bg-slate-50 pb-24 dark:bg-slate-950">
@@ -58,7 +58,7 @@ export default function PaperTask({ unit, data, onQuit }) {
         ) : (
           <>
             <section className={card}>
-              <p className="text-[11px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{`Unit ${unit.label} · ${kind.label} · in class`}</p>
+              <p className="text-[12px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400">{`Unit ${unit.label} · ${kind.label} · in class`}</p>
               <h1 className="mt-1 text-3xl font-black leading-tight text-slate-800 sm:text-4xl dark:text-white">{'Writing on paper'}</h1>
               <p className="mt-3 flex items-center gap-2 text-sm font-black uppercase tracking-widest text-slate-400"><NotebookPen className="h-4 w-4" strokeWidth={2.5} />{'Not written yet'}</p>
               <ul className="mt-4 space-y-2 text-[16px] font-semibold text-slate-700 dark:text-slate-200">

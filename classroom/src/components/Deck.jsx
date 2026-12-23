@@ -10,6 +10,8 @@ import { useDeckRemote } from '../lib/useDeckRemote.js'
 import { RevealContext, SlideButtonsContext, GameRemoteContext, createButtonRegistry, createGameChannel } from '../lib/deckControls.js'
 import { RandomStudentModal } from './RandomStudent.jsx'
 import { getLayout, resolveSlide } from './layouts/index.js'
+import SlideList from './SlideList.jsx'
+import { useSwipe } from '../lib/useSwipe.js'
 import { TopBar, BottomBar, ProjectorDock, ZoomModal, UnknownLayout, BlankScreen, TimerBadge } from './DeckChrome.jsx'
 
 // The pairing panel brings the QR encoder with it, so it loads on first open.
@@ -52,6 +54,8 @@ export default function Deck({ lesson, course, remoteButton = true }) {
   const [blank, setBlank] = useState(false)
   const [timerEnd, setTimerEnd] = useState(null)
   const [remoteOpen, setRemoteOpen] = useState(false)
+  const [listOpen, setListOpen] = useState(false)
+  const closeList = useCallback(() => setListOpen(false), [])
   const revealControl = useMemo(() => ({ open: revealOpen, setOpen: setRevealOpen }), [revealOpen])
 
   const goTo = useCallback((i) => {
@@ -85,13 +89,15 @@ export default function Deck({ lesson, course, remoteButton = true }) {
       case 'next':
         setCurrentIndex((i) => Math.min(i + 1, last))
         setRevealOpen(false)
+        setListOpen(false)
         return
       case 'prev':
         setCurrentIndex((i) => Math.max(i - 1, 0))
         setRevealOpen(false)
+        setListOpen(false)
         return
       case 'go':
-        if (Number.isInteger(msg.i) && msg.i >= 0 && msg.i <= last) goTo(msg.i)
+        if (Number.isInteger(msg.i) && msg.i >= 0 && msg.i <= last) { goTo(msg.i); setListOpen(false) }
         return
       case 'reveal':
         setRevealOpen(Boolean(msg.open))
@@ -154,8 +160,18 @@ export default function Deck({ lesson, course, remoteButton = true }) {
   // lesson mid-round. Full screen (`f`) and the on-screen controls still work.
   const navLocked = slides[currentIndex]?.layout === 'game'
 
+  // Whether the keyboard focus was moved with Tab. Then Enter and Space press the button in
+  // focus; after a mouse click they still go to the next slide, as a presenter expects.
+  const byTab = useRef(false)
+  useEffect(() => {
+    const off = () => { byTab.current = false }
+    window.addEventListener('pointerdown', off)
+    return () => window.removeEventListener('pointerdown', off)
+  }, [])
+
   useEffect(() => {
     const onKey = (e) => {
+      if (e.key === 'Tab') byTab.current = true
       const tag = document.activeElement?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       // Browser shortcuts (Ctrl+R, Ctrl+F …) are not ours.
@@ -165,13 +181,15 @@ export default function Deck({ lesson, course, remoteButton = true }) {
       // While the student picker or the pairing panel is open it owns the
       // keyboard (each handles its own Escape); don't navigate the deck or
       // toggle fullscreen underneath it.
-      if (pickerOpen || remoteOpen) return
+      if (pickerOpen || remoteOpen || listOpen) return
+      // An open picture covers the slide: only Esc does anything, and it closes the picture.
+      if (zoomedImage) { if (e.key === 'Escape') setZoomedImage(null); return }
+      if ((e.key === 'Enter' || e.key === ' ') && byTab.current && document.activeElement?.closest('button, a')) return
       if (NEXT_KEYS.has(e.key)) { if (navLocked) return; e.preventDefault(); handleNext() }
       else if (PREV_KEYS.has(e.key)) { if (navLocked) return; e.preventDefault(); handlePrev() }
       else if (e.key === 'Escape') {
         // Real fullscreen leaves on Esc by itself; the windowed fallback needs this.
-        if (zoomedImage) setZoomedImage(null)
-        else if (isDisplayMode) exitDisplay()
+        if (isDisplayMode) exitDisplay()
       }
       else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleDisplay() }
       // R draws a random student, same as the Pick button; a fresh machine
@@ -180,12 +198,21 @@ export default function Deck({ lesson, course, remoteButton = true }) {
         e.preventDefault()
         if (!picker.draw()) setPickerOpen(true)
       }
+      // G opens the list of slides, to go straight to one.
+      else if ((e.key === 'g' || e.key === 'G') && !navLocked) { e.preventDefault(); setListOpen(true) }
       // B blanks the screen, as in PowerPoint; any key brings the slide back.
       else if (e.key === 'b' || e.key === 'B') { e.preventDefault(); setBlank(true) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [handleNext, handlePrev, toggleDisplay, exitDisplay, isDisplayMode, zoomedImage, navLocked, pickerOpen, remoteOpen, blank, picker])
+  }, [handleNext, handlePrev, toggleDisplay, exitDisplay, isDisplayMode, zoomedImage, navLocked, pickerOpen, remoteOpen, listOpen, blank, picker])
+
+  // A swipe never leaves the lesson: on the last slide only the Finish button does.
+  const swipe = useSwipe({
+    onNext: () => { if (currentIndex < slides.length - 1) goTo(currentIndex + 1) },
+    onPrev: handlePrev,
+    enabled: !navLocked && !zoomedImage && !blank && !pickerOpen && !remoteOpen && !listOpen,
+  })
 
   if (!slides.length) {
     return (
@@ -206,7 +233,7 @@ export default function Deck({ lesson, course, remoteButton = true }) {
 
   const nav = {
     index: currentIndex, total: slides.length, bilingual, langs, lang, setLang, picker,
-    onManage: () => setPickerOpen(true), onPrev: handlePrev, onNext: handleNext,
+    onManage: () => setPickerOpen(true), onPrev: handlePrev, onNext: handleNext, onList: () => setListOpen(true),
     remote: remoteButton ? { on: remote.on, phones: remote.phones, onOpen: openRemote } : null,
   }
 
@@ -228,7 +255,7 @@ export default function Deck({ lesson, course, remoteButton = true }) {
       )}
 
       {/* The slide */}
-      <div className={`flex-1 flex justify-center items-center z-10 overflow-hidden relative min-h-0 ${isDisplayMode ? 'p-0' : 'p-2 sm:p-4 lg:p-8'}`}>
+      <div {...swipe} className={`flex-1 flex justify-center items-center z-10 overflow-hidden relative min-h-0 ${isDisplayMode ? 'p-0' : 'p-2 sm:p-3 lg:px-6 lg:py-4 short:!p-1.5 short:!pl-[max(0.375rem,env(safe-area-inset-left))] short:!pr-[max(0.375rem,env(safe-area-inset-right))]'}`}>
         <RevealContext.Provider value={revealControl}>
           <SlideButtonsContext.Provider value={registry}>
             <GameRemoteContext.Provider value={gameChannel}>
@@ -240,7 +267,7 @@ export default function Deck({ lesson, course, remoteButton = true }) {
                 // maths never mirror. The bars around the slide stay as they are.
                 dir={isRtl(lang) ? 'rtl' : undefined}
                 lang={isRtl(lang) ? lang : undefined}
-                className={`w-full h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden animate-in fade-in zoom-in-[0.98] duration-500 ${isDisplayMode ? 'max-w-none' : 'max-w-7xl rounded-2xl sm:rounded-3xl lg:rounded-[2rem] shadow-sm border-2 border-slate-200 dark:border-slate-800'}`}
+                className={`w-full h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden animate-in fade-in zoom-in-[0.98] duration-500 ${isDisplayMode ? 'max-w-none' : 'max-w-[1600px] rounded-2xl sm:rounded-3xl lg:rounded-[2rem] short:!rounded-2xl shadow-sm border-2 border-slate-200 dark:border-slate-800'}`}
               >
                 {LayoutComp
                   ? createElement(LayoutComp, { slide: s, ctx })
@@ -267,6 +294,10 @@ export default function Deck({ lesson, course, remoteButton = true }) {
 
       {/* Random-student picker (roster saved per-device; works in full screen) */}
       <RandomStudentModal open={pickerOpen} onClose={() => setPickerOpen(false)} lang={lang} picker={picker} />
+
+      {listOpen && !blank && (
+        <SlideList slides={slides} index={currentIndex} lang={lang} onClose={closeList} onGo={(i) => { goTo(i); setListOpen(false) }} />
+      )}
 
       {remoteOpen && (
         <Suspense fallback={null}>

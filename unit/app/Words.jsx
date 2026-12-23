@@ -85,7 +85,7 @@ function Review({ words, track, unitId, sound, lang, onLang, onDone }) {
           {lang === 'fr' && w.fr && <p className="mt-1 text-lg font-bold text-[#1cb0f6]">{w.fr}</p>}
           {lang === 'he' && w.he && <p dir="rtl" lang="he" className="mt-1 text-lg font-bold text-[#1cb0f6]">{w.he}</p>}
           <div className="mt-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-4">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr(lang, 'Meaning', null, 'Sens', 'משמעות')}</p>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{tr(lang, 'Meaning', null, 'Sens', 'משמעות')}</p>
             <p className="mt-1 text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200">{w.def}</p>
             {lang === 'fr' && w.frDef && <p className="mt-1 font-semibold italic text-slate-500 dark:text-slate-400">{w.frDef}</p>}
             {lang === 'he' && w.heDef && <p dir="rtl" lang="he" className="mt-1 font-semibold text-slate-500 dark:text-slate-400">{w.heDef}</p>}
@@ -184,7 +184,7 @@ function Quiz({ words, track, unitId, sound, lang, timed, onFinish, onQuit }) {
       )}
       <main className="flex-1 flex flex-col items-center p-4 sm:p-8">
         <div key={n} className="w-full max-w-2xl animate-in fade-in slide-in-from-right-4 duration-300">
-          <p className="text-center text-sm font-black uppercase tracking-widest text-slate-400">{prompt.ask}</p>
+          <p className="text-center text-sm font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{prompt.ask}</p>
           <div className="mt-3 flex items-center justify-center gap-3 rounded-3xl border-2 border-b-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 text-center">
             {prompt.big
               ? <span className="text-4xl sm:text-5xl font-black text-slate-800 dark:text-slate-100">{prompt.big}</span>
@@ -201,7 +201,7 @@ function Quiz({ words, track, unitId, sound, lang, timed, onFinish, onQuit }) {
                 idle: 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#1cb0f6] hover:bg-sky-50 dark:hover:bg-slate-800',
                 right: 'bg-[#d7ffb8] dark:bg-green-900/40 border-[#58cc02] text-[#3c8a00] dark:text-green-300',
                 wrong: 'bg-[#ffdfe0] dark:bg-red-900/40 border-[#ff4b4b] text-[#c03030] dark:text-red-300',
-                dim: 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-600',
+                dim: 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400',
               }[state]
               return (
                 <button key={o.key} type="button" disabled={answered} onClick={() => choose(o.key)}
@@ -236,14 +236,14 @@ function Result({ result, timed, task, lang, onAgain, onReview, onBack }) {
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 sm:p-8">
       <div className="w-full max-w-xl rounded-3xl border-2 border-b-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 text-center animate-in fade-in zoom-in-95">
         <Trophy className={`mx-auto h-14 w-14 ${pct >= BONUS_AT ? 'text-[#ffc800]' : 'text-slate-300'}`} strokeWidth={2.2} />
-        <p className="mt-3 text-sm font-black uppercase tracking-widest text-slate-400">{timed ? tr(lang, 'Timed vocab quiz', null, 'Quiz de vocabulaire chronométré', 'בוחן מילים עם שעון') : tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire', 'בוחן מילים')}</p>
+        <p className="mt-3 text-sm font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{timed ? tr(lang, 'Timed vocab quiz', null, 'Quiz de vocabulaire chronométré', 'בוחן מילים עם שעון') : tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire', 'בוחן מילים')}</p>
         <p className="mt-1 text-5xl font-black text-slate-800 dark:text-slate-100">{result.right} / {result.total}</p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span className="rounded-full bg-[#ddf4ff] dark:bg-sky-900/40 px-4 py-1.5 font-black text-[#1899d6]">+{xp} XP</span>
         </div>
         {result.missed.length > 0 && (
           <div className="mt-6 text-left">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">{tr(lang, 'Words to look at again', null, 'Mots à revoir', 'מילים לחזור עליהן')}</p>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{tr(lang, 'Words to look at again', null, 'Mots à revoir', 'מילים לחזור עליהן')}</p>
             <ul className="mt-2 space-y-2">
               {result.missed.map((w) => (
                 <li key={w.word} className="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-2">

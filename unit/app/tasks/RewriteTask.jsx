@@ -61,9 +61,9 @@ function Item({ item, index, total, earned, onScore, onNext, isLast }) {
     <div className="flex-1 w-full max-w-3xl mx-auto p-3 sm:p-5 pb-10">
       <div className="rounded-2xl border-2 bg-white dark:bg-slate-900 shadow-sm overflow-hidden" style={{ borderColor: KEY }}>
         <div className="px-4 py-2 text-white flex items-center gap-3" style={{ backgroundColor: KEY }}>
-          <div className="text-[11px] font-black uppercase tracking-widest">Sentence {index + 1} of {total}</div>
-          <div className="text-[11px] font-black uppercase tracking-widest rounded-full bg-white/25 px-2.5 py-0.5">{item.label}</div>
-          <div className="ml-auto text-[11px] font-black uppercase tracking-widest opacity-90 whitespace-nowrap">{earned % 1 === 0 ? earned : earned.toFixed(1)} / {total}</div>
+          <div className="text-[12px] font-black uppercase tracking-widest">Sentence {index + 1} of {total}</div>
+          <div className="text-[12px] font-black uppercase tracking-widest rounded-full bg-white/25 px-2.5 py-0.5">{item.label}</div>
+          <div className="ml-auto text-[12px] font-black uppercase tracking-widest opacity-90 whitespace-nowrap">{earned % 1 === 0 ? earned : earned.toFixed(1)} / {total}</div>
         </div>
 
         <div className="p-4 sm:p-6">
@@ -95,7 +95,7 @@ function Item({ item, index, total, earned, onScore, onNext, isLast }) {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 {tries >= 2 ? (
                   <button type="button" onClick={() => { setText(model); finish('helped') }}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 text-[11px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 text-[12px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
                     <Lightbulb className="w-4 h-4" strokeWidth={2.5} /> Show me
                   </button>
                 ) : <span />}

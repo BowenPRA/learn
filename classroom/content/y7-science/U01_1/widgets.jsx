@@ -48,7 +48,7 @@ export const ScaleChallengeWidget = () => {
 
   return (
     <div className="w-full h-full flex flex-col select-none">
-      <div className="flex-1 min-h-[220px] w-full bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-700 shadow-inner flex flex-col p-4 sm:p-6 overflow-y-auto custom-scrollbar">
+      <div className="flex-1 min-h-[220px] short:!min-h-0 short:!p-3 w-full bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-700 shadow-inner flex flex-col p-4 sm:p-6 overflow-y-auto custom-scrollbar">
         <div className="text-xs sm:text-sm font-black uppercase tracking-[0.15em] mb-4" style={{ color: TEAL }}>
           {cur.label}
         </div>

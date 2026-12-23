@@ -294,14 +294,14 @@ export function FillActivity({ activity, lang, result, onResult, parseText, retr
           ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
           : 'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300'}`}>
           {msg.tone === 'nudge' ? <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={3} /> : <XCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={3} />}
-          <span>{msg.tone === 'bad' && <span className="me-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</span>
+          <span>{msg.tone === 'bad' && <span className="me-1 uppercase text-[12px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</span>
         </div>
       )}
       {!checked && <div className="mt-3 flex justify-end"><button type="button" onClick={check} className={primary}>{t.check}</button></div>}
 
       {checked && (
         <div className={`rounded-xl border-2 mt-3 p-3 ${result.correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-          <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+          <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${result.correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
             {result.correct ? <CheckCircle2 className="w-4 h-4 me-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 me-2" strokeWidth={3} />}
             {result.correct ? t.correct : t.notQuite}
           </div>

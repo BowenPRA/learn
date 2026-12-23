@@ -101,7 +101,7 @@ function Verdict({ ok, lang, children }) {
   const t = T[lang] || T.en;
   return (
     <div className={`rounded-xl border-2 mt-3 p-3 ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {ok ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
         {ok ? t.correct : t.wrong}
       </div>
@@ -234,7 +234,7 @@ function JourneyControls({ round, lang, t, order, setOrder, checked, ok, onCheck
   const bank = round.bank.filter((pid) => !order.includes(pid));
   const place = (id, letter, colour) => (
     <div className="flex items-baseline gap-1.5 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
-      <span className="shrink-0 px-1.5 rounded-md text-white text-[11px] font-black" style={{ backgroundColor: colour }}>{letter}</span>
+      <span className="shrink-0 px-1.5 rounded-md text-white text-[12px] font-black" style={{ backgroundColor: colour }}>{letter}</span>
       <span>{pickL(lang, PLACES[id].at.en, PLACES[id].at.vn, PLACES[id].at.fr)}</span>
     </div>
   );
@@ -262,7 +262,7 @@ function JourneyControls({ round, lang, t, order, setOrder, checked, ok, onCheck
       </div>
       {!checked && (
         <>
-          <p className="text-[11px] font-bold text-slate-400">{t.tapSteps}</p>
+          <p className="text-[12px] font-bold text-slate-400">{t.tapSteps}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             <div className="flex-1 min-w-[10rem] flex flex-wrap gap-1 min-h-[2.25rem] p-1 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/40">
               {bank.map((pid) => (

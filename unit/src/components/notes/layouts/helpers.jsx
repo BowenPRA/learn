@@ -115,7 +115,7 @@ export function renderStrip(line, key, { isDisplayMode = false, tight = false } 
       <div className={`flex-1 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.65rem)]' : 'text-[15px] sm:text-base lg:text-[17px]'}`}>
         <span className="font-semibold text-slate-800 dark:text-slate-100 leading-snug">{parseInlineText(body, { strongClass: look.strong })}</span>
         {tag && (
-          <span className={`ms-auto shrink-0 rounded-md px-2 py-0.5 font-black uppercase tracking-wider ${look.tag} ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)]' : 'text-[10px] sm:text-[11px]'}`}>{tag}</span>
+          <span className={`ms-auto shrink-0 rounded-md px-2 py-0.5 font-black uppercase tracking-wider ${look.tag} ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)]' : 'text-[12px] sm:text-[12px]'}`}>{tag}</span>
         )}
       </div>
     </div>

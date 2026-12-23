@@ -43,7 +43,7 @@ export default function GalleryLayout({ slide: s, ctx }) {
           {content && <div className="mb-4">{renderContent(content, { isDisplayMode })}</div>}
 
           {copyLabel && (
-            <div className={`inline-flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] rounded-lg mb-4 ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-[10px] sm:text-[11px] px-3.5 py-2'}`}
+            <div className={`inline-flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] rounded-lg mb-4 ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-[12px] sm:text-[12px] px-3.5 py-2'}`}
               style={{ backgroundColor: tone.accent }}>
               <Ic name={tone.icon} className={isDisplayMode ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={3} />
               {copyLabel}
@@ -64,7 +64,7 @@ export default function GalleryLayout({ slide: s, ctx }) {
                         ? <img src={item.image} alt={term || ''} className="w-full h-full object-contain" draggable={false} />
                         : null}
                     {tag && (
-                      <span className="absolute top-1.5 right-1.5 rounded-md text-white font-black uppercase tracking-widest text-[8px] sm:text-[9px] px-2 py-1"
+                      <span className="absolute top-1.5 right-1.5 rounded-md text-white font-black uppercase tracking-widest text-[8px] sm:text-[12px] px-2 py-1"
                         style={{ backgroundColor: tone.accent }}>{tag}</span>
                     )}
                   </div>

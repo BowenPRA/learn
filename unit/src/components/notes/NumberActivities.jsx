@@ -142,7 +142,7 @@ const IDLE = 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 
 function Verdict({ ok, lang, children }) {
   return (
     <div className={`rounded-xl border-2 mt-3 p-3 ${ok ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${ok ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {ok ? <CheckCircle2 className="w-4 h-4 me-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 me-2" strokeWidth={3} />}
         {ok ? tr(lang, 'Correct', 'Chính xác', 'Correct !', 'נכון') : tr(lang, 'Not quite', 'Chưa đúng', 'Pas tout à fait', 'לא בדיוק')}
       </div>
@@ -217,14 +217,14 @@ export function ShiftActivity({ activity, lang, result, onResult, parseText }) {
             <button type="button" onClick={() => { setOffset(0); setMsg(null); }} disabled={offset === 0} aria-label={t.reset} title={t.reset}
               className="w-9 h-9 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-400 flex items-center justify-center disabled:opacity-40"><RotateCcw className="w-4 h-4" strokeWidth={3} /></button>
           </div>
-          {msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
+          {msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[12px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
           <div className="mt-3 flex justify-end"><button onClick={check} className={primary}>{t.check}</button></div>
         </>
       )}
       {checked && (
         <Verdict ok={result.correct} lang={lang}>
           {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}
-          <div className="mb-1 text-lg"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={answerLatex(model)} /></div>
+          <div className="mb-1 text-lg"><span className="text-[12px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={answerLatex(model)} /></div>
           <div className="mb-1">{isPower ? t.powerIs(model.power) : t.everyDigit(said(lang, words))}</div>
           {parseText(pickL(lang, activity.explain, activity.explainVn, activity.explainFr))}
         </Verdict>
@@ -319,11 +319,11 @@ export function RoundActivity({ activity, lang, result, onResult, parseText }) {
           {!checked && <button onClick={check} disabled={!typed.trim()} className={primary}>{t.check}</button>}
         </div>
       )}
-      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
+      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[12px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
       {checked && (
         <Verdict ok={result.correct} lang={lang}>
           {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}
-          <div className="mb-1 text-lg"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={`${text} \\to ${m.text}`} /></div>
+          <div className="mb-1 text-lg"><span className="text-[12px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={`${text} \\to ${m.text}`} /></div>
           {parseText(pickL(lang, activity.explain, activity.explainVn, activity.explainFr))}
         </Verdict>
       )}
@@ -448,13 +448,13 @@ export function BusStopActivity({ activity, lang, result, onResult, parseText, r
           <span className="text-xs font-bold text-slate-400">({model.dp} {t.dp})</span>
         </div>
       )}
-      {hasRound && !checked && <p className="mt-1 text-center text-[11px] font-bold text-slate-400">{pickL(lang, `correct to ${want.en}`, `chính xác đến ${want.vn}`, `arrondi ${toPlace(want).fr ?? want.en}`, `בעיגול ל-${want.he}`)}</p>}
-      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="me-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
+      {hasRound && !checked && <p className="mt-1 text-center text-[12px] font-bold text-slate-400">{pickL(lang, `correct to ${want.en}`, `chính xác đến ${want.vn}`, `arrondi ${toPlace(want).fr ?? want.en}`, `בעיגול ל-${want.he}`)}</p>}
+      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="me-1 uppercase text-[12px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
       {!checked && <div className="mt-3 flex justify-end"><button onClick={check} className={primary}>{t.check}</button></div>}
       {checked && (
         <Verdict ok={result.correct} lang={lang}>
           {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}
-          <div className="mb-1 text-lg overflow-x-auto"><span className="text-[10px] uppercase tracking-widest me-2">{t.answer}</span><SafeInlineMath math={answerTex} /></div>
+          <div className="mb-1 text-lg overflow-x-auto"><span className="text-[12px] uppercase tracking-widest me-2">{t.answer}</span><SafeInlineMath math={answerTex} /></div>
           {parseText(pickL(lang, activity.explain, activity.explainVn, activity.explainFr))}
         </Verdict>
       )}
@@ -619,11 +619,11 @@ export function IneqActivity({ activity, lang, result, onResult, parseText }) {
 
       {!checked && ask === 'list' && <p className="mt-2 text-center text-xs font-bold text-slate-500 dark:text-slate-400">{it.list}</p>}
 
-      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[10px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
+      {!checked && msg && <Hint tone={msg.tone}>{msg.tone === 'bad' && <span className="mr-1 uppercase text-[12px] tracking-widest">{t.tryAgain} ·</span>}{said(lang, msg)}</Hint>}
       {!checked && (
         <div className="mt-3 flex items-center justify-end gap-2">
           {ask === 'list' && (
-            <button type="button" onClick={() => check(true)} className="px-3 py-2.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 font-black text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:border-sky-400">{it.none}</button>
+            <button type="button" onClick={() => check(true)} className="px-3 py-2.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 font-black text-[12px] uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:border-sky-400">{it.none}</button>
           )}
           <button onClick={() => check(false)} className={primary}>{t.check}</button>
         </div>
@@ -632,8 +632,8 @@ export function IneqActivity({ activity, lang, result, onResult, parseText }) {
         <Verdict ok={result.correct} lang={lang}>
           {!result.correct && result.why && <div className="mb-1">{said(lang, result.why)}</div>}
           {ask === 'read'
-            ? <div className="mb-1 text-lg"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={p.latex} /></div>
-            : <div className="mb-1"><span className="text-[10px] uppercase tracking-widest mr-2">{t.answer}</span>{answer}</div>}
+            ? <div className="mb-1 text-lg"><span className="text-[12px] uppercase tracking-widest mr-2">{t.answer}</span><SafeInlineMath math={p.latex} /></div>
+            : <div className="mb-1"><span className="text-[12px] uppercase tracking-widest mr-2">{t.answer}</span>{answer}</div>}
           {parseText(pickL(lang, activity.explain, activity.explainVn, activity.explainFr))}
         </Verdict>
       )}

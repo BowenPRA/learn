@@ -12,7 +12,7 @@ export default function ShowcaseLayout({ slide: s, ctx }) {
   return (
     <>
       <HeaderBar title={title || ''} icon={s.icon || 'Microscope'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr)} isDisplayMode={isDisplayMode} />
-      <div className={`flex-1 min-h-0 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-3 sm:p-4 lg:p-5'}`}>
+      <div className={`flex-1 min-h-0 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-3 sm:p-4 lg:p-5'} short:!p-1.5`}>
         <div className="flex-1 min-h-0">
           <Media slide={s} ctx={ctx} />
         </div>

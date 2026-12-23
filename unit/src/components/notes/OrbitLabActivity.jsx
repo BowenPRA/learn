@@ -22,7 +22,7 @@ import { tr } from '../../utils/lang';
 function Verdict({ correct, lang, children }) {
   return (
     <div className={`rounded-xl border-2 mt-2 p-3 ${correct ? 'bg-[#d7ffb8] border-[#58a700]' : 'bg-[#ffdfe0] border-[#ea2b2b]'}`}>
-      <div className={`flex items-center font-black uppercase tracking-widest text-[10px] lg:text-xs mb-1 ${correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
+      <div className={`flex items-center font-black uppercase tracking-widest text-[12px] lg:text-xs mb-1 ${correct ? 'text-[#3e7500]' : 'text-[#a32d23]'}`}>
         {correct ? <CheckCircle2 className="w-4 h-4 mr-2" strokeWidth={3} /> : <AlertTriangle className="w-4 h-4 mr-2" strokeWidth={3} />}
         {correct ? tr(lang, 'Correct', null, 'Correct !') : tr(lang, 'Not quite', null, 'Pas tout à fait')}
       </div>

@@ -61,7 +61,7 @@ export default function ItemRunner({ item, lang, left, big = false, signed = fal
             <PrevNote note={prev} big={big} />
             <div>
               <p className={`font-black text-slate-700 dark:text-slate-200 flex items-baseline gap-2 ${big ? 'text-xl' : 'text-[15px]'}`}>
-                {s.visible.length > 1 && <span className="shrink-0 text-[11px] uppercase tracking-widest dark:brightness-[1.9]" style={{ color: ink }}>{t.step} {n}</span>}
+                {s.visible.length > 1 && <span className="shrink-0 text-[12px] uppercase tracking-widest dark:brightness-[1.9]" style={{ color: ink }}>{t.step} {n}</span>}
                 <StepText text={txt(step, 'title', lang)} />
               </p>
               {!big && <p className="mt-0.5 text-sm font-semibold text-slate-500 dark:text-slate-400 leading-snug"><StepText text={subOf(step, lang)} /></p>}

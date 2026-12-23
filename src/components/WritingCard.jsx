@@ -23,12 +23,12 @@ function Chip({ href, kind, mark, out, tone, icon: Icon, title, state, warn = fa
     <a href={href} className={`group flex min-w-0 items-center gap-2.5 rounded-2xl border-2 border-b-4 px-2.5 py-2 transition hover:border-pra-blue active:translate-y-0.5 active:border-b-2 ${marked ? 'border-pra-line bg-white' : 'border-dashed border-pra-line bg-pra-paper'}`}>
       <span className="flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-white" style={{ background: marked ? tone.face : '#CBD5E1' }}>
         {marked
-          ? <><span className="text-lg font-black leading-none tabular-nums">{mark}</span><span className="text-[10px] font-black text-white/85">/{out}</span></>
+          ? <><span className="text-lg font-black leading-none tabular-nums">{mark}</span><span className="text-[12px] font-black text-white/85">/{out}</span></>
           : <Icon className="h-5 w-5" strokeWidth={2.6} aria-hidden />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-extrabold uppercase tracking-wide text-pra-ink-soft">{kind}</span>
-        <span className={`block truncate text-sm font-extrabold ${warn && !marked ? 'text-[#C2410C]' : 'text-pra-ink'}`}>{marked ? title : state}</span>
+        <span className="block text-[12px] font-extrabold uppercase tracking-wide text-pra-ink-soft">{kind}</span>
+        <span className={`line-clamp-2 text-sm font-extrabold leading-tight ${warn && !marked ? 'text-[#C2410C]' : 'text-pra-ink'}`}>{marked ? title : state}</span>
         {marked && state && <span className={`block truncate text-xs font-bold ${warn ? 'text-[#C2410C]' : 'text-pra-ink-soft'}`}>{state}</span>}
       </span>
     </a>

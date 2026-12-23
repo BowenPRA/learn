@@ -42,11 +42,24 @@
   .sp-layout.sp-roomy { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: 'q step' 'q work' 'q bar'; }
   .sp-bar { position: static; }
 }
+/* The working side of the laptop screens that stopped at two thirds of the height: their
+   maths and boxes a little bigger, as the step sets draw theirs on a tablet. */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .lap-big { zoom: 1.15; }
+}
+
 /* The Bus Stop on a phone or a portrait tablet: the board takes the room the answers list
    takes from 1024 px (the chips already show how far the student is). */
 @media (max-width: 1023.98px) {
   .sp-layout.sp-board { grid-template-rows: auto 1fr auto; grid-template-areas: 'q' 'step' 'bar'; }
   .sp-layout.sp-board .sp-work { display: none; }
+}
+/* A phone held sideways (tailwind.unit.js, `short:`): the same two columns, the buttons
+   held at the foot of the step. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .sp-layout, .sp-layout.sp-roomy, .sp-layout.sp-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr auto; grid-template-areas: 'q step' 'work step' 'work bar'; gap: 0.5rem; }
+  .sp-layout.sp-board .sp-work { display: block; }
+  .sp-bar { position: sticky; }
 }
 
 /* Hebrew (Maths 7.1, 26 November 2026; src/utils/lang.js). A task screen puts dir="rtl"
@@ -90,4 +103,14 @@
 [dir='rtl'] span.tabular-nums {
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+/* Someone who has asked their device for less motion: slides and panels appear without
+   zooming or sliding, and nothing pulses. A widget's own teaching animation still runs. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
 }

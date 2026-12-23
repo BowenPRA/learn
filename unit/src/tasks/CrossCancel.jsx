@@ -277,9 +277,7 @@ function stateOf(now, item, model, solo) {
 
 const W = 620;
 const H = 380;
-const X = { a: 110, b: 310 };
-const X_OP = 210;
-const X_EQ = 412;
+const X = { a: 100, b: 310 };
 const X_ANS = 508;
 const X_UNIT = 572;
 const BAR = 190;
@@ -327,6 +325,10 @@ function Board({ item, model, hist, open, bad, hover, setHover, tappable, onTap,
   const ring = (p) => (bad.includes(p) ? ROSE : pending.has(p) ? CUT : null);
   const lines = [...(open ? [open] : [])];
   // One diagonal per pair cancelled (a pair cancelled twice draws once).
+  // The × and the = stand half way between what is on either side: a two-digit fraction is wider.
+  const half = (f) => (Math.max(digitsW(start[`${f}.n`]), digitsW(start[`${f}.d`])) + 34) / 2;
+  const X_OP = (X.a + half('a') + X.b - half('b')) / 2;
+  const X_EQ = (X.b + half('b') + X_ANS - 52) / 2;
   const seen = new Set();
   const doneLines = [];
   PLACES.filter(isTop).forEach((top) => {
@@ -811,13 +813,13 @@ export default function CrossCancel({ pool, savedData = {}, onComplete, onProgre
             <div className="h-full rounded-2xl border-2 bg-white dark:bg-slate-800 shadow-sm overflow-hidden flex flex-col" style={{ borderColor: INK }}>
               <div className="px-4 py-2.5 text-white flex items-center gap-3" style={{ backgroundColor: INK }}>
                 <Icon className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-                <div className="text-[11px] font-black uppercase tracking-widest opacity-90 truncate">{solo ? t.headAny : t.headCross}</div>
-                <div className="ms-auto text-[11px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{`${cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / ${items.length} ${t.solved}`}</div>
+                <div className="text-[12px] font-black uppercase tracking-wide leading-tight">{solo ? t.headAny : t.headCross}</div>
+                <div className="ms-auto text-[12px] font-black uppercase tracking-widest opacity-80 whitespace-nowrap">{`${cleared % 1 === 0 ? cleared : cleared.toFixed(1)} / ${items.length} ${t.solved}`}</div>
               </div>
               <div className="px-4 pt-3 flex flex-col gap-2">
                 {item.level != null && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{t.level} {item.level}</span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[12px] font-black uppercase tracking-widest bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">{t.level} {item.level}</span>
                     {levelName && <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{levelName}</span>}
                   </div>
                 )}
@@ -849,7 +851,7 @@ export default function CrossCancel({ pool, savedData = {}, onComplete, onProgre
                     </div>
                   )}
                   <div>
-                    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-black uppercase tracking-widest" style={{ color: INK }}><Pencil className="w-4 h-4" strokeWidth={3} /> {S.solo ? t.bookCheck : t.bookCopy}</div>
+                    <div className="mb-1.5 flex items-center gap-2 text-[12px] font-black uppercase tracking-widest" style={{ color: INK }}><Pencil className="w-4 h-4" strokeWidth={3} /> {S.solo ? t.bookCheck : t.bookCopy}</div>
                     <div className="flex items-center justify-center rounded-xl border-2 p-3 min-w-0" style={{ borderColor: INK, backgroundColor: 'rgba(194,94,18,0.07)' }}>
                       <div dir="ltr" className="text-lg sm:text-xl text-slate-900 dark:text-slate-100 overflow-x-auto overflow-y-hidden py-1"><SafeInlineMath math={working} /></div>
                     </div>
@@ -866,7 +868,7 @@ export default function CrossCancel({ pool, savedData = {}, onComplete, onProgre
           </div>
           <div className="sp-work">
             <div className="h-full rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2.5 sm:p-3">
-              <div className="px-2 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{t.yourAnswers}</div>
+              <div className="px-2 pb-1 text-[12px] font-black uppercase tracking-widest text-slate-400">{t.yourAnswers}</div>
               <ol className="grid grid-cols-2 gap-x-3">
                 {items.map((it, i) => {
                   const r = results[it.id];

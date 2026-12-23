@@ -15,7 +15,7 @@ export default function StackLayout({ slide: s, ctx }) {
   return (
     <>
       <HeaderBar title={title || ''} icon={s.icon || 'Boxes'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr, s.eyebrowHe)} isDisplayMode={isDisplayMode} />
-      <div className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/50 dark:bg-slate-900/50 ${isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-6 lg:p-8'}`}>
+      <div className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/50 dark:bg-slate-900/50 ${isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-6 lg:p-8'} short:!p-3`}>
         <div className="max-w-6xl mx-auto">
           {content && <div className="mb-5">{renderContent(content, { isDisplayMode })}</div>}
 
@@ -28,7 +28,7 @@ export default function StackLayout({ slide: s, ctx }) {
                     <span className="shrink-0 rounded-full flex items-center justify-center shadow-sm" style={{ backgroundColor: accent, width: isDisplayMode ? 40 : 32, height: isDisplayMode ? 40 : 32 }}>
                       <Ic name="CheckCircle2" className={isDisplayMode ? 'w-6 h-6 text-white' : 'w-5 h-5 text-white'} strokeWidth={3} />
                     </span>
-                    <span className={`font-bold text-slate-700 dark:text-slate-200 leading-snug ${isDisplayMode ? 'text-[clamp(1.05rem,1.7vw,1.5rem)]' : 'text-[15px] sm:text-base lg:text-lg'}`}>{parseInlineText(text)}</span>
+                    <span className={`font-bold text-slate-700 dark:text-slate-200 leading-snug ${isDisplayMode ? 'text-[clamp(1.05rem,1.7vw,1.5rem)]' : 'text-[15px] sm:text-base md:text-lg'}`}>{parseInlineText(text)}</span>
                   </div>
                 )
               })}

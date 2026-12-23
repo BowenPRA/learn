@@ -146,7 +146,7 @@ export default function StudentHome() {
                 </span>
                 <div>
                   <p className="eyebrow">{t('yourXP')}</p>
-                  <p className="text-3xl font-black tabular-nums leading-none text-pra-ink">{xpAll}<span className="text-lg text-slate-400"> / {maxXp}</span></p>
+                  <p className="text-3xl font-black tabular-nums leading-none text-pra-ink">{xpAll}<span className="text-lg text-slate-500"> / {maxXp}</span></p>
                 </div>
               </div>
             )}
@@ -219,14 +219,14 @@ export default function StudentHome() {
                       <span className="block text-2xl font-black leading-tight tracking-tight text-pra-ink">{className(c.classKey, lang)}</span>
                       <span className="block truncate text-sm font-bold text-pra-ink-soft">{c.teacher ? `${c.teacher} · ` : ''}{c.n === 1 ? t('oneUnit') : t('nUnits', { n: c.n })}</span>
                     </span>
-                    <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-b-4 border-pra-line bg-pra-paper text-slate-400 transition group-hover:border-pra-blue-deep group-hover:bg-pra-blue group-hover:text-white sm:flex">
+                    <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-b-4 border-pra-line bg-pra-paper text-slate-500 transition group-hover:border-pra-blue-deep group-hover:bg-pra-blue group-hover:text-white sm:flex">
                       <ChevronRight className="h-5 w-5" strokeWidth={3} aria-hidden />
                     </span>
                   </span>
                   <span className="flex items-center gap-3">
                     <Bar value={c.xp / (c.n * UNIT_XP)} tone={all ? '#F5A623' : look.face} className="h-3 flex-1" />
-                    <span className="whitespace-nowrap text-xs font-black tabular-nums text-pra-ink">{c.xp}<span className="text-slate-400"> / {c.n * UNIT_XP} XP</span></span>
-                    <span className="flex items-center gap-1 whitespace-nowrap text-xs font-black tabular-nums text-slate-400">
+                    <span className="whitespace-nowrap text-xs font-black tabular-nums text-pra-ink">{c.xp}<span className="text-slate-500"> / {c.n * UNIT_XP} XP</span></span>
+                    <span className="flex items-center gap-1 whitespace-nowrap text-xs font-black tabular-nums text-slate-500">
                       {all && <CheckCircle2 className="h-4 w-4 text-pra-sun-deep" strokeWidth={3} aria-hidden />}{t('nOfDone', { n: c.done, total: c.n })}
                     </span>
                   </span>

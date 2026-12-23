@@ -463,7 +463,7 @@ export function MassOrWeight({ lang = 'en', isDisplayMode = false }) {
       </div>
 
       {/* Card */}
-      <div className="flex-1 min-h-0 flex items-center justify-center gap-[clamp(1rem,3vw,3rem)] p-4">
+      <div className="flex-1 min-h-0 flex items-center justify-center max-sm:flex-wrap max-sm:content-center gap-[clamp(1rem,3vw,3rem)] p-4">
         {done ? (
           <div className="flex flex-col items-center gap-4">
             <div className="p-4 rounded-2xl bg-emerald-500 text-white"><Sparkles className="w-12 h-12" strokeWidth={2} /></div>
@@ -473,7 +473,7 @@ export function MassOrWeight({ lang = 'en', isDisplayMode = false }) {
           <>
             <VoteSide side="left" label={t(lang, 'Mass', 'Masse')} active={verdict === null ? null : !verdict} big={big} />
 
-            <div className="flex flex-col items-center gap-[clamp(0.75rem,3vh,2rem)] min-w-0 flex-1 max-w-[56rem]">
+            <div className="flex flex-col items-center gap-[clamp(0.75rem,3vh,2rem)] min-w-0 flex-1 max-sm:order-first max-sm:basis-full max-w-[56rem]">
               <div className={`w-full rounded-3xl border-[6px] bg-white flex flex-col items-center justify-center text-center font-black text-[#2b2b2b] leading-snug shadow-sm px-8 py-5 ${verdict === null ? 'border-slate-300' : verdict ? 'border-[#c25e12]' : 'border-[#1a5fa8]'} ${big ? 'min-h-[clamp(11rem,28vh,19rem)] text-[clamp(1.8rem,5.2vh,3.4rem)]' : 'min-h-[10rem] text-3xl'}`}>
                 <div><Sentence text={card.en} fill={enFill} colour={colour} /></div>
                 {lang === 'fr' && (

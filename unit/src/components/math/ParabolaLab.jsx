@@ -190,7 +190,7 @@ export default function ParabolaLab({
         {show.includes('a') && <Slider label="a" tone={SKY} value={a} min={-2} max={2} step={0.25} onChange={setA} />}
         {show.includes('h') && <Slider label="h" tone={GREEN} value={h} min={-5} max={5} step={0.5} onChange={setH} />}
         {show.includes('k') && <Slider label="k" tone={PURPLE} value={k} min={-4} max={6} step={0.5} onChange={setK} />}
-        <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 text-center">
+        <p className="text-[12px] font-bold text-slate-400 dark:text-slate-500 text-center">
           — — — {t.ghost}
         </p>
       </div>

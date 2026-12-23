@@ -43,7 +43,7 @@ export default function WorkLayout({ slide: s, ctx }) {
   return (
     <>
       <HeaderBar title={pick(s.title, s.titleVn, s.titleFr) || ''} icon={s.icon || 'PenLine'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr)} isDisplayMode={isDisplayMode} />
-      <div className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/50 dark:bg-slate-900/50 ${isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-5 lg:p-6'}`}>
+      <div className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/50 dark:bg-slate-900/50 ${isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-5 lg:p-6'} short:!p-3`}>
         <div className={`mx-auto flex flex-col ${isDisplayMode ? 'max-w-5xl gap-5' : s.aside ? 'max-w-5xl gap-3' : 'max-w-3xl gap-3'}`}>
           {content && <div>{renderContent(content, { isDisplayMode })}</div>}
           {s.groups && <TermGroups expr={s.groups.expr || s.groups} sums={s.groups.sums !== false} chips={s.groups.chips !== false} isDisplayMode={isDisplayMode} />}
