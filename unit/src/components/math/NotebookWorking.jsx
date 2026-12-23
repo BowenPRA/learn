@@ -147,7 +147,7 @@ export default function NotebookWorking({ spec, isDisplayMode = false }) {
           </>
         ) : (
           <>
-            <button type="button" onClick={() => setShown((n) => n + 1)} className={`${btn} px-4 py-2 text-xs bg-[#1cb0f6] border-b-[4px] border-[#1899d6] text-white hover:bg-[#159bd9] active:border-b-0 active:translate-y-[4px]`}>
+            <button type="button" onClick={() => setShown((n) => n + 1)} className={`${btn} px-4 py-2 text-xs bg-[#099adf] border-b-[4px] border-[#077cb3] text-white hover:bg-[#088bc9] active:border-b-0 active:translate-y-[4px]`}>
               Next step <ArrowRight className="w-4 h-4" strokeWidth={3} />
             </button>
             <button type="button" onClick={() => setShown(steps)} className={`${btn} px-3 py-2 text-[12px] text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800`}>

@@ -114,7 +114,7 @@ const MCQQuestion = ({ question, value, onChange, isReviewing }) => {
           }
         } else if (isSelected) {
           containerStyle = "bg-[#1CB0F6]/10 border-[#1CB0F6] shadow-[0_4px_0_0_#1899D6] translate-y-0 active:translate-y-[4px] active:shadow-none";
-          markerStyle = "border-[#1CB0F6] bg-[#1CB0F6] text-white";
+          markerStyle = "border-[#1CB0F6] bg-[#099adf] text-white";
         }
 
         return (
@@ -284,7 +284,7 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
                 className={`
                   flex items-center px-4 sm:px-5 py-3 rounded-xl border-2 font-bold transition-all duration-200 ease-out cursor-grab active:cursor-grabbing
                   ${selectedBankItem?.val === item.val 
-                    ? 'bg-[#1CB0F6] border-[#1899D6] text-white shadow-[0_4px_0_0_#1899D6] scale-105' 
+                    ? 'bg-[#099adf] border-[#077cb3] text-white shadow-[0_4px_0_0_#1899D6] scale-105' 
                     : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 shadow-[0_4px_0_0_#cbd5e1] dark:shadow-[0_4px_0_0_#475569] hover:-translate-y-1 hover:shadow-[0_6px_0_0_#cbd5e1] dark:hover:shadow-[0_6px_0_0_#475569] active:translate-y-[4px] active:shadow-none'}
                 `}
               >
@@ -862,7 +862,7 @@ export default function Assessment(props) {
           <button 
             key={i} 
             onClick={() => setActiveGlossaryTerm({ word: part, ...termData })}
-            className="text-[#1CB0F6] font-black border-b-[3px] border-dotted border-[#1CB0F6] hover:bg-[#1CB0F6]/10 transition-colors mx-0.5 rounded px-1 active:translate-y-[2px]"
+            className="text-[#1CB0F6] font-black border-b-[3px] border-dotted border-[#1CB0F6] hover:bg-[#099adf]/10 transition-colors mx-0.5 rounded px-1 active:translate-y-[2px]"
           >
             {part}
           </button>
@@ -985,7 +985,7 @@ export default function Assessment(props) {
               </button>
               {handedIn && props.next && (
                 <button onClick={props.next.go}
-                  className="px-12 py-4 bg-[#58CC02] border-[#46A802] hover:bg-[#46A802] text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
+                  className="px-12 py-4 bg-[#47a602] border-[#46A802] hover:bg-[#409602] text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
                   {props.next.label} <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />
                 </button>
               )}
@@ -997,7 +997,7 @@ export default function Assessment(props) {
               )}
               {!handedIn && <button
                   onClick={sitting ? carryOn : lastRes?.wrong.length ? startFix : startAll}
-                  className={`px-12 py-4 ${!sitting && lastRes?.wrong.length ? 'sm:order-first sm:basis-full bg-[#FF9600] border-[#CC7800] hover:bg-[#e68700]' : 'bg-[#58CC02] border-[#46A802] hover:bg-[#46A802]'} text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center`}
+                  className={`px-12 py-4 ${!sitting && lastRes?.wrong.length ? 'sm:order-first sm:basis-full bg-[#e06c00] border-[#b85c00] hover:bg-[#e68700]' : 'bg-[#47a602] border-[#46A802] hover:bg-[#409602]'} text-white rounded-2xl font-black uppercase tracking-widest text-lg transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center`}
               >
                 {!sitting && lastRes?.wrong.length ? <RefreshCcw className="w-7 h-7 mr-3" /> : <PlayCircle className="w-7 h-7 mr-3" />}
                 {sitting ? tr(lang, 'Carry on', null, 'Continuer', 'להמשיך')
@@ -1026,7 +1026,7 @@ export default function Assessment(props) {
                     return (
                       <li key={q.id}>
                         <button type="button" onClick={() => { setCurrentIdx(i); setActiveGlossaryTerm(null); }} aria-current={here ? 'step' : undefined}
-                          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-all h-8 text-xs sm:h-9 sm:text-sm ${q.chip ? 'min-w-8 px-1.5 sm:min-w-9' : 'w-8 sm:w-9'} ${here ? 'border-[#1CB0F6] bg-white dark:bg-slate-900 text-[#1899D6] ring-4 ring-[#1CB0F6]/25' : has ? 'border-[#1899D6] bg-[#1CB0F6] text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400'}`}>
+                          className={`grid place-items-center rounded-full font-black tabular-nums border-2 transition-all h-8 text-xs sm:h-9 sm:text-sm ${q.chip ? 'min-w-8 px-1.5 sm:min-w-9' : 'w-8 sm:w-9'} ${here ? 'border-[#1CB0F6] bg-white dark:bg-slate-900 text-[#1899D6] ring-4 ring-[#1CB0F6]/25' : has ? 'border-[#077cb3] bg-[#099adf] text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400'}`}>
                           {q.chip || extractedQuestions.indexOf(q) + 1}
                         </button>
                       </li>
@@ -1104,7 +1104,7 @@ export default function Assessment(props) {
                 className={`
                   px-8 sm:px-14 py-3 rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl short:!py-1 short:!text-base short:!border-b-[3px] transition-all border-b-[6px] flex items-center shadow-sm
                   ${isAnswered 
-                    ? 'bg-[#1CB0F6] border-[#1899D6] text-white hover:bg-[#159BD9] active:border-b-0 active:translate-y-[6px]' 
+                    ? 'bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9] active:border-b-0 active:translate-y-[6px]' 
                     : 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-600 pointer-events-none'}
                 `}
               >
@@ -1123,7 +1123,7 @@ export default function Assessment(props) {
         {phase === 'review' && (
           <div className="h-full flex flex-col">
             <div className="flex-1 overflow-y-auto custom-scrollbar">
-              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${scoreShare >= 0.7 ? 'bg-[#58CC02] border-[#46A802]' : 'bg-[#FFC800] border-[#CCA000]'}`}>
+              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${scoreShare >= 0.7 ? 'bg-[#47a602] border-[#46A802]' : 'bg-[#FFC800] border-[#CCA000]'}`}>
                 <div className="w-24 h-24 bg-white/20 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-inner border-[4px] border-white/30">
                   {scoreShare >= 0.7 ? <Award className="w-12 h-12" strokeWidth={2.5} /> : <RefreshCcw className="w-12 h-12" strokeWidth={2.5} />}
                 </div>
@@ -1146,7 +1146,7 @@ export default function Assessment(props) {
                         onClick={() => setExpandedReviewId(expandedReviewId === res.id ? null : res.id)}
                         className={`w-full p-4 sm:p-6 flex items-start gap-4 sm:gap-6 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors ${expandedReviewId === res.id ? 'bg-slate-50 dark:bg-slate-800/50' : ''}`}
                       >
-                        <div className={`mt-0.5 shrink-0 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full border-4 shadow-sm ${res.isCorrect ? 'bg-[#58CC02] border-[#D7FFD7] dark:border-[#58A700]/30 text-white' : marked && res.got > 0 ? 'bg-[#FF9600] border-amber-100 dark:border-amber-700/30 text-white' : 'bg-[#EA4335] border-[#FFE5E5] dark:border-[#C5221F]/30 text-white'}`}>
+                        <div className={`mt-0.5 shrink-0 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full border-4 shadow-sm ${res.isCorrect ? 'bg-[#47a602] border-[#D7FFD7] dark:border-[#58A700]/30 text-white' : marked && res.got > 0 ? 'bg-[#e06c00] border-amber-100 dark:border-amber-700/30 text-white' : 'bg-[#EA4335] border-[#FFE5E5] dark:border-[#C5221F]/30 text-white'}`}>
                           {res.isCorrect ? <CheckCircle2 className="w-6 h-6" strokeWidth={3} /> : <XCircle className="w-6 h-6" strokeWidth={3} />}
                         </div>
                         <div className="flex-1">
@@ -1207,20 +1207,20 @@ export default function Assessment(props) {
             <div className="p-4 sm:p-6 border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col-reverse sm:flex-row gap-3 justify-center z-10 shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
               {saving && !oneGo && lastRes?.wrong.length > 0 && (
                 <button onClick={startFix}
-                  className="w-full sm:w-auto px-8 py-5 bg-[#FF9600] border-[#CC7800] text-white rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-[#e68700] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
+                  className="w-full sm:w-auto px-8 py-5 bg-[#e06c00] border-[#b85c00] text-white rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-[#e68700] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
                   <RefreshCcw className="w-6 h-6 mr-3" strokeWidth={3} /> {tryWrong(lang, lastRes.wrong.length)}
                 </button>
               )}
               <button
                 onClick={finishAndExit}
-                className="w-full sm:w-auto px-12 py-5 bg-[#1CB0F6] border-[#1899D6] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#159BD9] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center"
+                className="w-full sm:w-auto px-12 py-5 bg-[#099adf] border-[#077cb3] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#088bc9] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center"
               >
                 {props.next && oneGo ? tr(lang, 'Back to the unit', null, 'Retour à l’unité', 'חזרה ליחידה') : tr(lang, 'Finish & Continue', 'Hoàn Thành', 'Terminer', 'סיום והמשך')}
                 {!(props.next && oneGo) && <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />}
               </button>
               {saving && oneGo && props.next && (
                 <button onClick={async () => { await props.next.go(); }}
-                  className="w-full sm:w-auto px-10 py-5 bg-[#58CC02] border-[#46A802] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#46A802] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
+                  className="w-full sm:w-auto px-10 py-5 bg-[#47a602] border-[#46A802] text-white rounded-2xl font-black uppercase tracking-widest text-lg sm:text-xl hover:bg-[#409602] transition-all border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-sm flex items-center justify-center">
                   {props.next.label} <ArrowRight className="w-7 h-7 ms-3 rtl:-scale-x-100" strokeWidth={3} />
                 </button>
               )}

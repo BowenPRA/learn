@@ -13,7 +13,7 @@ import TopBar from '../../src/components/TopBar.jsx'
 import { checkRewrite, fixName } from './rewrite.js'
 import { NO_ADDONS } from '../writing/noAddOns.js'
 
-const KEY = '#ff9600', KEY_DARK = '#cc7800', GREEN = '#58cc02', AMBER = '#f59e0b'
+const KEY = '#e06c00', KEY_DARK = '#b85c00', GREEN = '#47a602', AMBER = '#d97706'
 const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none'
 
 const ASK = {

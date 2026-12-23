@@ -105,7 +105,7 @@ export function HelpRow({ lang, onHint, onShowMe }) {
 export function CheckButton({ onClick, disabled, lang, big = false }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#58cc02] border-b-[4px] border-[#46a302] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'min-h-[44px] px-4 py-2 text-sm'}`}>
+      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#47a602] border-b-[4px] border-[#398501] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'min-h-[44px] px-4 py-2 text-sm'}`}>
       <Check className="w-4 h-4" strokeWidth={3} /> {words(lang).check}
     </button>
   );
@@ -249,7 +249,7 @@ export function ActionBar({ lang, onHint, onShowMe, onCheck, checkDisabled, chec
       )}
       {onCheck && (
         <button type="button" onClick={onCheck} disabled={checkDisabled}
-          className={`${barBtn(large)} flex-1 text-white bg-[#58cc02] border-[#46a302] disabled:opacity-40 disabled:pointer-events-none`}>
+          className={`${barBtn(large)} flex-1 text-white bg-[#47a602] border-[#398501] disabled:opacity-40 disabled:pointer-events-none`}>
           <Check className="w-4 h-4" strokeWidth={3} /> {checkLabel || t.check}
         </button>
       )}
@@ -266,7 +266,7 @@ export function ActionBar({ lang, onHint, onShowMe, onCheck, checkDisabled, chec
 /** How a finished problem went, in the step's place; the working to copy sits beside or under it. */
 export function ResultCard({ lang, result, shown, big = false }) {
   const t = words(lang);
-  const colour = result.helped ? '#f59e0b' : '#58cc02';
+  const colour = result.helped ? '#d97706' : '#47a602';
   const Icon = result.helped ? Lightbulb : Trophy;
   return (
     <div className="rounded-2xl border-2 shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300 bg-white dark:bg-slate-900 h-full flex flex-col" style={{ borderColor: colour }}>
@@ -305,10 +305,10 @@ export function EndCard({ lang, states, clean, helped, total, onRedo, onAgain, o
       <ProgressChips states={states} ink="#1c6ed6" large={large} />
       <div className="w-full flex flex-col gap-3">
         {fix > 0 && (
-          <button type="button" onClick={onRedo} autoFocus className={`${barBtn(true)} w-full text-white bg-amber-500 border-amber-600 normal-case tracking-normal !text-base`}>{t.redo(fix)}</button>
+          <button type="button" onClick={onRedo} autoFocus className={`${barBtn(true)} w-full text-white bg-amber-600 border-amber-700 normal-case tracking-normal !text-base`}>{t.redo(fix)}</button>
         )}
         <button type="button" onClick={onBack} autoFocus={!fix}
-          className={`${barBtn(true)} w-full ${fix ? 'text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900' : 'text-white bg-[#1cb0f6] border-[#1899d6]'}`}>{t.back}</button>
+          className={`${barBtn(true)} w-full ${fix ? 'text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900' : 'text-white bg-[#099adf] border-[#077cb3]'}`}>{t.back}</button>
         {!fix && onAgain && (
           <button type="button" onClick={onAgain} className={`${barBtn(true)} w-full text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900`}>{t.again}</button>
         )}

@@ -101,12 +101,12 @@ function Tile({ task, record, note, mark, fix = 0, isNext, lang, onOpen, locked 
         <Icon className={`h-9 w-9 shrink-0 sm:h-10 sm:w-10 ${alone ? '' : 'mb-1.5'}`} strokeWidth={2.5} />
         <span className="min-w-0">
           <span className={`block font-black leading-tight ${alone ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`}>{name}</span>
-          {note && <span className="mt-0.5 block text-[13px] font-bold text-white/90">{note}</span>}
+          {note && <span className="mt-0.5 block text-[13px] font-bold text-white">{note}</span>}
         </span>
       </span>
       <span className={`relative flex items-center ${alone ? 'w-28 shrink-0 sm:w-52' : 'mt-auto w-full'} justify-center overflow-hidden rounded-xl bg-black/20 py-1.5`}>
-        <span className="absolute inset-y-0 left-0 bg-white/30 transition-all duration-700 motion-reduce:transition-none" style={{ width: `${(mark ? mark.value : task.xp ? xp / task.xp : 0) * 100}%` }} />
-        <span className="relative text-[12px] font-black uppercase tracking-[0.15em] tabular-nums text-white/95">{mark ? mark.label : `${xp} / ${task.xp} XP`}</span>
+        <span className="absolute inset-y-0 left-0 bg-black/30 transition-all duration-700 motion-reduce:transition-none" style={{ width: `${(mark ? mark.value : task.xp ? xp / task.xp : 0) * 100}%` }} />
+        <span className="relative text-[13px] font-black uppercase tracking-[0.12em] tabular-nums text-white">{mark ? mark.label : `${xp} / ${task.xp} XP`}</span>
       </span>
     </button>
   )
@@ -170,7 +170,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
           <span className={`relative ${flash > 0 ? 'inline-flex' : 'hidden sm:inline-flex'} h-11 shrink-0 items-center gap-1.5 rounded-xl border-2 border-amber-200 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1.5 text-xs sm:text-sm font-black tabular-nums text-amber-700 dark:text-amber-300`} aria-label={`${sum.xp} / ${UNIT_XP} XP`}>
             <Trophy className="h-4 w-4" strokeWidth={2.5} /> {sum.xp}<span className="font-bold opacity-60"><span className="hidden sm:inline">/ {UNIT_XP} </span>XP</span>
             {flash > 0 && (
-              <span role="status" className="absolute -bottom-9 right-0 z-30 whitespace-nowrap rounded-full bg-emerald-500 px-3 py-1 text-sm font-black text-white shadow-lg animate-in fade-in zoom-in-50 slide-in-from-top-2 duration-500">
+              <span role="status" className="absolute -bottom-9 right-0 z-30 whitespace-nowrap rounded-full bg-emerald-600 px-3 py-1 text-sm font-black text-white shadow-lg animate-in fade-in zoom-in-50 slide-in-from-top-2 duration-500">
                 +{flash} XP
               </span>
             )}
@@ -198,20 +198,20 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
         <section className="relative overflow-hidden rounded-3xl border-b-[6px] p-5 sm:p-7 text-white" style={{ background: theme.face, borderColor: theme.edge }}>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-[12px] font-black uppercase tracking-widest opacity-85">
+              <p className="flex items-center gap-1.5 text-[13px] font-black uppercase tracking-widest">
                 {full ? <Star className="h-3.5 w-3.5 fill-current" /> : sum.done ? <Check className="h-3.5 w-3.5" strokeWidth={4} /> : null} {eyebrow}
               </p>
               <h1 className="mt-1 text-2xl sm:text-3xl font-black leading-tight tracking-tight">
-                <span className="me-2 tabular-nums opacity-75">{unit.label}</span>{title}
+                <span className="me-2 tabular-nums">{unit.label}</span>{title}
               </h1>
-              {subtitle && <p className="mt-1.5 max-w-xl text-sm font-bold leading-snug text-white/85">{subtitle}</p>}
+              {subtitle && <p className="mt-1.5 max-w-xl text-[15px] font-bold leading-snug text-white">{subtitle}</p>}
               <div className="mt-4 flex max-w-sm items-center gap-3">
                 <span className="h-4 flex-1 overflow-hidden rounded-full bg-black/20">
                   <span className="block h-full rounded-full bg-white transition-all duration-700 ease-out motion-reduce:transition-none" style={{ width: `${sum.xp}%`, minWidth: sum.xp > 0 ? '1rem' : 0 }} />
                 </span>
-                <span className="whitespace-nowrap text-xs font-black tabular-nums">{sum.xp} / {UNIT_XP} XP</span>
+                <span className="whitespace-nowrap text-sm font-black tabular-nums">{sum.xp} / {UNIT_XP} XP</span>
               </div>
-              {!sum.done && <p className="mt-1.5 text-[12px] font-bold text-white/75">{finishNote}</p>}
+              {!sum.done && <p className="mt-1.5 text-[13px] font-bold text-white">{finishNote}</p>}
             </div>
 
             <div className="flex items-end gap-3 sm:flex-col sm:items-end sm:gap-2">
@@ -227,7 +227,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                       </span>
                       <span className="truncate">{taskTitle(next.task, lang)}</span>
                     </button>
-                    <p className="text-center text-xs font-bold opacity-90 sm:text-end">{whyNote(next, records, lang)}</p>
+                    <p className="text-center text-[13px] font-bold sm:text-end">{whyNote(next, records, lang)}</p>
                   </div>
                 )
               })()}
@@ -248,7 +248,7 @@ export default function UnitHome({ unit, records, notes = {}, marks = {}, fixes 
                 <li key={step.id} className="relative">
                   {i < steps.length - 1 && <span aria-hidden className="absolute start-4 top-10 -bottom-5 hidden w-0.5 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-slate-100 dark:bg-slate-800 sm:block" />}
                   <div className="mb-3 flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black text-white" style={{ background: done ? '#10b981' : theme.face }}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black text-white" style={{ background: done ? '#059669' : theme.face }}>
                       {done ? <Check className="h-4 w-4" strokeWidth={4} /> : i + 1}
                     </span>
                     <h2 className="min-w-0 text-base sm:text-lg font-black tracking-tight text-slate-800 dark:text-slate-100">{tr(lang, step.name[0], null, step.name[1], step.name[2])}</h2>

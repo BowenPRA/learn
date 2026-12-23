@@ -27,8 +27,8 @@ import { useZeroLineItem } from '../data/Y7_MATH/U05_3/zeroLineState.js';
 
 const INK = '#c25e12';
 const INK_DARK = '#a04a0e';
-const GREEN = '#58cc02';
-const AMBER = '#f59e0b';
+const GREEN = '#47a602';
+const AMBER = '#d97706';
 const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
 
 const T = {

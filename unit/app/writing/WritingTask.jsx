@@ -49,7 +49,7 @@ function promptRecord(cfg, p) {
 function Button({ children, onClick, disabled, tone = 'violet', className = '' }) {
   const tones = {
     violet: 'bg-violet-600 hover:bg-violet-700 border-violet-800',
-    green: 'bg-[#58cc02] hover:bg-[#61d800] border-[#58a700]',
+    green: 'bg-[#47a602] hover:bg-[#409602] border-[#398501]',
     amber: 'bg-amber-500 hover:bg-amber-600 border-amber-700',
   }
   return (

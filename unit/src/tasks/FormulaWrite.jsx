@@ -313,7 +313,7 @@ export default function FormulaWrite({ pool, savedData = {}, onProgress, onCompl
             </button>
           ) : isLast ? (
             <button onClick={finish}
-              className="px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest text-white bg-[#58cc02] border-b-[4px] border-[#3e7500] active:border-b-0 active:translate-y-[4px] flex items-center gap-2">
+              className="px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest text-white bg-[#47a602] border-b-[4px] border-[#3e7500] active:border-b-0 active:translate-y-[4px] flex items-center gap-2">
               <Trophy className="w-4 h-4" strokeWidth={3} /> Finish
             </button>
           ) : (

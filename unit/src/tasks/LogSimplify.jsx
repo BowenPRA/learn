@@ -42,8 +42,8 @@ import {
 
 const INK = '#0284c7';
 const INK_DARK = '#075985';
-const GREEN = '#58cc02';
-const AMBER = '#f59e0b';
+const GREEN = '#47a602';
+const AMBER = '#d97706';
 
 // Plain-text maths inside a Hebrew sentence, kept left to right.
 const iso = (s) => `⁦${s}⁩`;

@@ -16,7 +16,7 @@ import { checkRewrite, fixName } from '../tasks/rewrite.js'
 import { NO_ADDONS } from './noAddOns.js'
 import { bare, countWords, tidy } from './revision.js'
 
-const KEY = '#ff9600', KEY_DARK = '#cc7800', GREEN = '#58cc02'
+const KEY = '#e06c00', KEY_DARK = '#b85c00', GREEN = '#47a602'
 const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none'
 const small = 'text-[12px] font-black uppercase tracking-widest text-slate-400'
 const SHOW_AFTER = 3

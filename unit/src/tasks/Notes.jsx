@@ -639,7 +639,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
         <div className="bg-white dark:bg-slate-900 px-6 py-3 rounded-2xl shadow-sm border-2 border-slate-200 dark:border-slate-800 mb-6 text-sm font-bold text-slate-500 dark:text-slate-400">
           No lecture slides have been configured for this module yet.
         </div>
-        <button onClick={handleQuit} className="px-6 py-3 bg-[#1CB0F6] hover:bg-[#1899D6] text-white rounded-xl font-black text-base uppercase tracking-widest border-b-[4px] border-[#1899D6] active:border-b-0 active:translate-y-[4px] transition-all">
+        <button onClick={handleQuit} className="px-6 py-3 bg-[#099adf] hover:bg-[#088bc9] text-white rounded-xl font-black text-base uppercase tracking-widest border-b-[4px] border-[#077cb3] active:border-b-0 active:translate-y-[4px] transition-all">
           Return to Dashboard
         </button>
       </div>
@@ -806,7 +806,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
       <div className="mt-2.5 flex justify-end animate-in fade-in">
         <button
           onClick={() => reopen(currentIndex)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ff9600] hover:bg-[#f08c00] border-b-[4px] border-[#cc7800] text-white font-black uppercase tracking-widest text-xs active:border-b-0 active:translate-y-[4px] transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#e06c00] hover:bg-[#d06400] border-b-[4px] border-[#b85c00] text-white font-black uppercase tracking-widest text-xs active:border-b-0 active:translate-y-[4px] transition-all"
         >
           <RotateCcw className="w-4 h-4" strokeWidth={3} />
           {t.tryAgain}
@@ -1041,7 +1041,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           )}
 
           {!hasLayout && currentSlide.type === 'intro' && (
-            <div className={`flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center text-white ${currentSlide.color || 'bg-[#1cb0f6] dark:bg-[#1899d6]'} overflow-y-auto min-h-0`}>
+            <div className={`flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center text-white ${currentSlide.color || 'bg-[#099adf] dark:bg-[#1899d6]'} overflow-y-auto min-h-0`}>
               <div className={`bg-white/20 mx-auto rounded-[2rem] flex items-center justify-center mb-8 shadow-inner border-[4px] border-white/30 ${isDisplayMode ? 'w-32 h-32' : 'w-24 h-24'}`}>
                 <BookOpen className={`opacity-100 ${isDisplayMode ? 'w-16 h-16' : 'w-12 h-12'}`} strokeWidth={2.5} />
               </div>
@@ -1231,7 +1231,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           })()}
 
           {currentSlide.type === 'summary' && (
-            <div className={`flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center text-white ${currentSlide.color || 'bg-[#58cc02]'} min-h-0 overflow-y-auto`}>
+            <div className={`flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center text-white ${currentSlide.color || 'bg-[#47a602]'} min-h-0 overflow-y-auto`}>
               <div className={`bg-white/20 mx-auto rounded-[2rem] flex items-center justify-center mb-8 shadow-inner border-[4px] border-white/30 ${isDisplayMode ? 'w-32 h-32' : 'w-24 h-24'}`}>
                 <CheckCircle2 className={`opacity-100 ${isDisplayMode ? 'w-16 h-16' : 'w-12 h-12'}`} strokeWidth={3} />
               </div>
@@ -1312,7 +1312,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           {offered.length > 1 && (
             <div className="flex items-center gap-1 px-1.5 border-r border-l border-white/20">
               {offered.map((l) => (
-                <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1.5 rounded-lg font-black text-xs tracking-wider ${lang === l ? 'bg-[#1cb0f6] text-white' : 'text-white/50 hover:text-white'}`}>{l.toUpperCase()}</button>
+                <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1.5 rounded-lg font-black text-xs tracking-wider ${lang === l ? 'bg-[#099adf] text-white' : 'text-white/50 hover:text-white'}`}>{l.toUpperCase()}</button>
               ))}
             </div>
           )}
@@ -1333,7 +1333,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
              <Minimize2 className="w-5 h-5" strokeWidth={2.5} />
           </button>
 
-          <button onClick={handleNext} aria-label={tr(lang, 'Next', 'Tiếp', 'Suivant', 'הבא')} disabled={pendingCheck} className="p-2 rounded-xl bg-[#58cc02] text-white hover:bg-[#46a802] transition-colors shadow-sm ml-0.5 disabled:opacity-30 disabled:pointer-events-none">
+          <button onClick={handleNext} aria-label={tr(lang, 'Next', 'Tiếp', 'Suivant', 'הבא')} disabled={pendingCheck} className="p-2 rounded-xl bg-[#47a602] text-white hover:bg-[#409602] transition-colors shadow-sm ml-0.5 disabled:opacity-30 disabled:pointer-events-none">
             <ChevronRight className="w-5 h-5" strokeWidth={3} />
           </button>
         </div>
@@ -1474,8 +1474,8 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
               title={pendingCheck ? tr(lang, 'Answer the check question first', 'Em hãy trả lời câu hỏi trước', 'Réponds d’abord à la question', 'ענו קודם על השאלה') : undefined}
               className={`flex items-center h-11 sm:h-12 px-5 sm:px-7 short:!h-9 short:!px-3 short:!text-xs rounded-xl font-black text-sm sm:text-base tracking-widest uppercase transition-all border-b-[4px] active:border-b-0 active:translate-y-[4px] disabled:opacity-40 disabled:pointer-events-none
                 ${next.green
-                  ? 'bg-[#58cc02] border-[#58a700] text-white hover:bg-[#46a802]'
-                  : 'bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]'}`}
+                  ? 'bg-[#47a602] border-[#398501] text-white hover:bg-[#409602]'
+                  : 'bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]'}`}
             >
               <span className="hidden sm:inline short:!hidden">{next.long}</span>
               <span className="sm:hidden short:!inline">{next.short}</span>
@@ -1509,7 +1509,7 @@ export default function Notes({ slides: slidesIn, onComplete, onProgress, onQuit
           <button
             onClick={() => setConfirmRestart(false)}
             autoFocus
-            className="px-5 py-3 rounded-xl bg-[#1cb0f6] hover:bg-[#159bd9] border-b-[4px] border-[#1899d6] text-white font-black uppercase tracking-widest text-xs active:border-b-0 active:translate-y-[4px] transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1cb0f6]/40"
+            className="px-5 py-3 rounded-xl bg-[#099adf] hover:bg-[#088bc9] border-b-[4px] border-[#077cb3] text-white font-black uppercase tracking-widest text-xs active:border-b-0 active:translate-y-[4px] transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1cb0f6]/40"
           >
             {t.keep}
           </button>

@@ -1029,7 +1029,7 @@ export default function MakeThemMatch({ pool, savedData = {}, onComplete, onProg
   const pillAt = pills.indexOf(S.stage);
   const stepPills = pills.map((k, i) => ({ key: k, label: t.stage[k], state: done || i < pillAt ? 'done' : i === pillAt ? 'now' : 'todo' }));
   const story = pick(item.context, item.contextFr, item.contextHe);
-  const doneColour = S.helped ? '#f59e0b' : '#58cc02';
+  const doneColour = S.helped ? '#d97706' : '#47a602';
   const lineOf = (it) => {
     const m = safeModel(it);
     const left = m.fracs.map((f) => `\\tfrac{${f.n}}{${f.d}}`).join(' + ');

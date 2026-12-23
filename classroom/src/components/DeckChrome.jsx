@@ -26,7 +26,7 @@ export function LangToggle({ langs = ['en', 'vn'], lang, setLang, tone = 'light'
     return (
       <div className="flex items-center gap-1 px-1.5 border-r border-l border-white/20">
         {langs.map((l) => (
-          <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1.5 rounded-lg font-black text-xs tracking-wider ${lang === l ? 'bg-[#1cb0f6] text-white' : 'text-white/80 hover:text-white'}`}>
+          <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1.5 rounded-lg font-black text-xs tracking-wider ${lang === l ? 'bg-[#099adf] text-white' : 'text-white/80 hover:text-white'}`}>
             {l.toUpperCase()}
           </button>
         ))}
@@ -169,7 +169,7 @@ export function BottomBar({ index, total, bilingual, langs, lang, setLang, picke
           )}
         </div>
 
-        <button onClick={onNext} className={`shrink-0 flex items-center justify-center h-12 px-5 sm:px-8 short:!h-9 short:!w-14 short:!px-0 rounded-xl font-black text-sm sm:text-lg tracking-widest uppercase transition-all border-b-4 active:border-b-0 active:translate-y-1 ${last ? 'bg-[#58cc02] border-[#58a700] text-white hover:bg-[#46a802]' : 'bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]'}`} title={last ? tr(lang, 'Finish', 'Hoàn thành', 'Terminer', 'סיום') : tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}>
+        <button onClick={onNext} className={`shrink-0 flex items-center justify-center h-12 px-5 sm:px-8 short:!h-9 short:!w-14 short:!px-0 rounded-xl font-black text-sm sm:text-lg tracking-widest uppercase transition-all border-b-4 active:border-b-0 active:translate-y-1 ${last ? 'bg-[#47a602] border-[#398501] text-white hover:bg-[#409602]' : 'bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]'}`} title={last ? tr(lang, 'Finish', 'Hoàn thành', 'Terminer', 'סיום') : tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}>
           <span className="hidden sm:inline short:!hidden">{last ? tr(lang, 'Finish', 'Hoàn thành', 'Terminer', 'סיום') : tr(lang, 'Continue', 'Tiếp tục', 'Continuer', 'המשך')}</span>
           <span className={last ? 'sm:hidden short:!inline short:!text-xs short:!tracking-normal' : 'sm:hidden short:!hidden'}>{last ? tr(lang, 'End', 'Xong', 'Fin', 'סוף') : tr(lang, 'Next', 'Tiếp', 'Suivant', 'הבא')}</span>
           {!last && <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 ml-1 sm:ml-2 -mr-1 sm:-mr-2 short:!m-0" strokeWidth={3} />}
@@ -192,7 +192,7 @@ export function ProjectorDock({ index, total, bilingual, langs, lang, setLang, p
         <PickButton picker={picker} lang={lang} onManage={onManage} tone="dark" large />
         <RemoteButton remote={remote} lang={lang} tone="dark" />
         <button onClick={onExit} className="p-2 rounded-xl bg-white/10 text-slate-300 hover:bg-rose-500 hover:text-white" title={tr(lang, 'Exit full screen (Esc)', 'Thoát toàn màn hình (Esc)', 'Quitter le plein écran (Échap)', 'יציאה ממסך מלא (Esc)')}><Minimize className="w-5 h-5" strokeWidth={2.5} /></button>
-        <button onClick={onNext} className="p-2 rounded-xl bg-[#58cc02] text-white hover:bg-[#46a802] ml-0.5" title={tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}><ChevronRight className="w-5 h-5" strokeWidth={3} /></button>
+        <button onClick={onNext} className="p-2 rounded-xl bg-[#47a602] text-white hover:bg-[#409602] ml-0.5" title={tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}><ChevronRight className="w-5 h-5" strokeWidth={3} /></button>
       </div>
       <div className={`absolute bottom-0 left-0 right-0 h-1.5 bg-slate-200/20 z-50 transition-opacity duration-500 ${idle ? 'opacity-0' : 'opacity-100'}`}>
         <div className="h-full bg-[#58cc02] transition-all duration-500 shadow-[0_-1px_10px_rgba(88,204,2,0.4)]" style={{ width: `${((index + 1) / total) * 100}%` }} />
@@ -254,7 +254,7 @@ export function TimerBadge({ end, isDisplayMode, onDone }) {
     ? 'bg-[#c25e12] border-[#8f430c] text-white animate-pulse'
     : left <= 10
       ? 'bg-[#ffc800] border-[#cca000] text-slate-900'
-      : 'bg-[#1cb0f6] border-[#1899d6] text-white'
+      : 'bg-[#099adf] border-[#077cb3] text-white'
   return (
     <button
       onClick={onDone}

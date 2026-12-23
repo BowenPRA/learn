@@ -100,7 +100,7 @@ export function HelpRow({ lang, onHint, onShowMe }) {
 export function CheckButton({ onClick, disabled, lang, big = false }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#58cc02] border-b-[4px] border-[#46a302] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'min-h-[44px] px-4 py-2 text-sm'}`}>
+      className={`inline-flex items-center gap-1.5 rounded-xl text-white font-black uppercase tracking-widest bg-[#47a602] border-b-[4px] border-[#398501] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none ${big ? 'px-5 py-3 text-base' : 'min-h-[44px] px-4 py-2 text-sm'}`}>
       <Check className="w-4 h-4" strokeWidth={3} /> {words(lang).check}
     </button>
   );
@@ -182,7 +182,7 @@ export function Notebook({ lines, lang, bare = false, big = false }) {
 /** The finished item: how it went, the working to copy, Next. */
 export function DoneCard({ lang, item, result, lines, shown, isLast, onNext, big = false }) {
   const t = words(lang);
-  const colour = result.helped ? '#f59e0b' : '#58cc02';
+  const colour = result.helped ? '#d97706' : '#47a602';
   const ink = LEVEL_INK[item.level];
   return (
     <div className="rounded-2xl border-2 shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300" style={{ borderColor: colour }}>

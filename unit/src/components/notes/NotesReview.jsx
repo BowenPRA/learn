@@ -107,7 +107,7 @@ export default function NotesReview({
 
       {/* Score band: the count, and a segment per question so the pattern of
           right and wrong reads at a glance. */}
-      <div className={`shrink-0 px-5 sm:px-8 py-4 sm:py-6 text-white ${allRight ? 'bg-[#58cc02]' : 'bg-[#1cb0f6]'}`}>
+      <div className={`shrink-0 px-5 sm:px-8 py-4 sm:py-6 text-white ${allRight ? 'bg-[#47a602]' : 'bg-[#099adf]'}`}>
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/20 border-2 border-white/30 shadow-inner flex items-center justify-center shrink-0">
             <HeadIcon className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.5} />
@@ -136,7 +136,7 @@ export default function NotesReview({
             <button
               onClick={onFixAll}
               autoFocus
-              className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#ff9600] hover:bg-[#f08c00] border-b-[4px] border-[#cc7800] text-white font-black uppercase tracking-widest text-xs sm:text-sm active:border-b-0 active:translate-y-[4px] transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400/50"
+              className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#e06c00] hover:bg-[#d06400] border-b-[4px] border-[#b85c00] text-white font-black uppercase tracking-widest text-xs sm:text-sm active:border-b-0 active:translate-y-[4px] transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400/50"
             >
               <Wrench className="w-4 h-4" strokeWidth={3} />
               {t.fixAll(wrong.length)}
@@ -161,7 +161,7 @@ export default function NotesReview({
                       ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                       : 'bg-[#fff5f5] dark:bg-rose-950/30 border-[#ffc1c1] dark:border-rose-900 hover:border-[#ea2b2b]'}`}
                 >
-                  <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${ok ? 'bg-[#58cc02] text-white' : 'bg-[#ff4b4b] text-white'}`}>
+                  <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${ok ? 'bg-[#47a602] text-white' : 'bg-[#ff4b4b] text-white'}`}>
                     {ok ? <Check className="w-4 h-4" strokeWidth={3.5} /> : <X className="w-4 h-4" strokeWidth={3.5} />}
                   </span>
                   <span className="flex-1 min-w-0">

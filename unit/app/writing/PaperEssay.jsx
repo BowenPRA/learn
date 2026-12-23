@@ -53,7 +53,7 @@ function FixLink({ essay, from = '' }) {
   return (
     <a href={`#/writing/${essay.id}/fix${from ? `?from=${from}` : ''}`}
       className="flex items-center gap-4 rounded-[1.5rem] border-b-[5px] px-5 py-4 text-white transition hover:brightness-105 active:translate-y-0.5 active:border-b-2"
-      style={{ background: fx.done ? '#58cc02' : '#ff9600', borderColor: fx.done ? '#3e7500' : '#cc7800' }}>
+      style={{ background: fx.done ? '#47a602' : '#e06c00', borderColor: fx.done ? '#398501' : '#b85c00' }}>
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-black/15">{fx.done ? <Check className="h-6 w-6" strokeWidth={3} /> : <Wrench className="h-6 w-6" strokeWidth={2.5} />}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-xl font-black leading-tight">Fix your writing · {fx.count} of {fx.total}</span>

@@ -23,12 +23,12 @@ const NAMES = {
 // tile's or a banner's colour, `edge` the darker edge under it, `ink` the colour of text
 // and small accents on white. PRA's blue and green stay for actions and "done".
 const LOOK = {
-  math: { face: '#f97316', edge: '#c2410c', ink: '#ea580c' },
-  science: { face: '#10b981', edge: '#047857', ink: '#059669' },
-  chemistry: { face: '#10b981', edge: '#047857', ink: '#059669' },
+  math: { face: '#f36706', edge: '#c2410c', ink: '#ea580c' },
+  science: { face: '#0ea674', edge: '#047857', ink: '#059669' },
+  chemistry: { face: '#0ea674', edge: '#047857', ink: '#059669' },
   english: { face: '#7C5CFF', edge: '#4B2FCF', ink: '#6C4DF2' },
-  history: { face: '#f59e0b', edge: '#b45309', ink: '#b45309' },
-  other: { face: '#0ea5e9', edge: '#0369a1', ink: '#0284c7' },
+  history: { face: '#cd7f06', edge: '#b45309', ink: '#b45309' },
+  other: { face: '#0c97d6', edge: '#0369a1', ink: '#0284c7' },
 }
 export const subjectLook = (subject) => LOOK[subject] || LOOK.other
 

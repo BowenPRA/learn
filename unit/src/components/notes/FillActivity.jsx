@@ -45,7 +45,7 @@ const CALC_NUDGE = {
 const said = (lang, m) => (m ? tr(lang, m.en, null, m.fr, m.he) : '');
 const letter = (i) => String.fromCharCode(97 + i);
 
-const primary = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]';
+const primary = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]';
 // what the student is finding is orange, as in the step sets (stepPractice/inputs.jsx)
 const TONE = {
   live: 'border-[#e8590c]/60 bg-[#fff8f2] dark:bg-slate-950 text-[#b4460a] dark:text-orange-300 focus:border-[#e8590c] focus:bg-white dark:focus:bg-slate-900',

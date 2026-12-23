@@ -292,7 +292,7 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
             <span className="text-sm font-bold text-amber-800 dark:text-amber-200">Still looking for the last one?</span>
             <button
               onClick={() => revealRest(status)}
-              className="ml-auto flex items-center rounded-xl bg-amber-500 px-4 py-2 text-xs font-black uppercase tracking-widest text-white hover:bg-amber-600"
+              className="ml-auto flex items-center rounded-xl bg-amber-600 px-4 py-2 text-xs font-black uppercase tracking-widest text-white hover:bg-amber-700"
             >
               <Eye className="mr-2 h-4 w-4" strokeWidth={3} /> Show me the last one (no credit)
             </button>
@@ -417,7 +417,7 @@ export default function Proofread({ pool, savedData = {}, onComplete, onProgress
             ) : (
               <button
                 onClick={handleNext}
-                className="mt-5 w-full rounded-2xl border-b-4 border-[#1899d6] bg-[#1cb0f6] py-4 font-extrabold text-white transition hover:brightness-105"
+                className="mt-5 w-full rounded-2xl border-b-4 border-[#077cb3] bg-[#099adf] py-4 font-extrabold text-white transition hover:brightness-105"
               >
                 {index + 1 < items.length ? 'Next passage' : 'Finish'}
               </button>

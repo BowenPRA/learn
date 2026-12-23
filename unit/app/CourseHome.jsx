@@ -103,11 +103,11 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
           <section className="relative overflow-hidden rounded-3xl border-b-[6px] p-5 sm:p-7 text-white" style={{ background: theme.face, borderColor: theme.edge }}>
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-black uppercase tracking-widest text-white/90">{sums[at].xp > 0 ? T('Continue where you left off', 'Reprends où tu en étais') : T('Start here', 'Commence ici')}</p>
-                <h1 className="mt-1 text-2xl sm:text-3xl font-black leading-tight tracking-tight"><span className="mr-2 tabular-nums opacity-75">{go.label}</span>{T(go.title, go.titleFr)}</h1>
+                <p className="text-[13px] font-black uppercase tracking-widest text-white">{sums[at].xp > 0 ? T('Continue where you left off', 'Reprends où tu en étais') : T('Start here', 'Commence ici')}</p>
+                <h1 className="mt-1 text-2xl sm:text-3xl font-black leading-tight tracking-tight"><span className="mr-2 tabular-nums">{go.label}</span>{T(go.title, go.titleFr)}</h1>
                 <div className="mt-4 flex max-w-sm items-center gap-3">
                   <span className="h-4 flex-1 overflow-hidden rounded-full bg-black/20"><span className="block h-full rounded-full bg-white transition-all duration-700 motion-reduce:transition-none" style={{ width: `${sums[at].xp}%`, minWidth: sums[at].xp > 0 ? '1rem' : 0 }} /></span>
-                  <span className="whitespace-nowrap text-xs font-black tabular-nums">{sums[at].xp} / {UNIT_XP} XP</span>
+                  <span className="whitespace-nowrap text-sm font-black tabular-nums">{sums[at].xp} / {UNIT_XP} XP</span>
                 </div>
               </div>
               <div className="flex items-end gap-3 sm:flex-col sm:items-end sm:gap-2">
@@ -118,7 +118,7 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: taskLook(next.task).face }}><Play className="h-3.5 w-3.5 fill-current" strokeWidth={2.5} /></span>
                     <span className="truncate">{taskTitle(next.task, lang)}</span>
                   </button>
-                  <button type="button" onClick={() => onOpenUnit(go)} className="flex min-h-[44px] items-center justify-center gap-1 rounded-lg text-xs font-black uppercase tracking-wider opacity-90 hover:opacity-100 sm:justify-end">
+                  <button type="button" onClick={() => onOpenUnit(go)} className="flex min-h-[44px] items-center justify-center gap-1 rounded-lg text-[13px] font-black uppercase tracking-wider hover:underline sm:justify-end">
                     {T('See all tasks', 'Voir toutes les tâches')} <ChevronRight className="h-3.5 w-3.5" strokeWidth={3} />
                   </button>
                 </div>

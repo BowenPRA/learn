@@ -70,7 +70,7 @@ export default function RemotePanel({ lang = 'en', remote, isDisplayMode = false
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#1cb0f6] text-white border-b-4 border-black/10">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#099adf] text-white border-b-4 border-black/10">
           <div className="flex items-center gap-3">
             <div className="bg-white/20 rounded-xl p-2 border border-white/30 shadow-inner">
               <Smartphone className="w-6 h-6" strokeWidth={2.5} />
@@ -138,7 +138,7 @@ export default function RemotePanel({ lang = 'en', remote, isDisplayMode = false
             </button>
             <button
               onClick={onClose}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#58cc02] border-b-4 border-[#58a700] text-white font-black uppercase tracking-widest text-sm active:border-b-0 active:translate-y-1 transition-all"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#47a602] border-b-4 border-[#398501] text-white font-black uppercase tracking-widest text-sm active:border-b-0 active:translate-y-1 transition-all"
             >
               <Check className="w-5 h-5" strokeWidth={3} />
               {t('Done', 'Xong', 'Terminé')}

@@ -59,7 +59,7 @@ const T = {
 };
 
 const btn = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
-const primary = `${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`;
+const primary = `${btn} bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]`;
 const GOOD = 'bg-[#d7ffb8] border-[#58a700] text-[#3e7500]';
 const BAD = 'bg-[#ffdfe0] border-[#ea2b2b] text-[#c9362a]';
 const IDLE = 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
@@ -142,7 +142,7 @@ export function TermsActivity({ activity, lang, result, onResult, parseText, ret
 
   const chip = (c, inBasket) => {
     const ok = checked ? placed[c.index] === c.key : null;
-    const style = checked ? (ok ? GOOD : BAD) : picked === c.index ? 'bg-[#1cb0f6] border-[#1899d6] text-white scale-105' : `${IDLE} hover:-translate-y-0.5`;
+    const style = checked ? (ok ? GOOD : BAD) : picked === c.index ? 'bg-[#099adf] border-[#077cb3] text-white scale-105' : `${IDLE} hover:-translate-y-0.5`;
     return (
       <button key={c.index} draggable={!checked}
         onDragStart={(e) => { setDragged(c.index); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(c.index)); }}
@@ -413,7 +413,7 @@ export function FlowActivity({ activity, lang, result, onResult, parseText, retr
                   {choices[k].map((o) => {
                     const on = picks[k] === opKey(o);
                     const right = checked && opKey(o) === opKey(inv);
-                    const style = checked ? (on ? opState : right ? 'border-[#58a700] text-[#3e7500] bg-white' : 'opacity-40 border-slate-200') : on ? 'bg-[#1cb0f6] border-[#1899d6] text-white' : IDLE;
+                    const style = checked ? (on ? opState : right ? 'border-[#398501] text-[#3e7500] bg-white' : 'opacity-40 border-slate-200') : on ? 'bg-[#099adf] border-[#077cb3] text-white' : IDLE;
                     return (
                       <button key={opKey(o)} disabled={checked} onClick={() => setPicks((p) => ({ ...p, [k]: opKey(o) }))}
                         className={`px-2 py-1 rounded-lg border-2 border-b-[3px] text-sm font-bold ${style}`}>
@@ -581,7 +581,7 @@ export function ParticlesActivity({ activity, lang, result, onResult, parseText,
                   {options.map(([val, label]) => {
                     const on = answers[i] === val;
                     const isTruth = checked && truth(i) === val;
-                    const style = checked ? (isTruth ? GOOD : on ? BAD : 'opacity-40 border-slate-200 text-slate-400') : on ? 'bg-[#1cb0f6] border-[#1899d6] text-white' : IDLE;
+                    const style = checked ? (isTruth ? GOOD : on ? BAD : 'opacity-40 border-slate-200 text-slate-400') : on ? 'bg-[#099adf] border-[#077cb3] text-white' : IDLE;
                     return (
                       <button key={val} disabled={checked} onClick={() => setAnswers((a) => ({ ...a, [i]: val }))}
                         className={`px-1 py-1.5 rounded-lg border-2 border-b-[3px] text-[12px] sm:text-xs font-black ${style}`}>{label}</button>

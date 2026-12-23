@@ -187,7 +187,7 @@ export default function GrammarEdit({
           <button
             onClick={handleCheck}
             disabled={!allFilled}
-            className="mt-6 w-full rounded-2xl border-b-4 py-4 font-extrabold text-white transition enabled:bg-[#58cc02] enabled:border-[#58a700] enabled:hover:brightness-105 disabled:bg-slate-300 disabled:border-slate-400 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:border-slate-600"
+            className="mt-6 w-full rounded-2xl border-b-4 py-4 font-extrabold text-white transition enabled:bg-[#47a602] enabled:border-[#398501] enabled:hover:brightness-105 disabled:bg-slate-300 disabled:border-slate-400 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:border-slate-600"
           >
             {allFilled
               ? 'Check Answers'
@@ -252,7 +252,7 @@ export default function GrammarEdit({
 
             <button
               onClick={handleNext}
-              className="mt-6 w-full rounded-2xl border-b-4 border-[#1899d6] bg-[#1cb0f6] py-4 font-extrabold text-white transition hover:brightness-105"
+              className="mt-6 w-full rounded-2xl border-b-4 border-[#077cb3] bg-[#099adf] py-4 font-extrabold text-white transition hover:brightness-105"
             >
               {index + 1 < exercises.length ? 'Next Passage' : 'Finish'}
             </button>

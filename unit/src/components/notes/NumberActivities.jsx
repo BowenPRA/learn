@@ -133,7 +133,7 @@ T.he = {
 };
 
 const btn = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
-const primary = `${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`;
+const primary = `${btn} bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]`;
 const arrow = 'w-12 h-11 rounded-xl border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all bg-[#0087a8] border-[#00697f] text-white flex items-center justify-center disabled:opacity-40 disabled:pointer-events-none';
 const GOOD = 'bg-[#d7ffb8] border-[#58a700] text-[#3e7500]';
 const BAD = 'bg-[#ffdfe0] border-[#ea2b2b] text-[#c9362a]';
@@ -291,7 +291,7 @@ export function RoundActivity({ activity, lang, result, onResult, parseText }) {
           const keep = tapped && c.place === m.keepPlace;
           const decider = tapped && c.place === m.deciderPlace;
           const cut = tapped && c.place < m.keepPlace;
-          const style = keep ? 'bg-[#1cb0f6] border-[#1899d6] text-white'
+          const style = keep ? 'bg-[#099adf] border-[#077cb3] text-white'
             : decider ? 'bg-orange-100 dark:bg-orange-900/40 border-orange-400 text-orange-700 dark:text-orange-200 ring-2 ring-orange-300'
               : wrongTap === c.place ? BAD
                 : cut ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400'

@@ -168,7 +168,7 @@ export function AnswerBox({ value, onChange, onEnter, label, inputRef, autoFocus
 export function CheckButton({ onClick, disabled, lang, label }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-sm font-black uppercase tracking-widest bg-[#58cc02] border-b-[4px] border-[#46a302] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none">
+      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-sm font-black uppercase tracking-widest bg-[#47a602] border-b-[4px] border-[#398501] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none">
       <Check className="w-4 h-4" strokeWidth={3} /> {label || kt(lang).check}
     </button>
   );

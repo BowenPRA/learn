@@ -45,11 +45,11 @@ const T = {
 };
 
 const btn = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
-const primary = `${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`;
+const primary = `${btn} bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]`;
 const GOOD = 'bg-[#d7ffb8] border-[#58a700] text-[#3e7500]';
 const BAD = 'bg-[#ffdfe0] border-[#ea2b2b] text-[#c9362a]';
 const IDLE = 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
-const PICKED = 'bg-[#1cb0f6] border-[#1899d6] text-white';
+const PICKED = 'bg-[#099adf] border-[#077cb3] text-white';
 
 /**
  * The diagram: an SVG string on a white plate, sized by height first so it

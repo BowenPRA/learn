@@ -192,7 +192,7 @@ function Verdict({ ok, lang, children }) {
 }
 
 const btn = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
-const primary = `${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`;
+const primary = `${btn} bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]`;
 
 // ── sort ─────────────────────────────────────────────────────────────────────
 
@@ -227,7 +227,7 @@ function SortActivity({ activity, lang, result, onResult, parseText, retry, side
     const style = checked
       ? (ok ? 'bg-[#d7ffb8] border-[#58a700] text-[#3e7500]' : 'bg-[#ffdfe0] border-[#ea2b2b] text-[#c9362a]')
       : picked === c.id
-        ? 'bg-[#1cb0f6] border-[#1899d6] text-white scale-105'
+        ? 'bg-[#099adf] border-[#077cb3] text-white scale-105'
         : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:-translate-y-0.5';
     return (
       <button
@@ -393,7 +393,7 @@ function EstimateActivity({ activity, lang, result, onResult, parseText }) {
       <div className="relative pt-8 pb-2 px-2">
         {checked && (
           <div className="absolute top-0 -translate-x-1/2 flex flex-col items-center" style={{ left: `calc(${pct(answer)} * 0.96 + 2%)` }}>
-            <span className="px-2 py-0.5 rounded-lg bg-[#58cc02] text-white text-[12px] font-black uppercase tracking-widest whitespace-nowrap">{t.answer}: {fmt(answer)}</span>
+            <span className="px-2 py-0.5 rounded-lg bg-[#47a602] text-white text-[12px] font-black uppercase tracking-widest whitespace-nowrap">{t.answer}: {fmt(answer)}</span>
             <span className="w-0.5 h-3 bg-[#58cc02]" />
           </div>
         )}
@@ -512,7 +512,7 @@ function PredictActivity({ activity, lang, result, onResult, parseText, side }) 
           const isChosen = chosen === o.val;
           const isRight = scored && o.val === activity.correct;
           let style = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#1cb0f6]';
-          if (isChosen && !checked) style = 'bg-[#1cb0f6] border-[#1899d6] text-white';
+          if (isChosen && !checked) style = 'bg-[#099adf] border-[#077cb3] text-white';
           if (checked) {
             if (isRight || (!scored && isChosen)) style = 'bg-[#d7ffb8] border-[#58a700] text-[#3e7500]';
             else if (isChosen) style = 'bg-[#ffdfe0] border-[#ea2b2b] text-[#c9362a]';

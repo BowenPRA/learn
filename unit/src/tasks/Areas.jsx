@@ -36,8 +36,8 @@ import {
 
 const INK = '#0f766e';
 const DARK = '#115e59';
-const GREEN = '#58cc02';
-const AMBER = '#f59e0b';
+const GREEN = '#47a602';
+const AMBER = '#d97706';
 // Maths inside a Hebrew sentence, kept left to right (Unicode isolates).
 const iso = (s) => `⁦${s}⁩`;
 

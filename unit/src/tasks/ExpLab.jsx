@@ -42,8 +42,8 @@ const THEME = {
   logs: { ink: '#7c3aed', dark: '#5b21b6', soft: 'rgba(124,58,237,0.08)', icon: Superscript, title: { en: 'Take Logs', he: 'הפעלת לוג' } },
   quad: { ink: '#be185d', dark: '#9d174d', soft: 'rgba(190,24,93,0.07)', icon: Variable, title: { en: 'Hidden Quadratic', he: 'משוואה ריבועית נסתרת' } },
 };
-const GREEN = '#58cc02';
-const AMBER = '#f59e0b';
+const GREEN = '#47a602';
+const AMBER = '#d97706';
 
 const TEXT = {
   en: {
@@ -197,7 +197,7 @@ function KeepStage({ stage, keeps, missed, locked, onChoose, t }) {
                   let style = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400';
                   if (locked && k === right) style = 'bg-[#d7ffb8] dark:bg-lime-900/30 border-[#58a700] text-[#3e7500] dark:text-lime-200';
                   else if (locked && on) style = 'bg-rose-50 dark:bg-rose-900/20 border-rose-400 text-rose-600';
-                  else if (on) style = k === 'keep' ? 'bg-[#1cb0f6] border-[#1899d6] text-white' : 'bg-slate-700 border-slate-900 text-white';
+                  else if (on) style = k === 'keep' ? 'bg-[#099adf] border-[#077cb3] text-white' : 'bg-slate-700 border-slate-900 text-white';
                   return (
                     <button key={k} data-keep={`${r.key}:${k}`} disabled={locked} onClick={() => onChoose(r.key, k)}
                       className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-b-[4px] text-xs font-black uppercase tracking-widest transition-all ${style}`}>

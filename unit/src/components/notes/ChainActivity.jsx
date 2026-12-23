@@ -220,7 +220,7 @@ export function MarkLines({ mark, lang, skipLast = false }) {
 // ── the deck activity ───────────────────────────────────────────────────────
 
 const btn = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
-const primary = `${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`;
+const primary = `${btn} bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]`;
 
 export function ChainActivity({ activity, lang, result, onResult, parseText = (x) => x, side = false }) {
   const t = CHAIN_T[lang] || CHAIN_T.en;

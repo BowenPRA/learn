@@ -218,7 +218,7 @@ export default function Deck({ lesson, course, remoteButton = true }) {
     return (
       <div className="app-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 mb-4">Lesson has no slides yet</h2>
-        <button onClick={goBack} className="px-6 py-3 bg-[#1cb0f6] text-white rounded-xl font-black uppercase tracking-widest border-b-4 border-[#1899d6] active:border-b-0 active:translate-y-1 transition-all">
+        <button onClick={goBack} className="px-6 py-3 bg-[#099adf] text-white rounded-xl font-black uppercase tracking-widest border-b-4 border-[#077cb3] active:border-b-0 active:translate-y-1 transition-all">
           Back
         </button>
       </div>

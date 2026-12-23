@@ -21,7 +21,7 @@ import { Protractor } from '../../src/data/Y7_MATH/U05_3/protractor.jsx'
 import { at, f1, norm, sector } from '../../src/data/Y7_MATH/U05_3/lines.js'
 
 const W = 800, H = 600, R = 220, ARM = 262
-const INK = '#2b2b2b', KEY = '#1899d6', KEY_DARK = '#1378a8', GREEN = '#58cc02', AMBER = '#f59e0b'
+const INK = '#2b2b2b', KEY = '#1899d6', KEY_DARK = '#1378a8', GREEN = '#47a602', AMBER = '#d97706'
 const btn = 'rounded-xl font-black uppercase tracking-widest border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none'
 const FONT = "Inter, 'Segoe UI', system-ui, sans-serif"
 

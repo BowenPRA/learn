@@ -123,7 +123,7 @@ function RoomEntry() {
           autoComplete="off"
           spellCheck={false}
         />
-        <button type="submit" className="w-full rounded-2xl bg-[#1cb0f6] border-b-4 border-[#1899d6] py-3.5 font-black uppercase tracking-widest active:border-b-0 active:translate-y-1 transition-all">
+        <button type="submit" className="w-full rounded-2xl bg-[#099adf] border-b-4 border-[#077cb3] py-3.5 font-black uppercase tracking-widest active:border-b-0 active:translate-y-1 transition-all">
           Join
         </button>
       </form>
@@ -276,7 +276,7 @@ function RemoteRoom({ room }) {
     body = (
       <Notice icon={RotateCw} title="This phone has an older copy of the site">
         The laptop has a deck this phone does not know yet.
-        <button onClick={() => window.location.reload()} className="mt-4 w-full rounded-2xl bg-[#1cb0f6] border-b-4 border-[#1899d6] py-3 font-black uppercase tracking-widest">Reload</button>
+        <button onClick={() => window.location.reload()} className="mt-4 w-full rounded-2xl bg-[#099adf] border-b-4 border-[#077cb3] py-3 font-black uppercase tracking-widest">Reload</button>
       </Notice>
     )
   } else {
@@ -351,7 +351,7 @@ function RemoteRoom({ room }) {
               <button
                 onClick={() => send('proj', { on: !host.proj })}
                 aria-label={host.proj ? 'Leave full screen' : 'Full screen'}
-                className={`p-2 rounded-xl border ${host.proj ? 'bg-[#1cb0f6] border-[#1cb0f6] text-white' : 'bg-white/5 border-white/10 text-slate-300'}`}
+                className={`p-2 rounded-xl border ${host.proj ? 'bg-[#099adf] border-[#099adf] text-white' : 'bg-white/5 border-white/10 text-slate-300'}`}
               >
                 {host.proj ? <Minimize2 className="w-4 h-4" strokeWidth={3} /> : <Maximize2 className="w-4 h-4" strokeWidth={3} />}
               </button>
@@ -474,7 +474,7 @@ function RemoteRoom({ room }) {
               <button
                 onClick={next}
                 disabled={!ready || i >= n - 1}
-                className="col-span-2 h-20 rounded-2xl bg-[#1cb0f6] border-b-[6px] border-[#1899d6] flex items-center justify-center gap-1 text-xl font-black uppercase tracking-widest text-white active:border-b-0 active:translate-y-1 transition-all disabled:opacity-30 disabled:border-b-0"
+                className="col-span-2 h-20 rounded-2xl bg-[#099adf] border-b-[6px] border-[#077cb3] flex items-center justify-center gap-1 text-xl font-black uppercase tracking-widest text-white active:border-b-0 active:translate-y-1 transition-all disabled:opacity-30 disabled:border-b-0"
               >
                 Next
                 <ChevronRight className="w-8 h-8" strokeWidth={3} />
@@ -509,7 +509,7 @@ function LangSwitch({ langs, lang, onPick }) {
         <button
           key={l}
           onClick={() => onPick(l)}
-          className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest ${lang === l ? 'bg-[#1cb0f6] text-white' : 'text-slate-400'}`}
+          className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest ${lang === l ? 'bg-[#099adf] text-white' : 'text-slate-400'}`}
         >
           {l}
         </button>
@@ -542,7 +542,7 @@ function Banner({ tone, icon: Icon, action, children }) {
       <Icon className="w-5 h-5 shrink-0" strokeWidth={2.5} />
       <div className="flex-1 text-sm font-bold leading-snug">{children}</div>
       {action && (
-        <button onClick={action.onClick} className={`shrink-0 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-widest active:scale-95 ${tone === 'warn' ? 'bg-amber-300 text-slate-950' : 'bg-[#1cb0f6] text-white'}`}>
+        <button onClick={action.onClick} className={`shrink-0 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-widest active:scale-95 ${tone === 'warn' ? 'bg-amber-300 text-slate-950' : 'bg-[#099adf] text-white'}`}>
           {action.label}
         </button>
       )}
@@ -599,7 +599,7 @@ function SlidesSheet({ title, slides, current, onGo, onClose }) {
               onClick={() => onGo(k)}
               className={`w-full flex items-center gap-3 rounded-2xl px-3 py-3 text-left active:bg-white/10 ${k === current ? 'bg-[#1cb0f6]/15 border border-[#1cb0f6]/40' : 'border border-transparent'}`}
             >
-              <span className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black tabular-nums ${k === current ? 'bg-[#1cb0f6] text-white' : 'bg-white/10 text-slate-300'}`}>{k + 1}</span>
+              <span className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black tabular-nums ${k === current ? 'bg-[#099adf] text-white' : 'bg-white/10 text-slate-300'}`}>{k + 1}</span>
               <span className="min-w-0">
                 <span className="block font-black leading-snug truncate">{slideTitle(s, k)}</span>
                 {s.eyebrow && s.title && <span className="block text-xs font-bold text-slate-400 truncate">{plain(s.eyebrow)}</span>}

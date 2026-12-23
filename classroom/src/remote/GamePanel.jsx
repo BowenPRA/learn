@@ -30,8 +30,8 @@ export function GamePanel({ top, children, actions, tools }) {
 }
 
 const MAIN_TONES = {
-  blue: 'bg-[#1cb0f6] border-[#1899d6] text-white',
-  green: 'bg-[#58cc02] border-[#46a302] text-white',
+  blue: 'bg-[#099adf] border-[#077cb3] text-white',
+  green: 'bg-[#47a602] border-[#398501] text-white',
   violet: 'bg-[#8b5cf6] border-[#6d3fd8] text-white',
   grey: 'bg-white/10 border-white/5 text-slate-200',
 }

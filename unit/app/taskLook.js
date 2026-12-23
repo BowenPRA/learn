@@ -8,14 +8,14 @@ const ICONS = { AreaChart, ArrowLeftRight, BookOpen, Calculator, ClipboardCheck,
 
 const TONES = {
   slate: ['#64748b', '#475569'],
-  green: ['#58cc02', '#58a700'],
-  orange: ['#ff9600', '#cc7800'],
+  green: ['#47a602', '#398501'],
+  orange: ['#e06c00', '#b85c00'],
   blue: ['#2563eb', '#1d4ed8'],
   navy: ['#1a5fa8', '#134a85'],
-  sky: ['#1cb0f6', '#1899d6'],
+  sky: ['#099adf', '#077cb3'],
   violet: ['#8b5cf6', '#6d28d9'],
   rose: ['#f43f5e', '#be123c'],
-  teal: ['#14b8a6', '#0f766e'],
+  teal: ['#12a494', '#0e8376'],
 }
 
 const KIND = {

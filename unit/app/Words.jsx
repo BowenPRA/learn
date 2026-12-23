@@ -45,8 +45,8 @@ function buildQuiz(words) {
 
 function Btn({ tone = 'blue', onClick, children, disabled, className = '' }) {
   const tones = {
-    blue: 'bg-[#1cb0f6] border-[#1899d6] text-white',
-    green: 'bg-[#58cc02] border-[#58a700] text-white',
+    blue: 'bg-[#099adf] border-[#077cb3] text-white',
+    green: 'bg-[#47a602] border-[#398501] text-white',
     white: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200',
   }
   return (
@@ -77,7 +77,7 @@ function Review({ words, track, unitId, sound, lang, onLang, onDone }) {
             <h2 className="text-4xl sm:text-5xl font-black text-slate-800 dark:text-slate-100">{w.word}</h2>
             {sound && (
               <button type="button" onClick={() => play(audioUrl(track, unitId, 'word', w.word))} aria-label={tr(lang, 'Listen', null, 'Écouter', 'האזנה')}
-                className="shrink-0 rounded-2xl border-2 border-b-4 border-[#1899d6] bg-[#1cb0f6] p-3 text-white active:translate-y-1 active:border-b-2">
+                className="shrink-0 rounded-2xl border-2 border-b-4 border-[#077cb3] bg-[#099adf] p-3 text-white active:translate-y-1 active:border-b-2">
                 <Volume2 className="h-6 w-6" />
               </button>
             )}
@@ -319,7 +319,7 @@ export default function Words({ unit, track, unitId, task, record, onSave, onQui
               <p className="mt-3 text-xl font-black text-slate-800 dark:text-slate-100">{tr(lang, 'Review the words', null, 'Revoir les mots', 'חזרה על המילים')}</p>
               <p className="mt-1 font-semibold text-slate-500 dark:text-slate-400">{tr(lang, `Meanings${second === 'fr' ? ', examples and French' : second === 'he' ? ', examples and Hebrew' : ' and examples'}.${sound ? ' Listen to each one.' : ''} No score.`, null, `Sens, exemples et français.${sound ? ' Écoute chaque mot.' : ''} Sans score.`, `משמעויות, דוגמאות ועברית.${sound ? ' האזינו לכל מילה.' : ''} בלי ציון.`)}</p>
             </button>
-            <div className="rounded-3xl border-2 border-b-4 border-[#58a700] bg-[#58cc02] p-6 text-left text-white">
+            <div className="rounded-3xl border-2 border-b-4 border-[#398501] bg-[#47a602] p-6 text-left text-white">
               <Trophy className="h-9 w-9" strokeWidth={2.4} />
               <p className="mt-3 text-xl font-black">{tr(lang, 'Vocab quiz', null, 'Quiz de vocabulaire', 'בוחן מילים')}</p>
               <p className="mt-1 font-semibold text-white/90">{tr(lang, `${words.length} questions. Your best score gives up to ${task.xp} XP.`, null, `${words.length} questions. Ton meilleur score donne jusqu’à ${task.xp} XP.`, `${words.length} שאלות. הציון הכי טוב שלכם נותן עד ${task.xp} XP.`)}</p>

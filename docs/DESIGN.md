@@ -569,6 +569,11 @@ Office has no separate pages yet: the same class pages for every class.
   plugin variant comes before the screens in the CSS. There a two-column slide stays two
   columns and the bars become one. On an upright phone or tablet a slide's words take the
   height they need and its picture takes the rest. A step's task tiles fill their row.
+- **White words on colour since 23 December 2026** (Bowen chose "a little darker" from three
+  shown side by side): blue `#099adf`, green `#47a602`, orange `#e06c00`, amber `#d97706`,
+  maths `#f36706`, science `#0ea674`, teal `#12a494`, each at 3.1 or more against white. The
+  brighter `#1cb0f6`, `#58cc02` and `#ff9600` stay for progress bars, dots, lines and tints
+  only, never behind white words. Small words on a banner are solid white, 13px or more.
 
 ## 11. Domain and hosting
 

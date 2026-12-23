@@ -292,7 +292,7 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
       <div className={`rounded-2xl border-2 bg-white dark:bg-slate-900 p-4 transition-opacity ${open ? '' : 'opacity-40'} ${now ? 'shadow-sm' : 'border-slate-200 dark:border-slate-700'}`}
         style={now ? { borderColor: INK } : undefined}>
         <div className="flex items-center gap-2 mb-3">
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-black ${past(s) ? 'bg-[#58cc02] text-white' : now ? 'text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-black ${past(s) ? 'bg-[#47a602] text-white' : now ? 'text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}
             style={now && !past(s) ? { backgroundColor: INK } : undefined}>{past(s) ? '✓' : STAGES.indexOf(s) + 1}</span>
           <Icon className="w-4 h-4 text-slate-400" strokeWidth={2.5} />
           <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">{title}</span>
@@ -366,7 +366,7 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
                 <div key={s} className={`flex items-center gap-1.5 rounded-full border-2 pl-1 pr-3 py-0.5 text-[12px] font-black
                   ${now ? 'text-white' : done ? 'border-[#58a700] text-[#3e7500] dark:text-lime-400 bg-white dark:bg-slate-900' : 'border-slate-200 dark:border-slate-700 text-slate-400 bg-white dark:bg-slate-900'}`}
                   style={now ? { backgroundColor: INK, borderColor: INK } : undefined}>
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[12px] ${now ? 'bg-white/25' : done ? 'bg-[#58cc02] text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{done ? '✓' : i + 1}</span>
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[12px] ${now ? 'bg-white/25' : done ? 'bg-[#47a602] text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{done ? '✓' : i + 1}</span>
                   <span className={now ? '' : 'hidden sm:inline'}>{STAGE_NAME[s]}</span>
                 </div>
               );
@@ -452,7 +452,7 @@ export default function SpectatorStrike({ pool, onComplete, onQuit, savedData = 
           ) : <span />}
           {itemDone ? (
             isLast ? (
-              <button onClick={finish} className={`px-6 py-3 text-sm text-white bg-[#58cc02] border-[#3e7500] flex items-center gap-2 ${btn}`}>
+              <button onClick={finish} className={`px-6 py-3 text-sm text-white bg-[#47a602] border-[#3e7500] flex items-center gap-2 ${btn}`}>
                 <Trophy className="w-4 h-4" strokeWidth={3} /> Finish
               </button>
             ) : (

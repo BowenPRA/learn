@@ -121,7 +121,7 @@ export function StepPanel({
  * shown: a filled-in step's message to keep in view; children: the working.
  */
 export function DoneCard({ ink, inkDark, helped, slipped, words, shown, isLast, onNext, children }) {
-  const colour = helped ? '#f59e0b' : '#58cc02';
+  const colour = helped ? '#d97706' : '#47a602';
   return (
     <div className="rounded-2xl border-2 shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300" style={{ borderColor: colour }}>
       <div className="px-4 py-3 flex items-center gap-3 text-white" style={{ backgroundColor: colour }}>

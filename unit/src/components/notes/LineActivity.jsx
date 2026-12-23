@@ -171,7 +171,7 @@ export default function LineActivity({ activity, lang, result, onResult, parseTe
               <Ban className="w-4 h-4" strokeWidth={3} />{t.never}
             </button>
           )}
-          <button onClick={() => check(false)} disabled={!placed.length} className={`${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`}>{t.check}</button>
+          <button onClick={() => check(false)} disabled={!placed.length} className={`${btn} bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]`}>{t.check}</button>
         </div>
       )}
       {checked && (

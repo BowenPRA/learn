@@ -47,11 +47,11 @@ const PH_T = {
 };
 
 const btn = 'px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs border-b-[4px] active:border-b-0 active:translate-y-[4px] transition-all disabled:opacity-40 disabled:pointer-events-none';
-const primary = `${btn} bg-[#1cb0f6] border-[#1899d6] text-white hover:bg-[#159bd9]`;
+const primary = `${btn} bg-[#099adf] border-[#077cb3] text-white hover:bg-[#088bc9]`;
 const GOOD = 'bg-[#d7ffb8] border-[#58a700] text-[#3e7500]';
 const BAD = 'bg-[#ffdfe0] border-[#ea2b2b] text-[#c9362a]';
 const IDLE = 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
-const PICKED = 'bg-[#1cb0f6] border-[#1899d6] text-white';
+const PICKED = 'bg-[#099adf] border-[#077cb3] text-white';
 
 // ── shared pieces ────────────────────────────────────────────────────────────
 
@@ -71,7 +71,7 @@ export function ScaleRow({ onPick, marks = {}, chips = {}, numbers = true, disab
           {SCALE.map((c) => (
             <div key={c.pH} className="flex flex-col items-center gap-0.5 min-w-0">
               {(chips[c.pH] || []).map((ch) => (
-                <span key={ch.id} className={`max-w-full truncate rounded-md border-2 px-0.5 text-[12px] sm:text-[12px] font-black leading-tight ${ch.tone === 'good' ? GOOD : ch.tone === 'bad' ? BAD : ch.tone === 'answer' ? 'bg-white border-[#58a700] text-[#3e7500]' : 'bg-[#1cb0f6] border-[#1899d6] text-white'}`} title={ch.label}>{ch.short}</span>
+                <span key={ch.id} className={`max-w-full truncate rounded-md border-2 px-0.5 text-[12px] sm:text-[12px] font-black leading-tight ${ch.tone === 'good' ? GOOD : ch.tone === 'bad' ? BAD : ch.tone === 'answer' ? 'bg-white border-[#398501] text-[#3e7500]' : 'bg-[#099adf] border-[#077cb3] text-white'}`} title={ch.label}>{ch.short}</span>
               ))}
             </div>
           ))}
@@ -191,7 +191,7 @@ export function DropControls({ start, drops, onDrop, onStop, disabled, lang = 'e
         <button type="button" disabled={disabled} onClick={onDrop} className={`${btn} bg-[#7c3aed] border-[#6d28d9] text-white hover:bg-[#6d28d9] inline-flex items-center gap-1.5`}>
           <Droplet className="w-4 h-4" strokeWidth={3} />{t.addDrop}
         </button>
-        <button type="button" disabled={disabled} onClick={onStop} className={`${btn} bg-[#58cc02] border-[#58a700] text-white hover:bg-[#46a802] inline-flex items-center gap-1.5`}>
+        <button type="button" disabled={disabled} onClick={onStop} className={`${btn} bg-[#47a602] border-[#398501] text-white hover:bg-[#409602] inline-flex items-center gap-1.5`}>
           <Hand className="w-4 h-4" strokeWidth={3} />{t.stop}
         </button>
       </div>

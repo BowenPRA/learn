@@ -110,7 +110,7 @@ function Pan({ side, v = 'x' }) {
           <span key={`x${i}`}
             className={`inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl font-black text-base sm:text-xl border-b-[4px] shadow-sm
               ${isNeg(co) ? 'bg-rose-100 dark:bg-rose-900/40 border-rose-400 text-rose-700 dark:text-rose-300'
-                          : 'bg-[#1cb0f6] border-[#1899d6] text-white'}`}>
+                          : 'bg-[#099adf] border-[#077cb3] text-white'}`}>
             {isNeg(co) ? `−${v}` : v}
           </span>
         );
@@ -119,7 +119,7 @@ function Pan({ side, v = 'x' }) {
       const mag = isNeg(co) ? neg(co) : co;
       chips.push(
         <span key="xn"
-          className="inline-flex items-center justify-center px-3 sm:px-4 min-h-10 sm:min-h-12 py-1.5 rounded-xl font-black text-base sm:text-xl bg-[#1cb0f6] border-b-[4px] border-[#1899d6] text-white shadow-sm">
+          className="inline-flex items-center justify-center px-3 sm:px-4 min-h-10 sm:min-h-12 py-1.5 rounded-xl font-black text-base sm:text-xl bg-[#099adf] border-b-[4px] border-[#077cb3] text-white shadow-sm">
           {isNeg(co) && <span className="mr-[0.06em]">−</span>}
           {mag.d === 1
             ? coefText(mag, v)
@@ -410,7 +410,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
                 }}
                 className={`py-3 rounded-2xl font-black text-2xl border-2 border-b-[5px] transition-all active:border-b-2 active:translate-y-[3px]
                   ${opKind === o.kind
-                    ? 'bg-[#1cb0f6] border-[#1899d6] text-white'
+                    ? 'bg-[#099adf] border-[#077cb3] text-white'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#1cb0f6]'}`}
               >
                 {o.sym}
@@ -428,7 +428,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
                   onClick={() => pickChip(c)}
                   className={`px-4 py-2 rounded-xl font-black text-lg border-2 border-b-[4px] transition-all active:border-b-2 active:translate-y-[2px]
                     ${picked
-                      ? (c.isVar ? 'bg-[#1cb0f6] border-[#1899d6] text-white' : 'bg-[#ffc800] border-[#cca000] text-amber-950')
+                      ? (c.isVar ? 'bg-[#099adf] border-[#077cb3] text-white' : 'bg-[#ffc800] border-[#cca000] text-amber-950')
                       : c.isVar
                         ? 'bg-[#1cb0f6]/10 border-[#1cb0f6]/50 text-[#1899d6] dark:text-[#5cc4f7] hover:border-[#1cb0f6]'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#ffc800]'}`}
@@ -476,7 +476,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
               onClick={() => { setWantOnX((v) => !v); if (opKind === 'mul' || opKind === 'div') setOpKind('sub'); setError(''); }}
               title={`Use the ${varName} term`}
               className={`px-4 py-2 rounded-xl font-black text-lg border-2 border-b-[4px] transition-all active:border-b-2 active:translate-y-[2px]
-                ${onX ? 'bg-[#1cb0f6] border-[#1899d6] text-white'
+                ${onX ? 'bg-[#099adf] border-[#077cb3] text-white'
                       : 'bg-[#1cb0f6]/10 border-[#1cb0f6]/50 text-[#1899d6] dark:text-[#5cc4f7] hover:border-[#1cb0f6]'}`}
             >
               {varName}
@@ -512,7 +512,7 @@ function Solver({ problem, onSolved, onHint, footer }) {
             type="button"
             onClick={apply}
             disabled={!amount}
-            className="w-full py-4 rounded-2xl font-black text-base sm:text-lg uppercase tracking-widest bg-[#58cc02] border-b-[6px] border-[#58a700] text-white hover:bg-[#46a802] active:border-b-0 active:translate-y-[6px] transition-all disabled:opacity-40 disabled:pointer-events-none"
+            className="w-full py-4 rounded-2xl font-black text-base sm:text-lg uppercase tracking-widest bg-[#47a602] border-b-[6px] border-[#398501] text-white hover:bg-[#409602] active:border-b-0 active:translate-y-[6px] transition-all disabled:opacity-40 disabled:pointer-events-none"
           >
             {T.doBoth}
           </button>
@@ -601,7 +601,7 @@ export default function EquationBalance({ pool = [], savedData = {}, onComplete,
           <Construction className="w-8 h-8 text-sky-500" strokeWidth={2.5} />
         </div>
         <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 mb-2">{T.none}</h2>
-        <button type="button" onClick={onQuit} className="mt-4 px-6 py-3 bg-[#1CB0F6] text-white rounded-xl font-black text-base uppercase tracking-widest border-b-[4px] border-[#1899D6] active:border-b-0 active:translate-y-[4px]">
+        <button type="button" onClick={onQuit} className="mt-4 px-6 py-3 bg-[#099adf] text-white rounded-xl font-black text-base uppercase tracking-widest border-b-[4px] border-[#077cb3] active:border-b-0 active:translate-y-[4px]">
           {T.back}
         </button>
       </div>
@@ -634,7 +634,7 @@ export default function EquationBalance({ pool = [], savedData = {}, onComplete,
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[#58cc02] flex items-center justify-center shadow-sm shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[#47a602] flex items-center justify-center shadow-sm shrink-0">
                     <PartyPopper className="w-6 h-6 text-white" strokeWidth={2.5} />
                   </div>
                   <div>
@@ -648,7 +648,7 @@ export default function EquationBalance({ pool = [], savedData = {}, onComplete,
                 <button
                   type="button"
                   onClick={next}
-                  className="w-full sm:w-auto flex items-center justify-center px-6 py-4 rounded-2xl font-black text-sm sm:text-base uppercase tracking-widest bg-[#58cc02] border-b-[5px] border-[#58a700] text-white hover:bg-[#46a802] active:border-b-0 active:translate-y-[5px] transition-all"
+                  className="w-full sm:w-auto flex items-center justify-center px-6 py-4 rounded-2xl font-black text-sm sm:text-base uppercase tracking-widest bg-[#47a602] border-b-[5px] border-[#398501] text-white hover:bg-[#409602] active:border-b-0 active:translate-y-[5px] transition-all"
                 >
                   <Check className="w-5 h-5 mr-2 shrink-0" strokeWidth={3} />
                   {T.copied}

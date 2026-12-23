@@ -581,7 +581,7 @@ export default function ShortDivision({ pool, savedData = {}, onComplete, onProg
     if (!r) return `${left} = \\;?`;
     return m.dp != null ? `${left} \\approx ${m.answerText}` : `${left} = ${m.answerText}${m.remainderMode && m.finalRemainder ? `\\text{ r }${m.finalRemainder}` : ''}`;
   };
-  const doneColour = helped ? '#f59e0b' : '#58cc02';
+  const doneColour = helped ? '#d97706' : '#47a602';
 
   return (
     <div className="h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950 font-sans transition-colors duration-300">

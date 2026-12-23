@@ -38,7 +38,7 @@ function GoBanner({ to, href, look, eyebrow, title }) {
         <Play className="h-6 w-6 fill-current" strokeWidth={2.5} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-extrabold uppercase tracking-wider text-white/90">{eyebrow}</span>
+        <span className="block text-[13px] font-extrabold uppercase tracking-wider text-white">{eyebrow}</span>
         <span className="mt-0.5 line-clamp-2 text-xl font-black leading-tight tracking-tight sm:text-2xl">{title}</span>
       </span>
       <ChevronRight className="h-7 w-7 shrink-0 transition group-hover:translate-x-1" strokeWidth={3} aria-hidden />

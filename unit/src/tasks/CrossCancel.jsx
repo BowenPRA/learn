@@ -780,7 +780,7 @@ export default function CrossCancel({ pool, savedData = {}, onComplete, onProgre
   const cleared = items.reduce((sum, it) => sum + (results[it.id]?.score || 0), 0);
   const isLast = go.pos >= go.ids.length - 1;
   const unitTex = item.unit ? `\\text{ ${item.unit === 'm²' ? 'm}^2' : `${item.unit}}`}` : '';
-  const doneColour = S.helped ? '#f59e0b' : '#58cc02';
+  const doneColour = S.helped ? '#d97706' : '#47a602';
   const lineOf = (it) => {
     const m = safeModel(it);
     const small = (tex) => tex.replace(/\\dfrac/g, '\\tfrac');

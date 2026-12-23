@@ -10,8 +10,8 @@ export const TRAITS = [
 /** A mark's colour: green at 9 and up, amber 6 to 8, rose below. */
 export function markTone(mark) {
   if (mark == null) return { face: '#94a3b8', edge: '#64748b' }
-  if (mark >= 9) return { face: '#58cc02', edge: '#58a700' }
-  if (mark >= 6) return { face: '#ff9600', edge: '#cc7800' }
+  if (mark >= 9) return { face: '#47a602', edge: '#398501' }
+  if (mark >= 6) return { face: '#e06c00', edge: '#b85c00' }
   return { face: '#f43f5e', edge: '#be123c' }
 }
 
