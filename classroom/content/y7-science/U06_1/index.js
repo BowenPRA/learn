@@ -3,7 +3,7 @@
 // auto-discovers this file (content/<course>/<unit>/index.js).
 //
 // Science 6.1 Sound waves, the first topic of Unit 6 Earth physics, TWO periods
-// (the scheme of work gives it 2–3 hours), 25 slides. Part 1, make a sound: four
+// (the scheme of work gives it 2–3 hours), 24 slides. Part 1, make a sound: four
 // kinds of sound, a hand on your neck, What Is Moving?, vibrate, a vote, the Sound
 // Lab (a real tone from the classroom speakers with its wave: loudness, then
 // pitch), Match the Wave, What Changed? with the whole class standing, Mr Bowen's

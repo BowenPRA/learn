@@ -7,26 +7,19 @@
 // …He twin and no …Vn twin. Hebrew runs right to left; the widgets carry theirs
 // through words.js. The diagrams stay in English.
 //
-// THE ARC (plan.js has the timings). Three goals in everyday words, the same
-// three on the checklist:
-//   Make it   PERIOD 1. The starter: loud, quiet, high, low. A hand on your neck.
-//             What Is Moving? (a press plays each sound). Vibrate. Vote: hit a
-//             drum harder. Loud or Quiet? (the computer plays a real tone and
-//             draws it). Loudness. High or Low? Pitch. Match the Wave. What
-//             Changed? with the whole class standing. Mr Bowen's karaoke.
-//   Send it   PERIOD 2. How does it get here? Across the Room (particles). The
-//             sound wave, drawn. Which arrow? Thunder. Ear on the desk. Medium.
-//   Stop it   The Bell in the Jar. Vacuum. Questions. Checklist. Exit: BOOM in space.
-//
-// COPY-DOWN: 6 written panels — vibrate (5), loudness (8), pitch (10), sound wave
-// (16), medium (20), vacuum (22) — and 1 drawing (16). Each panel is the
-// definition only.
+// BEING REBUILT (24 December 2026). Slides 1 (the title and starter), 4 (What Is
+// Moving?, real films) and 6 (Loud or Quiet?) are new; the vote Hit It Harder is
+// cut. The other slides are still the first version, and will be replaced once Mr
+// Bowen has approved the look of the new ones.
 //
 // THE SOUND comes from the computer (sound.js): plug in the classroom speakers.
+// Three of the films on slide 4 need the internet.
 
 import { DIAGRAMS } from './diagrams.js'
-import { WhatIsMoving } from './makers.jsx'
-import { LoudLab, PitchLab, MatchWave, WhatChanged } from './lab.jsx'
+import { Cover } from './cover.jsx'
+import { WhatIsMoving } from './clips.jsx'
+import { LoudOrQuiet } from './loud.jsx'
+import { PitchLab, MatchWave, WhatChanged } from './lab.jsx'
 import { KaraokeStory } from './story.jsx'
 import { AcrossTheRoom } from './air.jsx'
 import { BellJar } from './belljar.jsx'
@@ -42,32 +35,17 @@ export const slides = [
   // MAKE IT — vibrations, loudness, pitch (period 1)
   // ════════════════════════════════════════════════════════════════════════
 
-  // 1. Hero + starter: four kinds of sound (the book's Getting started)
+  // 1. Title and starter: a drummer, a sea wave, and the question
   {
-    layout: 'hero',
-    color: BLUE,
-    icon: 'Waves',
-    brand: 'Year 7 Science',
-    brandFr: 'Sciences 7e année',
-    brandHe: 'מדעים · Year 7',
-    eyebrow: '6.1 · Earth physics',
-    eyebrowFr: '6.1 · Physique de la Terre',
-    eyebrowHe: '6.1 · פיזיקה של כדור הארץ',
+    // ['game'], not 'game': the full-page layout, with the clicker still working (cover.jsx).
+    layout: ['game'],
     title: 'Sound Waves',
     titleFr: 'Les ondes sonores',
     titleHe: 'גלי קול',
-    card: {
-      icon: 'Pencil',
-      badge: 'Starter · write four things',
-      badgeFr: 'Pour commencer · écris quatre choses',
-      badgeHe: 'משימת פתיחה · כתבו ארבעה דברים',
-      text: 'Write one thing that sounds **loud**, one **quiet**, one **high** and one **low**.',
-      textFr: 'Écris une chose au son **fort**, une au son **faible**, une au son **aigu** et une au son **grave**.',
-      textHe: 'כתבו דבר אחד שנשמע **חזק**, אחד **שקט**, אחד **גבוה** ואחד **נמוך**.',
-    },
+    widget: Cover,
   },
 
-  // 2. The goals (the checklist on slide 24 ticks off the same three)
+  // 2. The goals (the checklist on slide 23 ticks off the same three)
   {
     layout: 'compare',
     accent: TEAL,
@@ -106,21 +84,18 @@ export const slides = [
     subHe: 'מה **הרגשתם**? מתי זה נפסק?',
   },
 
-  // 4. What Is Moving? Four sounds, a press each
+  // 4. What Is Moving? Four real films
   {
     layout: 'showcase',
     accent: ORANGE,
-    icon: 'Waves',
-    eyebrow: 'Say it first',
-    eyebrowFr: 'Dis-le d’abord',
-    eyebrowHe: 'אמרו קודם',
+    icon: 'ScanEye',
+    eyebrow: 'Real films · slow motion · say it first',
+    eyebrowFr: 'Vrais films · au ralenti · dis-le d’abord',
+    eyebrowHe: 'סרטים אמיתיים · הילוך איטי · אמרו קודם',
     title: 'What Is Moving?',
     titleFr: 'Qu’est-ce qui bouge ?',
     titleHe: 'מה זז?',
     widget: WhatIsMoving,
-    caption: 'Before each press, say **which part** moves. We see it in slow motion.',
-    captionFr: 'Avant chaque clic, dis **quelle partie** bouge. On la voit au ralenti.',
-    captionHe: 'לפני כל לחיצה, אמרו **איזה חלק** זז. רואים את זה בהילוך איטי.',
   },
 
   // 5. Vibrate (write): gongs, and a ruler on the desk
@@ -156,45 +131,21 @@ export const slides = [
     ],
   },
 
-  // 6. Vote: hit the drum harder
-  {
-    layout: 'compare',
-    accent: PURPLE,
-    icon: 'Hand',
-    vote: true,
-    eyebrow: 'Vote with one hand',
-    eyebrowFr: 'Vote avec une main',
-    eyebrowHe: 'הצביעו ביד אחת',
-    title: 'Hit It Harder',
-    titleFr: 'Taper plus fort',
-    titleHe: 'מכים חזק יותר',
-    text: 'Mr Bowen hits the same drum **harder**. The sound is…',
-    textFr: 'M. Bowen tape **plus fort** sur le même tambour. Le son est…',
-    textHe: 'מר בואן מכה באותו תוף **חזק יותר**. הצליל…',
-    columns: [
-      { heading: 'A · left hand up', headingFr: 'A · main gauche levée', headingHe: 'A · יד שמאל למעלה', accent: BLUE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_LOUDER },
-      { heading: 'B · right hand up', headingFr: 'B · main droite levée', headingHe: 'B · יד ימין למעלה', accent: ORANGE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_HIGHER },
-    ],
-  },
-
-  // 7. The Sound Lab 1: loudness only, through the speakers
+  // 6. Loud or quiet? A real sound, with its speaker, its air and its graph
   {
     layout: 'showcase',
     accent: TEAL,
     icon: 'Waves',
-    eyebrow: 'Answer: A · the Sound Lab',
-    eyebrowFr: 'Réponse : A · le labo du son',
-    eyebrowHe: 'תשובה: A · מעבדת הקול',
+    eyebrow: 'A real sound · the picture is in slow motion',
+    eyebrowFr: 'Un vrai son · l’image est au ralenti',
+    eyebrowHe: 'צליל אמיתי · התמונה בהילוך איטי',
     title: 'Loud or Quiet?',
     titleFr: 'Fort ou faible ?',
     titleHe: 'חזק או שקט?',
-    widget: LoudLab,
-    caption: 'This is a **real sound** from the computer, and its wave. Listen, look, and show it with your hand.',
-    captionFr: 'C’est un **vrai son** de l’ordinateur, et son onde. Écoute, regarde et montre avec ta main.',
-    captionHe: 'זה **צליל אמיתי** מהמחשב, והגל שלו. הקשיבו, הסתכלו והראו עם היד.',
+    widget: LoudOrQuiet,
   },
 
-  // 8. Loudness (write)
+  // 7. Loudness (write)
   {
     layout: 'split',
     accent: TEAL,
@@ -220,7 +171,7 @@ export const slides = [
     ],
   },
 
-  // 9. The Sound Lab 2: pitch only
+  // 8. The Sound Lab 2: pitch only
   {
     layout: 'showcase',
     accent: PURPLE,
@@ -237,7 +188,7 @@ export const slides = [
     captionHe: 'עכשיו רק **הגובה** (pitch) משתנה. **ציירו** את הגל באוויר לפני כל לחיצה.',
   },
 
-  // 10. Pitch (write)
+  // 9. Pitch (write)
   {
     layout: 'split',
     accent: PURPLE,
@@ -263,7 +214,7 @@ export const slides = [
     ],
   },
 
-  // 11. Match the Wave: the class gives the orders
+  // 10. Match the Wave: the class gives the orders
   {
     layout: 'showcase',
     accent: ORANGE,
@@ -280,7 +231,7 @@ export const slides = [
     captionHe: 'קראו בקול: **חזק יותר**, **שקט יותר**, **גבוה יותר** או **נמוך יותר**?',
   },
 
-  // 12. What Changed? A listening game, the whole class standing
+  // 11. What Changed? A listening game, the whole class standing
   {
     layout: 'showcase',
     accent: GREEN,
@@ -297,7 +248,7 @@ export const slides = [
     captionHe: 'רק עם **האוזניים**. מי שנשאר עומד אחרון זוכה ב**כרטיס פרס**!',
   },
 
-  // 13. What happens next? Mr Bowen's karaoke (the end of period 1)
+  // 12. What happens next? Mr Bowen's karaoke (the end of period 1)
   {
     layout: 'showcase',
     accent: BLUE,
@@ -318,7 +269,7 @@ export const slides = [
   // SEND IT — the sound wave (period 2)
   // ════════════════════════════════════════════════════════════════════════
 
-  // 14. The question (period 2 can start here)
+  // 13. The question (period 2 can start here)
   {
     layout: 'statement',
     accent: PURPLE,
@@ -333,7 +284,7 @@ export const slides = [
     textHe: 'מר בואן שר **כאן**. הכוס הייתה **שם**. מה נשא את הקול?',
   },
 
-  // 15. Across the Room: speaker, air particles, ear
+  // 14. Across the Room: speaker, air particles, ear
   {
     layout: 'showcase',
     accent: BLUE,
@@ -350,7 +301,7 @@ export const slides = [
     captionHe: 'כל נקודה היא **חלקיק** של אוויר. לפני כל לחיצה, אמרו **מה יקרה**.',
   },
 
-  // 16. Sound wave (write + draw this): the book's figure on page 194
+  // 15. Sound wave (write + draw this): the book's figure on page 194
   {
     layout: 'split',
     accent: ORANGE,
@@ -377,7 +328,7 @@ export const slides = [
     ],
   },
 
-  // 17. Which arrow? The book's Question 5, with a radio
+  // 16. Which arrow? The book's Question 5, with a radio
   {
     layout: 'split',
     accent: PURPLE,
@@ -403,7 +354,7 @@ export const slides = [
     },
   },
 
-  // 18. The speed of sound: thunder
+  // 17. The speed of sound: thunder
   {
     layout: 'split',
     accent: BLUE,
@@ -429,7 +380,7 @@ export const slides = [
     },
   },
 
-  // 19. Ear on the desk (page 196)
+  // 18. Ear on the desk (page 196)
   {
     layout: 'statement',
     accent: PURPLE,
@@ -447,7 +398,7 @@ export const slides = [
     subHe: 'מה **חזק יותר**? דרך מה הקול עבר בכל פעם?',
   },
 
-  // 20. Medium (write), with a dolphin
+  // 19. Medium (write), with a dolphin
   {
     layout: 'split',
     accent: TEAL,
@@ -484,7 +435,7 @@ export const slides = [
   // STOP IT — a vacuum
   // ════════════════════════════════════════════════════════════════════════
 
-  // 21. The Bell in the Jar (page 197), through the speakers
+  // 20. The Bell in the Jar (page 197), through the speakers
   {
     layout: 'showcase',
     accent: ORANGE,
@@ -501,7 +452,7 @@ export const slides = [
     captionHe: 'לפני כל לחיצה: **חזק יותר**, **שקט יותר** או **אותו דבר**?',
   },
 
-  // 22. Vacuum (write): the Moon
+  // 21. Vacuum (write): the Moon
   {
     layout: 'split',
     accent: TEAL,
@@ -531,7 +482,7 @@ export const slides = [
   // CLOSE
   // ════════════════════════════════════════════════════════════════════════
 
-  // 23. Four quick questions, in our own words
+  // 22. Four quick questions, in our own words
   {
     layout: 'callout',
     accent: PURPLE,
@@ -555,7 +506,7 @@ export const slides = [
     },
   },
 
-  // 24. Checklist: slide 2's goals, ticked off
+  // 23. Checklist: slide 2's goals, ticked off
   {
     layout: 'stack',
     variant: 'checklist',
@@ -578,7 +529,7 @@ export const slides = [
     ],
   },
 
-  // 25. Exit: BOOM in space (the book's Question 10)
+  // 24. Exit: BOOM in space (the book's Question 10)
   {
     layout: 'hero',
     color: BLUE,

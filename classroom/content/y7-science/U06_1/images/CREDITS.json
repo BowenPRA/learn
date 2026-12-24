@@ -1,5 +1,61 @@
 [
   {
+    "name": "drummer.jpg",
+    "title": "File:An eisa folk dancing troupe performs at the 2010 Okinawa International Carnival Nov 101127-F-HZ730-008.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:An_eisa_folk_dancing_troupe_performs_at_the_2010_Okinawa_International_Carnival_Nov_101127-F-HZ730-008.jpg",
+    "license": "Public domain",
+    "artist": "TSGT Jason W. Edwards",
+    "usage": "Title slide, \"Sound\" (cropped)"
+  },
+  {
+    "name": "sea.jpg",
+    "title": "File:Giant ocean wave.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Giant_ocean_wave.jpg",
+    "license": "CC0",
+    "artist": "Unknown author",
+    "usage": "Title slide, \"Waves\""
+  },
+  {
+    "name": "drum.jpg",
+    "title": "File:An eisa folk dancing troupe performs at the 2010 Okinawa International Carnival Nov 101127-F-HZ730-008.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:An_eisa_folk_dancing_troupe_performs_at_the_2010_Okinawa_International_Carnival_Nov_101127-F-HZ730-008.jpg",
+    "license": "Public domain",
+    "artist": "TSGT Jason W. Edwards",
+    "usage": "What Is Moving?, the drum (cropped)"
+  },
+  {
+    "name": "guitar.jpg",
+    "title": "File:Gibson SJ200.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Gibson_SJ200.jpg",
+    "license": "CC BY 3.0",
+    "artist": "Gibb Stutz",
+    "usage": "What Is Moving?, the guitar (cropped)"
+  },
+  {
+    "name": "mosquito.jpg",
+    "title": "File:Aedes aegypti CDC-Gathany.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Aedes_aegypti_CDC-Gathany.jpg",
+    "license": "Public domain",
+    "artist": "James Gathany, CDC",
+    "usage": "What Is Moving?, the mosquito (cropped)"
+  },
+  {
+    "name": "singer.jpg",
+    "title": "File:Musical group on The Huc Bridge in Hanoi, 20240123 1402 3331.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Musical_group_on_The_Huc_Bridge_in_Hanoi,_20240123_1402_3331.jpg",
+    "license": "CC BY 4.0",
+    "artist": "Jakub Hałun",
+    "usage": "What Is Moving?, the voice: a singer on Thê Húc Bridge, Hà Nội (cropped)"
+  },
+  {
+    "name": "voice.webm",
+    "title": "File:Stroboscopy Normal Female Vocal Cords.webm",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Stroboscopy_Normal_Female_Vocal_Cords.webm",
+    "license": "CC BY 3.0",
+    "artist": "James P. Thomas (voicedoctor.net)",
+    "usage": "What Is Moving?, the voice: seconds 17.9 to 24.5, cropped to a circle and made black and white; the sound is the original"
+  },
+  {
     "name": "gongs.jpg",
     "title": "File:Tay Nguyen gongs.JPG",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Tay_Nguyen_gongs.JPG",
@@ -13,7 +69,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
     "license": "CC BY 2.0",
     "artist": "Maxime Raynal from France",
-    "usage": "The speed of sound: a storm (slide 18)"
+    "usage": "The speed of sound: a storm (slide 17)"
   },
   {
     "name": "dolphin.jpg",
@@ -21,7 +77,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:A_spinner_dolphin_in_the_Red_Sea.jpg",
     "license": "CC BY-SA 3.0",
     "artist": "Alexander Vasenin",
-    "usage": "Medium: a dolphin under water (slide 20)"
+    "usage": "Medium: a dolphin under water (slide 19)"
   },
   {
     "name": "moon.jpg",
@@ -29,6 +85,6 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Astronaut_Harrison_Schmitt_collects_lunar_rake_samples_during_EVA_(as17-134-20425).jpg",
     "license": "Public domain",
     "artist": "NASA Johnson Space Center",
-    "usage": "Stop it and Vacuum: Harrison Schmitt digging with a rake on the Moon, Apollo 17 (slides 2, 22)"
+    "usage": "Stop it and Vacuum: Harrison Schmitt digging with a rake on the Moon, Apollo 17 (slides 2, 21)"
   }
 ]
