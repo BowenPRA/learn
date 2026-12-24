@@ -1,23 +1,25 @@
 // content/y7-science/U06_1/clips.jsx
 // WHAT IS MOVING? Four real things that make a sound, filmed. The class says
-// which part moves; Play shows it in slow motion with its sound; "What moved?"
-// writes the answer in the list on the right. The list fills up line by line,
-// and the last question is what all four have in common (the next slide).
+// which part moves; Play shows it in slow motion; "What moved?" writes the answer
+// in the list on the right. The last question is what all four have in common
+// (the next slide).
 //
 //   drum      a stick hits a wet drum: the skin throws the water up  YouTube fBZ_DkihTPs
-//   guitar    a finger pulls a string and lets it go            YouTube PETuX_pXLNU
-//   mosquito  a mosquito in the air, filmed with a Phantom      YouTube 9uBuKDkyZVY
-//   voice     a woman's vocal cords, from a doctor's camera     images/voice.webm (CC BY 3.0)
+//   guitar    a finger pulls a string and lets it go                 YouTube PETuX_pXLNU
+//   mosquito  a mosquito in the air, filmed with a Phantom           YouTube 9uBuKDkyZVY
+//   voice     a woman's vocal cords, from a doctor's camera          images/voice.webm (CC BY 3.0)
 //
-// The three YouTube films are copyrighted, so they are embedded, never copied:
-// only the seconds named in FILMS play, again and again, without sound. The
-// sound the class hears is made by the computer (sound.js). They need the
-// internet; the voice film does not, and its sound is the woman's own voice.
+// EVERY FILM PLAYS WITH ITS OWN SOUND and nothing is added (Mr Bowen, 24 December
+// 2026: "just letting it play"). The drum film has a song on it and the mosquito
+// film is silent; that is how their makers put them online.
+//
+// The three YouTube films are copyrighted, so they are embedded, never copied.
+// They start at the second in FILMS, play on with YouTube's own controls, and are
+// paused just before their end, so YouTube never covers the slide with other videos.
 import { useEffect, useRef, useState } from 'react'
 import { Play, Eye, ChevronRight, RotateCcw } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { t, pick3, say } from './words.js'
-import { hit, pluck, buzz, silence } from './sound.js'
 import drumPhoto from './images/drum.jpg'
 import guitarPhoto from './images/guitar.jpg'
 import mosquitoPhoto from './images/mosquito.jpg'
@@ -28,7 +30,7 @@ const YT = 'https://www.youtube-nocookie.com'
 
 const FILMS = [
   {
-    photo: drumPhoto, at: '62% 50%', yt: 'fBZ_DkihTPs', from: 42, to: 52.2, sound: hit,
+    photo: drumPhoto, at: '62% 50%', yt: 'fBZ_DkihTPs', from: 42, to: 131,
     name: ['a drum', 'un tambour', 'תוף'],
     ask: ['You hit a drum. Which part moves?', 'Tu frappes un tambour. Quelle partie bouge ?', 'מכים בתוף. איזה חלק זז?'],
     part: ['the skin', 'la peau (skin)', 'העור (skin)'],
@@ -36,7 +38,7 @@ const FILMS = [
     play: ['Hit it', 'Frapper', 'מכים בו'],
   },
   {
-    photo: guitarPhoto, yt: 'PETuX_pXLNU', from: 9, to: 27, sound: () => pluck(82.4),
+    photo: guitarPhoto, yt: 'PETuX_pXLNU', from: 6, to: 117,
     name: ['a guitar', 'une guitare', 'גיטרה'],
     ask: ['You play a guitar. Which part moves?', 'Tu joues de la guitare. Quelle partie bouge ?', 'מנגנים בגיטרה. איזה חלק זז?'],
     part: ['the string', 'la corde (string)', 'המיתר (string)'],
@@ -44,7 +46,7 @@ const FILMS = [
     play: ['Pull the string', 'Pincer la corde', 'פורטים על המיתר'],
   },
   {
-    photo: mosquitoPhoto, yt: '9uBuKDkyZVY', from: 5, to: 20, sound: buzz,
+    photo: mosquitoPhoto, yt: '9uBuKDkyZVY', from: 2, to: 21.5,
     name: ['a mosquito', 'un moustique', 'יתוש'],
     ask: ['Zzzzz! Which part makes the sound?', 'Zzzzz ! Quelle partie fait ce son ?', 'זזזזז! איזה חלק משמיע את הקול?'],
     part: ['the wings', 'les ailes (wings)', 'הכנפיים (wings)'],
@@ -61,8 +63,8 @@ const FILMS = [
   },
 ]
 
-/** The named seconds of a YouTube film, over and over (the player's own messages say where it is). */
-function YouTubeLoop({ id, from, to, title }) {
+/** A YouTube film from a given second, with its own sound, paused just before its end. */
+export function YouTubeFilm({ id, from, to, title }) {
   const ref = useRef(null)
   useEffect(() => {
     const tell = (func, args = []) => ref.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), YT)
@@ -73,22 +75,20 @@ function YouTubeLoop({ id, from, to, title }) {
       const m = JSON.parse(e.data)
       const now = m.info?.currentTime
       if (m.event === 'infoDelivery' || m.event === 'initialDelivery') clearInterval(hello)
-      if ((typeof now === 'number' && now >= to) || m.info?.playerState === 0) {
-        tell('seekTo', [from, true])
-        tell('playVideo')
-      }
+      if (typeof now === 'number' && now >= to) tell('pauseVideo')
     }
     window.addEventListener('message', hear)
     return () => { clearInterval(hello); window.removeEventListener('message', hear) }
-  }, [from, to])
+  }, [to])
   return (
     <iframe
       ref={ref}
       className="h-full w-full"
-      src={`${YT}/embed/${id}?start=${Math.floor(from)}&autoplay=1&mute=1&controls=0&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1`}
+      src={`${YT}/embed/${id}?start=${Math.floor(from)}&autoplay=1&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1`}
       title={title}
       referrerPolicy="strict-origin-when-cross-origin"
-      allow="autoplay; encrypted-media; picture-in-picture"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowFullScreen
     />
   )
 }
@@ -103,9 +103,7 @@ export function WhatIsMoving({ lang = 'en', isDisplayMode: big = false }) {
   const last = i === FILMS.length - 1
   const allTold = told.length === FILMS.length
 
-  useEffect(() => silence, [])
-
-  const play = () => { setPhase('film'); setPlays((n) => n + 1); f.sound?.() }
+  const play = () => { setPhase('film'); setPlays((n) => n + 1) }
   const tell = () => { setPhase('told'); setTold((l) => (l.includes(i) ? l : [...l, i])) }
   const go = (k) => { setI(k); setPhase('ask') }
   const restart = () => { setTold([]); go(0) }
@@ -126,9 +124,9 @@ export function WhatIsMoving({ lang = 'en', isDisplayMode: big = false }) {
               </span>
             </button>
           ) : f.src ? (
-            <video key={`v${i}-${plays}`} src={f.src} autoPlay loop playsInline className="h-full w-full object-contain" aria-label={pick3(lang, f.name)} />
+            <video key={`v${i}-${plays}`} src={f.src} autoPlay controls playsInline className="h-full w-full object-contain" aria-label={pick3(lang, f.name)} />
           ) : (
-            <YouTubeLoop key={`y${i}-${plays}`} id={f.yt} from={f.from} to={f.to} title={pick3(lang, f.name)} />
+            <YouTubeFilm key={`y${i}-${plays}`} id={f.yt} from={f.from} to={f.to} title={pick3(lang, f.name)} />
           )}
         </div>
 

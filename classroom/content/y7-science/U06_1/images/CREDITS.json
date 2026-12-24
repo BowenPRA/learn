@@ -5,15 +5,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:An_eisa_folk_dancing_troupe_performs_at_the_2010_Okinawa_International_Carnival_Nov_101127-F-HZ730-008.jpg",
     "license": "Public domain",
     "artist": "TSGT Jason W. Edwards",
-    "usage": "Title slide, \"Sound\" (cropped)"
-  },
-  {
-    "name": "sea.jpg",
-    "title": "File:Giant ocean wave.jpg",
-    "descUrl": "https://commons.wikimedia.org/wiki/File:Giant_ocean_wave.jpg",
-    "license": "CC0",
-    "artist": "Unknown author",
-    "usage": "Title slide, \"Waves\""
+    "usage": "Title slide"
   },
   {
     "name": "drum.jpg",
@@ -29,7 +21,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Gibson_SJ200.jpg",
     "license": "CC BY 3.0",
     "artist": "Gibb Stutz",
-    "usage": "What Is Moving?, the guitar (cropped)"
+    "usage": "What Is Moving?, the guitar (cropped); Today You Will…, first column (slide 2)"
   },
   {
     "name": "mosquito.jpg",
@@ -61,7 +53,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Tay_Nguyen_gongs.JPG",
     "license": "CC BY-SA 3.0",
     "artist": "Đỗ Tuấn Hưng",
-    "usage": "Vibrate: gongs of the Central Highlands (slide 5)"
+    "usage": "Today You Will…, third column: gongs of the Central Highlands (slide 2)"
   },
   {
     "name": "lightning.jpg",
@@ -69,7 +61,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
     "license": "CC BY 2.0",
     "artist": "Maxime Raynal from France",
-    "usage": "The speed of sound: a storm (slide 17)"
+    "usage": "How Far Is the Storm? (slide 10)"
   },
   {
     "name": "dolphin.jpg",
@@ -77,7 +69,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:A_spinner_dolphin_in_the_Red_Sea.jpg",
     "license": "CC BY-SA 3.0",
     "artist": "Alexander Vasenin",
-    "usage": "Medium: a dolphin under water (slide 19)"
+    "usage": "Medium: a dolphin under water (slide 18)"
   },
   {
     "name": "moon.jpg",
@@ -85,6 +77,30 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Astronaut_Harrison_Schmitt_collects_lunar_rake_samples_during_EVA_(as17-134-20425).jpg",
     "license": "Public domain",
     "artist": "NASA Johnson Space Center",
-    "usage": "Stop it and Vacuum: Harrison Schmitt digging with a rake on the Moon, Apollo 17 (slides 2, 21)"
+    "usage": "No Sound in a Vacuum: Harrison Schmitt digging with a rake on the Moon, Apollo 17 (slide 20)"
+  },
+  {
+    "name": "drumhit.ogg",
+    "title": "File:Floor tom.ogg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Floor_tom.ogg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Clngre (Wikimedia Commons)",
+    "usage": "Title slide: one hit, 0.17 s, played on a tap; its wave (drumwave.js) is drawn from the recording"
+  },
+  {
+    "name": "thunder.ogg",
+    "title": "File:Thunder crack 2B.ogg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Thunder_crack_2B.ogg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Jud McCranie",
+    "usage": "How Far Is the Storm? (slide 10): seconds 3.4 to 11.4, made mono, faded out"
+  },
+  {
+    "name": "crab.jpg",
+    "title": "File:Crab Nebula.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg",
+    "license": "Public domain",
+    "artist": "NASA, ESA, J. Hester and A. Loll (Arizona State University)",
+    "usage": "BOOM? exit question (slide 23): the Crab Nebula, a star that exploded (resized)"
   }
 ]

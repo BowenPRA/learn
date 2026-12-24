@@ -372,7 +372,7 @@ export const CLASSROOM_LESSONS = [
   {
     course: 'y7-science', slug: 'U06_1', classKey: 'science:Year 7', unit: '6.1', teacher: 'Mr. Bowen',
     title: 'Sound Waves',
-    subtitle: 'Make a sound, see its wave and stop it: vibrations, loudness and pitch on a live Sound Lab, and why space is silent',
+    subtitle: 'Something vibrates, the push travels, the air stays: what a sound wave is, loud and quiet, high and low, and why space is silent',
   },
   {
     course: 'y7-science', slug: 'U06_2', classKey: 'science:Year 7', unit: '6.2', teacher: 'Mr. Bowen',

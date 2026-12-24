@@ -2,118 +2,122 @@
 // Inline SVG for 6.1 Sound waves. House style: a white plate first, dark ink,
 // pale flat fills, labels in the book's orange. Diagrams stay in English.
 //
-//   The goals       PIC_MAKE, PIC_WAVE, PIC_SPACE   three pictures, no words
-//   Make a sound    VIBRATE      gongs of the Central Highlands (photo), and a
-//                                ruler that moves backwards and forwards
-//                   ANS_LOUDER / ANS_HIGHER   vote: hit the drum harder
-//                   LOUDNESS     a quiet and a loud wave
-//                   PITCH        a low and a high wave
-//   Move it         SOUND_WAVE   draw this: speaker, bunched air, ear (page 194)
-//                   ARROWS       the book's Question 5, with a radio
-//                   THUNDER      lightning (photo) and one second of sound
-//                   MEDIUM       gas, liquid, solid: what sound goes through
-//                   VACUUM       the Moon (photo): no air
+//   Today          PIC_SOURCE (a guitar, photo), PIC_TRAVEL (speaker, air, ear),
+//                  PIC_CHANGE (gongs of the Central Highlands, photo)
+//   Vibrate        STRING       one string swinging slowly between two pale
+//                                outlines (an SVG animation, no script)
+//   Be the Air     ROW          the class in a row passes a push along
+//   Sound wave     SOUND_WAVE   draw this: speaker, bunched air, ear (page 194)
+//   Which Arrow?   ARROWS       the book's Question 5, with a radio
+//   Loudness       LOUD2        a quiet and a loud wave, amplitude measured
+//   Pitch          PITCH2       3 waves and 9 waves, the same height
+//   Ear on Desk    DESK         tap one end, ear on the other (page 196)
+//   Medium         MEDIUM       the dolphin, large; gas, liquid, solid
+//   Vacuum         VACUUM       the Moon (photo) fills the panel
 //
-// Split diagrams are 840×560, vote cards 720×320, goal pictures 480×300. Label
-// <text> is written out literally so `npm run audit:svg` can measure it.
+// Split diagrams are 840×560, goal pictures 400×340. Label <text> is written out
+// literally so `node scripts/svg-audit.mjs` can measure it.
 import {
-  INK, KEY, BLUE, RED, PURPLE, FONT, WOOD, WOOD_DARK, plate, arrow, leader,
-  speaker, ear, bigDrum, wave, airDots, shakes,
+  INK, KEY, BLUE, RED, FONT, MUTED, WOOD, WOOD_DARK, plate, arrow, leader,
+  speaker, ear, airDots,
 } from './art.js'
 import { radio } from '../U03_6/art.js'
 import { mrBowenSvg } from '../../../src/lib/mrBowen.js'
+import guitarPic from './images/guitar.jpg'
 import gongPic from './images/gongs.jpg'
-import stormPic from './images/lightning.jpg'
 import dolphinPic from './images/dolphin.jpg'
 import moonPic from './images/moon.jpg'
 
-// The voting hands from 3.1 and 4.1–5.5.
-const HAND_PATHS = '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'
-const leftHand = (color) => `<g transform="translate(192 76) scale(-7 7)" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${HAND_PATHS}</g>`
-const rightHand = (color) => `<g transform="translate(528 76) scale(7)" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${HAND_PATHS}</g>`
+const ORANGE = '#c25e12'
+const AMP = '#d83a2e'
+const n1 = (v) => v.toFixed(1)
 
 const photo = (id, href, x, y, w, h, align = 'xMidYMid', r = 12) => `<clipPath id="s61-${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/></clipPath>
-    <image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${align} slice" clip-path="url(#s61-${id})"/>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="#cbd5e1" stroke-width="2"/>`
+    <image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${align} slice" clip-path="url(#s61-${id})"/>`
 const panel = (x, y, w, h, fill = '#f7fafc', stroke = '#cbd5e1') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`
 // Particles in rows: a solid, close and regular, or a liquid, close and untidy.
 const packed = (x, y, cols, rows, gap, r, fill, loose = 0) => Array.from({ length: cols * rows }, (_, i) => {
   const c = i % cols, w = Math.floor(i / cols)
   const j = (k) => loose * Math.sin(i * 12.9 + k * 78.2)
-  return `<circle cx="${(x + c * gap + j(1)).toFixed(1)}" cy="${(y + w * gap + j(2)).toFixed(1)}" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="2"/>`
+  return `<circle cx="${n1(x + c * gap + j(1))}" cy="${n1(y + w * gap + j(2))}" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="2"/>`
 }).join('')
 const both = (x1, x2, y, color) => `${arrow((x1 + x2) / 2, y, x2, y, color, 7, 24)}${arrow((x1 + x2) / 2, y, x1, y, color, 7, 24)}`
 
+/** A wave: `turns` waves across w, height amp, from the middle line at y. */
+const wave = (x, y, w, amp, turns, color, width = 8) => {
+  const pts = []
+  for (let i = 0; i <= w; i += 2) pts.push(`${n1(x + i)} ${n1(y - amp * Math.sin((2 * Math.PI * turns * i) / w))}`)
+  return `<path d="M ${pts.join(' L ')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`
+}
+/** One graph panel: a frame, faint lines on one scale, the dashed middle line. */
+const graph = (x, y, w, h, color) => {
+  const mid = y + h / 2
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" stroke="${color}" stroke-width="4"/>
+    ${[-150, -100, -50, 50, 100, 150].map((d) => `<line x1="${x + 12}" x2="${x + w - 12}" y1="${mid + d}" y2="${mid + d}" stroke="#e7edf3" stroke-width="2"/>`).join('')}
+    <line x1="${x + 12}" x2="${x + w - 12}" y1="${mid}" y2="${mid}" stroke="${MUTED}" stroke-width="3" stroke-dasharray="10 8"/>`
+}
+/** The amplitude: from the middle line up to the first top. */
+const ampArrow = (x, mid, amp) => `<line x1="${x}" x2="${x}" y1="${mid}" y2="${mid - amp + 12}" stroke="${AMP}" stroke-width="6"/>
+    <path d="M ${x - 12} ${mid - amp + 20} L ${x} ${mid - amp} L ${x + 12} ${mid - amp + 20} Z" fill="${AMP}"/>`
+
+/** A student seen from the side, facing right, arms forward onto the next one's shoulders. */
+const student = (x, floor, shirt, lean = 0, arms = true) => `<g transform="rotate(${lean} ${x} ${floor})">
+    <path d="M ${x - 8} ${floor - 104} L ${x - 16} ${floor} M ${x + 8} ${floor - 104} L ${x + 14} ${floor}" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+    <rect x="${x - 26}" y="${floor - 206}" width="52" height="108" rx="20" fill="${shirt}" stroke="${INK}" stroke-width="4"/>
+    ${arms ? `<path d="M ${x + 8} ${floor - 186} L ${x + 74} ${floor - 180}" stroke="#e8b48c" stroke-width="13" stroke-linecap="round"/>` : ''}
+    <circle cx="${x + 4}" cy="${floor - 238}" r="28" fill="#e8b48c" stroke="${INK}" stroke-width="4"/>
+    <path d="M ${x - 24} ${floor - 240} Q ${x - 22} ${floor - 272} ${x + 8} ${floor - 268} Q ${x + 30} ${floor - 264} ${x + 30} ${floor - 248} Q ${x + 6} ${floor - 256} ${x - 4} ${floor - 236} Z" fill="#2d2a26"/>
+    <circle cx="${x + 20}" cy="${floor - 240}" r="3.5" fill="${INK}"/>
+  </g>`
+const SHIRTS = ['#0087a8', '#c25e12', '#5c2483', '#1a5fa8', '#4a8b23', '#b8860b', '#0087a8']
+
 export const DIAGRAMS = {
-  // ── The goals ─────────────────────────────────────────────────────────────
-  PIC_MAKE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" class="w-full h-full">
-    ${plate(480, 300)}
-    ${bigDrum(230, 172, 0.98)}
-    ${shakes(230, 104, 128)}
-  </svg>`,
-  PIC_WAVE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" class="w-full h-full">
-    ${plate(480, 300)}
-    ${speaker(116, 150, 0.8)}
-    ${wave(176, 150, 276, 62, 3, BLUE, 10)}
-  </svg>`,
-  PIC_SPACE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" class="w-full h-full">
-    ${plate(480, 300)}
-    ${photo('goal', moonPic, 14, 14, 452, 272, 'xMidYMid')}
+  // ── Today ─────────────────────────────────────────────────────────────────
+  PIC_SOURCE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" class="w-full h-full">
+    ${photo('src', guitarPic, 0, 0, 400, 340, 'xMidYMid', 14)}
   </svg>`,
 
-  // ── Make a sound ──────────────────────────────────────────────────────────
-  VIBRATE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
+  PIC_TRAVEL: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" class="w-full h-full">
+    <rect x="0" y="0" width="400" height="340" rx="14" fill="#eef6fb"/>
+    ${airDots(96, 318, 50, 290, { cols: 22, rows: 12, turns: 2, size: 11, r: 4.6 })}
+    ${speaker(74, 170, 0.58)}
+    ${ear(354, 170, 0.6)}
+  </svg>`,
+
+  PIC_CHANGE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" class="w-full h-full">
+    ${photo('chg', gongPic, 0, 0, 400, 340, 'xMidYMid', 14)}
+  </svg>`,
+
+  // ── Vibrate ───────────────────────────────────────────────────────────────
+  STRING: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
     ${plate(840, 560)}
-    ${photo('gongs', gongPic, 16, 16, 808, 330, 'xMidYMax')}
-    ${panel(16, 362, 808, 182, '#fff8ef', '#f0d9c0')}
-    <rect x="44" y="452" width="250" height="26" rx="4" fill="${WOOD}" stroke="${INK}" stroke-width="4"/>
-    <path d="M 60 478 V 536 M 276 478 V 536" stroke="${WOOD_DARK}" stroke-width="12"/>
-    <path d="M 210 446 H 294 Q 390 446 470 398" fill="none" stroke="#9db8c8" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
-    <path d="M 210 446 H 294 Q 390 446 470 494" fill="none" stroke="#9db8c8" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
-    <path d="M 210 446 H 478" stroke="${BLUE}" stroke-width="11" stroke-linecap="round"/>
-    ${arrow(512, 446, 512, 396, KEY, 7, 22)}${arrow(512, 446, 512, 496, KEY, 7, 22)}
-    <text x="542" y="438" font-family="${FONT}" font-size="34" font-weight="bold" fill="${KEY}">backwards</text>
-    <text x="542" y="478" font-family="${FONT}" font-size="34" font-weight="bold" fill="${KEY}">and forwards</text>
+    <path d="M 420 58 Q 660 280 420 502" fill="none" stroke="#d5dee6" stroke-width="12" stroke-linecap="round"/>
+    <path d="M 420 58 Q 180 280 420 502" fill="none" stroke="#d5dee6" stroke-width="12" stroke-linecap="round"/>
+    ${both(268, 572, 280, AMP)}
+    <path d="M 420 58 Q 660 280 420 502" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round">
+      <animate attributeName="d" dur="1.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+        values="M 420 58 Q 660 280 420 502;M 420 58 Q 180 280 420 502;M 420 58 Q 660 280 420 502"/>
+    </path>
+    <rect x="320" y="30" width="200" height="30" rx="8" fill="#59626c" stroke="${INK}" stroke-width="4"/>
+    <rect x="320" y="500" width="200" height="30" rx="8" fill="#59626c" stroke="${INK}" stroke-width="4"/>
+    <text x="604" y="268" font-family="${FONT}" font-size="34" font-weight="bold" fill="${AMP}">backwards</text>
+    <text x="604" y="308" font-family="${FONT}" font-size="34" font-weight="bold" fill="${AMP}">and forwards</text>
+    <text x="40" y="150" font-family="${FONT}" font-size="34" font-weight="bold" fill="${KEY}">a string</text>
+    ${leader(190, 140, 352, 140)}
   </svg>`,
 
-  ANS_LOUDER: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" class="w-full h-full">
-    ${plate(720, 320)}
-    ${leftHand(BLUE)}
-    <text x="450" y="188" font-family="${FONT}" font-size="92" font-weight="bold" fill="${BLUE}" text-anchor="middle">louder</text>
-  </svg>`,
-  ANS_HIGHER: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" class="w-full h-full">
-    ${plate(720, 320)}
-    ${rightHand(KEY)}
-    <text x="270" y="188" font-family="${FONT}" font-size="92" font-weight="bold" fill="${KEY}" text-anchor="middle">higher</text>
-  </svg>`,
-
-  LOUDNESS: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
+  // ── Be the air ────────────────────────────────────────────────────────────
+  ROW: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
     ${plate(840, 560)}
-    ${panel(16, 16, 808, 254, '#f2f8fb', '#cfe3ee')}
-    ${panel(16, 290, 808, 254, '#f2f8fb', '#cfe3ee')}
-    <line x1="220" y1="143" x2="800" y2="143" stroke="#9fb6c4" stroke-width="3"/>
-    <line x1="220" y1="427" x2="800" y2="427" stroke="#9fb6c4" stroke-width="3"/>
-    ${wave(220, 143, 580, 26, 4, BLUE, 9)}
-    ${wave(220, 427, 580, 84, 4, BLUE, 9)}
-    ${arrow(256.2, 427, 256.2, 349, KEY, 6, 20)}
-    <text x="112" y="154" font-family="${FONT}" font-size="38" font-weight="bold" fill="${INK}" text-anchor="middle">quiet</text>
-    <text x="112" y="438" font-family="${FONT}" font-size="38" font-weight="bold" fill="${INK}" text-anchor="middle">loud</text>
-    <text x="262" y="328" font-family="${FONT}" font-size="26" font-weight="bold" fill="${KEY}" text-anchor="middle">amplitude</text>
-  </svg>`,
-
-  PITCH: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    ${panel(16, 16, 808, 254, '#f7f2fa', '#ddcfe8')}
-    ${panel(16, 290, 808, 254, '#f7f2fa', '#ddcfe8')}
-    <line x1="220" y1="143" x2="800" y2="143" stroke="#b8a9c6" stroke-width="3"/>
-    <line x1="220" y1="417" x2="800" y2="417" stroke="#b8a9c6" stroke-width="3"/>
-    ${wave(220, 143, 580, 76, 2, PURPLE, 9)}
-    ${wave(220, 417, 580, 76, 8, PURPLE, 9)}
-    <text x="112" y="132" font-family="${FONT}" font-size="38" font-weight="bold" fill="${INK}" text-anchor="middle">low</text>
-    <text x="112" y="172" font-family="${FONT}" font-size="28" font-weight="bold" fill="${KEY}" text-anchor="middle">thunder</text>
-    <text x="112" y="406" font-family="${FONT}" font-size="38" font-weight="bold" fill="${INK}" text-anchor="middle">high</text>
-    <text x="112" y="446" font-family="${FONT}" font-size="28" font-weight="bold" fill="${KEY}" text-anchor="middle">a baby</text>
+    <line x1="30" y1="452" x2="810" y2="452" stroke="#c9d3dc" stroke-width="5"/>
+    ${SHIRTS.map((c, i) => `<path d="M ${84 + i * 108} 466 l 28 0" stroke="${ORANGE}" stroke-width="8" stroke-linecap="round"/>`).join('')}
+    ${SHIRTS.map((c, i) => student(98 + i * 108, 452, c, i === 2 ? 13 : 0, i < 6)).join('')}
+    ${arrow(110, 116, 690, 116, BLUE, 9, 30)}
+    <text x="400" y="88" font-family="${FONT}" font-size="34" font-weight="bold" fill="${BLUE}" text-anchor="middle">the push travels</text>
+    <text x="98" y="506" font-family="${FONT}" font-size="28" font-weight="bold" fill="${KEY}" text-anchor="middle">speaker</text>
+    <text x="746" y="506" font-family="${FONT}" font-size="28" font-weight="bold" fill="${KEY}" text-anchor="middle">ear</text>
+    <text x="422" y="540" font-family="${FONT}" font-size="30" font-weight="bold" fill="${ORANGE}" text-anchor="middle">nobody walks: feet stay here</text>
   </svg>`,
 
   // ── Move it ───────────────────────────────────────────────────────────────
@@ -153,29 +157,63 @@ export const DIAGRAMS = {
     ${both(660, 786, 456, KEY)}
   </svg>`,
 
-  THUNDER: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
+  // ── Loudness and pitch ────────────────────────────────────────────────────
+  LOUD2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
     ${plate(840, 560)}
-    ${photo('storm', stormPic, 16, 16, 808, 400)}
-    ${arrow(60, 462, 780, 462, BLUE, 9, 30)}
-    <path d="M 60 442 V 482" stroke="${BLUE}" stroke-width="9" stroke-linecap="round"/>
-    <text x="420" y="524" font-family="${FONT}" font-size="38" font-weight="bold" fill="${KEY}" text-anchor="middle">about 343 metres in 1 second</text>
+    <text x="215" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${BLUE}" text-anchor="middle">quiet</text>
+    <text x="625" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${ORANGE}" text-anchor="middle">loud</text>
+    ${graph(20, 76, 390, 380, BLUE)}${graph(430, 76, 390, 380, ORANGE)}
+    ${wave(40, 266, 350, 44, 3, BLUE)}${wave(450, 266, 350, 150, 3, ORANGE)}
+    ${ampArrow(40 + 350 / 12, 266, 44)}${ampArrow(450 + 350 / 12, 266, 150)}
+    <text x="215" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${AMP}" text-anchor="middle">small amplitude</text>
+    <text x="625" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${AMP}" text-anchor="middle">big amplitude</text>
+  </svg>`,
+
+  PITCH2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
+    ${plate(840, 560)}
+    <text x="215" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${BLUE}" text-anchor="middle">low pitch</text>
+    <text x="625" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${ORANGE}" text-anchor="middle">high pitch</text>
+    ${graph(20, 76, 390, 380, BLUE)}${graph(430, 76, 390, 380, ORANGE)}
+    ${wave(40, 266, 350, 120, 3, BLUE)}${wave(450, 266, 350, 120, 9, ORANGE, 6)}
+    <text x="215" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${BLUE}" text-anchor="middle">3 waves</text>
+    <text x="625" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${ORANGE}" text-anchor="middle">9 waves</text>
+  </svg>`,
+
+  // ── Through a solid ───────────────────────────────────────────────────────
+  DESK: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
+    ${plate(840, 560)}
+    <line x1="20" y1="480" x2="820" y2="480" stroke="#c9d3dc" stroke-width="5"/>
+    <rect x="120" y="318" width="590" height="30" rx="6" fill="${WOOD}" stroke="${INK}" stroke-width="4"/>
+    <path d="M 152 348 V 480 M 678 348 V 480" stroke="${WOOD_DARK}" stroke-width="16"/>
+    ${student(70, 480, '#0087a8', 0, false)}
+    <path d="M 80 294 Q 120 286 150 314" fill="none" stroke="#e8b48c" stroke-width="13" stroke-linecap="round"/>
+    <path d="M 238 306 q 16 27 0 54 M 328 306 q 16 27 0 54 M 418 306 q 16 27 0 54 M 508 306 q 16 27 0 54 M 598 306 q 16 27 0 54" fill="none" stroke="${ORANGE}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 764 392 L 756 480 M 778 392 L 792 480" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+    <path d="M 772 392 L 708 316" stroke="${INK}" stroke-width="60" stroke-linecap="round"/>
+    <path d="M 772 392 L 708 316" stroke="#c25e12" stroke-width="52" stroke-linecap="round"/>
+    <path d="M 712 326 L 690 316" stroke="#e8b48c" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="664" cy="288" r="29" fill="#e8b48c" stroke="${INK}" stroke-width="4"/>
+    <path d="M 650 260 Q 690 252 694 288 Q 684 300 674 296 Q 680 272 650 268 Z" fill="#2d2a26"/>
+    <text x="70" y="206" font-family="${FONT}" font-size="34" font-weight="bold" fill="${KEY}" text-anchor="middle">tap</text>
+    <text x="640" y="200" font-family="${FONT}" font-size="34" font-weight="bold" fill="${KEY}" text-anchor="middle">ear on the desk</text>
+    ${leader(652, 214, 662, 252)}
+    <text x="415" y="418" font-family="${FONT}" font-size="28" font-weight="bold" fill="${ORANGE}" text-anchor="middle">the sound goes through the wood</text>
   </svg>`,
 
   MEDIUM: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    ${photo('dolphin', dolphinPic, 16, 16, 808, 300)}
-    ${panel(16, 334, 258, 152, '#f2f8fb', '#cfe3ee')}${panel(291, 334, 258, 152, '#f2f8fb', '#cfe3ee')}${panel(566, 334, 258, 152, '#f2f8fb', '#cfe3ee')}
-    ${[[52, 366], [118, 436], [156, 372], [232, 398], [212, 458], [62, 462]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="#bcd3e2" stroke="${INK}" stroke-width="2"/>`).join('')}
-    ${packed(322, 364, 8, 4, 28, 12, '#7fbde6', 3)}
-    ${packed(598, 364, 8, 4, 27.5, 12, '#d9a066')}
-    <text x="145" y="528" font-family="${FONT}" font-size="32" font-weight="bold" fill="${KEY}" text-anchor="middle">gas</text>
-    <text x="420" y="528" font-family="${FONT}" font-size="32" font-weight="bold" fill="${KEY}" text-anchor="middle">liquid</text>
-    <text x="695" y="528" font-family="${FONT}" font-size="32" font-weight="bold" fill="${KEY}" text-anchor="middle">solid</text>
+    ${photo('dolphin', dolphinPic, 0, 0, 840, 384)}
+    ${panel(0, 398, 272, 162, '#f2f8fb', '#cfe3ee')}${panel(284, 398, 272, 162, '#f2f8fb', '#cfe3ee')}${panel(568, 398, 272, 162, '#f2f8fb', '#cfe3ee')}
+    ${[[40, 424], [104, 474], [150, 422], [226, 448], [196, 490], [52, 488]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#bcd3e2" stroke="${INK}" stroke-width="2"/>`).join('')}
+    ${packed(318, 424, 8, 3, 29, 11, '#7fbde6', 3)}
+    ${packed(602, 424, 8, 3, 29, 11, '#d9a066')}
+    <text x="136" y="544" font-family="${FONT}" font-size="32" font-weight="bold" fill="${KEY}" text-anchor="middle">gas</text>
+    <text x="420" y="544" font-family="${FONT}" font-size="32" font-weight="bold" fill="${KEY}" text-anchor="middle">liquid</text>
+    <text x="704" y="544" font-family="${FONT}" font-size="32" font-weight="bold" fill="${KEY}" text-anchor="middle">solid</text>
   </svg>`,
 
   VACUUM: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    ${photo('moon', moonPic, 16, 16, 808, 450)}
-    <text x="420" y="524" font-family="${FONT}" font-size="38" font-weight="bold" fill="${KEY}" text-anchor="middle">the Moon: no air, no sound</text>
+    ${photo('moon', moonPic, 0, 0, 840, 560, 'xMidYMid', 14)}
+    <rect x="0" y="484" width="840" height="76" fill="#000" fill-opacity="0.55"/>
+    <text x="420" y="536" font-family="${FONT}" font-size="38" font-weight="bold" fill="#ffffff" text-anchor="middle">the Moon: no air, no sound</text>
   </svg>`,
 }
