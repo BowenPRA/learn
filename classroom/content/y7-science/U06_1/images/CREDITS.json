@@ -1,0 +1,34 @@
+[
+  {
+    "name": "gongs.jpg",
+    "title": "File:Tay Nguyen gongs.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Tay_Nguyen_gongs.JPG",
+    "license": "CC BY-SA 3.0",
+    "artist": "Đỗ Tuấn Hưng",
+    "usage": "Vibrate: gongs of the Central Highlands (slide 5)"
+  },
+  {
+    "name": "lightning.jpg",
+    "title": "File:Port and lighthouse overnight storm with lightning in Port-la-Nouvelle.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Maxime Raynal from France",
+    "usage": "The speed of sound: a storm (slide 18)"
+  },
+  {
+    "name": "dolphin.jpg",
+    "title": "File:A spinner dolphin in the Red Sea.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:A_spinner_dolphin_in_the_Red_Sea.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Alexander Vasenin",
+    "usage": "Medium: a dolphin under water (slide 20)"
+  },
+  {
+    "name": "moon.jpg",
+    "title": "File:Astronaut Harrison Schmitt collects lunar rake samples during EVA (as17-134-20425).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Astronaut_Harrison_Schmitt_collects_lunar_rake_samples_during_EVA_(as17-134-20425).jpg",
+    "license": "Public domain",
+    "artist": "NASA Johnson Space Center",
+    "usage": "Stop it and Vacuum: Harrison Schmitt digging with a rake on the Moon, Apollo 17 (slides 2, 22)"
+  }
+]

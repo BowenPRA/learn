@@ -1,0 +1,39 @@
+[
+  {
+    "name": "cave.jpg",
+    "title": "File:Son Doong Cave DB (1).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Son_Doong_Cave_DB_(1).jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dave Bunnell"
+  },
+  {
+    "name": "foam.jpg",
+    "title": "File:Acoustic foam closeup.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Acoustic_foam_closeup.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Chlod Alejandro"
+  },
+  {
+    "name": "opera.jpg",
+    "title": "File:Inside Hanoi Opera House.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Inside_Hanoi_Opera_House.JPG",
+    "license": "CC BY-SA 4.0",
+    "artist": "Quenhitran"
+  },
+  {
+    "name": "ship-sonar.jpg",
+    "title": "File:SS Ohio sonar image.png",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:SS_Ohio_sonar_image.png",
+    "license": "Public domain",
+    "artist": "National Oceanic and Atmospheric Administration",
+    "usage": "Cropped to the ship and turned a quarter turn"
+  },
+  {
+    "name": "baby-scan.jpg",
+    "title": "File:Obstetric ultrasound scan monitor showing 20-week human fetus profile in Navi Mumbai 2015.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Obstetric_ultrasound_scan_monitor_showing_20-week_human_fetus_profile_in_Navi_Mumbai_2015.jpg",
+    "license": "CC BY 4.0",
+    "artist": "Goleisureintl",
+    "usage": "Cropped to the picture on the screen"
+  }
+]

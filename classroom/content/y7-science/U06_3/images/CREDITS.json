@@ -1,0 +1,78 @@
+[
+  {
+    "name": "kola.jpg",
+    "title": "File:Сама скважина(заварена), август 2012.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BC%D0%B0_%D1%81%D0%BA%D0%B2%D0%B0%D0%B6%D0%B8%D0%BD%D0%B0(%D0%B7%D0%B0%D0%B2%D0%B0%D1%80%D0%B5%D0%BD%D0%B0),_%D0%B0%D0%B2%D0%B3%D1%83%D1%81%D1%82_2012.JPG",
+    "license": "CC BY-SA 3.0",
+    "artist": "Rakot13",
+    "usage": "Cropped to the lid"
+  },
+  {
+    "name": "wegener.jpg",
+    "title": "File:Alfred Wegener ca.1924-30.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Alfred_Wegener_ca.1924-30.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "usage": "Cropped"
+  },
+  {
+    "name": "mesosaurus.jpg",
+    "title": "File:Mesosaurus tenuidens (Brazilië-Vroeg Perm) Naturhistorisches Museum Wenen.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Mesosaurus_tenuidens_(Brazili%C3%AB-Vroeg_Perm)_Naturhistorisches_Museum_Wenen.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Paul Hermans",
+    "usage": "Cropped to the fossil"
+  },
+  {
+    "name": "mantle-rock.jpg",
+    "title": "File:Peridotitic mantle xenolith.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Peridotitic_mantle_xenolith.JPG",
+    "license": "CC BY-SA 1.0",
+    "artist": "Woudloper 10:57, 31 January 2007 (UTC)",
+    "usage": "Cropped"
+  },
+  {
+    "name": "iron-meteorite.jpg",
+    "title": "File:Gibeon meteorite slice.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Gibeon_meteorite_slice.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Kevin Walsh"
+  },
+  {
+    "name": "thingvellir.jpg",
+    "title": "File:Almannagjá rift at Þingvellir National Park.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Almannagj%C3%A1_rift_at_%C3%9Eingvellir_National_Park.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Olga Ernst"
+  },
+  {
+    "name": "ganh-da-dia.jpg",
+    "title": "File:Gành Đá Đĩa (16992911798).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a_(16992911798).jpg",
+    "license": "CC BY 2.0",
+    "artist": "Sketyl none"
+  },
+  {
+    "name": "../world.js (land)",
+    "title": "Natural Earth 1:110m countries",
+    "descUrl": "https://www.naturalearthdata.com/",
+    "license": "Public domain",
+    "artist": "Natural Earth"
+  },
+  {
+    "name": "../world.js (movement)",
+    "title": "A Global Plate Model Including Lithospheric Deformation Along Major Rifts and Orogens Since the Triassic (2019)",
+    "descUrl": "https://doi.org/10.5281/zenodo.11601026",
+    "license": "CC BY 4.0",
+    "artist": "Müller, R. D. et al.; read through the GPlates Web Service",
+    "usage": "One rotation a block of land, at 20 times"
+  },
+  {
+    "name": "../world.js (plate edges)",
+    "title": "PB2002 plate boundaries (Bird, 2003)",
+    "descUrl": "https://github.com/fraxen/tectonicplates",
+    "license": "Open Data Commons Attribution License",
+    "artist": "Peter Bird; prepared by Hugo Ahlenius, Nordpil",
+    "usage": "Small plates joined to their neighbours, as on the book’s map"
+  }
+]

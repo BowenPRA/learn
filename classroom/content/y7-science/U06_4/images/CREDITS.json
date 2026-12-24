@@ -1,0 +1,80 @@
+[
+  {
+    "name": "everest.jpg",
+    "title": "File:Close Up View of Mount Everest from Kala Patthar (5644 m) in 2023-IMG-3485.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Close_Up_View_of_Mount_Everest_from_Kala_Patthar_(5644_m)_in_2023-IMG-3485.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Bijay Chaurasia"
+  },
+  {
+    "name": "folds.jpg",
+    "title": "File:Chevron Folding at Millook Haven in Cornwall England - Geograph 4586240.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Chevron_Folding_at_Millook_Haven_in_Cornwall_England_-_Geograph_4586240.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Edmund Shaw, https://www.geograph.org.uk/profile/96629",
+    "usage": "Cropped to the folded rock"
+  },
+  {
+    "name": "krakatau.jpg",
+    "title": "File:Anak krakatau sebelum tsunami.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Anak_krakatau_sebelum_tsunami.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Adhari Arief",
+    "usage": "Cropped"
+  },
+  {
+    "name": "kilimanjaro.jpg",
+    "title": "File:Kilimanjaro from Amboseli.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sergey Pesterev",
+    "usage": "Cropped"
+  },
+  {
+    "name": "bien-ho.jpg",
+    "title": "File:Ho T'Nung (2).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Ho_T%27Nung_(2).jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Phó Nháy",
+    "usage": "Cropped"
+  },
+  {
+    "name": "lava.jpg",
+    "title": "File:001 Volcano eruption of Litli-Hrútur in Iceland in 2023 Photo by Giles Laurent.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:001_Volcano_eruption_of_Litli-Hr%C3%BAtur_in_Iceland_in_2023_Photo_by_Giles_Laurent.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Giles Laurent",
+    "usage": "Cropped"
+  },
+  {
+    "name": "road.jpg",
+    "title": "File:July 5, 2019, Ridgecrest earthquake road offset.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:July_5,_2019,_Ridgecrest_earthquake_road_offset.jpg",
+    "license": "Public domain",
+    "artist": "Ken Hudnut, U.S. Geological Survey",
+    "usage": "Cropped to the road"
+  },
+  {
+    "name": "../quakes.js (earthquakes)",
+    "title": "ANSS Comprehensive Earthquake Catalog: magnitude 6.5 or more, 2014 to 2024",
+    "descUrl": "https://earthquake.usgs.gov/earthquakes/search/",
+    "license": "Public domain",
+    "artist": "U.S. Geological Survey",
+    "usage": "471 earthquakes thinned to 332"
+  },
+  {
+    "name": "../quakes.js (volcanoes)",
+    "title": "Global Volcano Locations Database",
+    "descUrl": "https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/volcanoes",
+    "license": "U.S. government data, no copyright notice found",
+    "artist": "NOAA National Centers for Environmental Information, from the Smithsonian Institution Global Volcanism Program",
+    "usage": "The positions of 97 volcanoes from the most recently active group (code D1)"
+  },
+  {
+    "name": "../../U06_3/world.js",
+    "title": "Land (Natural Earth, public domain), plate edges (Bird 2003, prepared by Hugo Ahlenius, Nordpil, ODC-By) and plate movement (Müller et al. 2019, CC BY 4.0)",
+    "descUrl": "https://github.com/fraxen/tectonicplates",
+    "license": "See ../../U06_3/images/CREDITS.json",
+    "artist": "Natural Earth; Peter Bird; R. D. Müller et al."
+  }
+]

@@ -369,6 +369,31 @@ export const CLASSROOM_LESSONS = [
     title: 'Acids and Alkalis',
     subtitle: 'Spot, stay safe and read the signs: sour foods and cleaners, corrosive and harmful, and the eight hazard signs',
   },
+  {
+    course: 'y7-science', slug: 'U06_1', classKey: 'science:Year 7', unit: '6.1', teacher: 'Mr. Bowen',
+    title: 'Sound Waves',
+    subtitle: 'Make a sound, see its wave and stop it: vibrations, loudness and pitch on a live Sound Lab, and why space is silent',
+  },
+  {
+    course: 'y7-science', slug: 'U06_2', classKey: 'science:Year 7', unit: '6.2', teacher: 'Mr. Bowen',
+    title: 'Reflections of Sound',
+    subtitle: 'Hear an echo, use it and stop it: a clap at a cliff, a bat in the dark, a ship under the sea, and a room with curtains',
+  },
+  {
+    course: 'y7-science', slug: 'U06_3', classKey: 'science:Year 7', unit: '6.3', teacher: 'Mr. Bowen',
+    title: 'Structure of the Earth',
+    subtitle: 'Go inside, find the clues and watch the land move: crust, mantle and core, Wegener’s evidence, and 225 million years on one map',
+  },
+  {
+    course: 'y7-science', slug: 'U06_4', classKey: 'science:Year 7', unit: '6.4', teacher: 'Mr. Bowen',
+    title: 'Changes in the Earth',
+    subtitle: 'Push, burst and shake: real earthquakes on a map, a shell on top of a mountain, a volcano that grows, and plates that stick, then slip',
+  },
+  {
+    course: 'y7-science', slug: 'U06_5', classKey: 'science:Year 7', unit: '6.5', teacher: 'Mr. Bowen',
+    title: 'Solar and Lunar Eclipses',
+    subtitle: 'Make a shadow, hide the Sun and darken the Moon: why day can go dark, why the Moon goes red, and why it does not happen every month',
+  },
   // Upper Secondary English: Mr Bowen's class deck for each unit's notes (20 Nov 2026).
   // Staff only (Bowen: no new task for students; they follow on the unit's notes).
   {
