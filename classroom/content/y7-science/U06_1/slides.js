@@ -18,8 +18,8 @@
 //
 // SOUND: plug in the classroom speakers. The tones on 11, 13 and 15 come from the
 // computer (sound.js); the title's drum hit and the thunder on 10 are real
-// recordings; the films on 3 and 19 play with their own sound and need the
-// internet.
+// recordings; the slow-motion films on 3 play silent and the jar film on 19 with
+// its own sound; both need the internet. The Listen sounds on 3 are real recordings.
 
 import { DIAGRAMS } from './diagrams.js'
 import { Cover } from './cover.jsx'
@@ -102,14 +102,14 @@ export const slides = [
     ],
   },
 
-  // 3. What Is Moving? Four real films, each with its own sound
+  // 3. What Is Moving? A real sound first, then a silent slow-motion loop
   {
     layout: 'showcase',
     accent: ORANGE,
     icon: 'ScanEye',
-    eyebrow: 'Real films · slow motion · say it first',
-    eyebrowFr: 'Vrais films · au ralenti · dis-le d’abord',
-    eyebrowHe: 'סרטים אמיתיים · הילוך איטי · אמרו קודם',
+    eyebrow: 'Listen first · then look in slow motion',
+    eyebrowFr: 'Écoute d’abord · puis regarde au ralenti',
+    eyebrowHe: 'קודם מקשיבים · אחר כך צופים בהילוך איטי',
     title: 'What Is Moving?',
     titleFr: 'Qu’est-ce qui bouge ?',
     titleHe: 'מה זז?',

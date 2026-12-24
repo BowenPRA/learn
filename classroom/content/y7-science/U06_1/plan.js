@@ -8,7 +8,7 @@ export const plan = {
     'and explain why sound needs a medium (a solid, a liquid or a gas) and cannot travel in a vacuum.',
   materials: [
     'THE CLASSROOM SPEAKERS, plugged in and tested before class. Real sounds on slides 1, 3, 10, 11, 13, 15, 16 and 19. Set the volume on slide 11: the loud sound should be comfortable at the back. Then leave it alone',
-    'THE INTERNET, for slide 3 (three of the four films) and slide 19 (the jar film). Both come from YouTube',
+    'THE INTERNET, for the slow-motion films on slide 3 and the jar film on slide 19 (YouTube). The Listen sounds on slide 3 do not need it',
     'Learner’s Book, Unit 6.1, pages 192–199',
     'A plastic ruler for each pair (slide 4)',
     'Mini whiteboards and pens (slides 1, 9, 15, 21, 23); science notebooks (slides 4, 7, 12, 14, 18, 20)',
@@ -29,7 +29,7 @@ export const plan = {
   ],
   timeline: [
     { time: 'PERIOD 1 · 0–5 min', phase: 'Starter', detail: 'Slide 1: tap the green trace to play the drum hit. Why is sound called a “wave”? Everyone writes one sentence, or draws. Take three ideas; do not say which is right. Slide 2: the three goals.' },
-    { time: '5–12 min', phase: 'What is moving?', detail: 'Slide 3: before each film ask “Which part moves?” and take two answers, then press Play. Each film plays with its own sound. What moved? writes the answer in the list. At the end: what is the same in all four? (Something moves backwards and forwards, very fast.)' },
+    { time: '5–12 min', phase: 'What is moving?', detail: 'Slide 3, four times: press Listen (a real recording at normal speed) and ask “Which part moves?”; take two answers. Then Look in slow motion: a few silent seconds of slow-motion film that replay by themselves (slowed down, a sound becomes a low rumble, so it is shown without sound). What moved? writes the answer in the list. For the voice, everyone says “aaaah” with a hand on the neck first. At the end: what is the same in all four? (Something moves backwards and forwards, very fast.)' },
     { time: '12–17 min', phase: 'Vibrate', detail: 'Slide 4: copy VIBRATE. Pairs hold a ruler on the desk edge and flick it: they see the vibration and hear it.' },
     { time: '17–25 min', phase: 'How does sound get to your ear?', detail: 'Slide 5, a prediction before every press. Push once: “What will the air do?” The orange band of squashed air travels to the ear, and the ear lights up. Push again. Keep vibrating: squash after squash. Follow one dot: “Does the red dot go to the ear?” Take hands up for yes and no, then press Answer. It goes backwards and forwards and stays at its home line.' },
     { time: '25–30 min', phase: 'Be the air', detail: 'Slide 6: 8 to 10 students in a row at the front, hands on the shoulders in front, feet still. You push the first one gently. The push reaches the end; nobody walked. Then open the answer.' },
@@ -47,7 +47,7 @@ export const plan = {
   ],
   answers: [
     { q: 'Slide 1 / 8 — why is sound called a wave?', a: 'The push travels to your ear; the air stays where it is, each particle moving only backwards and forwards. A push that travels while the material stays is a wave.' },
-    { q: 'Slide 3 — what is moving?', a: 'A drum: the skin. A guitar: the string. A mosquito: the wings, about 500 beats a second. A voice: the vocal cords. All vibrate.' },
+    { q: 'Slide 3 — what is moving?', a: 'A drum: the skin. A guitar: the string. A mosquito: the wings, about 700 beats a second (you can hear it: the buzz is about 700 vibrations a second). A voice: the vocal cords. All vibrate.' },
     { q: 'Slide 5 — the red dot', a: 'It does not travel to the ear. It moves backwards and forwards about its own place and pushes the next particle. Real air particles also move about at random; the model leaves that out.' },
     { q: 'Slide 6 — be the air', a: 'The push got to the end; every person stayed in place.' },
     { q: 'Slide 9 — which arrow? (like question 5, page 196)', a: 'D, backwards and forwards along the direction of the sound.' },
@@ -62,7 +62,7 @@ export const plan = {
   ],
   notes:
     'NOTEBOOK COUNT (slide 22): 6 written panels — vibrate (4), sound wave (7), loudness (12), pitch (14), medium (18), vacuum (20) — and 1 drawing (7).\n\n' +
-    'THE SOUNDS. The drum hit on slide 1 and the thunder on slide 10 are real recordings (credits in images/CREDITS.json). The films on slides 3 and 19 play with their own sound: the drum film has a song on it and the mosquito film is silent, as their makers put them online. The tones on 11, 13 and 15 are made by the computer; quiet is a fifth of loud, and high notes are turned down a little so pitch does not sound like loudness.\n\n' +
+    'THE SOUNDS. The drum hit on slide 1, the four Listen sounds on slide 3 and the thunder on slide 10 are real recordings (credits in images/CREDITS.json). The slow-motion films on slide 3 come from YouTube and play without sound; the jar film on slide 19 plays with its own sound. The tones on 11, 13 and 15 are made by the computer; quiet is a fifth of loud, and high notes are turned down a little so pitch does not sound like loudness.\n\n' +
     'A MISTAKE TO WATCH FOR. The wavy line makes students think air particles go up and down. Slides 5, 6 and 9 are there to fix it.\n\n' +
     'THE BOOK’S PRACTICAL WORK. The slinky (pages 198–199) fits after slide 6; the string telephone (pages 199–201) needs most of a third period.\n\n' +
     'WHERE IT SITS. The first topic of Unit 6, Earth physics. It uses particles from Unit 2 and energy from 3.5. Next: 6.2 Reflections of sound.\n\n' +
