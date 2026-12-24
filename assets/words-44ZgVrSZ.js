@@ -1,1 +1,0 @@
-import"./words-DW_5FHok.js";var e=(e,t)=>{if([...e].length<=t)return[e];let n=e.split(` `),r=[e],i=1/0;for(let e=1;e<n.length;e++){let t=n.slice(0,e).join(` `),a=n.slice(e).join(` `),o=Math.max([...t].length,[...a].length);o<i&&(i=o,r=[t,a])}return r};export{e as t};
