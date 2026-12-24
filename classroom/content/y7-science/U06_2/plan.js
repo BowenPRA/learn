@@ -1,66 +1,68 @@
 // content/y7-science/U06_2/plan.js
 // The teacher's lesson plan, rendered by src/pages/Plan.jsx.
 export const plan = {
-  duration: 'One 50-minute period — 22 slides. Short of time? Skip 13 and 20, and play four rounds of the game (18): the cave, the bedroom, the Moon and the rice field.',
+  duration: 'One 50-minute period — 23 slides. It is full: if time runs short, skip 12 and 17, play four rounds of the game (20: the tunnel, the bedroom, the rice field, the Moon) and leave 21 for the start of the next lesson.',
   objective:
     'Students can say that sound waves are reflected when they hit a surface, and that the reflection of a sound wave is an echo; ' +
-    'use the time an echo takes, there and back, to say whether something is near or far (bats, boats); ' +
+    'use the time an echo takes, there and back, to say how far away something is (a canyon wall, a moth, the sea floor); ' +
     'name surfaces that reflect sound well (large, smooth and flat) and say how to stop unwanted echoes.',
   materials: [
-    'THE CLASSROOM SPEAKERS, plugged in and tested before class: slides 3, 4, 8, 10, 12, 15 and 18 play real sounds. Set the volume with slide 3: press Clap, and turn the speakers up until the back row hears the second, quieter clap. Then leave the volume alone',
-    'Learner’s Book, Unit 6.2, pages 202–208. Books open at page 203 for slides 4 and 5, page 204 for slides 9–13, pages 205 and 206 for slides 17 and 19',
-    'Mini whiteboards and pens (slides 1, 6, 8, 20, 22); student science notebooks (slides 4, 5, 9, 11, 16, 17)',
-    'Prize tickets for the last students standing in Echo or No Echo? (slide 18)',
-    'For the book’s activity (pages 207–208), if you have the time: a small flat mirror and a torch for each pair',
-    'No internet is needed: the sounds are made in the browser, and nothing is downloaded or recorded',
+    'THE CLASSROOM SPEAKERS, plugged in and tested before class. Sound on slides 1, 3, 7, 13, 16 and 18. Set the volume on slide 3: the back row must hear the canyon after the trumpet stops. Turn it down a little for slide 7: the balloon is loud',
+    'THE INTERNET, for the four films (slides 3, 7, 13 and 18, from YouTube). Each one waits about 5 seconds behind “Listen…” before it starts: that is normal. Slides 1 and 16 do not need it',
+    'Learner’s Book, Unit 6.2, pages 202–208',
+    'Mini whiteboards and pens (slides 1, 8, 12, 23); science notebooks (slides 5, 6, 9, 11, 15, 19)',
+    'Prize tickets for the last students standing in Echo or No Echo? (slide 20)',
   ],
   vocab: [
     { term: 'Reflected · réfléchi · מוחזר', def: 'a wave is reflected when it hits a surface and comes back' },
     { term: 'Echo · l’écho · הד', def: 'the reflection of a sound wave' },
     { term: 'Property · une propriété · תכונה', def: 'met in Unit 5 for metals: something that is true about it. Here: all waves can be reflected' },
     { term: 'Surface · une surface · משטח', def: 'the outside of a thing, where the sound hits it' },
-    { term: 'Effect on the sound · l’effet sur le son · השפעה על הצליל', def: 'the sound is changed. In an empty room a clap lasts longer and fades away' },
+    { term: 'Effect on the sound · l’effet sur le son · השפעה על הצליל', def: 'the sound is changed. In a room with hard walls a pop lasts longer, then fades' },
     { term: 'Unwanted · indésirable · לא רצוי', def: 'we do not want it. Echoes are unwanted in a recording studio or a theatre' },
-    { term: 'Moth · un papillon de nuit · עש', def: 'an insect like a butterfly that flies at night: a bat’s dinner. Say what it is before slide 10' },
-    { term: 'Sunken ship · un bateau coulé · ספינה טבועה', def: 'a ship that went down and is on the sea floor. Don’t say it before slide 12: it is the answer' },
+    { term: 'Cliff · une falaise · צוק', def: 'a high, steep wall of rock. Say it before slide 10' },
+    { term: 'Moth · un papillon de nuit · עש', def: 'an insect like a butterfly that flies at night: a bat’s dinner. Say it before slide 13' },
+    { term: 'Uneven · irrégulier · לא ישר', def: 'not flat: bumpy, like foam or the balconies of a theatre' },
   ],
   timeline: [
-    { time: '0–4 min', phase: 'Starter and goals', detail: 'Slide 1: everyone writes an idea for the voice in the cave. Take three or four and don’t say who is right. Slide 2: read the three goals.' },
-    { time: '4–7 min', phase: 'One clap', detail: 'Slide 3: total quiet. “He claps ONCE. How many claps will you hear? Show me with your fingers.” Then press Clap. Press Again if they were noisy. “Where did the second clap come from?” Then Slow motion: the sound goes to the cliff and comes back.' },
-    { time: '7–12 min', phase: 'Reflected and echo', detail: 'Slide 4: press Throw the ball, then Clap. The same: both hit the wall and come back. Different: the ball falls, the sound does not. Copy REFLECTED. Slide 5: copy ECHO.' },
-    { time: '12–14 min', phase: 'Back to the starter', detail: 'Slide 6: whiteboards, then open the answer.' },
-    { time: '14–19 min', phase: 'Near wall, far wall', detail: 'Slide 7: one hand, all at once. Slide 8: press Clap and watch the race; the near wall wins. Then One wall: 343 metres away, sound goes about 343 metres in 1 second. “When does the echo come back? Fingers.” Most will show 1. Press Clap and count aloud. Slide 9: copy the panel.' },
-    { time: '19–25 min', phase: 'The bat in the dark', detail: 'Slide 10: say that a moth is a night insect. Press Make a sound. The orange line shows where the echo comes from; the bar shows how long it took. Everyone points at the place on the screen and calls out near or far. Then Turn on the light. Round 4 has no echo: nothing is there. Slide 11: draw the bat and the moth, about 3 minutes; a bird shape is fine for the bat.' },
-    { time: '25–30 min', phase: 'What is down there?', detail: 'Slide 12: a prediction before every ping (longer, shorter or the same?). After ping 7 they join the dots in the air with a finger, then Turn on the light: a sunken ship and a shoal of fish. Slide 13: pairs, half a minute on each picture, then open it.' },
-    { time: '30–36 min', phase: 'Mr Bowen’s empty room', detail: 'Slide 14, completely deadpan: “What happens next?” before every press. Take ideas for the walls and don’t confirm any. Slide 15: Clap in slow motion (the sound goes from wall to wall), then Real speed (the clap lasts longer and fades away: the effect on the sound). Hang curtains: predict, then clap again. One clap.' },
-    { time: '36–39 min', phase: 'Surfaces', detail: 'Slide 16: copy the panel, then point at good and bad surfaces in your own room. Slide 17: copy UNWANTED. The two places have no big flat bare walls.' },
-    { time: '39–44 min', phase: 'Echo or no echo?', detail: 'Slide 18: everyone stands; rules in the notes below. Rounds 4 (the Moon) and 7 (the rice field) are the traps.' },
-    { time: '44–50 min', phase: 'Close', detail: 'Slide 19: books open, about 3 minutes, then the answers. Early finishers do question 5 (page 207). Slide 20: whiteboards. Slide 21: the three goals, thumbs up or down for each; notebook count. Slide 22: the exit question on whiteboards or a slip of paper.' },
+    { time: '0–4 min', phase: 'Starter and goals', detail: 'Slide 1: tap the green wave. One very short flute note in a cave: the note is the fat part, the rest is the cave. Everyone writes why you hear your voice again in a cave. Take two or three ideas; do not say who is right. Slide 2: the three goals.' },
+    { time: '4–8 min', phase: 'Who is answering?', detail: 'Slide 3: total quiet, then Play the film. The label “He stops!” comes up when he stops; the canyon plays on and he points at it. Ask who was still playing, then press Answer. Blue is the trumpet, orange is the echo; there is a second, quieter echo after the first.' },
+    { time: '8–13 min', phase: 'Like a ball, reflected', detail: 'Slide 4, a prediction before every press: the ball, then the sound, then both together. Slide 5: copy REFLECTED. All waves do it: light on the water, sound on a wall.' },
+    { time: '13–16 min', phase: 'Echo, back to the starter', detail: 'Slide 6: copy ECHO. Find the person in the photo. Then ask the starter again and open the answer.' },
+    { time: '16–22 min', phase: 'One pop, two rooms; the best surfaces', detail: 'Slide 7: warn them about the pop. Room A, then room B, then compare the two waves. Why does it last longer in A? Slide 8: write the letter, boards up together, then Answer. Slide 9: copy it, then point at good and bad surfaces in your own room.' },
+    { time: '22–28 min', phase: 'There and back', detail: 'Slide 10: vote (near or far), then Shout! Real speed, no sound: watch the clocks. “How far is the near cliff?” Most will say 343; wait for it, then Answer. Slide 11: copy it. Slide 12: whiteboards, the trumpet’s real echo.' },
+    { time: '28–34 min', phase: 'The bat', detail: 'Slide 13: play the film and listen to the calls get faster. Slide 14: everyone points at the screen and says near or far before Light on. The orange arrow is the direction, the bar is the time. Round 4 has no echo. Slide 15: draw it, about 3 minutes; a simple bat shape is fine.' },
+    { time: '34–38 min', phase: 'The boat and the pictures', detail: 'Slide 16: work out the first depth together, then “longer or shorter?” before each ping. Before Light on, they join the dots in the air. Slide 17: pairs, half a minute, then open A and B.' },
+    { time: '38–42 min', phase: 'Unwanted echoes', detail: 'Slide 18: room A, then room B, then vote: left hand A, right hand B. Slide 19: copy UNWANTED. The two places have no large, flat, bare wall.' },
+    { time: '42–46 min', phase: 'Echo or no echo?', detail: 'Slide 20: everyone stands; rules in the notes below. The rice field and the Moon are the traps.' },
+    { time: '46–50 min', phase: 'Close', detail: 'Slide 21: books open, questions 1 to 4; fast finishers do 5. Slide 22: thumbs up or down for each goal; notebook count. Slide 23: the exit question on whiteboards.' },
   ],
   answers: [
-    { q: 'Slide 3 — one clap', a: 'Two claps. The cliff is 171.5 metres away: 0.5 seconds there, 0.5 seconds back, so the echo comes 1 second after the clap. The echo is quieter because the sound spreads out on the way.' },
-    { q: 'Slide 4 — the ball and the sound (page 203)', a: 'Same: both hit the wall and come back. Different: gravity pulls the ball down on the way; a wave is not affected by gravity.' },
-    { q: 'Slide 6 — the voice in the cave', a: 'You. The sound of your voice was reflected from the rock: an echo. (The starter’s 1 second means a wall about 170 metres away: see slide 20.)' },
-    { q: 'Slides 7–9 — near wall, far wall', a: 'A, the near wall. The near wall is about 86 metres away (echo after 0.5 seconds), the far wall 343 metres (echo after 2 seconds, not 1: there AND back is 686 metres).' },
-    { q: 'Slide 10 — the bat', a: '1 up, near: 0.01 s, about 1.7 metres. 2 down a little, far: 0.03 s, about 5.1 metres. 3 straight ahead, in the middle: 0.02 s, about 3.4 metres. 4 no echo: nothing there. Distance = 343 × time ÷ 2. A real bat’s call is too high for people to hear; the one here is lowered and slowed down 100 times.' },
-    { q: 'Slide 12 — sonar', a: 'Sound goes 1500 metres a second in sea water, so depth = 1500 × time ÷ 2. 0.12 s is 90 metres (the sea floor), 0.10 s is 75, 0.08 s is 60 (the top of the ship), 0.04 s is 30 (a shoal of fish). The depths are to scale; the ship is drawn longer than a real one so that four pings can hit it.' },
-    { q: 'Slide 13 — pictures made with echoes (page 204)', a: 'A: a sonar picture of a sunken ship, the SS Ohio, in Lake Huron in America, seen from above. The black shape is its “shadow”, where no sound arrived; the long thin lines are the shadows of its masts. B: a baby before it is born, from an ultrasound scan (sound too high to hear), 20 weeks after the start.' },
-    { q: 'Slides 14–15 — the empty room', a: 'The five singers are Mr Bowen and his echoes. Hard tiles reflect the sound again and again, a little quieter each time. Thick soft curtains take in most of the sound.' },
-    { q: 'Slide 18 — echo or no echo?', a: '1 cave: echo. 2 bedroom: no echo (soft). 3 indoor swimming pool: echo (tiles). 4 the Moon: no echo, and no clap: there is no air (6.1). 5 empty car park: echo (concrete). 6 cinema: no echo (curtains, carpet, seats). 7 rice field: no echo (nothing to hit). 8 tunnel: echo.' },
-    { q: 'Slide 19 — questions 1 to 4 (pages 205–206)', a: '1 C. 2 B, the glass window. 3 The walls and ceiling of theatre A are large and flat, so there are echoes; theatre B has curves, balconies and shapes that stop them. 4 C, soft thick curtains. Question 5 (page 207): 1500 × 0.2 = 300 metres there and back, so the fish are 150 metres away.' },
-    { q: 'Slide 20 — the cave wall', a: '340 metres there and back, 340 ÷ 2 = 170 metres. Many will say 340.' },
-    { q: 'Slide 22 — two moths', a: 'Moth A. A shorter time means the sound travelled a shorter way there and back. (A is about 1.7 metres away, B about 3.4.)' },
+    { q: 'Slides 1 and 6 — the voice in the cave', a: 'The sound of your voice is reflected from the rock: an echo.' },
+    { q: 'Slide 3 — who is answering?', a: 'Nobody. The sound of the trumpet hit the wall of the canyon and came back.' },
+    { q: 'Slide 4 — the ball and the sound (page 203)', a: 'Both hit the wall and come back. The book adds one difference: gravity pulls a thrown ball down on the way; a wave is not affected by gravity.' },
+    { q: 'Slide 7 — one pop, two rooms', a: 'Room A has hard, bare walls: the sound is reflected again and again, a little quieter each time, for about 4½ seconds. Room B is covered in soft foam, which takes the sound in: it is gone in about a tenth of a second.' },
+    { q: 'Slide 8 — the best echo (like question 2, page 206)', a: 'C, the glass window: large, smooth and flat.' },
+    { q: 'Slide 10 — near cliff, far cliff', a: 'The near cliff wins. In 1 second the sound goes 343 metres, there and back, so the cliff is 343 ÷ 2 = 171.5 metres away, about 170. The far cliff: 2 seconds, 686 metres there and back, 343 metres away.' },
+    { q: 'Slide 12 — the canyon wall', a: '343 × 1.5 = 514.5 metres there and back; 514.5 ÷ 2 = 257 metres, about 260. The 1.5 seconds is measured from the film on slide 3: he stops at 32.9 seconds and the echo stops at 34.4. The second echo comes 3 seconds after: twice as far.' },
+    { q: 'Slide 13 — the bat', a: 'The calls get faster as the bat gets nearer: the echo comes back sooner, so it can call again sooner. Real bat calls are too high for people to hear; the film and its sound are slowed down.' },
+    { q: 'Slide 14 — find the moth', a: '1 near, a little down: 0.01 s, about 1.7 metres. 2 far, up: 0.03 s, about 5 metres. 3 in the middle, a little up: 0.02 s, about 3.4 metres. 4 no echo: no moth. Distance = 343 × time ÷ 2. On the slide it is 100 times slower than real.' },
+    { q: 'Slide 16 — how deep is the sea?', a: 'Sound goes about 1500 metres a second in water. 0.40 s: 600 metres there and back, 300 metres deep. 0.32 s: 240. 0.16 s: 120. 0.24 s: 180. 0.40 s: 300. The dots make a mountain. The picture runs 5 times slower than real.' },
+    { q: 'Slide 17 — pictures made with echoes (page 204)', a: 'A: a sonar picture of a sunken ship, the SS Ohio, in Lake Huron in America. The black shape is its shadow, where no sound arrived. B: a baby about 12 weeks into the pregnancy, from an ultrasound scan (sound too high to hear). Its head is on the left.' },
+    { q: 'Slide 18 — one saxophone, two rooms (page 205)', a: 'B. In room A each note is still sounding when the next one starts; that spoils a recording.' },
+    { q: 'Slide 20 — echo or no echo?', a: '1 tunnel: echo. 2 bedroom: no. 3 empty car park: echo. 4 cinema: no. 5 bathroom: echo. 6 rice field: no (nothing to hit). 7 cave: echo. 8 the Moon: no, and no clap: there is no air (6.1). In a small room the echoes come back so fast that they run together: the clap sounds longer.' },
+    { q: 'Slide 21 — questions 1 to 5 (pages 205–207)', a: '1 C. 2 B, the glass window. 3 The walls and ceiling of theatre A are large and flat, so there are echoes; theatre B has curves, balconies and shapes that stop them. 4 C, soft thick curtains. 5: 1500 × 0.2 = 300 metres there and back, so the fish are 150 metres away.' },
+    { q: 'Slide 23 — two moths', a: 'Moth A. A shorter time means the sound went a shorter way, there and back. (A is about 1.7 metres away, B about 3.4.)' },
   ],
   notes:
-    'NOTEBOOK COUNT (slide 21): 5 written panels — reflected (4), echo (5), there and back (9), the best surfaces (16), unwanted (17) — and 1 drawing (11). Only the panel is copied; the line under it is read.\n\n' +
+    'NOTEBOOK COUNT (slide 22): 5 written panels — reflected (5), echo (6), best surfaces (9), there and back (11), unwanted (19) — and 1 drawing (15). Only the orange panel is copied.\n\n' +
     'COLOURS. On every slide the sound going out is blue and thin, and the sound coming back is orange and wide. The book does the same with thin and wide lines (page 204).\n\n' +
-    'THE SOUNDS are made by the computer. On slides 3 and 8 the picture and the sound run in real time, so the wait for the echo is true. If the speakers fail, the lesson still works: every sound is also drawn.\n\n' +
-    'ECHO OR NO ECHO? (slide 18). Everyone stands. Read the place aloud, count “3, 2, 1” and everyone answers at once: arms UP for an echo, arms DOWN for no echo. Press Clap! to hear the answer: a blue bar for the clap, orange bars for the echoes. Wrong: sit down. The last ones standing win a prize ticket.\n\n' +
-    'THE STORY (slide 14). Deadpan, never flagged as a joke. Mr Bowen is the cartoon from Coffee, Carbon and Stars.\n\n' +
-    'A MISTAKE TO WATCH FOR. Forgetting the way back. Slides 8, 9 and 20 all need the distance to be halved.\n\n' +
-    'THE BOOK’S PRACTICAL WORK (pages 207–208) models echo location with a torch and a mirror under a card. It takes about 20 minutes and fits after slide 11 if you spread the lesson over two periods.\n\n' +
-    'FOR THE OBSERVER. The goals are said on slide 2 (hear it, use it, stop it) and checked on slide 21 with their key words. Students predict before every press on 3, 8, 10, 12, 14 and 15, and all answer at once on 6, 7, 18, 20 and 22.\n\n' +
-    'WHERE IT SITS. After 6.1 Sound waves (vibrate, loudness, medium, vacuum, 343 metres per second). Next: 6.3 Structure of the Earth.\n\n' +
-    'LANGUAGES: English, French and Hebrew (right to left); no Vietnamese. Every widget follows the EN / FR / HE switch; the still diagrams stay in English. No French or Hebrew speaker has read these yet.\n\n' +
-    'PICTURES: see images/CREDITS.json. Everything else is drawn.',
+    'THE SOUNDS. The flute note (slide 1) and the sonar ping (slide 16) are real recordings. The four films play with their own sound. The waves drawn under the films show how loud each film really is, measured moment by moment. No sound is made by the computer; slides 4, 10, 14 and 20 are silent.\n\n' +
+    'IF A FILM DOES NOT START. The slide says “This film needs the internet” after 12 seconds. Go to the next slide and come back, or tell the class what happens: the canyon plays on for 1.5 seconds; the pop lasts more than 4 seconds in room A.\n\n' +
+    'ECHO OR NO ECHO? (slide 20). Everyone stands. Say the place, count “3, 2, 1” and everyone answers at once: arms UP for an echo, arms DOWN for no echo. Press Answer. Wrong: sit down. The last ones standing win a prize ticket.\n\n' +
+    'A MISTAKE TO WATCH FOR. Forgetting the way back. Slides 10, 12 and 16 all need the distance to be halved.\n\n' +
+    'THE BOOK’S PRACTICAL WORK (pages 207–210) is not on the slides: the torch and mirror that model echo location (about 20 minutes; fits after 15), and the two cardboard tubes and a phone (most of a period).\n\n' +
+    'WHERE IT SITS. After 6.1 Sound waves (vibrate, loudness, medium, vacuum, 343 metres a second). Next: 6.3 Structure of the Earth.\n\n' +
+    'LANGUAGES: English, French and Hebrew (right to left); no Vietnamese. The widgets follow the EN / FR / HE switch; the two still drawings stay in English. No French or Hebrew speaker has read these yet.\n\n' +
+    'PICTURES, SOUNDS AND FILMS: see images/CREDITS.json.',
 }

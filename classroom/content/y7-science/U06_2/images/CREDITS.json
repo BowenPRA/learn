@@ -4,21 +4,224 @@
     "title": "File:Son Doong Cave DB (1).jpg",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Son_Doong_Cave_DB_(1).jpg",
     "license": "CC BY-SA 4.0",
-    "artist": "Dave Bunnell"
+    "artist": "Dave Bunnell",
+    "usage": "Title slide; the game"
+  },
+  {
+    "name": "cave-person.jpg",
+    "title": "File:Son Doong Cave Doline with Scale.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Son_Doong_Cave_Doline_with_Scale.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Linhcandng (thảo luận)",
+    "usage": "Echo"
+  },
+  {
+    "name": "canyon.jpg",
+    "title": "File:Canyonlands National Park…Dead Horse point…Colorado River… (6294468112).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Canyonlands_National_Park%E2%80%A6Dead_Horse_point%E2%80%A6Colorado_River%E2%80%A6_(6294468112).jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Murray Foubister",
+    "usage": "Goals; How Far Is the Canyon Wall?"
+  },
+  {
+    "name": "canyon-view.jpg",
+    "title": "File:Canyonlands Dead Horse Point.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Canyonlands_Dead_Horse_Point.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "EGryk",
+    "usage": "Who Is Answering?, before the film (the same canyon)"
+  },
+  {
+    "name": "cliff.jpg",
+    "title": "File:Canyonlands National Park…Dead Horse point…Colorado River… (6294468112).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Canyonlands_National_Park%E2%80%A6Dead_Horse_point%E2%80%A6Colorado_River%E2%80%A6_(6294468112).jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Murray Foubister",
+    "usage": "The two cliffs in Near Cliff, Far Cliff (cropped from the canyon photo)"
+  },
+  {
+    "name": "ninh-binh.jpg",
+    "title": "File:Ninh Bình.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Ninh_B%C3%ACnh.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Santiago LLobet from Barcelona, Spain",
+    "usage": "Reflected"
+  },
+  {
+    "name": "balloon.jpg",
+    "title": "File:InflatableBalloons.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:InflatableBalloons.jpg",
+    "license": "Public domain",
+    "artist": "Complete fanatic",
+    "usage": "One Pop, Two Rooms, before the film"
+  },
+  {
+    "name": "sax.jpg",
+    "title": "File:YAS-62.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:YAS-62.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "EpicShadowz",
+    "usage": "One Saxophone, Two Rooms, before the film"
+  },
+  {
+    "name": "hard-room.jpg",
+    "title": "File:Hallraum TU Dresden 2009-06-21.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Hallraum_TU_Dresden_2009-06-21.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Henry Mühlpfordt",
+    "usage": "One Pop, Two Rooms: a room made to give echoes"
+  },
+  {
+    "name": "soft-room.jpg",
+    "title": "File:Anechoic chamber wall.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Anechoic_chamber_wall.JPG",
+    "license": "CC BY 2.0",
+    "artist": "Bryan Tong Minh",
+    "usage": "One Pop, Two Rooms: a room made to stop them"
+  },
+  {
+    "name": "curtain.jpg",
+    "title": "File:Interview with Francis Ford Coppola & Alden Ehrenreich at SIFF.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Interview_with_Francis_Ford_Coppola_%26_Alden_Ehrenreich_at_SIFF.JPG",
+    "license": "CC BY-SA 3.0",
+    "artist": "TriviaKing (talk)DWS-Montag Zen",
+    "usage": "Which Gives the Best Echo? (cropped to the curtain)"
+  },
+  {
+    "name": "glass.jpg",
+    "title": "File:Fönster - Entré - Ystad-2021.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:F%C3%B6nster_-_Entr%C3%A9_-_Ystad-2021.jpg",
+    "license": "CC BY 3.0",
+    "artist": "Foto: Jonn Leffmann",
+    "usage": "Which Gives the Best Echo?; Best for Echoes (turned level and cropped)"
+  },
+  {
+    "name": "carpet.jpg",
+    "title": "File:Turkish wool carpet.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Turkish_wool_carpet.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Alet123",
+    "usage": "Which Gives the Best Echo? (cropped)"
+  },
+  {
+    "name": "blanket.jpg",
+    "title": "File:Blanket (AM 8075-1).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Blanket_(AM_8075-1).jpg",
+    "license": "CC BY 4.0",
+    "artist": "Unknown authorUnknown author",
+    "usage": "Which Gives the Best Echo?"
+  },
+  {
+    "name": "tiles.jpg",
+    "title": "File:Mid-City New Orleans Bathroom - Fully Grouted.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Mid-City_New_Orleans_Bathroom_-_Fully_Grouted.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Bart Everson",
+    "usage": "Best for Echoes"
+  },
+  {
+    "name": "concrete.jpg",
+    "title": "File:Azuma house.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Azuma_house.JPG",
+    "license": "CC BY-SA 3.0",
+    "artist": "Oiuysdfg",
+    "usage": "Best for Echoes (cropped)"
+  },
+  {
+    "name": "metal.jpg",
+    "title": "File:BMF Paternoster.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:BMF_Paternoster.jpg",
+    "license": "CC BY 3.0",
+    "artist": "Photo: Andreas Praefcke",
+    "usage": "Best for Echoes (cropped)"
+  },
+  {
+    "name": "bat.jpg",
+    "title": "File:California leaf-nosed bat is flying at night (31167324927).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:California_leaf-nosed_bat_is_flying_at_night_(31167324927).jpg",
+    "license": "Public domain",
+    "artist": "mypubliclands",
+    "usage": "Goals; Hear the Bat Hunt; Find the Moth; Two Moths (cropped)"
+  },
+  {
+    "name": "moth.webp",
+    "title": "File:Kerala Leaf Insect.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Pergesa_acteus_(Cramer,_1779),_Kerala.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Zuhairali",
+    "usage": "Find the Moth; Two Moths (cut out of its background)"
+  },
+  {
+    "name": "baby-scan.jpg",
+    "title": "File:CRL Crown rump length 12 weeks ecografia Dr. Wolfgang Moroder.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:CRL_Crown_rump_length_12_weeks_ecografia_Dr._Wolfgang_Moroder.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Dr. Wolfgang Moroder",
+    "usage": "Pictures Made with Echoes (cropped to the picture; the yellow measuring marks painted over)"
   },
   {
     "name": "foam.jpg",
     "title": "File:Acoustic foam closeup.jpg",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Acoustic_foam_closeup.jpg",
     "license": "CC BY-SA 4.0",
-    "artist": "Chlod Alejandro"
+    "artist": "Chlod Alejandro",
+    "usage": "Goals; Unwanted Echoes"
   },
   {
     "name": "opera.jpg",
     "title": "File:Inside Hanoi Opera House.JPG",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Inside_Hanoi_Opera_House.JPG",
     "license": "CC BY-SA 4.0",
-    "artist": "Quenhitran"
+    "artist": "Quenhitran",
+    "usage": "Unwanted Echoes"
+  },
+  {
+    "name": "carpark.jpg",
+    "title": "File:REDI Parking Hall.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:REDI_Parking_Hall.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Niera",
+    "usage": "Echo or No Echo?"
+  },
+  {
+    "name": "tunnel.jpg",
+    "title": "File:14-46-35-f-mutzig.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:14-46-35-f-mutzig.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Thomas Bresson",
+    "usage": "Echo or No Echo?"
+  },
+  {
+    "name": "rice.jpg",
+    "title": "File:Paddy field in Sammanthurai, Ampara, Sri Lanka.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Paddy_field_in_Sammanthurai,_Ampara,_Sri_Lanka.JPG",
+    "license": "CC BY-SA 3.0",
+    "artist": "Anton Croos",
+    "usage": "Echo or No Echo?"
+  },
+  {
+    "name": "cinema.jpg",
+    "title": "File:Tervetuloa ainutlaatuiseen Maximiin.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Tervetuloa_ainutlaatuiseen_Maximiin.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "JIP",
+    "usage": "Echo or No Echo?"
+  },
+  {
+    "name": "bathroom.jpg",
+    "title": "File:Old bathroom with subway tiles.JPG",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Old_bathroom_with_subway_tiles.JPG",
+    "license": "CC0",
+    "artist": "Alf van Beem",
+    "usage": "Echo or No Echo?"
+  },
+  {
+    "name": "bedroom.jpg",
+    "title": "File:Twin room in a German youth hostel with single beds and wardrobe A.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Twin_room_in_a_German_youth_hostel_with_single_beds_and_wardrobe_A.jpg",
+    "license": "CC0",
+    "artist": "Profpcde",
+    "usage": "Echo or No Echo?"
   },
   {
     "name": "ship-sonar.jpg",
@@ -26,14 +229,62 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:SS_Ohio_sonar_image.png",
     "license": "Public domain",
     "artist": "National Oceanic and Atmospheric Administration",
-    "usage": "Cropped to the ship and turned a quarter turn"
+    "usage": "Pictures Made with Echoes (cropped to the ship and turned a quarter turn)"
   },
   {
-    "name": "baby-scan.jpg",
-    "title": "File:Obstetric ultrasound scan monitor showing 20-week human fetus profile in Navi Mumbai 2015.jpg",
-    "descUrl": "https://commons.wikimedia.org/wiki/File:Obstetric_ultrasound_scan_monitor_showing_20-week_human_fetus_profile_in_Navi_Mumbai_2015.jpg",
-    "license": "CC BY 4.0",
-    "artist": "Goleisureintl",
-    "usage": "Cropped to the picture on the screen"
+    "name": "moon.jpg",
+    "title": "File:Astronaut Harrison Schmitt collects lunar rake samples during EVA (as17-134-20425).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Astronaut_Harrison_Schmitt_collects_lunar_rake_samples_during_EVA_(as17-134-20425).jpg",
+    "license": "Public domain",
+    "artist": "NASA Johnson Space Center",
+    "usage": "Echo or No Echo?"
+  },
+  {
+    "name": "cave-note.ogg",
+    "title": "File:Exploring Cave Sounds and Echoes.webm",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Exploring_Cave_Sounds_and_Echoes.webm",
+    "license": "CC BY 3.0",
+    "artist": "Saulo Andrade",
+    "usage": "Title slide: one flute note in a cave in Brazil (3 seconds of the film, from 4:57.8; turned down a little, nothing else changed)"
+  },
+  {
+    "name": "ping.ogg",
+    "title": "File:Sonar pings.ogg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Sonar_pings.ogg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Hydrargyrum",
+    "usage": "How Deep Is the Sea?: one real sonar ping (cut from two)"
+  },
+  {
+    "name": "YouTube HTZi1MzHSac",
+    "title": "Trumpet Canyon Echo",
+    "descUrl": "https://www.youtube.com/watch?v=HTZi1MzHSac",
+    "license": "(c) the maker - NOT openly licensed",
+    "artist": "Kelly Faus",
+    "usage": "Who Is Answering?, 0:22 to 0:36. Embedded from YouTube, never copied. levels.js holds only how loud it is, moment by moment"
+  },
+  {
+    "name": "YouTube zq07ZFMvo-c",
+    "title": "Reverberation time of a balloon pop: reverb room vs. anechoic chamber",
+    "descUrl": "https://www.youtube.com/watch?v=zq07ZFMvo-c",
+    "license": "(c) the maker - NOT openly licensed",
+    "artist": "ECORE Acoustics",
+    "usage": "One Pop, Two Rooms. Embedded from YouTube, never copied. levels.js holds only how loud it is, moment by moment"
+  },
+  {
+    "name": "YouTube 6ssGj65U2F8",
+    "title": "Saxophone in Reverberation Room and Anechoic Chamber",
+    "descUrl": "https://www.youtube.com/watch?v=6ssGj65U2F8",
+    "license": "(c) the maker - NOT openly licensed",
+    "artist": "Hello.Henning",
+    "usage": "One Saxophone, Two Rooms. Embedded from YouTube, never copied. levels.js holds only how loud it is, moment by moment"
+  },
+  {
+    "name": "YouTube MgRh_Q_xwys",
+    "title": "Bat echolocating and capturing moths",
+    "descUrl": "https://www.youtube.com/watch?v=MgRh_Q_xwys",
+    "license": "(c) the maker - NOT openly licensed",
+    "artist": "Aaron Corcoran",
+    "usage": "Hear the Bat Hunt, 0:36 to 0:44. Embedded from YouTube, never copied. levels.js holds only how loud it is, moment by moment"
   }
 ]

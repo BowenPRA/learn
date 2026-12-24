@@ -1,71 +1,65 @@
 // content/y7-science/U06_2/slides.js
-// Year 7 Science · 6.2 Reflections of sound. One 50-minute period, the second
-// topic of Unit 6 (Earth physics). Source: Learner's Book pages 202–208.
+// Year 7 Science · 6.2 Reflections of sound. One 50-minute period, 23 slides.
+// Source: Learner's Book pages 202–207.
 //
-// ENGLISH, FRENCH AND HEBREW, like 5.4–6.1: every string has an …Fr and an …He
-// twin and no …Vn twin. The diagrams stay in English.
+// ENGLISH, FRENCH AND HEBREW: every string has an …Fr and an …He twin and no …Vn
+// twin. Hebrew runs right to left; the widgets carry theirs through words.js.
+// The two drawings stay in English.
 //
-// THE ARC (plan.js has the timings). Three goals in everyday words, the same
-// three on the checklist:
-//   Hear it   The starter: who says Hello in the cave? One Clap (real time, through
-//             the speakers). Reflected. Echo. Back to the cave. Vote: near wall or
-//             far wall? The race. There and back.
-//   Use it    The Bat in the Dark. Draw it. What Is Down There? (sonar). Pictures
-//             made with echoes.
-//   Stop it   Mr Bowen's empty room. Tiles, then curtains. Best surfaces. Unwanted.
-//             Echo or No Echo? The book's questions. The cave wall. Checklist. Exit.
+// ONE QUESTION: why do you hear yourself again in a cave? The answer, in order, one
+// idea a slide:
+//   sound bounces off a surface, like a ball (3–5) · the bounce is an echo (6) ·
+//   large, smooth, flat surfaces bounce it best (7–9) · an echo goes there and back,
+//   so its time tells you how far: canyons, bats, boats, babies (10–17) · echoes can
+//   be unwanted, and soft surfaces stop them (18–20). No story holds it together.
 //
-// COPY-DOWN: 5 written panels — reflected (4), echo (5), there and back (9), best
-// surfaces (16), unwanted (17) — and 1 drawing (11).
+// Built 24 December 2026 on the look of 3.4 Tides and the new 6.1: a photo or a film
+// that fills the slide, few words, real sounds. Out is blue and thin, back is orange
+// and wide, everywhere. Copy-down: 5 written panels (5, 6, 9, 11, 19) and 1 drawing (15).
 //
-// THE SOUND comes from the computer (sound.js): plug in the classroom speakers.
+// SOUND: plug in the classroom speakers. The flute note on 1 and the sonar ping on 16
+// are real recordings in images/. The films on 3, 7, 13 and 18 play with their own
+// sound, from YouTube: they need the internet. No sound is made by the computer.
 
 import { DIAGRAMS } from './diagrams.js'
-import { ClapAtTheCliff, BallAndSound } from './cliff.jsx'
-import { NearFar } from './walls.jsx'
-import { BatInTheDark } from './bat.jsx'
-import { WhatIsDownThere } from './sonar.jsx'
-import { EmptyRoomStory } from './story.jsx'
-import { TilesThenCurtains } from './room.jsx'
-import { EchoGame } from './game.jsx'
+import { photo, photos } from './look.js'
+import { Cover } from './cover.jsx'
+import { WhoIsAnswering, HearTheBat } from './watch.jsx'
+import { LikeABall } from './bounce.jsx'
+import { OnePop, OneSax } from './rooms.jsx'
+import { NearFar } from './race.jsx'
+import { FindTheMoth } from './moth.jsx'
+import { HowDeep } from './sea.jsx'
+import { BestEcho, CanyonWall, Pictures, TwoMoths } from './photos.jsx'
+import { EchoOrNot } from './game.jsx'
+import canyonPic from './images/canyon.jpg'
+import batPic from './images/bat.jpg'
+import foamPic from './images/foam.jpg'
+import ninhBinhPic from './images/ninh-binh.jpg'
+import cavePersonPic from './images/cave-person.jpg'
+import glassPic from './images/glass.jpg'
+import tilesPic from './images/tiles.jpg'
+import metalPic from './images/metal.jpg'
+import concretePic from './images/concrete.jpg'
+import operaPic from './images/opera.jpg'
 
 const TEAL = '#0087a8'
 const PURPLE = '#5c2483'
 const ORANGE = '#c25e12'
-const GREEN = '#4a8b23'
 const BLUE = '#1a5fa8'
 
 export const slides = [
-  // ════════════════════════════════════════════════════════════════════════
-  // HEAR IT
-  // ════════════════════════════════════════════════════════════════════════
-
-  // 1. Hero + starter: the voice in the cave
+  // 1. Title and starter: Sơn Đoòng, and one real flute note ringing in a cave
   {
-    layout: 'hero',
-    color: PURPLE,
-    icon: 'Waves',
-    brand: 'Year 7 Science',
-    brandFr: 'Sciences 7e année',
-    brandHe: 'מדעים · Year 7',
-    eyebrow: '6.2 · Earth physics',
-    eyebrowFr: '6.2 · Physique de la Terre',
-    eyebrowHe: '6.2 · פיזיקה של כדור הארץ',
+    // ['game'], not 'game': the full-page layout, with the clicker still working.
+    layout: ['game'],
     title: 'Reflections of Sound',
     titleFr: 'Les réflexions du son',
     titleHe: 'החזרות של קול',
-    card: {
-      icon: 'Pencil',
-      badge: 'Starter · write your idea',
-      badgeFr: 'Pour commencer · écris ton idée',
-      badgeHe: 'משימת פתיחה · כתבו את הרעיון שלכם',
-      text: 'You are **alone** in a big cave. You shout “Hello!” One second later, a voice says “Hello!” **Who is it?**',
-      textFr: 'Tu es **seul** dans une grande grotte. Tu cries « Bonjour ! » Une seconde après, une voix dit « Bonjour ! » **Qui est-ce ?**',
-      textHe: 'אתם **לבד** במערה גדולה. אתם צועקים "שלום!". שנייה אחת אחר כך קול אומר "שלום!". **מי זה?**',
-    },
+    widget: Cover,
   },
 
-  // 2. The goals (the checklist on slide 21 ticks off the same three)
+  // 2. Today (the checklist on slide 22 ticks off the same three)
   {
     layout: 'compare',
     accent: TEAL,
@@ -76,34 +70,70 @@ export const slides = [
     title: 'Today You Will…',
     titleFr: 'Aujourd’hui, tu vas…',
     titleHe: 'היום תלמדו…',
-    text: 'Find out what happens when sound hits a **wall**.',
-    textFr: 'Découvrir ce qui arrive quand le son touche un **mur**.',
-    textHe: 'לגלות מה קורה כשקול פוגע ב**קיר**.',
+    text: 'Find out why you hear yourself again in a cave.',
+    textFr: 'Découvrir pourquoi tu t’entends encore dans une grotte.',
+    textHe: 'לגלות למה שומעים את עצמנו שוב במערה.',
     columns: [
-      { heading: 'Hear it', headingFr: 'L’entendre', headingHe: 'לשמוע', accent: BLUE, icon: 'Waves', inlineSvg: DIAGRAMS.PIC_HEAR, caption: 'Say why a sound comes back.', captionFr: 'Dire pourquoi un son revient.', captionHe: 'להגיד למה קול חוזר.' },
-      { heading: 'Use it', headingFr: 'L’utiliser', headingHe: 'להשתמש', accent: ORANGE, icon: 'Search', inlineSvg: DIAGRAMS.PIC_USE, caption: 'Find things in the dark.', captionFr: 'Trouver des choses dans le noir.', captionHe: 'למצוא דברים בחושך.' },
-      { heading: 'Stop it', headingFr: 'L’arrêter', headingHe: 'לעצור', accent: PURPLE, icon: 'Hand', inlineSvg: DIAGRAMS.PIC_STOP, caption: 'Stop a sound from coming back.', captionFr: 'Empêcher un son de revenir.', captionHe: 'למנוע מקול לחזור.' },
+      {
+        heading: 'Hear it',
+        headingFr: 'L’entendre',
+        headingHe: 'לשמוע',
+        accent: BLUE,
+        icon: 'Waves',
+        widget: photo({ src: canyonPic, at: '62% 70%', alt: ['A canyon', 'Un canyon', 'קניון'] }),
+        caption: 'Hear a sound come back.',
+        captionFr: 'Entendre un son revenir.',
+        captionHe: 'לשמוע צליל שחוזר.',
+      },
+      {
+        heading: 'Use it',
+        headingFr: 'L’utiliser',
+        headingHe: 'להשתמש',
+        accent: ORANGE,
+        icon: 'Search',
+        widget: photo({ src: batPic, at: '50% 20%', alt: ['A bat flying at night', 'Une chauve-souris qui vole la nuit', 'עטלף עף בלילה'] }),
+        caption: 'Find things in the dark.',
+        captionFr: 'Trouver des choses dans le noir.',
+        captionHe: 'למצוא דברים בחושך.',
+      },
+      {
+        heading: 'Stop it',
+        headingFr: 'L’arrêter',
+        headingHe: 'לעצור',
+        accent: PURPLE,
+        icon: 'Hand',
+        widget: photo({ src: foamPic, alt: ['Soft grey foam', 'De la mousse grise', 'ספוג אפור רך'] }),
+        caption: 'Stop a sound coming back.',
+        captionFr: 'Empêcher un son de revenir.',
+        captionHe: 'למנוע מצליל לחזור.',
+      },
     ],
   },
 
-  // 3. One Clap: real time through the speakers, then slow motion
+  // 3. Who is answering? A trumpet and a canyon, a real film with its own sound
   {
-    layout: 'showcase',
-    accent: ORANGE,
-    icon: 'Hand',
-    eyebrow: 'Listen first',
-    eyebrowFr: 'Écoute d’abord',
-    eyebrowHe: 'קודם הקשיבו',
-    title: 'One Clap',
-    titleFr: 'Un seul clap',
-    titleHe: 'מחיאה אחת',
-    widget: ClapAtTheCliff,
-    caption: 'The cliff is about **170 metres** away.',
-    captionFr: 'La falaise est à environ **170 mètres**.',
-    captionHe: 'הצוק נמצא במרחק של בערך **170 מטרים**.',
+    layout: ['game'],
+    title: 'Who Is Answering?',
+    titleFr: 'Qui répond ?',
+    titleHe: 'מי עונה?',
+    widget: WhoIsAnswering,
   },
 
-  // 4. Reflected (write): the ball and the sound (page 203)
+  // 4. Like a ball: a ball and a sound at one wall (page 203)
+  {
+    layout: 'showcase',
+    accent: BLUE,
+    icon: 'Repeat',
+    eyebrow: 'Say it first · page 203',
+    eyebrowFr: 'Dis-le d’abord · page 203',
+    eyebrowHe: 'אמרו קודם · עמוד 203',
+    title: 'Like a Ball',
+    titleFr: 'Comme une balle',
+    titleHe: 'כמו כדור',
+    widget: LikeABall,
+  },
+
+  // 5. Reflected (write): Ninh Bình in the water
   {
     layout: 'split',
     accent: TEAL,
@@ -115,10 +145,11 @@ export const slides = [
     titleFr: 'Réfléchi (reflected)',
     titleHe: 'מוחזר (reflected)',
     ratio: 40,
-    widget: BallAndSound,
-    content: 'A ball, then a clap. What is the **same**? What is **different**?',
-    contentFr: 'Une balle, puis un clap. Qu’est-ce qui est **pareil** ? **Différent** ?',
-    contentHe: 'כדור, ואחר כך מחיאת כף. מה **אותו דבר**? מה **שונה**?',
+    widget: photo({
+      src: ninhBinhPic,
+      alt: ['Hills and clouds reflected in still water', 'Des collines et des nuages réfléchis dans l’eau', 'גבעות ועננים משתקפים במים'],
+      label: ['Ninh Bình: the water reflects the light', 'Ninh Bình : l’eau réfléchit la lumière', 'נין בין: המים מחזירים את האור'],
+    }),
     notes: [
       {
         tone: 'write',
@@ -129,29 +160,31 @@ export const slides = [
       {
         tone: 'info',
         badge: false,
-        text: 'All waves have this **property**. Light does it in a mirror.',
-        textFr: 'Toutes les ondes ont cette **propriété** (property). La lumière aussi, dans un miroir.',
-        textHe: 'לכל הגלים יש **תכונה** (property) זו. גם לאור, במראה.',
+        text: 'All waves have this **property**: light, water and sound.',
+        textFr: 'Toutes les ondes ont cette **propriété** (property) : la lumière, l’eau et le son.',
+        textHe: 'לכל הגלים יש **תכונה** (property) זו: אור, מים וקול.',
       },
     ],
   },
 
-  // 5. Echo (write): Sơn Đoòng
+  // 6. Echo (write), and back to the starter: a person in Sơn Đoòng
   {
     layout: 'split',
     accent: TEAL,
     icon: 'Waves',
-    eyebrow: 'Key word · page 203',
-    eyebrowFr: 'Mot clé · page 203',
-    eyebrowHe: 'מילת מפתח · עמוד 203',
+    eyebrow: 'Key word · page 203 · back to the starter',
+    eyebrowFr: 'Mot clé · page 203 · retour au début',
+    eyebrowHe: 'מילת מפתח · עמוד 203 · חזרה לפתיחה',
     title: 'Echo',
     titleFr: 'L’écho (echo)',
     titleHe: 'הד (echo)',
     ratio: 40,
-    inlineSvg: DIAGRAMS.CAVE,
-    content: 'This is the **biggest cave** in the world. Shout here, and you hear yourself again.',
-    contentFr: 'C’est la **plus grande grotte** du monde. Crie ici, et tu t’entends encore une fois.',
-    contentHe: 'זו **המערה הגדולה** בעולם. צעקו כאן, ותשמעו את עצמכם שוב.',
+    widget: photo({
+      src: cavePersonPic,
+      at: '58% 60%',
+      alt: ['A tiny person on a rock in a huge cave', 'Une personne minuscule sur un rocher dans une grotte immense', 'אדם קטנטן על סלע במערה ענקית'],
+      label: ['Sơn Đoòng, Vietnam. Can you see the person?', 'Sơn Đoòng, Vietnam. Vois-tu la personne ?', 'סון דונג, וייטנאם. רואים את האדם?'],
+    }),
     notes: [
       {
         tone: 'write',
@@ -160,117 +193,138 @@ export const slides = [
         textHe: '**הד (echo):** ההחזרה של גל קול.',
       },
     ],
-  },
-
-  // 6. Back to the starter
-  {
-    layout: 'statement',
-    accent: PURPLE,
-    eyebrow: 'Back to the starter · whiteboards',
-    eyebrowFr: 'Retour au début · ardoises',
-    eyebrowHe: 'בחזרה לפתיחה · לוחות מחיקים',
-    title: 'The Voice in the Cave',
-    titleFr: 'La voix dans la grotte',
-    titleHe: 'הקול במערה',
-    text: 'Who said “Hello!”? Use the words **reflected** and **echo**.',
-    textFr: 'Qui a dit « Bonjour ! » ? Utilise les mots **réfléchi** et **écho**.',
-    textHe: 'מי אמר "שלום!"? השתמשו במילים **מוחזר** ו**הד**.',
     reveal: {
+      prompt: 'You shout in a cave. Why do you hear your voice again?',
+      promptFr: 'Tu cries dans une grotte. Pourquoi entends-tu encore ta voix ?',
+      promptHe: 'צעקתם במערה. למה אתם שומעים שוב את הקול שלכם?',
       label: 'Answer',
       labelFr: 'Réponse',
       labelHe: 'תשובה',
-      answer: '**You!** The sound of your voice hit the rock and was **reflected**. You heard an **echo**.',
-      answerFr: '**Toi !** Le son de ta voix a touché la roche et a été **réfléchi**. Tu as entendu un **écho**.',
-      answerHe: '**אתם!** הקול שלכם פגע בסלע ו**הוחזר**. שמעתם **הד**.',
+      answer: 'The sound of your voice is **reflected** from the rock. You hear the **echo**.',
+      answerFr: 'Le son de ta voix est **réfléchi** par la roche. Tu entends l’**écho**.',
+      answerHe: 'הקול שלכם **מוחזר** מהסלע. אתם שומעים את **ההד**.',
     },
   },
 
-  // 7. Vote: near wall, far wall
-  {
-    layout: 'compare',
-    accent: PURPLE,
-    icon: 'Hand',
-    vote: true,
-    eyebrow: 'Vote with one hand',
-    eyebrowFr: 'Vote avec une main',
-    eyebrowHe: 'הצביעו ביד אחת',
-    title: 'Two Walls',
-    titleFr: 'Deux murs',
-    titleHe: 'שני קירות',
-    text: 'Same clap. Which **echo** comes back **first**?',
-    textFr: 'Le même clap. Quel **écho** revient en **premier** ?',
-    textHe: 'אותה מחיאה. איזה **הד** חוזר **ראשון**?',
-    columns: [
-      { heading: 'A · left hand up', headingFr: 'A · main gauche levée', headingHe: 'A · יד שמאל למעלה', accent: BLUE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_NEAR },
-      { heading: 'B · right hand up', headingFr: 'B · main droite levée', headingHe: 'B · יד ימין למעלה', accent: ORANGE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_FAR },
-    ],
-  },
-
-  // 8. The race, in real time
+  // 7. One pop, two rooms: a real film, and how loud it is
   {
     layout: 'showcase',
-    accent: BLUE,
-    icon: 'Timer',
-    eyebrow: 'Real speed · with sound',
-    eyebrowFr: 'Vitesse réelle · avec le son',
-    eyebrowHe: 'מהירות אמיתית · עם צליל',
-    title: 'Near Wall, Far Wall',
-    titleFr: 'Mur proche, mur lointain',
-    titleHe: 'קיר קרוב, קיר רחוק',
-    widget: NearFar,
-    caption: 'Blue: the sound going **out**. Orange: the sound coming **back**.',
-    captionFr: 'En bleu : le son qui **part**. En orange : le son qui **revient**.',
-    captionHe: 'כחול: הקול **יוצא**. כתום: הקול **חוזר**.',
+    accent: ORANGE,
+    icon: 'Waves',
+    eyebrow: 'Real film · speakers on',
+    eyebrowFr: 'Vrai film · haut-parleurs allumés',
+    eyebrowHe: 'סרט אמיתי · רמקולים דולקים',
+    title: 'One Pop, Two Rooms',
+    titleFr: 'Un ballon, deux salles',
+    titleHe: 'בלון אחד, שני חדרים',
+    widget: OnePop,
   },
 
-  // 9. There and back (write)
+  // 8. Which gives the best echo? (like question 2, page 206)
+  {
+    layout: ['game'],
+    title: 'Which Gives the Best Echo?',
+    titleFr: 'Quel est le meilleur écho ?',
+    titleHe: 'מה נותן את ההד הכי טוב?',
+    widget: BestEcho,
+  },
+
+  // 9. Best for echoes (write)
   {
     layout: 'split',
     accent: TEAL,
-    icon: 'Target',
-    eyebrow: 'Copy this · page 204',
-    eyebrowFr: 'À recopier · page 204',
-    eyebrowHe: 'להעתיק · עמוד 204',
-    title: 'There and Back',
-    titleFr: 'Aller et retour',
-    titleHe: 'הלוך וחזור',
+    icon: 'Layers',
+    eyebrow: 'Copy this · page 203',
+    eyebrowFr: 'À recopier · page 203',
+    eyebrowHe: 'להעתיק · עמוד 203',
+    title: 'Best for Echoes',
+    titleFr: 'Les meilleures surfaces',
+    titleHe: 'הכי טוב להדים',
     ratio: 40,
-    inlineSvg: DIAGRAMS.THERE_BACK,
-    content: 'Sound goes about **343 metres** in 1 second. Why does this echo take **2** seconds?',
-    contentFr: 'Le son fait environ **343 mètres** en 1 seconde. Pourquoi cet écho met-il **2** secondes ?',
-    contentHe: 'קול עובר בערך **343 מטרים** בשנייה. למה ההד הזה לוקח **2** שניות?',
+    widget: photos([
+      { src: glassPic, label: ['glass', 'le verre', 'זכוכית'] },
+      { src: tilesPic, label: ['tiles', 'le carrelage', 'אריחים'] },
+      { src: metalPic, at: '60% 40%', label: ['flat metal', 'le métal plat', 'מתכת שטוחה'] },
+      { src: concretePic, label: ['smooth concrete', 'le béton lisse', 'בטון חלק'] },
+    ]),
+    content: 'Look round this room. Point to a surface that gives a good echo.',
+    contentFr: 'Regarde cette salle. Montre une surface qui donne un bon écho.',
+    contentHe: 'הסתכלו סביב. הצביעו על משטח שנותן הד טוב.',
     notes: [
       {
         tone: 'write',
-        text: 'An echo travels **there and back**: **double** the distance. A longer time means the surface is further away.',
-        textFr: 'Un écho fait **l’aller et le retour** (there and back) : **deux fois** la distance. Plus le temps est long, plus la surface est loin.',
-        textHe: 'הד נע **הלוך וחזור** (there and back): **פי שניים** מהמרחק. זמן ארוך יותר אומר שהמשטח רחוק יותר.',
+        text: 'Sound is reflected best from surfaces that are **large**, **smooth** and **flat**.',
+        textFr: 'Le son est mieux réfléchi par les surfaces **grandes** (large), **lisses** (smooth) et **plates** (flat).',
+        textHe: 'קול מוחזר הכי טוב ממשטחים **גדולים** (large), **חלקים** (smooth) ו**שטוחים** (flat).',
       },
     ],
   },
 
-  // ════════════════════════════════════════════════════════════════════════
-  // USE IT
-  // ════════════════════════════════════════════════════════════════════════
-
-  // 10. The bat in the dark
+  // 10. Near cliff, far cliff, in real time
   {
     layout: 'showcase',
-    accent: PURPLE,
-    icon: 'Moon',
-    eyebrow: 'Useful echoes · page 204',
-    eyebrowFr: 'Des échos utiles · page 204',
-    eyebrowHe: 'הדים שימושיים · עמוד 204',
-    title: 'The Bat in the Dark',
-    titleFr: 'La chauve-souris dans le noir',
-    titleHe: 'העטלף בחושך',
-    widget: BatInTheDark,
-    caption: 'You are the bat. Use the **time** and the **direction** of the echo.',
-    captionFr: 'Tu es la chauve-souris. Utilise le **temps** et la **direction** de l’écho.',
-    captionHe: 'אתם העטלף. השתמשו ב**זמן** וב**כיוון** של ההד.',
+    accent: BLUE,
+    icon: 'Timer',
+    eyebrow: 'Real speed · vote first',
+    eyebrowFr: 'Vitesse réelle · vote d’abord',
+    eyebrowHe: 'מהירות אמיתית · קודם מצביעים',
+    title: 'Near Cliff, Far Cliff',
+    titleFr: 'Falaise proche, falaise lointaine',
+    titleHe: 'צוק קרוב, צוק רחוק',
+    widget: NearFar,
   },
 
-  // 11. Draw this: the bat and the moth (page 204)
+  // 11. There and back (write)
+  {
+    layout: 'split',
+    accent: TEAL,
+    icon: 'Repeat',
+    eyebrow: 'Copy this · page 204',
+    eyebrowFr: 'À recopier · page 204',
+    eyebrowHe: 'להעתיק · עמוד 204',
+    title: 'There and Back',
+    titleFr: 'Aller et retour (there and back)',
+    titleHe: 'הלוך וחזור (there and back)',
+    ratio: 40,
+    inlineSvg: DIAGRAMS.THERE_BACK,
+    notes: [
+      {
+        tone: 'write',
+        text: 'An echo goes **there and back**: **double** the distance. A longer time means the surface is further away.',
+        textFr: 'Un écho fait **l’aller et le retour** (there and back) : **deux fois** la distance. Un temps plus long veut dire que la surface est plus loin.',
+        textHe: 'הד עושה **הלוך וחזור** (there and back): **פי שניים** מהמרחק. זמן ארוך יותר אומר שהמשטח רחוק יותר.',
+      },
+    ],
+  },
+
+  // 12. How far is the canyon wall? The trumpet's real echo
+  {
+    layout: ['game'],
+    title: 'How Far Is the Canyon Wall?',
+    titleFr: 'À quelle distance est la paroi ?',
+    titleHe: 'כמה רחוק קיר הקניון?',
+    widget: CanyonWall,
+  },
+
+  // 13. Hear the bat hunt: a real film and its real, slowed-down calls
+  {
+    layout: ['game'],
+    title: 'Hear the Bat Hunt',
+    titleFr: 'Écoute la chasse',
+    titleHe: 'הקשיבו לעטלף צד',
+    widget: HearTheBat,
+  },
+
+  // 14. Find the moth, from the time and the direction of the echo
+  {
+    layout: ['game'],
+    title: 'Find the Moth',
+    titleFr: 'Trouve le papillon',
+    titleHe: 'מצאו את העש',
+    widget: FindTheMoth,
+  },
+
+  // 15. Draw this: the bat and the moth (page 204)
   {
     layout: 'split',
     accent: ORANGE,
@@ -286,117 +340,51 @@ export const slides = [
     drawThis: true,
     content: 'Draw the **bat**, the **moth** and the two waves.\n\n**Thin** lines go out. **Wide** lines come back. A simple bat is fine!',
     contentFr: 'Dessine la **chauve-souris** (bat), le **papillon de nuit** (moth) et les deux ondes.\n\nLes lignes **fines** partent. Les lignes **larges** reviennent.',
-    contentHe: 'ציירו את **העטלף** (bat), את **העש** (moth) ואת שני הגלים.\n\nקווים **דקים** יוצאים. קווים **רחבים** חוזרים. עטלף פשוט זה בסדר!',
-  },
-
-  // 12. Sonar
-  {
-    layout: 'showcase',
-    accent: BLUE,
-    icon: 'Search',
-    eyebrow: 'Useful echoes · page 204',
-    eyebrowFr: 'Des échos utiles · page 204',
-    eyebrowHe: 'הדים שימושיים · עמוד 204',
-    title: 'What Is Down There?',
-    titleFr: 'Qu’y a-t-il en bas ?',
-    titleHe: 'מה יש שם למטה?',
-    widget: WhatIsDownThere,
-    caption: 'Before each ping: a **longer** time, a **shorter** time or the **same**?',
-    captionFr: 'Avant chaque ping : un temps plus **long**, plus **court** ou **pareil** ?',
-    captionHe: 'לפני כל פינג: זמן **ארוך יותר**, **קצר יותר** או **אותו דבר**?',
-  },
-
-  // 13. Pictures made with echoes
-  {
-    layout: 'split',
-    accent: PURPLE,
-    icon: 'ScanEye',
-    eyebrow: 'Pairs · page 204',
-    eyebrowFr: 'En binôme · page 204',
-    eyebrowHe: 'בזוגות · עמוד 204',
-    title: 'Pictures Made with Echoes',
-    titleFr: 'Des images faites avec des échos',
-    titleHe: 'תמונות שנעשו עם הדים',
-    ratio: 40,
-    inlineSvg: DIAGRAMS.PICTURES,
-    content: 'Nobody used a camera. These pictures are made with **sound**. What is in **A**? What is in **B**?',
-    contentFr: 'Il n’y a pas d’appareil photo. Ces images sont faites avec du **son**. Que vois-tu sur **A** ? Et sur **B** ?',
-    contentHe: 'אף אחד לא השתמש במצלמה. התמונות האלה נעשו עם **קול**. מה רואים ב-**A**? ומה רואים ב-**B**?',
-    reveal: {
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: '**A** is a sunken ship and its shadow. **B** is a baby **before it is born**: its head is on the right.',
-      answerFr: '**A** : un bateau coulé et son ombre. **B** : un bébé **avant sa naissance**. Sa tête est à droite.',
-      answerHe: 'בתמונה **A** רואים ספינה טבועה והצל שלה. בתמונה **B** רואים תינוק **לפני הלידה**: הראש שלו מימין.',
-    },
-  },
-
-  // ════════════════════════════════════════════════════════════════════════
-  // STOP IT
-  // ════════════════════════════════════════════════════════════════════════
-
-  // 14. What happens next? Mr Bowen's empty room
-  {
-    layout: 'showcase',
-    accent: BLUE,
-    icon: 'Sparkles',
-    eyebrow: 'What happens next?',
-    eyebrowFr: 'Que se passe-t-il ensuite ?',
-    eyebrowHe: 'מה יקרה אחר כך?',
-    title: 'Mr Bowen’s Empty Room',
-    titleFr: 'La pièce vide de M. Bowen',
-    titleHe: 'החדר הריק של מר בואן',
-    widget: EmptyRoomStory,
-    caption: 'Before each press, **predict** what happens.',
-    captionFr: 'Avant chaque clic, **prédis** la suite.',
-    captionHe: 'לפני כל לחיצה, **נחשו** מה יקרה.',
-  },
-
-  // 15. Tiles, then curtains
-  {
-    layout: 'showcase',
-    accent: ORANGE,
-    icon: 'Waves',
-    eyebrow: 'Listen · pages 203 and 205',
-    eyebrowFr: 'Écoute · pages 203 et 205',
-    eyebrowHe: 'הקשיבו · עמודים 203 ו-205',
-    title: 'Tiles, Then Curtains',
-    titleFr: 'Du carrelage, puis des rideaux',
-    titleHe: 'אריחים, ואחר כך וילונות',
-    widget: TilesThenCurtains,
-    caption: 'Listen for the **effect on the sound**: how do the walls change it?',
-    captionFr: 'Écoute l’**effet sur le son** (effect on the sound) : comment les murs le changent-ils ?',
-    captionHe: 'הקשיבו ל**השפעה על הצליל** (effect on the sound): איך הקירות משנים אותו?',
-  },
-
-  // 16. The best surfaces (write)
-  {
-    layout: 'split',
-    accent: TEAL,
-    icon: 'Layers',
-    eyebrow: 'Copy this · page 203',
-    eyebrowFr: 'À recopier · page 203',
-    eyebrowHe: 'להעתיק · עמוד 203',
-    title: 'The Best Surfaces',
-    titleFr: 'Les meilleures surfaces',
-    titleHe: 'המשטחים הטובים ביותר',
-    ratio: 40,
-    inlineSvg: DIAGRAMS.SURFACES,
-    content: 'Look at **this room**. Point to a good surface. Point to a bad one.',
-    contentFr: 'Regarde **cette salle**. Montre une bonne surface. Montre une mauvaise.',
-    contentHe: 'הסתכלו על **החדר הזה**. הצביעו על משטח טוב. הצביעו על משטח לא טוב.',
+    contentHe: 'ציירו את **העטלף** (bat), את **העש** (moth) ואת שני הגלים.\n\nקווים **דקים** יוצאים. קווים **רחבים** חוזרים.',
     notes: [
       {
-        tone: 'write',
-        text: 'Sound is reflected best from surfaces that are **large**, **smooth** and **flat**.',
-        textFr: 'Le son est mieux réfléchi par des surfaces **grandes** (large), **lisses** (smooth) et **plates** (flat).',
-        textHe: 'קול מוחזר הכי טוב ממשטחים **גדולים** (large), **חלקים** (smooth) ו**שטוחים** (flat).',
+        tone: 'info',
+        badge: false,
+        text: 'The **time** says how far. The **direction** says where.',
+        textFr: 'Le **temps** dit la distance. La **direction** dit où.',
+        textHe: '**הזמן** אומר כמה רחוק. **הכיוון** אומר איפה.',
       },
     ],
   },
 
-  // 17. Unwanted (write)
+  // 16. How deep is the sea? Real sonar ping, five echoes, a hidden mountain
+  {
+    layout: ['game'],
+    title: 'How Deep Is the Sea?',
+    titleFr: 'Quelle est la profondeur ?',
+    titleHe: 'כמה עמוק הים?',
+    widget: HowDeep,
+  },
+
+  // 17. Pictures made with echoes: a ship and a baby
+  {
+    layout: ['game'],
+    title: 'Pictures Made with Echoes',
+    titleFr: 'Des images faites d’échos',
+    titleHe: 'תמונות שנעשו מהדים',
+    widget: Pictures,
+  },
+
+  // 18. One saxophone, two rooms: which one would you record in?
+  {
+    layout: 'showcase',
+    accent: PURPLE,
+    icon: 'Waves',
+    eyebrow: 'Real film · speakers on · page 205',
+    eyebrowFr: 'Vrai film · haut-parleurs allumés · page 205',
+    eyebrowHe: 'סרט אמיתי · רמקולים דולקים · עמוד 205',
+    title: 'One Saxophone, Two Rooms',
+    titleFr: 'Un saxophone, deux salles',
+    titleHe: 'סקסופון אחד, שני חדרים',
+    widget: OneSax,
+  },
+
+  // 19. Unwanted echoes (write)
   {
     layout: 'split',
     accent: TEAL,
@@ -405,45 +393,36 @@ export const slides = [
     eyebrowFr: 'Mot clé · page 205',
     eyebrowHe: 'מילת מפתח · עמוד 205',
     title: 'Unwanted Echoes',
-    titleFr: 'Les échos indésirables',
-    titleHe: 'הדים לא רצויים',
+    titleFr: 'Les échos indésirables (unwanted)',
+    titleHe: 'הדים לא רצויים (unwanted)',
     ratio: 40,
-    inlineSvg: DIAGRAMS.QUIET,
-    content: 'Where are the big, flat walls in these two places?',
-    contentFr: 'Où sont les grands murs plats dans ces deux endroits ?',
-    contentHe: 'איפה הקירות הגדולים והשטוחים בשני המקומות האלה?',
+    widget: photos([
+      { src: foamPic, label: ['foam on a studio wall', 'la mousse d’un studio', 'ספוג על קיר של אולפן'] },
+      { src: operaPic, at: '50% 35%', label: ['the Hanoi Opera House', 'l’Opéra de Hanoï', 'בית האופרה של האנוי'] },
+    ], { columns: 1 }),
+    content: 'Can you see a large, flat wall in these two places?',
+    contentFr: 'Vois-tu un grand mur plat dans ces deux endroits ?',
+    contentHe: 'רואים קיר גדול ושטוח בשני המקומות האלה?',
     notes: [
       {
         tone: 'write',
-        text: '**Unwanted:** we do not want it. Echoes are unwanted when we **record music** or sit in a **theatre**.',
-        textFr: '**Indésirable (unwanted) :** on n’en veut pas. Les échos sont indésirables quand on **enregistre de la musique**, ou au **théâtre**.',
-        textHe: '**לא רצוי (unwanted):** אנחנו לא רוצים אותו. הדים לא רצויים כש**מקליטים מוזיקה** או כשיושבים ב**תיאטרון**.',
+        text: '**Unwanted:** we do not want it. Echoes are unwanted when we record music or sit in a theatre. **Soft** or **uneven** surfaces stop them.',
+        textFr: '**Indésirable (unwanted) :** on n’en veut pas. Les échos sont indésirables quand on enregistre de la musique ou au théâtre. Les surfaces **molles** ou **irrégulières** les arrêtent.',
+        textHe: '**לא רצוי (unwanted):** אנחנו לא רוצים את זה. הדים לא רצויים כשמקליטים מוזיקה או בתיאטרון. משטחים **רכים** או **לא ישרים** עוצרים אותם.',
       },
     ],
   },
 
-  // 18. Echo or No Echo? the whole class standing
+  // 20. Echo or no echo? The standing game
   {
-    layout: 'showcase',
-    accent: GREEN,
-    icon: 'Trophy',
-    eyebrow: 'A game · everyone stands',
-    eyebrowFr: 'Un jeu · tout le monde debout',
-    eyebrowHe: 'משחק · כולם עומדים',
+    layout: ['game'],
     title: 'Echo or No Echo?',
     titleFr: 'Écho ou pas d’écho ?',
-    titleHe: 'יש הד או אין הד?',
-    widget: EchoGame,
-    caption: 'Wrong? Sit down. The last ones standing win a **prize ticket**!',
-    captionFr: 'Tu t’es trompé ? Assieds-toi. Les derniers debout gagnent un **ticket** !',
-    captionHe: 'טעיתם? שבו. מי שנשאר עומד אחרון זוכה ב**כרטיס פרס**!',
+    titleHe: 'הד או לא הד?',
+    widget: EchoOrNot,
   },
 
-  // ════════════════════════════════════════════════════════════════════════
-  // CLOSE
-  // ════════════════════════════════════════════════════════════════════════
-
-  // 19. The book's questions
+  // 21. The book's questions 1 to 4 (pages 205 and 206)
   {
     layout: 'callout',
     accent: PURPLE,
@@ -454,52 +433,25 @@ export const slides = [
     title: 'Questions 1 to 4',
     titleFr: 'Questions 1 à 4',
     titleHe: 'שאלות 1 עד 4',
-    content: 'Questions **1**, **2** and **4**: write the **letter**.\n\nQuestion **3**: write **one sentence**. Look at the **walls** in the two pictures.',
-    contentFr: 'Questions **1**, **2** et **4** : écris la **lettre**.\n\nQuestion **3** : écris **une phrase**. Regarde les **murs** sur les deux photos.',
-    contentHe: 'שאלות **1**, **2** ו-**4**: כתבו את **האות**.\n\nשאלה **3**: כתבו **משפט אחד**. הסתכלו על **הקירות** בשתי התמונות.',
+    content: 'Questions **1**, **2** and **4**: write the letter.\nQuestion **3**: write one sentence. Look at the **walls** in the two pictures.\nFinished? Try question **5**, page 207.',
+    contentFr: 'Questions **1**, **2** et **4** : écris la lettre.\nQuestion **3** : écris une phrase. Regarde les **murs** des deux images.\nTu as fini ? Essaie la question **5**, page 207.',
+    contentHe: 'שאלות **1**, **2** ו-**4**: כתבו את האות.\nשאלה **3**: כתבו משפט אחד. הסתכלו על **הקירות** בשתי התמונות.\nסיימתם? נסו את שאלה **5**, עמוד 207.',
     reveal: {
       label: 'Answers',
       labelFr: 'Réponses',
       labelHe: 'תשובות',
-      answer: '**1** C, the sound is reflected. **2** B, glass is large, smooth and flat. **3** Theatre A has flat walls, so there are echoes. Theatre B has many shapes. **4** C, soft thick curtains.',
-      answerFr: '**1** C, le son est réfléchi. **2** B, le verre est grand, lisse et plat. **3** Le théâtre A a des murs plats : il y a des échos. Le théâtre B a beaucoup de formes. **4** C, des rideaux épais.',
-      answerHe: 'שאלה **1**: C, הקול מוחזר. שאלה **2**: B, זכוכית היא גדולה, חלקה ושטוחה. שאלה **3**: בתיאטרון A יש קירות שטוחים, ולכן יש הדים. בתיאטרון B יש הרבה צורות. שאלה **4**: C, וילונות עבים.',
+      answer: '**1** C. **2** B. **3** Theatre A has large, flat walls, so there are echoes. Theatre B does not. **4** C. **5** 150 metres.',
+      answerFr: '**1** C. **2** B. **3** Le théâtre A a de grands murs plats, donc des échos. Pas le théâtre B. **4** C. **5** 150 mètres.',
+      answerHe: 'שאלה 1: תשובה C. שאלה 2: תשובה B. שאלה 3: באולם A יש קירות גדולים ושטוחים, ולכן יש הדים. באולם B אין. שאלה 4: תשובה C. שאלה 5: המרחק הוא 150 מטר.',
     },
   },
 
-  // 20. Put it together: how far is the cave wall?
-  {
-    layout: 'split',
-    accent: BLUE,
-    icon: 'Target',
-    eyebrow: 'Put it together · whiteboards',
-    eyebrowFr: 'On rassemble tout · ardoises',
-    eyebrowHe: 'מחברים הכול · לוחות מחיקים',
-    title: 'How Far Is the Cave Wall?',
-    titleFr: 'À quelle distance est la paroi ?',
-    titleHe: 'כמה רחוק קיר המערה?',
-    ratio: 40,
-    inlineSvg: DIAGRAMS.CAVE_WALL,
-    content: 'You shout. The echo comes back after **1 second**. Sound goes about **340 metres** in 1 second.',
-    contentFr: 'Tu cries. L’écho revient après **1 seconde**. Le son fait environ **340 mètres** en 1 seconde.',
-    contentHe: 'אתם צועקים. ההד חוזר אחרי **שנייה אחת**. קול עובר בערך **340 מטרים** בשנייה.',
-    reveal: {
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: 'About **170 metres**. 340 metres is there **and back**, so 340 ÷ 2 = 170.',
-      answerFr: 'Environ **170 mètres**. 340 mètres, c’est l’aller **et le retour** : 340 ÷ 2 = 170.',
-      answerHe: 'בערך **170 מטרים**. 340 מטרים זה הלוך **וחזור**, ולכן חצי מזה הוא 170.',
-    },
-  },
-
-  // 21. Checklist: slide 2's goals, ticked off
+  // 22. Checklist: slide 2's goals, ticked off
   {
     layout: 'stack',
     variant: 'checklist',
     accent: TEAL,
     icon: 'CheckCircle2',
-    columns: 1,
     eyebrow: 'Before you leave',
     eyebrowFr: 'Avant de partir',
     eyebrowHe: 'לפני שיוצאים',
@@ -510,33 +462,18 @@ export const slides = [
     contentFr: '> Vérifie ton cahier : **5 encadrés recopiés** et **1 dessin**.',
     contentHe: '> בדקו את המחברת: **5 מסגרות מועתקות** ו**ציור אחד**.',
     items: [
-      { text: 'Explain an **echo** with the word **reflected**.', textFr: 'Expliquer un **écho** avec le mot **réfléchi**.', textHe: 'להסביר מהו **הד** עם המילה **מוחזר**.' },
-      { text: 'Say how **bats** and **boats** use the time of an echo.', textFr: 'Dire comment les **chauves-souris** et les **bateaux** utilisent le temps d’un écho.', textHe: 'להגיד איך **עטלפים** ו**סירות** משתמשים בזמן של ההד.' },
-      { text: 'Stop **unwanted** echoes: choose a **surface**.', textFr: 'Arrêter les échos **indésirables** : choisir une **surface**.', textHe: 'לעצור הדים **לא רצויים**: לבחור **משטח**.' },
+      { text: '**Hear it:** say why there is an **echo** in a cave. Use the word **reflected**.', textFr: '**L’entendre :** dire pourquoi il y a un **écho** dans une grotte. Utilise le mot **réfléchi**.', textHe: '**לשמוע:** להגיד למה יש **הד** במערה. השתמשו במילה **מוחזר**.' },
+      { text: '**Use it:** say how a **bat** or a **boat** uses the time of an echo.', textFr: '**L’utiliser :** dire comment une **chauve-souris** ou un **bateau** utilise le temps d’un écho.', textHe: '**להשתמש:** להגיד איך **עטלף** או **סירה** משתמשים בזמן של הד.' },
+      { text: '**Stop it:** choose a surface that stops **unwanted** echoes.', textFr: '**L’arrêter :** choisir une surface qui arrête les échos **indésirables**.', textHe: '**לעצור:** לבחור משטח שעוצר הדים **לא רצויים**.' },
     ],
   },
 
-  // 22. Exit: two moths
+  // 23. Exit: two moths
   {
-    layout: 'hero',
-    color: PURPLE,
-    icon: 'Moon',
-    eyebrow: 'Exit question',
-    eyebrowFr: 'Question de sortie',
-    eyebrowHe: 'שאלת יציאה',
+    layout: ['game'],
     title: 'Two Moths',
     titleFr: 'Deux papillons de nuit',
     titleHe: 'שני עשים',
-    subtitle: 'The echo from moth A takes **0.01** seconds. From moth B, **0.02** seconds. Which moth is **nearer**? Why?',
-    subtitleFr: 'L’écho du papillon A met **0.01** seconde. Celui de B, **0.02** seconde. Lequel est **plus près** ? Pourquoi ?',
-    subtitleHe: 'ההד מעש A לוקח **0.01** שניות. מעש B הוא לוקח **0.02** שניות. איזה עש **קרוב יותר**? למה?',
-    reveal: {
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: 'Moth **A**. A shorter time means a shorter way **there and back**.',
-      answerFr: 'Le papillon **A**. Moins de temps, donc un **aller-retour** plus court.',
-      answerHe: 'עש **A**. זמן קצר יותר אומר דרך קצרה יותר **הלוך וחזור**.',
-    },
+    widget: TwoMoths,
   },
 ]

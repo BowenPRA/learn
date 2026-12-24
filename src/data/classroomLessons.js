@@ -377,7 +377,7 @@ export const CLASSROOM_LESSONS = [
   {
     course: 'y7-science', slug: 'U06_2', classKey: 'science:Year 7', unit: '6.2', teacher: 'Mr. Bowen',
     title: 'Reflections of Sound',
-    subtitle: 'Hear an echo, use it and stop it: a clap at a cliff, a bat in the dark, a ship under the sea, and a room with curtains',
+    subtitle: 'Why you hear yourself again in a cave: a trumpet and a canyon, a bat in the dark, a boat on the sea, and how to stop an echo',
   },
   {
     course: 'y7-science', slug: 'U06_3', classKey: 'science:Year 7', unit: '6.3', teacher: 'Mr. Bowen',

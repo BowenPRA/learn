@@ -1,117 +1,87 @@
 // content/y7-science/U06_2/game.jsx
-// ECHO OR NO ECHO? — the whole class standing (the shape of 5.5's Right Sign or
-// Wrong Sign?). Mr Bowen is going to clap once in a place; everyone answers at
-// once: arms up for an echo, arms down for no echo. Wrong? Sit down. The answer
-// PLAYS the clap as it sounds in that place, and draws what the ear gets: a blue
-// bar for the clap, orange bars for the echoes.
-//
-//   1 a big cave               echo
-//   2 a bedroom                none: cloth everywhere
-//   3 an indoor swimming pool  echo: hard tiles
-//   4 the Moon, by a cliff     NONE: no air (6.1's vacuum), the trap
-//   5 an empty car park        echo: concrete
-//   6 a cinema                 none: curtains, carpet, soft seats
-//   7 a rice field             NONE: nothing to hit, the second trap
-//   8 a tunnel                 echo
-import { useEffect, useState } from 'react'
-import { ChevronRight, Volume2, RotateCcw, Repeat } from 'lucide-react'
+// ECHO OR NO ECHO? A standing game: a real photo of a place fills the slide. You clap
+// once. Arms up: an echo. Arms down: no echo. Then the answer and its reason. Wrong:
+// sit down. No sound plays (there is no real recording of these places).
+// The rice field and the Moon are the traps: nothing to hit, and no air.
+import { useState } from 'react'
+import { HelpCircle, ChevronRight, RotateCcw } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
-import { ArmsFigure } from '../U03_4/bodies.jsx'
-import { INK, KEY, MUTED, FONT, RULE, TEAL, BLUE, OUT, BACK } from './art.js'
-import { t, pick3, svgText, say, fit } from './words.js'
-import { Pic } from './parts.jsx'
-import { PLACES } from './places.js'
-import { clap, ring, hush } from './sound.js'
+import { t, say, pick3 } from './words.js'
+import { Page, Heading, Card, Foot } from './page.jsx'
+import { SHADOW } from './look.js'
+import tunnelPic from './images/tunnel.jpg'
+import bedroomPic from './images/bedroom.jpg'
+import carparkPic from './images/carpark.jpg'
+import cinemaPic from './images/cinema.jpg'
+import bathroomPic from './images/bathroom.jpg'
+import ricePic from './images/rice.jpg'
+import cavePic from './images/cave.jpg'
+import moonPic from './images/moon.jpg'
 
-const GREEN_DARK = '#3d731c'
-
-// place, its name, [seconds, loudness] of each echo, and why.
-const ROUNDS = [
-  { place: 'cave', name: ['A big cave', 'Une grande grotte', 'מערה גדולה'], echoes: [[0.55, 0.42], [1.1, 0.18]],
-    why: ['Large walls of hard rock: an echo.', 'De grandes parois en roche dure : un écho.', 'קירות גדולים של סלע קשה: יש הד.'] },
-  { place: 'bedroom', name: ['A bedroom', 'Une chambre', 'חדר שינה'], echoes: [],
-    why: ['The bed, the curtains and the rug are soft.', 'Le lit, les rideaux et le tapis sont mous.', 'המיטה, הווילונות והשטיח רכים.'] },
-  { place: 'pool', name: ['An indoor swimming pool', 'Une piscine couverte', 'בריכת שחייה מקורה'], echoes: [[0.14, 0.62], [0.28, 0.46], [0.42, 0.33], [0.56, 0.22], [0.7, 0.14]], wash: 1.6,
-    why: ['Smooth, flat, hard tiles: many echoes.', 'Du carrelage lisse, plat et dur : beaucoup d’échos.', 'אריחים חלקים, שטוחים וקשים: הרבה הדים.'] },
-  { place: 'moon', name: ['The Moon, next to a cliff', 'La Lune, près d’une falaise', 'הירח, ליד צוק'], echoes: null,
-    why: ['No air on the Moon: no clap and no echo!', 'Pas d’air sur la Lune : ni clap, ni écho !', 'אין אוויר על הירח: אין מחיאה ואין הד!'] },
-  { place: 'carpark', name: ['An empty car park', 'Un parking vide', 'חניון ריק'], echoes: [[0.18, 0.5], [0.36, 0.34], [0.54, 0.2]], wash: 1.3,
-    why: ['Flat concrete everywhere: echoes.', 'Du béton plat partout : des échos.', 'בטון שטוח בכל מקום: יש הדים.'] },
-  { place: 'cinema', name: ['A cinema', 'Un cinéma', 'בית קולנוע'], echoes: [],
-    why: ['Curtains, carpet and soft seats stop echoes.', 'Rideaux, moquette et sièges mous arrêtent les échos.', 'וילונות, שטיח ומושבים רכים עוצרים הדים.'] },
-  { place: 'field', name: ['A rice field', 'Une rizière', 'שדה אורז'], echoes: [],
-    why: ['No wall: the sound goes away and never comes back.', 'Pas de mur : le son part et ne revient pas.', 'אין קיר: הצליל הולך ולא חוזר.'] },
-  { place: 'tunnel', name: ['A tunnel', 'Un tunnel', 'מנהרה'], echoes: [[0.16, 0.6], [0.32, 0.4], [0.48, 0.26], [0.64, 0.15]], wash: 1.5,
-    why: ['Hard, smooth walls all around you: echoes.', 'Des murs durs et lisses tout autour : des échos.', 'קירות קשים וחלקים מסביב: יש הדים.'] },
+const PLACES = [
+  { src: tunnelPic, name: ['a long tunnel', 'un long tunnel', 'מנהרה ארוכה'], echo: true, why: ['Hard stone walls on every side.', 'Des murs de pierre durs de tous les côtés.', 'קירות אבן קשים מכל צד.'] },
+  { src: bedroomPic, name: ['a bedroom', 'une chambre', 'חדר שינה'], echo: false, why: ['A soft bed, carpet and curtains.', 'Un lit, un tapis et des rideaux : c’est mou.', 'מיטה רכה, שטיח ווילונות.'] },
+  { src: carparkPic, name: ['an empty car park', 'un parking vide', 'חניון ריק'], echo: true, why: ['A large, flat, smooth floor and ceiling.', 'Un sol et un plafond grands, plats et lisses.', 'רצפה ותקרה גדולות, שטוחות וחלקות.'] },
+  { src: cinemaPic, name: ['a cinema', 'un cinéma', 'אולם קולנוע'], echo: false, why: ['Soft seats, and soft walls made to stop echoes.', 'Des sièges et des murs mous, faits pour arrêter les échos.', 'מושבים רכים, וקירות רכים שעוצרים הדים.'] },
+  { src: bathroomPic, name: ['a bathroom', 'une salle de bain', 'חדר אמבטיה'], echo: true, why: ['Smooth, flat tiles. That is why people sing here!', 'Du carrelage lisse et plat. C’est pour ça qu’on y chante !', 'אריחים חלקים ושטוחים. בגלל זה שרים כאן!'] },
+  { src: ricePic, at: '50% 60%', name: ['a rice field', 'une rizière', 'שדה אורז'], echo: false, why: ['There is no wall. The sound goes away and hits nothing.', 'Il n’y a pas de mur. Le son part et ne touche rien.', 'אין קיר. הקול הולך ולא פוגע בכלום.'] },
+  { src: cavePic, name: ['a big cave', 'une grande grotte', 'מערה גדולה'], echo: true, why: ['Large walls of hard rock.', 'De grandes parois de roche dure.', 'קירות גדולים של סלע קשה.'] },
+  { src: moonPic, at: '50% 55%', name: ['the Moon', 'la Lune', 'הירח'], echo: false, why: ['No air! There is no sound at all.', 'Pas d’air ! Il n’y a aucun son.', 'אין אוויר! אין שום קול.'] },
 ]
-const LAST = ROUNDS.length - 1
 
-function playPlace({ echoes, wash }) {
-  hush()
-  if (!echoes) return
-  clap({ amp: 1 })
-  echoes.forEach(([at, amp]) => clap({ at, amp, far: true }))
-  if (wash) ring({ at: 0.04, seconds: wash, amp: 0.3 })
+/** A person with arms up or down: the two answers. */
+function Arms({ up }) {
+  return (
+    <svg viewBox="0 0 60 80" className="h-[2.1em] w-auto" aria-hidden="true">
+      <g fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="30" cy="16" r="8" fill="#fff" stroke="none" />
+        <path d={up ? 'M30 32V52M30 34L10 8M30 34L50 8M30 52L18 76M30 52L42 76' : 'M30 32V52M30 34L13 56M30 34L47 56M30 52L20 76M30 52L40 76'} />
+      </g>
+    </svg>
+  )
 }
 
-export function EchoGame({ lang = 'en', isDisplayMode: big = false }) {
-  const [n, setN] = useState(0)
-  const [shown, setShown] = useState(false)
-  useEffect(() => hush, [])
-  const L = (three) => pick3(lang, three)
-  const round = ROUNDS[n]
-  const echo = !!round.echoes?.length
-  const go = (k) => { hush(); setN(k); setShown(false) }
-  const reveal = () => { setShown(true); playPlace(round) }
-  const name = L(round.name), why = L(round.why)
-  const ask = t(lang, 'He claps once. Everyone at once: echo or no echo?', 'Il tape une fois. Tous ensemble : écho ou pas ?', 'הוא מוחא כף פעם אחת. כולם ביחד: יש הד או אין?')
-  const hear = t(lang, 'What you hear', 'Ce que tu entends', 'מה שומעים')
-
-  const card = (x, up) => {
-    const right = shown && echo === up
-    const word = up ? t(lang, 'ECHO', 'ÉCHO', 'יש הד') : t(lang, 'NO ECHO', 'PAS D’ÉCHO', 'אין הד')
-    return (
-      <g opacity={shown && echo !== up ? 0.3 : 1}>
-        <rect x={x} y="306" width="460" height="152" rx="20" fill={right ? '#eef6e6' : '#f7fafc'} stroke={right ? GREEN_DARK : RULE} strokeWidth={right ? 6 : 3} />
-        <ArmsFigure x={x + 88} y={394} up={up} color={up ? BLUE : KEY} s={0.78} />
-        <text x={x + 278} y="380" fontFamily={FONT} fontSize={fit(word, 232, 46, 0.64)} fontWeight="900" fill={up ? BLUE : KEY} {...svgText(lang, 'middle')}>{word}</text>
-        <text x={x + 278} y="424" fontFamily={FONT} fontSize="28" fontWeight="800" fill={MUTED} {...svgText(lang, 'middle')}>{up ? t(lang, 'arms up', 'bras en haut', 'ידיים למעלה') : t(lang, 'arms down', 'bras en bas', 'ידיים למטה')}</text>
-        {right && <g><circle cx={x + 426} cy="340" r="21" fill={GREEN_DARK} /><path d={`M ${x + 415} 340 l 8 8 l 13 -16`} stroke="#ffffff" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>}
-      </g>
-    )
-  }
+export function EchoOrNot({ lang = 'en' }) {
+  const rtl = lang === 'he' ? 'rtl' : undefined
+  const [i, setI] = useState(0)
+  const [told, setTold] = useState(false)
+  const p = PLACES[i]
+  const last = i === PLACES.length - 1
+  const next = () => { setI(last ? 0 : i + 1); setTold(false) }
+  const choices = [
+    { up: true, bg: '#1a6fc4', words: t(lang, 'Echo', 'Écho', 'הד') },
+    { up: false, bg: '#b85f0d', words: t(lang, 'No echo', 'Pas d’écho', 'אין הד') },
+  ]
 
   return (
-    <div className="w-full h-full flex flex-col gap-3 select-none">
-      <div className="flex-1 min-h-0 w-full">
-        <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-          <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
-          <defs><clipPath id="m62-place"><rect width="440" height="230" rx="16" /></clipPath></defs>
-          <g transform="translate(24 20) scale(1.18)">
-            <g clipPath="url(#m62-place)"><Pic svg={PLACES[round.place]} /></g>
-            <rect width="440" height="230" rx="16" fill="none" stroke={TEAL} strokeWidth="4" />
-          </g>
-          <text x="1476" y="46" fontFamily={FONT} fontSize="28" fontWeight="800" fill={MUTED} {...svgText(lang, 'end')}>{t(lang, `Round ${n + 1} of ${ROUNDS.length}`, `Manche ${n + 1} sur ${ROUNDS.length}`, `סיבוב ${n + 1} מתוך ${ROUNDS.length}`)}</text>
-          <text x="1020" y="118" fontFamily={FONT} fontSize={fit(name, 860, 60)} fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{name}</text>
-          {/* what the ear gets: the clap, then its echoes */}
-          <rect x="580" y="152" width="896" height="138" rx="16" fill="#f2f8fb" stroke="#cfe0ea" strokeWidth="3" />
-          <text x={lang === 'he' ? 1456 : 600} y="186" fontFamily={FONT} fontSize="27" fontWeight="800" fill={MUTED} {...svgText(lang, lang === 'he' ? 'end' : 'start')}>{hear}</text>
-          <line x1="880" y1="276" x2="1456" y2="276" stroke="#b9c9d4" strokeWidth="4" strokeLinecap="round" />
-          {!shown && <text x="1168" y="258" fontFamily={FONT} fontSize="84" fontWeight="900" fill="#c3d3dd" textAnchor="middle">?</text>}
-          {shown && round.echoes && <rect x="890" y="176" width="34" height="98" rx="5" fill={OUT} stroke={INK} strokeWidth="2.5" />}
-          {shown && (round.echoes || []).map(([at, amp]) => <rect key={at} x={890 + at * 480} y={274 - 98 * amp} width="34" height={98 * amp} rx="5" fill={BACK} stroke={INK} strokeWidth="2.5" />)}
-          {shown && !round.echoes && <text x="1168" y="240" fontFamily={FONT} fontSize="40" fontWeight="900" fill={MUTED} {...svgText(lang, 'middle')}>{t(lang, 'silence', 'silence', 'שקט')}</text>}
-          {card(270, true)}
-          {card(770, false)}
-          <text x="750" y="502" fontFamily={FONT} fontSize={fit(shown ? why : ask, 1420, 34)} fontWeight="900" fill={shown ? GREEN_DARK : INK} {...svgText(lang, 'middle')}>{shown ? why : ask}</text>
-        </svg>
+    <Page photo={p.src} at={p.at} alt={pick3(lang, p.name)}>
+      <Heading lang={lang} eyebrow={t(lang, `A game · everyone stands · ${i + 1} of ${PLACES.length}`, `Un jeu · tout le monde debout · ${i + 1} sur ${PLACES.length}`, `משחק · כולם עומדים · ${i + 1} מתוך ${PLACES.length}`)} title={t(lang, 'Echo or No Echo?', 'Écho ou pas d’écho ?', 'הד או לא הד?')} />
+      <div dir="ltr" className="absolute right-[3.4%] top-[15%] flex flex-col gap-3">
+        {choices.map((c) => {
+          const right = told && c.up === p.echo
+          return (
+            <div key={c.words} className={`flex items-center gap-[0.6em] rounded-2xl px-[0.9em] py-[0.35em] font-black text-white shadow-2xl transition-all text-[clamp(1.2rem,2.6vw,3.2rem)] short:!text-lg ${told && !right ? 'opacity-30' : ''} ${right ? 'scale-110 ring-[6px] ring-[#7ed957]' : ''}`} style={{ background: c.bg }}>
+              <Arms up={c.up} />
+              <span dir={rtl}>{c.words}</span>
+            </div>
+          )
+        })}
       </div>
-      <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="teal" icon={Volume2} disabled={shown} onClick={reveal}>{say(lang, t(lang, 'Clap!', 'Clap !', 'מחיאת כף!'))}</Btn>
-        <Btn big={big} tone="blue" icon={Repeat} disabled={!shown || !round.echoes} onClick={() => playPlace(round)}>{say(lang, t(lang, 'Again', 'Réécouter', 'שוב'))}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} disabled={!shown || n === LAST} onClick={() => go(n + 1)}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'לסיבוב הבא'))}</Btn>
-        <Btn big={big} tone="slate" icon={RotateCcw} disabled={n === 0 && !shown} onClick={() => go(0)}>{say(lang, t(lang, 'Start over', 'Recommencer', 'מהתחלה'))}</Btn>
-      </div>
-    </div>
+      <Foot
+        buttons={(
+          <>
+            {!told && <Btn big tone="purple" icon={HelpCircle} onClick={() => setTold(true)}>{say(lang, t(lang, 'Answer', 'Réponse', 'תשובה'))}</Btn>}
+            {told && <Btn big tone="green" icon={last ? RotateCcw : ChevronRight} onClick={next}>{say(lang, last ? t(lang, 'Start again', 'Recommencer', 'מהתחלה') : t(lang, 'Next place', 'Lieu suivant', 'המקום הבא'))}</Btn>}
+          </>
+        )}
+      >
+        <div dir={rtl} className="mb-2 font-black leading-none text-white text-[clamp(1.8rem,4vw,5rem)] short:!text-2xl" style={SHADOW}>{pick3(lang, p.name)}</div>
+        <Card lang={lang}>
+          {told
+            ? pick3(lang, p.why)
+            : t(lang, 'You clap once. What do you hear?', 'Tu tapes une fois dans tes mains. Qu’entends-tu ?', 'מוחאים כף פעם אחת. מה שומעים?')}
+        </Card>
+      </Foot>
+    </Page>
   )
 }
