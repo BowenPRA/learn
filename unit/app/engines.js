@@ -60,6 +60,16 @@ export const ENGINES = {
     props: usual,
     toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.film?.list || []).length : 0),
   },
+  // Find It in the Dark (Science 6.2): a bat, a boat and a submarine that find things with
+  // echoes, then an echo studio. The same player; the unit's `dark` is a list like `scenes`.
+  FindInTheDark: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.dark,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.dark?.list || []).length : 0),
+  },
   TideLab: {
     nativeMax: 10,
     component: task('TideLab'),

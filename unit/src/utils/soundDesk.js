@@ -1,9 +1,12 @@
-// THE UNIT'S SOUNDS (Science 6.1): tones, a plucked string and a bell made in the browser,
-// and real recordings whose loudness, pitch and start can be changed.
+// THE UNITS' SOUNDS (Science 6.1 and 6.2): tones, a plucked string and a bell made in the browser,
+// and real recordings whose loudness, pitch and start can be changed, or that are put in a
+// place with echoes.
 //
 //   tone({ hz, loud, ms })      one steady note; `loud` 0 to 1
 //   pluck({ hz, loud })         a guitar string
 //   bell(loud) · bellOff()      an electric bell; call again to change how loud
+//   chirp({ from, to, ms, loud, when })   a note that slides, as a bat's call does
+//   inPlace(buffer, place)      a promise of a new recording: the same sound with a place's echoes
 //   load(url)                   a recording, ready to play (kept: asking again is free)
 //   play(buffer, { rate, loud, when, offset, ms, loop })   `rate` 2 = twice the vibrations a second
 //   peaks(buffer, n)            its real loudness in n steps, 0 to 1, for drawing it
@@ -65,6 +68,27 @@ export function tone({ hz, loud = 0.7, ms = 1200, when = 0 }) {
   gain.gain.setValueAtTime(0, start)
   gain.gain.linearRampToValueAtTime(size, start + 0.03)
   gain.gain.setValueAtTime(size, end - 0.07)
+  gain.gain.linearRampToValueAtTime(0, end)
+  osc.connect(gain).connect(out)
+  osc.start(start)
+  osc.stop(end + 0.02)
+  return track(osc, gain)
+}
+
+/** A note that slides from one pitch to another: a bat's call, slowed down until we can hear it. */
+export function chirp({ from = 2600, to = 1300, ms = 160, loud = 0.6, when = 0 }) {
+  const c = audio()
+  if (!c) return null
+  const start = c.currentTime + when
+  const end = start + ms / 1000
+  const osc = c.createOscillator()
+  const gain = c.createGain()
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(from, start)
+  osc.frequency.exponentialRampToValueAtTime(to, end)
+  gain.gain.setValueAtTime(0, start)
+  gain.gain.linearRampToValueAtTime(loud * TOP * 0.6, start + 0.012)
+  gain.gain.setValueAtTime(loud * TOP * 0.6, Math.max(start + 0.012, end - 0.05))
   gain.gain.linearRampToValueAtTime(0, end)
   osc.connect(gain).connect(out)
   osc.start(start)
@@ -162,6 +186,58 @@ export function play(buffer, { rate = 1, loud = 1, when = 0, offset = 0, ms = nu
     src.stop(end + 0.02)
   }
   return track(src, gain)
+}
+
+/**
+ * The same recording somewhere else, worked out before it is played, so it can be drawn too.
+ *   echoes  [[seconds, loudness 0–1], …]  come back one by one: a far wall, a canyon
+ *   tail    { secs, loud, wait }          so many echoes that they run together: a room, a cave.
+ *           `secs` is how long until it has died away
+ *   dull    the highest pitch the walls send back (Hz): soft or far ones lose the high notes
+ *   use     [from, seconds]               only that part of the recording
+ */
+export async function inPlace(buffer, { echoes = [], tail = null, dull = 6000, use = [0, buffer.duration] } = {}) {
+  const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext
+  const [from, own] = [use[0], Math.min(use[1], buffer.duration - use[0])]
+  const rate = buffer.sampleRate
+  const long = own + Math.max(0.05, ...echoes.map(([s]) => s + 0.05), tail ? tail.wait + tail.secs : 0)
+  const c = new Off(1, Math.ceil(long * rate), rate)
+  const src = c.createBufferSource()
+  const cut = c.createGain() // the part used ends in a short fade, not a click
+  const back = c.createBiquadFilter()
+  src.buffer = buffer
+  cut.gain.setValueAtTime(1, Math.max(0, own - 0.05))
+  cut.gain.linearRampToValueAtTime(0, own)
+  back.type = 'lowpass'
+  back.frequency.value = dull
+  src.connect(cut).connect(c.destination)
+  back.connect(c.destination)
+  for (const [s, loud] of echoes) {
+    const wait = c.createDelay(Math.max(1, s + 0.1))
+    const gain = c.createGain()
+    wait.delayTime.value = s
+    gain.gain.value = loud
+    cut.connect(wait).connect(gain).connect(back)
+  }
+  if (tail?.loud) {
+    // thousands of echoes at random moments, each quieter than the last: noise that dies away
+    const wash = c.createBuffer(1, Math.ceil((tail.wait + tail.secs) * rate), rate)
+    const v = wash.getChannelData(0)
+    let seed = 97
+    for (let i = Math.floor(tail.wait * rate); i < v.length; i++) {
+      seed = (seed * 16807) % 2147483647
+      v[i] = (seed / 1073741824 - 1) * 10 ** ((-3 * (i / rate - tail.wait)) / tail.secs)
+    }
+    const room = c.createConvolver()
+    const gain = c.createGain()
+    room.buffer = wash
+    gain.gain.value = tail.loud
+    cut.connect(room).connect(gain).connect(back)
+  }
+  src.start(0, from, own)
+  const ready = new Promise((done) => { c.oncomplete = (e) => done(e.renderedBuffer) })
+  const promise = c.startRendering()
+  return promise?.then ? promise : ready
 }
 
 export function peaks(buffer, n) {

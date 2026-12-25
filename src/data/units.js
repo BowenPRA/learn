@@ -202,6 +202,22 @@ export const UNITS = [
     ],
   },
   {
+    // Science 6.2 (Bowen, 25 December 2026: "make 6.2 up to the same high quality ... I like the
+    // 3 activity structure"). The pattern of 6.1: a lesson of scenes, an activity (a bat, a boat
+    // and a submarine that find things with echoes, then an echo studio) and a quiz. 100 XP.
+    track: 'Y7_SCI', unit: 'U06_2', classKey: 'science:Year 7', label: '6.2', teacher: 'Mr. Bowen',
+    title: 'Reflections of Sound', titleFr: 'Les réflexions du son', titleHe: 'החזרות של קול',
+    subtitle: 'Why you hear yourself again in a cave, and how to find things in the dark. Turn your sound on.',
+    subtitleFr: 'Pourquoi tu t’entends encore dans une grotte, et comment trouver des choses dans le noir. Mets le son.',
+    subtitleHe: 'למה שומעים את עצמנו שוב במערה, ואיך מוצאים דברים בחושך. הדליקו את הקול.',
+    classroom: { course: 'y7-science', slug: 'U06_2' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Waves', tone: 'navy', note: '11 screens', noteFr: '11 écrans', noteHe: '11 מסכים' },
+      { id: 'dark', kind: 'engine', engine: 'FindInTheDark', xp: 40, title: 'Find It in the Dark', titleFr: 'Trouve-le dans le noir', titleHe: 'מוצאים בחושך', icon: 'Radar', tone: 'violet', note: 'With echoes', noteFr: 'Avec des échos', noteHe: 'בעזרת הדים' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the

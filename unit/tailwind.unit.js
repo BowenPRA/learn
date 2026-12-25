@@ -16,7 +16,7 @@ export default {
   content: {
     relative: true,
     files: ['./index.html', './main.jsx', './app/**/*.{js,jsx}', './content/**/*.{js,jsx}', './src/**/*.{js,jsx}',
-      // the one deck widget a unit plays as it is: Science 6.1's silent film loop
-      '../classroom/content/y7-science/U06_1/filmloop.jsx'],
+      // the deck widgets a unit plays as they are: Science 6.1's silent film loop, 6.2's films with sound
+      '../classroom/content/y7-science/U06_1/filmloop.jsx', '../classroom/content/y7-science/U06_2/film.jsx'],
   },
 }

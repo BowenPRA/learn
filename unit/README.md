@@ -88,8 +88,9 @@ work". What makes it different:
 component that gets `{ scene, lang, done, data, onDone(got, data) }`, draws itself with `<Frame>`
 and calls `onDone` once; `of: 0` is a screen with nothing marked. The pieces are in
 `src/components/scenes/`: `kit.jsx` (Frame, Go, Tile, Gap, Told, SoundBar), `kit.js` (`t`,
-sizes, sounds, timers), `Sentences.jsx` (gaps filled with tiles), `WaveBoard.jsx` (a wave to
-shape). Marks are full at the first try and half after a mistake; at the end the student can put
+sizes, sounds, timers), `CoverScene.jsx` (the first screen: photo, real sound wave, first guess),
+`Sentences.jsx` (gaps filled with tiles), `WaveBoard.jsx` (a wave to shape), `Thanks.jsx` (who made
+the photos and sounds). Marks are full at the first try and half after a mistake; at the end the student can put
 a screen right for full marks ("Fix N" on the tile). Saved after every screen
 (`src/utils/scenesSave.js`); it opens at the first screen not done.
 
@@ -108,6 +109,27 @@ are real films from Wikimedia Commons (`media/CREDITS.json`; the studio names th
 (`tests/sound-unit.test.mjs`). The slow-motion films need the internet; without it the photo and
 the green ring stay. French spacing and left-to-right sums in Hebrew are handled by `t` in `kit.js`.
 
+### 6.2 Reflections of Sound, the second one
+
+Mr. Bowen, 25 December 2026: "make 6.2 up to the same high quality … I like the 3 activity
+structure". Question of the lesson: why do you hear yourself again in a cave?
+
+- **Lesson, 11 screens** (`src/data/Y7_SCI/U06_2/lesson/`): a note in Sơn Đoòng and a first guess · the
+  trumpet and the canyon, a real film: tap the part of the sound the canyon made · a ball, then a
+  sound, at a wall · the two key words · one pop in two rooms (real film) · build a wall that echoes
+  (large, smooth, flat) · clap at home · put the cliff where the echo takes 2 seconds, in real time ·
+  the bat hunts (real film) · a picture made of echoes · furnish a recording room until the echo is gone.
+- **Find It in the Dark** (engine `FindInTheDark`, the unit's `dark`): a bat (how far; how far and
+  where; no echo, no moth), a boat (the shape of the sea floor; a sunken ship and its real sonar
+  picture), a submarine in a black cave where each move sends a ping and the near rocks light up
+  first, and an echo studio: any sound in any place.
+- **The films play with their own sound** through the deck's player (`U06_2/film.jsx`, imported
+  unchanged; it needs the internet, and without it the measured loudness is still there to tap).
+- **Echoes are worked out from real recordings**: `inPlace()` in `soundDesk.js` returns a new
+  recording, so the same one is played and drawn. Places, distances, the wall, the cave and all marking
+  are in `src/utils/echoMarks.js` (`tests/echo-unit.test.mjs`). Only the canyon's 1.5 s was measured;
+  the other rooms are typical times. Blue is the sound going out, orange the echo, everywhere.
+
 ## The units so far
 
 | Unit | Tasks (XP) |
@@ -115,6 +137,7 @@ the green ring stay. French spacing and left-to-right sums in Hebrew are handled
 | Science 3.4 Tides | Lesson 20, Key words 10, Tide Lab 30, Workbook 20, Quiz 20 |
 | Maths 5.3 Drawing Lines and Quadrilaterals | Lesson 25, Protractor 30, Workbook 25, Quadrilaterals 20 |
 | Science 6.1 Sound Waves | Lesson 35, Fix the Film 40, Quiz 25 (100 on offer): the pattern above |
+| Science 6.2 Reflections of Sound | Lesson 35, Find It in the Dark 40, Quiz 25 (100 on offer) |
 | Science 5.2 Comparing Metals and Non-metals (`hidden`: no lesson yet) | Key words 20, Metal or non-metal? 20, Test it 15, Mystery substances 25, Quiz 20 |
 | Upper Secondary English 1 Complete Sentences | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Quiz 15, Timed writing 30; finished only with the quiz and the timed writing done |
 | Maths 7.1 Ordering Fractions | Lesson 25, Mixed ↔ improper 20, Which is bigger? 20, Fractions to decimals 25, Quiz 20 (110 on offer) |
