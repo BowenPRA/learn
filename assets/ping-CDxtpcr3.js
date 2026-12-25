@@ -1,0 +1,1 @@
+var e=`/assets/ping-BR99FSIM.mp3`;export{e as t};
