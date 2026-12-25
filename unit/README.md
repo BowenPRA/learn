@@ -130,6 +130,35 @@ structure". Question of the lesson: why do you hear yourself again in a cave?
   are in `src/utils/echoMarks.js` (`tests/echo-unit.test.mjs`). Only the canyon's 1.5 s was measured;
   the other rooms are typical times. Blue is the sound going out, orange the echo, everywhere.
 
+### 6.3 Structure of the Earth, the third one
+
+Mr. Bowen, 25 December 2026: "make 6.3 to the same high quality". Question of the lesson: what is
+under your feet, and why does it move?
+
+- **Lesson, 12 screens** (`src/data/Y7_SCI/U06_3/lesson/`): the NASA photo cut in half and a first guess ·
+  tap how far down the 12 km hole goes, on a true-scale slice · down to the centre, each layer read
+  from its particles · tap the layer that is like each of four real photos · push South America to
+  Africa and find where three old rocks go on · the swimmer: an idea about a fossil, tried on the globe ·
+  four maps in order, then 225 million years with Hội An on them · Wegener, three words · a real lake
+  of lava: tap molten, tap solid, then the film · where to put the flame so that the foam moves apart ·
+  tap Vietnam's plate, then one that is nearly all sea · 12 × 4 cm, then an ocean opens.
+- **Move the World** (engine `MoveTheWorld`, the unit's `move`): drill to the mantle (the crust is thin
+  only under the sea) · put four southern lands back round Africa, a fossil leaf on each · catch India:
+  tap where it will be 20 million years later, then what it hits · eight cities: which two move apart,
+  closer, or not at all · a time machine, free: any time from 225 million years ago to 50 million
+  years from now, a globe to turn, a city to follow.
+- **The moving Earth** is the unit's own (`src/data/Y7_SCI/U06_3/earth/`): `gl.js` paints NASA's satellite
+  land with the graphics card, each piece with its own turn and tint; `Earth.jsx` is the React part, with
+  plain shapes when there is no WebGL; `turns.js` says where each piece stood (the deck's plate model,
+  Müller and others 2019; the future is today's speed carried on, a guess, and the screen says so) and
+  finds the land under a tap; `FlatMap.jsx` is the map of the plates and `plates.js` their shapes
+  (Bird 2003). The deck's `landgl.js` was left alone, since 6.4 and 6.5 use it.
+- **Marking** is in `src/utils/earthMarks.js` (`tests/earth-unit.test.mjs`): the rocks, the tracks and
+  the centimetres a year are worked out from the plate model, not typed in.
+- The mantle is "hot rock that flows slowly", as on the deck: the book says molten.
+- The one film (the lava lake, silent) comes from YouTube; without the internet the photo stays and the
+  screen can still be finished. No sound anywhere in this unit.
+
 ## The units so far
 
 | Unit | Tasks (XP) |
@@ -138,6 +167,7 @@ structure". Question of the lesson: why do you hear yourself again in a cave?
 | Maths 5.3 Drawing Lines and Quadrilaterals | Lesson 25, Protractor 30, Workbook 25, Quadrilaterals 20 |
 | Science 6.1 Sound Waves | Lesson 35, Fix the Film 40, Quiz 25 (100 on offer): the pattern above |
 | Science 6.2 Reflections of Sound | Lesson 35, Find It in the Dark 40, Quiz 25 (100 on offer) |
+| Science 6.3 Structure of the Earth | Lesson 35, Move the World 40, Quiz 25 (100 on offer) |
 | Science 5.2 Comparing Metals and Non-metals (`hidden`: no lesson yet) | Key words 20, Metal or non-metal? 20, Test it 15, Mystery substances 25, Quiz 20 |
 | Upper Secondary English 1 Complete Sentences | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Quiz 15, Timed writing 30; finished only with the quiz and the timed writing done |
 | Maths 7.1 Ordering Fractions | Lesson 25, Mixed ↔ improper 20, Which is bigger? 20, Fractions to decimals 25, Quiz 20 (110 on offer) |

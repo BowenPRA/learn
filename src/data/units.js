@@ -218,6 +218,22 @@ export const UNITS = [
     ],
   },
   {
+    // Science 6.3 (Bowen, 25 December 2026: "make 6.3 to the same high quality"). The pattern of
+    // 6.1: a lesson of scenes, an activity (a drill, a jigsaw of the southern lands, India on the
+    // move, eight cities, then a time machine) and a quiz. 100 XP. English, French, Hebrew.
+    track: 'Y7_SCI', unit: 'U06_3', classKey: 'science:Year 7', label: '6.3', teacher: 'Mr. Bowen',
+    title: 'Structure of the Earth', titleFr: 'La structure de la Terre', titleHe: 'המבנה של כדור הארץ',
+    subtitle: 'What is under your feet, and why it moves: down to the centre, and through 225 million years.',
+    subtitleFr: 'Ce qu’il y a sous tes pieds, et pourquoi ça bouge : jusqu’au centre, et à travers 225 millions d’années.',
+    subtitleHe: 'מה יש מתחת לרגליים, ולמה זה זז: עד המרכז, ודרך 225 מיליון שנה.',
+    classroom: { course: 'y7-science', slug: 'U06_3' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Layers', tone: 'navy', note: '12 screens', noteFr: '12 écrans', noteHe: '12 מסכים' },
+      { id: 'move', kind: 'engine', engine: 'MoveTheWorld', xp: 40, title: 'Move the World', titleFr: 'Fais bouger le monde', titleHe: 'מזיזים את העולם', icon: 'Globe', tone: 'violet', note: '200 million years', noteFr: '200 millions d’années', noteHe: '200 מיליון שנה' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the

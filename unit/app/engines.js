@@ -70,6 +70,16 @@ export const ENGINES = {
     props: usual,
     toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.dark?.list || []).length : 0),
   },
+  // Move the World (Science 6.3): drill to the mantle, put the southern lands back together, catch
+  // India, find out which cities move apart, then a time machine. The unit's `move`, like `scenes`.
+  MoveTheWorld: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.move,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.move?.list || []).length : 0),
+  },
   TideLab: {
     nativeMax: 10,
     component: task('TideLab'),
