@@ -38,7 +38,7 @@ export default function GalleryLayout({ slide: s, ctx }) {
   return (
     <>
       <HeaderBar title={title || ''} icon={s.icon || 'Boxes'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr, s.eyebrowHe)} isDisplayMode={isDisplayMode} />
-      <div className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/60 dark:bg-slate-900/50 flex flex-col ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-4 sm:p-6'}`}>
+      <div data-surface className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/60 dark:bg-slate-900/50 flex flex-col ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-4 sm:p-6'}`}>
         {/* my-auto centres the grid when it fits and collapses to 0 when it
             doesn't, so a tall set scrolls instead of being clipped. */}
         <div className="max-w-7xl w-full mx-auto my-auto">

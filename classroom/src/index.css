@@ -114,6 +114,47 @@ body {
   visibility: hidden;
 }
 
+/* The class noise tide (NoiseTide.jsx) is part of the slide's background: the deck paints the
+   slide's own colour (--surface), then the water, then the slide over both (Deck.jsx). So while
+   it is on, a layout's full background (data-surface) lets it through, and everything with a
+   box of its own (data-card: notes, answers, pictures, columns) covers it. Words that sit
+   straight on the slide (data-ink) get a soft patch of the slide's colour behind them, so no
+   wave ever crosses what the class is reading or copying. With the tide off none of this applies. */
+[data-tide='on'] [data-surface] {
+  background-color: transparent !important;
+}
+[data-tide='on'] [data-ink] {
+  --patch: color-mix(in srgb, var(--surface) 88%, transparent);
+  background-color: var(--patch);
+  /* Capped: round a big title it would reach the words above. */
+  box-shadow: 0 0 min(0.45em, 0.8rem) min(0.4em, 0.6rem) var(--patch);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:where([data-tide='on'] [data-ink]) {
+  border-radius: 0.4em; /* no weight of its own, so a pill stays round */
+}
+/* A shadow under white words on a colour would be drawn round the patch instead. */
+[data-tide='on'] [data-surface] :has(> [data-ink]) {
+  filter: none;
+}
+/* The line between a slide's two halves would stand in the water. */
+[data-tide='on'] [data-divide] {
+  border-color: transparent;
+}
+[data-tide='on'] [data-card] [data-ink] {
+  background-color: transparent;
+  box-shadow: none;
+}
+[data-tide='on'] [data-card='solid'] {
+  background-color: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dark [data-tide='on'] [data-card='solid'] {
+  background-color: #1e293b;
+}
+
 /* Hebrew slides are right to left (dir="rtl" on the slide, Deck.jsx). Maths
    stays left to right: without this, "1 + 2 = 3" inside a Hebrew sentence is
    laid out as "3 = 2 + 1". The isolate also keeps a formula in one piece

@@ -32,7 +32,7 @@ export default function HeroLayout({ slide: s, ctx }) {
   const STRONG_ON_FIELD = 'font-black text-white underline decoration-white/40 underline-offset-4'
 
   return (
-    <div className="flex-1 flex flex-col items-center safe-center text-center text-white overflow-y-auto custom-scrollbar min-h-0 p-6 sm:p-10 short:!p-3" style={bgStyle}>
+    <div data-surface className="flex-1 flex flex-col items-center safe-center text-center text-white overflow-y-auto custom-scrollbar min-h-0 p-6 sm:p-10 short:!p-3" style={bgStyle}>
       {(brand || date) && (
         // hero-top: hidden while the phone remote's countdown runs, which sits
         // at the top centre over it (index.css).
@@ -54,19 +54,19 @@ export default function HeroLayout({ slide: s, ctx }) {
         <div className={`inline-block bg-white/20 text-white font-black uppercase tracking-[0.2em] rounded-full mb-5 short:!mb-2 border border-white/30 shadow-inner ${isDisplayMode ? 'text-[clamp(0.9rem,1.4vw,1.4rem)] px-6 py-2' : 'text-xs sm:text-sm px-4 py-1.5'}`}>{eyebrow}</div>
       )}
 
-      <h1 className={`font-black tracking-tight mb-6 drop-shadow-md leading-tight ${isDisplayMode ? 'text-[clamp(3rem,6vw,7rem)]' : 'text-4xl lg:text-6xl'} short:!mb-2 short:!text-3xl`}>{title || 'Introduction'}</h1>
+      <h1 className={`font-black tracking-tight mb-6 drop-shadow-md leading-tight ${isDisplayMode ? 'text-[clamp(3rem,6vw,7rem)]' : 'text-4xl lg:text-6xl'} short:!mb-2 short:!text-3xl`}><span data-ink>{title || 'Introduction'}</span></h1>
 
       {objective ? (
         <div className={`bg-white/15 backdrop-blur-sm rounded-2xl border-2 border-white/25 shadow-inner max-w-3xl mx-auto ${isDisplayMode ? 'px-8 py-6' : 'px-5 py-4'}`}>
           <div className={`font-black uppercase tracking-[0.2em] opacity-80 mb-1.5 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.1rem)]' : 'text-xs'}`}>{tr(lang, 'Objective', 'Mục tiêu', 'Objectif', 'מטרה')}</div>
-          <p className={`font-bold opacity-95 drop-shadow-sm leading-snug ${isDisplayMode ? 'text-[clamp(1.4rem,2.6vw,2.6rem)]' : 'text-lg lg:text-2xl'}`}>{objective}</p>
+          <p className={`font-bold opacity-95 drop-shadow-sm leading-snug ${isDisplayMode ? 'text-[clamp(1.4rem,2.6vw,2.6rem)]' : 'text-lg lg:text-2xl'}`}><span data-ink>{objective}</span></p>
         </div>
       ) : subtitle ? (
-        <p className={`font-bold opacity-90 drop-shadow-sm max-w-4xl mx-auto ${isDisplayMode ? 'text-[clamp(1.5rem,3vw,3rem)]' : 'text-xl lg:text-2xl'}`}>{parseInlineText(subtitle, { strongClass: STRONG_ON_FIELD })}</p>
+        <p className={`font-bold opacity-90 drop-shadow-sm max-w-4xl mx-auto ${isDisplayMode ? 'text-[clamp(1.5rem,3vw,3rem)]' : 'text-xl lg:text-2xl'}`}><span data-ink>{parseInlineText(subtitle, { strongClass: STRONG_ON_FIELD })}</span></p>
       ) : null}
 
       {cardText && (
-        <div className={`bg-white rounded-2xl shadow-xl border-2 border-white/60 text-start max-w-3xl mx-auto ${isDisplayMode ? 'mt-8 px-8 py-6' : 'mt-6 px-5 py-4'} short:!mt-2 short:!px-4 short:!py-2.5`}>
+        <div data-card className={`bg-white rounded-2xl shadow-xl border-2 border-white/60 text-start max-w-3xl mx-auto ${isDisplayMode ? 'mt-8 px-8 py-6' : 'mt-6 px-5 py-4'} short:!mt-2 short:!px-4 short:!py-2.5`}>
           <div className={`flex items-center gap-2 font-black uppercase tracking-[0.15em] mb-2 ${isDisplayMode ? 'text-[clamp(0.8rem,1.1vw,1.15rem)]' : 'text-xs'}`} style={{ color: accent }}>
             <Ic name={card.icon || 'Pencil'} className={isDisplayMode ? 'w-5 h-5' : 'w-4 h-4'} strokeWidth={3} />
             {cardBadge || tr(lang, 'Task', 'Nhiệm vụ', 'Activité', 'משימה')}

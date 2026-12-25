@@ -15,7 +15,7 @@ export default function StackLayout({ slide: s, ctx }) {
   return (
     <>
       <HeaderBar title={title || ''} icon={s.icon || 'Boxes'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr, s.eyebrowHe)} isDisplayMode={isDisplayMode} />
-      <div className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/50 dark:bg-slate-900/50 ${isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-6 lg:p-8'} short:!p-3`}>
+      <div data-surface className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-slate-50/50 dark:bg-slate-900/50 ${isDisplayMode ? 'p-[clamp(1.5rem,3vw,3rem)]' : 'p-4 sm:p-6 lg:p-8'} short:!p-3`}>
         <div className="max-w-6xl mx-auto">
           {content && <div className="mb-5">{renderContent(content, { isDisplayMode })}</div>}
 

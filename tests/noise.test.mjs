@@ -2,7 +2,7 @@
 // one number each 50 ms, as the microphone gives it.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MODES, createMeter, decibels, percentile } from '../classroom/src/lib/noise/meter.js'
+import { MODES, createMeter, decibels, isTooLoud, percentile } from '../classroom/src/lib/noise/meter.js'
 
 const QUIET = -60
 const jitter = (n) => Math.sin(n * 12.9898) * 1.5
@@ -73,6 +73,28 @@ test('the same class is louder for silent work than for group work', () => {
   const [a, b, c] = ['silent', 'talk', 'group'].map((mode) => m.read(QUIET, mode).depth)
   assert.ok(a > b && b > c, `${a} ${b} ${c}`)
   assert.equal(Object.keys(MODES).join(), 'silent,talk,group')
+})
+
+test('orange follows the average: a loud class turns it, a voice, a cough and the line itself do not', () => {
+  const colour = (db, seconds, m = createMeter()) => {
+    let loud = false
+    let changes = 0
+    for (let t = 0; t < seconds * 1000; t += 50) {
+      m.push(db(t) + jitter(t / 50), t, QUIET)
+      const next = isTooLoud(loud, m.read(QUIET).depth)
+      if (next !== loud) changes += 1
+      loud = next
+    }
+    return { loud, changes }
+  }
+  assert.deepEqual(colour(klass(36), 40), { loud: true, changes: 1 })
+  assert.deepEqual(colour(klass(18), 40), { loud: false, changes: 0 })
+  assert.deepEqual(colour(voice(40), 60), { loud: false, changes: 0 })
+  assert.deepEqual(colour((t) => (t % 9000 < 500 ? QUIET + 55 : QUIET), 60), { loud: false, changes: 0 })
+  // Hovering round the line for two minutes: it turns once and stays, never flickers.
+  assert.ok(colour((t) => QUIET + 28 + 2 * Math.sin(t / 7000), 120).changes <= 1)
+  // Loud, then settled: back to blue.
+  assert.deepEqual(colour((t) => (t < 30000 ? QUIET + 36 : QUIET + 6), 50), { loud: false, changes: 2 })
 })
 
 test('reset goes back to calm, and the helpers do their sums', () => {

@@ -65,7 +65,10 @@ function Gauge({ noise }) {
   const [resting, setResting] = useState(false)
   useEffect(() => {
     const t = setInterval(() => {
-      if (level.current) level.current.style.width = `${Math.round(noise.live.depth * 100)}%`
+      if (level.current) {
+        level.current.style.width = `${Math.round(noise.live.depth * 100)}%`
+        level.current.style.backgroundColor = noise.live.loud ? '#f08a2c' : ''
+      }
       if (ripple.current) ripple.current.style.width = `${Math.round(noise.live.chop * 100)}%`
       setResting(noise.live.resting)
     }, 120)

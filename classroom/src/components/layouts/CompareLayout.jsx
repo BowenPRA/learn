@@ -19,7 +19,7 @@ function Column({ col, ctx, dir, many = false, scrolls = false }) {
   const lying = many && hasMedia && !hasText
 
   return (
-    <div dir={dir} className={`flex-1 min-h-0 short:!min-w-0 ${scrolls ? 'max-sm:flex-none short:!flex-1' : ''} flex flex-col rounded-2xl lg:rounded-[1.75rem] bg-white dark:bg-slate-800/60 border-2 border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden`}>
+    <div data-card dir={dir} className={`flex-1 min-h-0 short:!min-w-0 ${scrolls ? 'max-sm:flex-none short:!flex-1' : ''} flex flex-col rounded-2xl lg:rounded-[1.75rem] bg-white dark:bg-[#182234] border-2 border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden`}>
       {heading && (
         <div className={`flex items-center gap-2.5 text-white font-black tracking-tight shadow-sm shrink-0 ${isDisplayMode ? 'text-[clamp(1rem,1.6vw,1.6rem)] px-5 py-3.5' : 'text-base sm:text-lg lg:text-xl px-4 py-2 sm:py-3'} short:!py-1.5 short:!text-base`} style={{ backgroundColor: accent }}>
           {col.icon && <Ic name={col.icon} className={isDisplayMode ? 'w-6 h-6' : 'w-5 h-5'} strokeWidth={2.5} />}
@@ -65,12 +65,12 @@ export default function CompareLayout({ slide: s, ctx }) {
   return (
     <>
       {title && <HeaderBar title={title} icon={s.icon || 'Scale'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr, s.eyebrowHe)} isDisplayMode={isDisplayMode} />}
-      <div className={`flex-1 min-h-0 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3 sm:gap-4 lg:gap-5 ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-3 sm:p-5 lg:p-6'} ${scrolls ? 'max-sm:overflow-y-auto custom-scrollbar' : ''} short:!gap-2 short:!p-2`}>
+      <div data-surface className={`flex-1 min-h-0 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col gap-3 sm:gap-4 lg:gap-5 ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-3 sm:p-5 lg:p-6'} ${scrolls ? 'max-sm:overflow-y-auto custom-scrollbar' : ''} short:!gap-2 short:!p-2`}>
         {/* The problem both columns answer, printed as big as a statement slide's
             line. On a vote slide the class must be able to read the question
             from the back row — an eyebrow is far too small for it. */}
         {text && (
-          <div className="shrink-0 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm text-center"
+          <div data-card className="shrink-0 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm text-center"
             style={{ borderInlineStartWidth: 8, borderInlineStartColor: accent }}>
             <p className={`font-black text-slate-900 dark:text-slate-50 leading-tight tracking-tight ${isDisplayMode ? 'text-[clamp(1.75rem,3.6vw,3.6rem)] px-6 py-[clamp(0.75rem,1.6vh,1.5rem)]' : 'text-2xl sm:text-3xl lg:text-4xl px-4 sm:px-5 py-2.5 sm:py-3'} short:!py-1.5 short:!text-xl`}>
               {parseInlineText(text)}

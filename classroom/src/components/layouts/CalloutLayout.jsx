@@ -12,8 +12,8 @@ export default function CalloutLayout({ slide: s, ctx }) {
   const content = pick(s.content, s.contentVn, s.contentFr, s.contentHe)
 
   return (
-    <div className={`flex-1 flex flex-col items-center safe-center overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-slate-900 min-h-0 ${isDisplayMode ? 'p-[clamp(2rem,5vw,5rem)]' : 'p-6 sm:p-10 lg:p-14'} short:!p-3`}>
-      <div className="relative w-full max-w-4xl mx-auto rounded-[2rem] bg-white/90 dark:bg-slate-800/80 backdrop-blur border-2 shadow-lg"
+    <div data-surface className={`flex-1 flex flex-col items-center safe-center overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-slate-900 min-h-0 ${isDisplayMode ? 'p-[clamp(2rem,5vw,5rem)]' : 'p-6 sm:p-10 lg:p-14'} short:!p-3`}>
+      <div data-card="solid" className="relative w-full max-w-4xl mx-auto rounded-[2rem] bg-white/90 dark:bg-slate-800/80 backdrop-blur border-2 shadow-lg"
         style={{ borderColor: accent }}>
         {/* accent glow bar */}
         <div className="absolute inset-x-0 top-0 h-1.5 rounded-t-[2rem]" style={{ backgroundColor: accent }} />

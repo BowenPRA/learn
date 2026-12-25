@@ -12,13 +12,13 @@ export default function ShowcaseLayout({ slide: s, ctx }) {
   return (
     <>
       <HeaderBar title={title || ''} icon={s.icon || 'Microscope'} accent={accent} eyebrow={pick(s.eyebrow, s.eyebrowVn, s.eyebrowFr, s.eyebrowHe)} isDisplayMode={isDisplayMode} />
-      <div className={`flex-1 min-h-0 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-3 sm:p-4 lg:p-6'} short:!p-1.5`}>
+      <div data-surface className={`flex-1 min-h-0 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col ${isDisplayMode ? 'p-[clamp(1.25rem,2.5vw,2.5rem)]' : 'p-3 sm:p-4 lg:p-6'} short:!p-1.5`}>
         <div className="flex-1 min-h-0">
           <Media slide={s} ctx={ctx} />
         </div>
         {caption && (
           <div className={`shrink-0 text-center font-bold text-slate-500 dark:text-slate-400 ${isDisplayMode ? 'text-[clamp(0.95rem,1.5vw,1.4rem)] mt-4' : 'text-sm sm:text-base lg:text-lg mt-3'} short:!mt-1 short:!text-sm`}>
-            {parseInlineText(caption)}
+            <span data-ink>{parseInlineText(caption)}</span>
           </div>
         )}
       </div>

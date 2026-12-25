@@ -234,8 +234,15 @@ For staff, in full screen (move the mouse for the dock) and in the bottom bar:
 first time), press "The class is quiet now" while the class is silent, and choose Silent work,
 Talking or Group work for what counts as loud. It then stays on for every deck opened in that
 tab. How it measures is written at the top of `classroom/src/lib/noise/meter.js`; the numbers to
-change are `MODES` there (how far above quiet is "full") and `CALM`, `RISE` in
-`classroom/src/components/NoiseTide.jsx` (how high the water stands). It rests on a slide with a
+change are `MODES` there (how far above quiet is "full"), `TOO_LOUD` (where it turns orange) and
+`CALM`, `RISE` in `classroom/src/components/NoiseTide.jsx` (how high the water stands).
+
+**The water is behind the slide**, so the class can always read and copy. For that a layout marks
+three things (the rules are in `classroom/src/index.css`): `data-surface` on its full background,
+which lets the water through; `data-card` on anything with a box of its own, which covers it;
+`data-ink` on a span round words that sit straight on the slide, which get a soft patch behind
+them. A new layout, or new words outside a box, needs the same marks. A full page
+(`layout: 'game'` or `['game']`) needs none: it stops 6% short and the water has that strip. It rests on a slide with a
 YouTube film that has sound, or while a clip with sound plays.
 
 **Type size.** In full screen everything measured in `rem` grows with the screen from

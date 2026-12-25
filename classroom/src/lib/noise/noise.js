@@ -7,7 +7,7 @@
 // Off until the teacher turns it on; then on for every deck opened in this tab, as the phone
 // remote is. Staff only (Deck.jsx).
 import { useSyncExternalStore } from 'react'
-import { MODES, createMeter, decibels, percentile } from './meter.js'
+import { MODES, createMeter, decibels, isTooLoud, percentile } from './meter.js'
 
 const SAVED_KEY = 'classroom:noise'
 const ON_KEY = 'classroom:noise:on' // sessionStorage: this tab only
@@ -42,7 +42,7 @@ const WHY = {
 
 /**
  * @returns a small store: `get()` / `subscribe()` for what the panel and buttons show, and
- *   `live` (`depth`, `chop`, `resting`), read by the water on every frame without a render.
+ *   `live` (`depth`, `chop`, `loud`, `resting`), read by the water on every frame without a render.
  *   status: 'off' | 'asking' | 'on' | 'silent' (on, but the microphone sends nothing) |
  *   'refused' | 'missing' | 'busy' | 'lost' | 'unsupported'
  */
@@ -50,7 +50,8 @@ export function createNoise() {
   const saved = readSaved()
   let state = { status: 'off', mode: saved.mode, measured: saved.quiet !== null, setting: false }
   let quiet = saved.quiet ?? QUIET_GUESS
-  const live = { depth: 0, chop: 0, resting: false }
+  const live = { depth: 0, chop: 0, loud: false, resting: false }
+  const calm = () => Object.assign(live, { depth: 0, chop: 0, loud: false })
   const listeners = new Set()
   const set = (patch) => {
     state = { ...state, ...patch }
@@ -75,7 +76,8 @@ export function createNoise() {
     }
     taking = null
     meter.reset()
-    Object.assign(live, { depth: 0, chop: 0, resting: false })
+    calm()
+    live.resting = false
   }
 
   const listen = (stream) => {
@@ -102,7 +104,7 @@ export function createNoise() {
       if (!nothing) heardAt = t
       const status = t - heardAt > 4000 ? 'silent' : 'on'
       if (state.status !== status) set({ status })
-      if (nothing) { Object.assign(live, { depth: 0, chop: 0 }); return }
+      if (nothing) { calm(); return }
 
       const db = decibels(samples)
       if (taking) {
@@ -123,10 +125,11 @@ export function createNoise() {
         if (rest && !live.resting) meter.reset()
         live.resting = rest
       }
-      if (live.resting) { Object.assign(live, { depth: 0, chop: 0 }); return }
+      if (live.resting) { calm(); return }
       meter.push(db, t, quiet)
       if (!state.measured && meter.room !== null && meter.room < quiet) quiet = Math.max(QUIET_MIN, meter.room)
       Object.assign(live, meter.read(quiet, state.mode))
+      live.loud = isTooLoud(live.loud, live.depth)
     }, BLOCK_MS)
     return { stream, ctx, timer, wake }
   }

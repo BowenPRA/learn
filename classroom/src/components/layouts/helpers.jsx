@@ -80,7 +80,7 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
   const flush = () => {
     if (bumpers.length) {
       elements.push(
-        <div key={`bump-${elements.length}`} className={`my-4 bg-[#fdf1e3] dark:bg-amber-950/30 border-2 border-[#e8c9a6] dark:border-amber-800/50 border-s-[7px] border-s-[#c25e12] dark:border-s-[#e0842a] p-4 sm:p-5 rounded-e-xl relative animate-in fade-in ${isDisplayMode ? 'ms-[clamp(1rem,1.5vw,1.5rem)]' : 'ms-0'}`}>
+        <div key={`bump-${elements.length}`} data-card className={`my-4 bg-[#fdf1e3] dark:bg-[#1f181e] border-2 border-[#e8c9a6] dark:border-amber-800/50 border-s-[7px] border-s-[#c25e12] dark:border-s-[#e0842a] p-4 sm:p-5 rounded-e-xl relative animate-in fade-in ${isDisplayMode ? 'ms-[clamp(1rem,1.5vw,1.5rem)]' : 'ms-0'}`}>
           <div className={`absolute ${isDisplayMode ? '-start-[19px]' : '-start-[15px]'} top-4 p-1.5 bg-[#c25e12] text-white rounded-full shadow-sm border-2 border-white dark:border-slate-900 z-10`}>
             <Pencil className={isDisplayMode ? 'w-5 h-5' : 'w-4 h-4'} strokeWidth={3} />
           </div>
@@ -102,7 +102,7 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
       flush()
       elements.push(
         <div key={`mb-${i}`} className={`w-full text-slate-800 dark:text-slate-100 ${isDisplayMode ? 'text-4xl' : 'text-xl lg:text-2xl'}`}>
-          <SafeBlockMath math={block.slice(2, -2).trim()} />
+          <span data-ink><SafeBlockMath math={block.slice(2, -2).trim()} /></span>
         </div>,
       )
     } else {
@@ -116,7 +116,7 @@ export function renderContent(text, { isDisplayMode = false, isExample = false }
           flush()
           elements.push(
             <p key={`p-${i}-${j}`} className={`${isExample ? 'mb-1' : 'mb-3'} text-slate-700 dark:text-slate-300 font-medium ${isDisplayMode ? 'text-[clamp(1rem,1.8vw,1.6rem)] leading-relaxed tracking-tight' : 'text-[15px] sm:text-base md:text-lg leading-relaxed short:!text-[15px] short:!leading-snug short:!mb-1.5'}`}>
-              {parseInlineText(line)}
+              <span data-ink>{parseInlineText(line)}</span>
             </p>,
           )
         }

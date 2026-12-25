@@ -14,7 +14,7 @@ export default function StatementLayout({ slide: s, ctx }) {
   const label = pick(s.label, s.labelVn, s.labelFr, s.labelHe)
 
   return (
-    <div className={`flex-1 flex flex-col items-center safe-center overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-slate-900 min-h-0 ${isDisplayMode ? 'p-[clamp(2rem,5vw,5rem)]' : 'p-5 sm:p-8 lg:p-10'} short:!p-3`}>
+    <div data-surface className={`flex-1 flex flex-col items-center safe-center overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-slate-900 min-h-0 ${isDisplayMode ? 'p-[clamp(2rem,5vw,5rem)]' : 'p-5 sm:p-8 lg:p-10'} short:!p-3`}>
       <div className="w-full max-w-4xl mx-auto flex flex-col items-center text-center gap-5 short:!gap-2">
         {eyebrow && <Pill accent={accent} isDisplayMode={isDisplayMode}>{eyebrow}</Pill>}
 
@@ -25,10 +25,10 @@ export default function StatementLayout({ slide: s, ctx }) {
         )}
 
         {title && (
-          <h2 className={`font-black tracking-tight text-slate-800 dark:text-slate-100 ${isDisplayMode ? 'text-[clamp(1.5rem,3vw,3rem)]' : 'text-2xl lg:text-4xl'}`}>{title}</h2>
+          <h2 className={`font-black tracking-tight text-slate-800 dark:text-slate-100 ${isDisplayMode ? 'text-[clamp(1.5rem,3vw,3rem)]' : 'text-2xl lg:text-4xl'}`}><span data-ink>{title}</span></h2>
         )}
 
-        <div className="relative w-full rounded-[1.75rem] bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm"
+        <div data-card className="relative w-full rounded-[1.75rem] bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm"
           style={{ borderInlineStartWidth: 8, borderInlineStartColor: accent }}>
           <div className={isDisplayMode ? 'p-[clamp(1.75rem,3.5vw,3.5rem)]' : 'p-6 sm:p-10 short:!p-4'}>
             {label && (

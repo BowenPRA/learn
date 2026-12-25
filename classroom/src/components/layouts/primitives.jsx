@@ -84,7 +84,9 @@ export function Note({ note, lang = 'en', isDisplayMode = false }) {
   const lines = String(text || '').split('\n').filter((l) => l.trim())
 
   return (
-    <div className={`overflow-hidden rounded-xl border-2 ${tone.border} shadow-sm`}>
+    // The solid background is for the class noise tide, which passes behind: in dark mode the
+    // tone's own colour is see-through.
+    <div data-card className={`overflow-hidden rounded-xl border-2 ${tone.border} bg-white dark:bg-slate-900 shadow-sm`}>
       {showBadge && (
         <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.75rem,1.2vw,1.15rem)] leading-tight px-4 py-2' : 'text-xs px-3.5 py-2 short:!py-1'}`}
           style={{ backgroundColor: tone.accent }}>
@@ -135,7 +137,7 @@ export function Reveal({ reveal, lang = 'en', accent = '#8b5cf6', isDisplayMode 
     <div className="w-full">
       {prompt && (
         <p className={`text-slate-600 dark:text-slate-300 font-bold mb-3 ${isDisplayMode ? 'text-[clamp(1.05rem,1.7vw,1.5rem)]' : 'text-base lg:text-lg'}`}>
-          {parseInlineText(prompt)}
+          <span data-ink>{parseInlineText(prompt)}</span>
         </p>
       )}
       {!open ? (
@@ -147,7 +149,7 @@ export function Reveal({ reveal, lang = 'en', accent = '#8b5cf6', isDisplayMode 
           {label}
         </button>
       ) : (
-        <div className="rounded-2xl border-2 bg-slate-50 dark:bg-slate-800/60 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300"
+        <div data-card className="rounded-2xl border-2 bg-slate-50 dark:bg-[#182234] shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300"
           style={{ borderColor: accent, borderInlineStartWidth: 6 }}>
           <div className={isDisplayMode ? 'p-[clamp(1.25rem,2vw,2rem)]' : 'p-4 sm:p-6'}>
             <div className={`font-bold text-slate-800 dark:text-slate-100 leading-relaxed ${isDisplayMode ? 'text-[clamp(1.1rem,1.8vw,1.6rem)]' : 'text-base lg:text-xl'}`}>
@@ -235,7 +237,7 @@ export function HeaderBar({ title, icon = 'BookOpen', accent = '#1cb0f6', eyebro
 export function Pill({ children, filled = false, accent = '#1cb0f6', isDisplayMode = false }) {
   if (!children) return null
   return (
-    <span
+    <span data-ink
       className={`inline-block font-black uppercase tracking-[0.2em] rounded-full border ${isDisplayMode ? 'text-[clamp(0.7rem,1.1vw,1.1rem)] px-5 py-2' : 'text-xs px-4 py-1.5'} ${filled ? 'text-white border-transparent shadow-sm' : 'border-current'}`}
       style={filled ? { backgroundColor: accent } : { color: accent }}>
       {children}

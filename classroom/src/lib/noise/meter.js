@@ -34,6 +34,13 @@ export const MODES = {
 // So the room's own ups and downs leave the water flat.
 const MARGIN = 3
 
+// Too noisy: the water turns orange (Mr Bowen, 25 December 2026). It follows the height, so the
+// average and never the moment, and it turns back only once the class is well below it, so it
+// does not flicker at the line.
+const TOO_LOUD = 0.85
+const CALMER = 0.7
+export const isTooLoud = (was, depth) => depth >= (was ? CALMER : TOO_LOUD)
+
 export const clamp01 = (x) => Math.min(1, Math.max(0, x))
 
 /** The value a share `p` (0-1) of the list lies under. */

@@ -46,6 +46,11 @@ and never saw it. Fix: attach a listener once and keep the newest handler in a r
 in `classroom/src/components/Deck.jsx`), or set the state a moment later (`useDisplayMode.js`).
 When testing keys, wait 4 seconds between presses at least once.
 
+**A new layout with no marks hides the class noise tide, or lets it run through the words.** The
+water is painted behind the slide; `data-surface`, `data-card` and `data-ink` say what it may show
+through (`docs/DECK-REFERENCE.md`, "The water is behind the slide"). Nothing fails when one is
+missing. Spot it: turn the tide on (N), make a noise, and look.
+
 **The deck remembers its slide.** Since 25 December 2026 a reload in the same tab, or by staff in
 the same browser within three hours, opens the deck where it was. A script that opens a deck
 twice in one browser profile must clear `classroom:place` and `classroom:last-deck`, or add

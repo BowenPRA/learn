@@ -18,7 +18,8 @@ import { RandomStudentModal } from './RandomStudent.jsx'
 import { getLayout, resolveSlide } from './layouts/index.js'
 import SlideList from './SlideList.jsx'
 import SlideGuard from './SlideGuard.jsx'
-import NoiseTide from './NoiseTide.jsx'
+import { toHex } from './layouts/helpers.jsx'
+import NoiseTide, { LOW_STRIP } from './NoiseTide.jsx'
 import { DeckNote, NoisePanel, PickSplash, TimerMenu } from './DeckTools.jsx'
 import { useSwipe } from '../lib/useSwipe.js'
 import { TopBar, BottomBar, ProjectorDock, ZoomModal, UnknownLayout, BlankScreen, TimerBadge } from './DeckChrome.jsx'
@@ -42,9 +43,16 @@ const soundOnSlide = (box) => Boolean(box) && (
   || [...box.querySelectorAll('video, audio')].some((m) => !m.paused && !m.muted && m.volume > 0)
 )
 
-/** A full-colour slide, a game board or dark mode: the tide is drawn as light on it, since pale
- *  blue multiplied into a deep colour would not show. */
-const isDeep = (slide, dark) => dark || slide.layout === 'hero' || slide.layout === 'game'
+/** A game, or a picture that fills the page (`layout: 'game'`, or ['game'] to keep the clicker). */
+const isFullPage = (slide) => String(slide.layout) === 'game'
+
+/** The colour a slide is painted on, for the class noise tide behind it (index.css --surface):
+ *  each layout's own background. */
+function surfaceOf(slide, dark) {
+  if (slide.layout === 'hero') return toHex(slide.color || slide.accent, '#0087a8')
+  if (dark || isFullPage(slide)) return '#0f172a'
+  return slide.layout === 'split' ? '#ffffff' : '#f9fbfd'
+}
 
 // `remoteButton` false: no Phone remote button in the toolbar or the dock (PRA
 // Learn: a visitor who is not signed in). `staff`: the teacher's tools (countdown, blank
@@ -335,6 +343,8 @@ export default function Deck({ lesson, course, remoteButton = true, staff = fals
 
   const s = resolveSlide(slides[currentIndex])
   const LayoutComp = getLayout(s.layout)
+  const tideOn = staff && isOn(noiseNow.status)
+  const surface = surfaceOf(s, isDark)
   const pick = (en, vn, fr, he) => tr(lang, en, vn, fr, he)
   const ctx = { lang, pick, isDisplayMode, bilingual, onZoom: setZoomedImage }
   const selfStudyUrl = dashboardUnitUrl(lesson.dashboard)
@@ -363,6 +373,9 @@ export default function Deck({ lesson, course, remoteButton = true, staff = fals
       data-slide={currentIndex + 1}
       // A countdown is showing at the top centre (index.css hides what it covers).
       data-timer={timerEnd ? 'on' : 'off'}
+      // The class noise tide is behind the slide (index.css clears the way for it).
+      data-tide={tideOn ? 'on' : 'off'}
+      style={{ '--surface': surface }}
       className={`app-screen flex flex-col bg-slate-50 dark:bg-slate-950 font-sans overflow-hidden relative transition-colors duration-300 ${isDisplayMode && isIdle ? 'cursor-none' : ''}`}
     >
       {!isDisplayMode && (
@@ -371,6 +384,13 @@ export default function Deck({ lesson, course, remoteButton = true, staff = fals
 
       {/* The slide */}
       <div {...swipe} className={`flex-1 flex justify-center items-center z-10 overflow-hidden relative min-h-0 ${isDisplayMode ? 'p-0' : 'p-2 sm:p-3 lg:px-6 lg:py-4 short:!p-1.5 short:!pl-[max(0.375rem,env(safe-area-inset-left))] short:!pr-[max(0.375rem,env(safe-area-inset-right))]'}`}>
+        {/* The class noise tide, behind the slide and there from one slide to the next, so the
+            water never jumps when the slide turns. Windowed, it keeps to the slide's own frame. */}
+        {tideOn && (
+          <div className={`absolute overflow-hidden pointer-events-none ${isDisplayMode ? 'inset-0' : 'inset-2 sm:inset-3 lg:inset-x-6 lg:inset-y-4 mx-auto max-w-[1600px] rounded-2xl sm:rounded-3xl lg:rounded-[2rem]'}`} style={{ backgroundColor: surface }}>
+            <NoiseTide noise={noise} deep={isDark || s.layout === 'hero' || isFullPage(s)} low={isFullPage(s)} />
+          </div>
+        )}
         <RevealContext.Provider value={revealControl}>
           <SlideButtonsContext.Provider value={registry}>
             <GameRemoteContext.Provider value={gameChannel}>
@@ -382,25 +402,21 @@ export default function Deck({ lesson, course, remoteButton = true, staff = fals
                 // maths never mirror. The bars around the slide stay as they are.
                 dir={isRtl(lang) ? 'rtl' : undefined}
                 lang={isRtl(lang) ? lang : undefined}
-                className={`w-full h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden animate-in fade-in duration-200 ${isDisplayMode ? 'max-w-none' : 'max-w-[1600px] rounded-2xl sm:rounded-3xl lg:rounded-[2rem] short:!rounded-2xl shadow-sm border-2 border-slate-200 dark:border-slate-800'}`}
+                className={`relative w-full h-full flex flex-col ${tideOn ? '' : 'bg-white dark:bg-slate-900'} overflow-hidden animate-in fade-in duration-200 ${isDisplayMode ? 'max-w-none' : 'max-w-[1600px] rounded-2xl sm:rounded-3xl lg:rounded-[2rem] short:!rounded-2xl shadow-sm border-2 border-slate-200 dark:border-slate-800'}`}
               >
                 <SlideGuard lang={lang}>
                   {LayoutComp
                     ? createElement(LayoutComp, { slide: s, ctx })
                     : <UnknownLayout slide={s} index={currentIndex} />}
                 </SlideGuard>
+                {/* A full page leaves the class noise tide a strip of its own. */}
+                {tideOn && isFullPage(s) && <div className="shrink-0" style={{ height: `${LOW_STRIP}%` }} />}
               </div>
             </GameRemoteContext.Provider>
           </SlideButtonsContext.Provider>
         </RevealContext.Provider>
         {/* While the dock is out it shows the time itself, and the two would touch. */}
         {timerEnd && <TimerBadge key={timerEnd} end={timerEnd} isDisplayMode={isDisplayMode} hidden={isDisplayMode && !isIdle && staff} onDone={endTimer} />}
-        {/* Windowed, the water stays inside the slide's own frame. */}
-        {staff && !blank && !zoomedImage && (
-          <div className={`absolute pointer-events-none ${isDisplayMode ? 'inset-0' : 'inset-2 sm:inset-3 lg:inset-x-6 lg:inset-y-4 mx-auto max-w-[1600px] overflow-hidden rounded-2xl sm:rounded-3xl lg:rounded-[2rem]'}`} style={{ mixBlendMode: isDeep(s, isDark) ? 'normal' : 'multiply' }}>
-            <NoiseTide noise={noise} deep={isDeep(s, isDark)} />
-          </div>
-        )}
       </div>
 
       {splash > 0 && isDisplayMode && !pickerOpen && !blank && picker.current && <PickSplash key={splash} name={picker.current} onDone={closeSplash} />}
