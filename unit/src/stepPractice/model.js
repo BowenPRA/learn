@@ -153,7 +153,13 @@ export function markStep(input, resp) {
     case 'number': {
       const s = String(resp ?? '').trim();
       if (!s) return { nudge: 'empty' };
-      if (/^\d+,\d{1,2}$/.test(stripUnit(s, input)) && !input.exact) return { nudge: 'comma' };
+      // A comma: right as a thousands comma ("4,660" for 4660); any other number written with one
+      // is a decimal comma ("-1,4", "0,135"), which gets the reminder and costs no try.
+      const bare = stripUnit(s, input);
+      if (/^[-−+]?\d+,\d+$/.test(bare) && !input.exact) {
+        if (/^[-−+]?[1-9]\d{0,2},\d{3}$/.test(bare) && numberMatches(input, bare.replace(',', ''), input.answer, input.accept || [])) return { ok: true };
+        return { nudge: 'comma' };
+      }
       return { ok: numberMatches(input, s, input.answer, input.accept || []) };
     }
     case 'formula': {
@@ -181,7 +187,8 @@ export function markStep(input, resp) {
     }
     case 'gap': {
       const want = gapAnswers(input);
-      if (!resp || resp.some((g) => !norm(g))) return { nudge: 'gaps' };
+      // `resp` may have holes: only the gaps typed in are in it.
+      if (!resp || want.some((_, i) => !norm(resp[i]))) return { nudge: 'gaps' };
       return { ok: want.every((acc, i) => acc.some((a) => norm(a) === norm(resp[i]))) };
     }
     case 'tap': {

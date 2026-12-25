@@ -19,7 +19,8 @@ async function fetchPack(slug) {
 /**
  * One pack by its link, with the student's own progress and signed links for its
  * pictures. `error` is 'notOpen' when the pack is missing, not open, or not in
- * the right shape (a broken pack is never drawn), 'offline' when it could not be asked for.
+ * the right shape (a broken pack is never drawn), 'offline' when it could not be asked for,
+ * 'server' when the site did not answer.
  */
 export function usePack(slug) {
   const [state, setState] = useState({ slug: null, ...EMPTY, error: '' })
@@ -27,7 +28,7 @@ export function usePack(slug) {
     let alive = true
     fetchPack(slug)
       .then((s) => alive && setState({ slug, ...s }))
-      .catch((e) => alive && setState({ slug, ...EMPTY, error: e.code === 'offline' ? 'offline' : 'notOpen' }))
+      .catch((e) => alive && setState({ slug, ...EMPTY, error: e.code === 'offline' || e.code === 'server' ? e.code : 'notOpen' }))
     return () => { alive = false }
   }, [slug])
   return { ...state, loading: state.slug !== slug }

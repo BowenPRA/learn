@@ -7,7 +7,7 @@
 //
 // The screen is as tall as the window, with the buttons at the foot, so a tablet is not
 // left with a blank band under a small problem (unit.css .sp-layout).
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import TopBar from '../src/components/TopBar.jsx'
 import StepPracticeSet from '../src/stepPractice/StepPracticeSet.jsx'
 
@@ -15,6 +15,14 @@ export default function Workbook({ set, record, langs, title, onSave, onDone, on
   const [lang, setLang] = useState(langs[0] || 'en')
   const [pos, setPos] = useState([0, set?.items?.length || 0])
   const save = (summary, finished) => onSave({ score: summary.score / 10, finished, saved: summary.blob })
+  // Finished when the last open problem is done, not when its Next is pressed: a student who
+  // leaves with "Save & Quit" there was sent back to a set with nothing left in it.
+  const told = useRef(!!record?.runs)
+  const onAnswer = (summary) => {
+    const now = !told.current && summary.total > 0 && summary.done === summary.total
+    if (now) told.current = true
+    save(summary, now)
+  }
   return (
     <div className="h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950">
       <TopBar onQuit={onQuit} modeTitle={title(lang)} current={pos[0]} total={pos[1]}
@@ -24,8 +32,8 @@ export default function Workbook({ set, record, langs, title, onSave, onDone, on
       <main dir={lang === 'he' ? 'rtl' : undefined} lang={lang === 'he' ? 'he' : undefined} className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <StepPracticeSet set={set} lang={lang} saved={record?.saved || {}}
           onPos={(p, total) => setPos([p, total])}
-          onSave={(summary) => save(summary, false)}
-          onFinish={(summary) => save(summary, true)}
+          onSave={onAnswer}
+          onFinish={(summary) => { if (!told.current) { told.current = true; save(summary, true) } }}
           onLeave={onDone} />
       </main>
     </div>

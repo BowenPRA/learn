@@ -135,7 +135,16 @@ Deno.serve(async (req) => {
 
     await admin.from('learn_essays').update({ grade_tries: essay.grade_tries + 1 }).eq('id', essayId)
 
-    const report = await markIt(admin, essay)
+    // A try counts only when the marker answered. When it is down or too busy (a whole class
+    // handing in at 0:00), four presses of Try again would lock the student out of an essay
+    // nobody ever marked.
+    let report
+    try {
+      report = await markIt(admin, essay)
+    } catch (e) {
+      if (!(e instanceof Problem) || e.status >= 500) await admin.from('learn_essays').update({ grade_tries: essay.grade_tries }).eq('id', essayId)
+      throw e
+    }
 
     const { data: done, error: saveError } = await admin.from('learn_essays').update({
       status: 'marked', report, score: report.total, marked_at: new Date().toISOString(), error: null, updated_at: new Date().toISOString(),

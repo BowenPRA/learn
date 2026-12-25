@@ -86,7 +86,7 @@ export function Note({ note, lang = 'en', isDisplayMode = false }) {
   return (
     <div className={`overflow-hidden rounded-xl border-2 ${tone.border} shadow-sm`}>
       {showBadge && (
-        <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.7rem,1vw,1rem)] px-4 py-2' : 'text-xs px-3.5 py-2 short:!py-1'}`}
+        <div className={`flex items-center gap-2 text-white font-black uppercase tracking-[0.15em] ${isDisplayMode ? 'text-[clamp(0.75rem,1.2vw,1.15rem)] leading-tight px-4 py-2' : 'text-xs px-3.5 py-2 short:!py-1'}`}
           style={{ backgroundColor: tone.accent }}>
           <Ic name={iconName} className={isDisplayMode ? 'w-4 h-4' : 'w-3.5 h-3.5'} strokeWidth={3} />
           {badgeText}
@@ -223,9 +223,9 @@ export function HeaderBar({ title, icon = 'BookOpen', accent = '#1cb0f6', eyebro
       </div>
       <div className="z-10 min-w-0">
         {eyebrow && (
-          <div className={`font-black uppercase tracking-[0.2em] opacity-80 ${isDisplayMode ? 'text-[clamp(0.6rem,0.9vw,0.95rem)]' : 'text-xs'} short:!hidden`}>{eyebrow}</div>
+          <div className={`font-black uppercase tracking-[0.2em] opacity-80 ${isDisplayMode ? 'text-[clamp(0.7rem,1.1vw,1.1rem)] leading-tight' : 'text-xs'} short:!hidden`}>{eyebrow}</div>
         )}
-        <h2 className={`font-black tracking-tight drop-shadow-md line-clamp-2 max-sm:leading-tight sm:line-clamp-none sm:truncate ${isDisplayMode ? 'text-[clamp(1.25rem,2vw,2rem)]' : 'text-xl sm:text-2xl lg:text-4xl'} short:!text-lg`}>{title}</h2>
+        <h2 className={`font-black tracking-tight drop-shadow-md line-clamp-2 max-sm:leading-tight sm:line-clamp-none sm:truncate ${isDisplayMode ? 'text-[clamp(1.25rem,2.3vw,2.3rem)] !leading-tight' : 'text-xl sm:text-2xl lg:text-4xl'} short:!text-lg`}>{title}</h2>
       </div>
     </div>
   )

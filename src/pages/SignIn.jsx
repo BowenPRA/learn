@@ -45,7 +45,7 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
-  const fail = (e, wrongKey) => setErr(t(e.code === 'wrong' ? wrongKey : e.code === 'notStudent' ? 'notStudent' : 'offline'))
+  const fail = (e, wrongKey) => setErr(t({ wrong: wrongKey, notStudent: 'notStudent', tooMany: 'tooMany', server: 'serverDown' }[e.code] || 'offline'))
   const submitStudent = async (e) => {
     e.preventDefault()
     setBusy(true); setErr('')

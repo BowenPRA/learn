@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, CalendarClock, Check, Pencil, User } from 'lucide-react'
-import { BackLink, Loading, Notice, Ring, Stars, SubjectTile } from '../components/ui.jsx'
+import { BackLink, LoadError, Loading, Notice, Ring, Stars, SubjectTile } from '../components/ui.jsx'
 import Pip from '../components/Pip.jsx'
 import { useT, pick, shortDate } from '../lib/i18n.jsx'
 import { useAuth } from '../lib/auth.jsx'
@@ -18,7 +18,8 @@ export default function PackPage() {
   const { loading, pack, progress, error } = usePack(slug)
   const staff = me?.kind === 'staff'
   if (loading) return <Loading />
-  if (error) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t(error === 'offline' ? 'offline' : 'notOpen')}</Notice></div>
+  if (error === 'offline' || error === 'server') return <LoadError>{t(error === 'offline' ? 'offline' : 'serverDown')}</LoadError>
+  if (error) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t('notOpen')}</Notice></div>
 
   const [subject] = splitClass(pack.class_key)
   const tone = subjectTone(subject)

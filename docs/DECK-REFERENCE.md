@@ -216,6 +216,32 @@ go to the PRA Learn home.
 The class list behind `R` is kept in that browser only (per device); it never reaches
 the repo or the database.
 
+### Teaching from the laptop
+
+For staff, in full screen (move the mouse for the dock) and in the bottom bar:
+
+| Key | Does |
+|---|---|
+| → ← Space Enter Page Down Page Up | turn the slide (one slide a press, however long it is held) |
+| F | full screen |
+| G | all slides |
+| R | pick a student: the name shows large on the board |
+| T | countdown |
+| N | class noise tide on and off |
+| B or . | blank screen; any key brings the slide back |
+
+**The class noise tide.** Turn it on once in the window (Chrome asks for the microphone the
+first time), press "The class is quiet now" while the class is silent, and choose Silent work,
+Talking or Group work for what counts as loud. It then stays on for every deck opened in that
+tab. How it measures is written at the top of `classroom/src/lib/noise/meter.js`; the numbers to
+change are `MODES` there (how far above quiet is "full") and `CALM`, `RISE` in
+`classroom/src/components/NoiseTide.jsx` (how high the water stands). It rests on a slide with a
+YouTube film that has sound, or while a clip with sound plays.
+
+**Type size.** In full screen everything measured in `rem` grows with the screen from
+1366×768 up (`classroom/src/lib/useBoardScale.js`), so size widget text in `rem`, `vw` or inside
+the drawing, never in `px`: `px` stays small on a big board.
+
 ### Phone remote
 
 **Phone remote** (the phone icon in the bottom bar or the projector dock) shows a QR

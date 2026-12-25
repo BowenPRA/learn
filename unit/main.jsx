@@ -7,8 +7,9 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import './unit.css'
+import PageGuard from '../src/components/PageGuard.jsx'
 import { api } from '../src/lib/api.js'
-import { loadUnit, onWaiting, saveUnitTask } from '../src/lib/unitProgress.js'
+import { knownUnit, loadUnit, onWaiting, saveUnitTask } from '../src/lib/unitProgress.js'
 import { findTask, findUnit, taskDone, taskTitle, unitKey, unitSource, unitXP } from '../src/data/units.js'
 import { className } from '../src/data/subjects.js'
 import { langsFor } from './src/utils/lang.js'
@@ -17,6 +18,7 @@ import { ASSESSMENT, ENGINES, NOTES } from './app/engines.js'
 import UnitHome from './app/UnitHome.jsx'
 import { UnitRecords } from './app/unitRecords.js'
 import CourseHome from './app/CourseHome.jsx'
+import LoadFailed from './app/LoadFailed.jsx'
 import { notesToFix } from './src/utils/notesReview.js'
 import { fixCount as stepsToFix } from './src/stepPractice/progress.js'
 import { quizToFix } from './src/utils/quizSave.js'
@@ -43,6 +45,9 @@ const SETS = import.meta.glob('./content/*/*/*.js')
 const saves = { last: Promise.resolve() }
 const queueSave = (run) => { saves.last = saves.last.then(run); return saves.last }
 const savesDone = () => saves.last
+// The unit whose records were last fetched, and when.
+const fetched = { key: '', at: 0 }
+const justFetched = (key) => { fetched.key = key; fetched.at = Date.now() }
 
 const home = () => window.location.assign(import.meta.env.BASE_URL + window.location.search)
 
@@ -91,7 +96,7 @@ function useUnitData(u) {
         data: relabel(data || null, u.relabel),
         sets: Object.fromEntries(sets.map((t, i) => [t.id, relabel(mods[i]?.default || mods[i]?.workbook || null, u.relabel)])),
       })
-    })
+    }).catch((e) => alive && setGot({ failed: e }))
     return () => { alive = false }
   }, [u])
   return got
@@ -117,15 +122,29 @@ function UnitRoute() {
   const key = u ? unitKey(u) : ''
 
   const clearGain = useCallback(() => setGained(0), [])
-  const refresh = useCallback(() => {
-    loadUnit(key).then(setRecords).catch((e) => { setRecords({}); setError(e) })
-  }, [key])
+  const [failed, setFailed] = useState(false)   // the records could not be fetched, and none are known
+  const refresh = useCallback(() => loadUnit(key).then((r) => {
+    justFetched(key)
+    setRecords(r)
+    setFailed(false)
+  }).catch(() => setFailed(true)), [key])
   // Work kept on this device for want of a connection or a sign-in: the message goes
   // once it has all been sent.
   useEffect(() => onWaiting((n) => {
-    if (!n) setError((e) => (e && (e.code === 'offline' || e.code === 'signedout') ? null : e))
+    if (!n) setError((e) => (e && (e.code === 'offline' || e.code === 'signedout' || e.code === 'server') ? null : e))
   }), [])
-  useEffect(() => { if (u) refresh() }, [u, refresh])
+  useEffect(() => () => { fetched.key = '' }, [])   // leaving the unit: the next visit fetches again
+  // Fetched when the unit opens, and each time its page shows again. Back in the browser or on
+  // a phone leaves a task without its Quit, and the records from before the task would then
+  // open it where it was, and save that over the newer work.
+  useEffect(() => {
+    if (!u || (fetched.key === key && (taskId || Date.now() - fetched.at < 1500))) return
+    savesDone().then(() => {
+      const now = knownUnit(key)
+      if (now) setRecords(now)
+      return refresh()
+    })
+  }, [u, key, taskId, refresh])
   // A unit with a Writing on paper task: the student's piece, for its tile (essays.js, loaded
   // only for such units). Fetched again each time the unit page shows.
   const hasPaper = !!u?.tasks.some((t) => t.kind === 'paper')
@@ -153,6 +172,8 @@ function UnitRoute() {
   useEffect(() => { if (u) document.title = `${u.label} ${u.title} · PRA Learn` }, [u])
 
   if (!u) return <ToLearn />
+  if (got?.failed) throw got.failed   // PageGuard: a new version of the site, or no connection
+  if (failed && !records) return <LoadFailed lang={lang} onAgain={refresh} onBack={() => navigate(`/${track}`)} />
   if (!got || !records) return <Spinner />
   if (!got.data) return <ToLearn />
 
@@ -190,7 +211,8 @@ function UnitRoute() {
   const errorText = !error ? ''
     : error.code === 'offline' ? (uiLang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Il sera envoyé quand tu seras de nouveau en ligne.' : uiLang === 'he' ? 'העבודה שלכם שמורה במכשיר הזה. היא תישלח כשתחזרו להיות מחוברים.' : error.message)
       : error.code === 'signedout' ? (uiLang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Reconnecte-toi pour l’envoyer.' : uiLang === 'he' ? 'העבודה שלכם שמורה במכשיר הזה. התחברו שוב כדי לשלוח אותה.' : error.message)
-        : error.message
+        : error.code === 'server' && uiLang === 'fr' ? 'Ton travail est enregistré sur cet appareil. Le site ne répond pas ; il sera renvoyé bientôt.'
+          : error.message
   // What a finished task still has to fix, for its tile ("Fix 3"): a lesson's wrong
   // answers, a step set's or the Bus Stop's problems done with help, the quiz's wrong
   // questions from its last go (23 November 2026).
@@ -225,7 +247,8 @@ function UnitRoute() {
   const toUnit = async () => {
     await savesDone()
     const before = unitXP(u, records).xp
-    const now = await loadUnit(key).catch(() => records)
+    const now = await loadUnit(key).catch(() => knownUnit(key) || records)
+    justFetched(key)
     setRecords(now)
     setGained(Math.max(0, unitXP(u, now).xp - before))
     navigate(`/${track}/${unitId}`, { replace: true })
@@ -254,7 +277,7 @@ function UnitRoute() {
   if (task.kind === 'writing') {
     return (
       <Suspense fallback={<Spinner />}>
-        <WritingTask unit={u} data={data} task={task} langs={langs}
+        <WritingTask unit={u} data={data} task={task} langs={langs} record={rec}
           onSave={(patch) => save(task.id, patch)} onQuit={toUnit} onOpenEssay={(id) => navigate(`/writing/${id}?from=${track}/${unitId}/${task.id}`)} />
       </Suspense>
     )
@@ -296,7 +319,7 @@ function UnitRoute() {
     label: taskTitle(thenTask, uiLang),
     go: async () => {
       await savesDone()
-      const now = await loadUnit(key).catch(() => records)
+      const now = await loadUnit(key).catch(() => knownUnit(key) || records)
       setRecords(now)
       navigate(`/${track}/${unitId}/${thenTask.id}`, { replace: true })
     },
@@ -359,6 +382,7 @@ function CourseRoute() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <PageGuard>
     <HashRouter>
       <Routes>
         <Route path="/arcade" element={<SignedIn><Suspense fallback={<Spinner />}><ArcadeRoute /></Suspense></SignedIn>} />
@@ -373,5 +397,6 @@ createRoot(document.getElementById('root')).render(
         <Route path="*" element={<ToLearn />} />
       </Routes>
     </HashRouter>
+    </PageGuard>
   </StrictMode>,
 )

@@ -19,10 +19,15 @@
 // when the connection comes back, when the page is shown again, and every 20 seconds.
 // Loading lays what is still waiting over what the server has, so the student picks up
 // where they really stopped.
+//
+// The outbox belongs to the student whose work is on the page, never simply to whoever is
+// signed in now: on a shared computer the next student may have signed in since. A teacher
+// has no progress of their own: a unit opens empty for them and their tries stay on the page.
 import { DEMO } from './api.js'
 import { supabase } from './supabase.js'
 import { UNITS, unitKey } from '../data/units.js'
 import { boxAdd, boxCount, boxDrop, boxHeads, overlay } from './unitOutbox.js'
+import { saveProblem } from './saveErrors.js'
 
 const DEMO_KEY = 'learn-demo-units'
 const readDemo = () => { try { return JSON.parse(localStorage.getItem(DEMO_KEY) || '{}') } catch { return {} } }
@@ -47,16 +52,19 @@ const notReady = (e) => Object.assign(new Error('Your XP could not be saved: uni
 // Why a send failed: no connection, no sign-in, or the live site itself (the message above).
 const offline = (e) => Object.assign(new Error('Your work is saved on this device. It will be sent when you are online again.'), { cause: e, code: 'offline' })
 const signedOut = (e) => Object.assign(new Error('Your work is saved on this device. Sign in again to send it.'), { cause: e, code: 'signedout' })
-const looksOffline = (e) => (typeof navigator !== 'undefined' && navigator.onLine === false)
-  || /fetch|network|load failed|timed? ?out/i.test(`${e?.message || ''} ${e?.details || ''}`)
-const looksSignedOut = (e) => /jwt|permission denied|not authenticated|401/i.test(`${e?.message || ''} ${e?.code || ''}`)
-const whyFailed = (e) => (looksOffline(e) ? offline(e) : looksSignedOut(e) ? signedOut(e) : notReady(e))
+// The site answered with a fault of its own: the work waits here, as when offline.
+const serverDown = (e) => Object.assign(new Error('Your work is saved on this device. The site is not answering, so it will be sent again soon.'), { cause: e, code: 'server' })
+const WHY = { offline, signedout: signedOut, refused: notReady, server: serverDown }
+const whyFailed = (e, status) => WHY[saveProblem(e, status, typeof navigator === 'undefined' || navigator.onLine !== false)](e)
 
 /* ------------------------------------------------------------ the outbox (live only) */
-let who = null                                   // the student the box belongs to
+let who = null                                   // the student whose work is on this page, and whose box it is
 // A tutoring student (supabase/learn-tutoring.sql) saves to learn_tutee_progress through
 // learn_tutee_save, and only in the courses their tutor gave them.
 let tutee = false
+let staff = false                                // a staff login: nothing is read, kept or sent
+let tries = {}                                   // what staff tried on this page, gone with it
+let known = null                                 // the last records the server gave for `who`, kept up to date
 let serial = 0
 const BOX = (id) => `learn-unit-outbox:${id}`
 const readBox = () => { if (!who) return {}; try { return JSON.parse(localStorage.getItem(BOX(who)) || '{}') } catch { return {} } }
@@ -64,15 +72,19 @@ const writeBox = (box) => {
   if (!who) return
   try { if (boxCount(box)) localStorage.setItem(BOX(who), JSON.stringify(box)); else localStorage.removeItem(BOX(who)) } catch { /* private window: nothing kept */ }
 }
+const signedIn = async () => { try { return (await supabase.auth.getSession()).data.session?.user || null } catch { return null } }
+/** Whoever is signed in now becomes the page's student. With nobody signed in the last one
+ *  stays, so work done after a sign-in runs out still goes in their own box. */
 async function learnWho() {
-  if (who || DEMO) return who
-  try {
-    const user = (await supabase.auth.getSession()).data.session?.user
-    who = user?.id || null
-    tutee = !!user?.app_metadata?.tutee_id
-  } catch { /* stays null */ }
+  const user = await signedIn()
+  if (!user) return who
+  if (user.id !== who) known = null
+  who = user.id
+  tutee = !!user.app_metadata?.tutee_id
+  staff = user.app_metadata?.role !== 'student'
   return who
 }
+const toRecord = (r) => ({ best: Number(r.best) || 0, last: r.last == null ? null : Number(r.last), runs: r.runs, saved: r.saved, updatedAt: r.updated_at })
 
 // async, so it hands back a real Promise: supabase's request builder is only a thenable
 // (it has .then and no .catch), and sendAll's .catch on it threw on every save.
@@ -97,25 +109,32 @@ const tell = () => { const n = boxCount(readBox()); listeners.forEach((cb) => cb
 // sign-in fails. A save the live site itself refuses (the old table's five task names)
 // cannot be helped by waiting: it is dropped, as before the outbox, and said at the end.
 async function sendAll() {
-  await learnWho()
+  if (!who) await learnWho()
+  if (staff) return null
   let last = null
   let refused = null
   for (;;) {
     const [head] = boxHeads(readBox())
     if (!head) { if (refused) throw refused; return last }
-    const { data, error } = await send(head.key, head.part, head.patch).catch((e) => ({ error: e }))
+    // Someone else has signed in on this computer since (in another tab, or this one): their
+    // login must not carry this work. It waits for its own student.
+    const now = await signedIn()
+    if (now && now.id !== who) throw signedOut(null)
+    const { data, error, status } = await send(head.key, head.part, head.patch).catch((e) => ({ error: e }))
     if (error) {
-      const why = whyFailed(error)
+      const why = whyFailed(error, status)
       if (why.code !== 'units') throw why
       refused = why
       writeBox(boxDrop(readBox(), head.key, head.part, 1))
       continue
     }
-    if (data == null) throw signedOut(null)      // learn_unit_save answers null to no sign-in
+    // No sign-in, or a blocked login: the function answers null, which may arrive as a row of nulls.
+    if (!data?.unit_key) throw signedOut(null)
     // A save made meanwhile may have folded into the patch just sent (a new id): then it
     // stays and goes again; otherwise it comes off.
     const box = readBox()
     if (box[head.key]?.[head.part]?.[0]?.id === head.patch.id) writeBox(boxDrop(box, head.key, head.part, 1))
+    if (known) known = { ...known, [head.key]: { ...known[head.key], [head.part]: toRecord(data) } }
     last = data
   }
 }
@@ -148,23 +167,34 @@ export function onWaiting(cb) {
   return () => { listeners.delete(cb) }
 }
 
-/** Every unit's records for the signed-in student: { 'Y7_SCI/U03_4': { lesson: record, … } }, by task id. */
+/** Every unit's records for the signed-in student: { 'Y7_SCI/U03_4': { lesson: record, … } }, by task id.
+ *  Empty for staff: the staff_read rule would hand them their students' rows, and one of those
+ *  would open as the teacher's own work, on the board. Throws when the records cannot be
+ *  fetched and this page has never had them: never `{}`, which means "nothing done yet". */
 export async function loadAllUnits() {
   if (DEMO) return readDemo()
   await learnWho()
-  const { data, error } = await supabase.from(tutee ? 'learn_tutee_progress' : 'learn_unit_progress').select('unit_key, part, best, last, runs, saved, updated_at')
-  if (error) throw whyFailed(error)
-  const all = {}
-  for (const r of data || []) {
-    ;(all[r.unit_key] ||= {})[r.part] = { best: Number(r.best) || 0, last: r.last == null ? null : Number(r.last), runs: r.runs, saved: r.saved, updatedAt: r.updated_at }
+  if (staff) return tries
+  const { data, error, status } = await supabase.from(tutee ? 'learn_tutee_progress' : 'learn_unit_progress').select('unit_key, part, best, last, runs, saved, updated_at')
+  if (error && !known) throw whyFailed(error, status)
+  if (!error) {
+    known = {}
+    for (const r of data || []) (known[r.unit_key] ||= {})[r.part] = toRecord(r)
   }
   // What this device saved and could not send yet counts too, and goes now.
   const box = readBox()
-  if (!boxCount(box)) return all
-  const laid = overlay(all, box, nextRecord)
+  if (!boxCount(box)) return known
+  const laid = overlay(known, box, nextRecord)
   if (laid.box !== box) writeBox(laid.box)
   sendWaiting().catch(() => {})
   return laid.all
+}
+
+/** One unit's records as this page already knows them, without asking the site; null when it does not. */
+export function knownUnit(key) {
+  if (DEMO) return readDemo()[key] || {}
+  if (staff) return tries[key] || {}
+  return known ? overlay(known, readBox(), nextRecord).all[key] || {} : null
 }
 
 /** One unit's records. */
@@ -185,9 +215,14 @@ export function saveUnitTask(key, part, patch) {
     writeDemo(all)
     return Promise.resolve(unit[part])
   }
+  if (staff) {
+    const unit = { ...tries[key], [part]: nextRecord(tries[key]?.[part], patch) }
+    tries = { ...tries, [key]: unit }
+    return Promise.resolve(unit[part])
+  }
   const keep = () => { writeBox(boxAdd(readBox(), key, part, { ...patch, at: Date.now(), id: `${Date.now()}-${(serial += 1)}` })); tell() }
   if (who) { keep(); return sendWaiting() }
-  return learnWho().then(() => { keep(); return sendWaiting() })
+  return learnWho().then(() => (staff ? saveUnitTask(key, part, patch) : (keep(), sendWaiting())))
 }
 
 /**

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Home, Pencil } from 'lucide-react'
-import { Bar, CloseButton, LangSwitch, Loading, Notice } from '../components/ui.jsx'
+import { Bar, CloseButton, LangSwitch, LoadError, Loading, Notice } from '../components/ui.jsx'
 import DoneScreen from '../components/DoneScreen.jsx'
 import { ListenButton, stopSpeaking } from '../components/Listen.jsx'
 import { nextPart, partLabels, partPath } from '../components/packs.jsx'
@@ -21,7 +21,8 @@ export default function ReviewPlayer() {
   const { t } = useT()
   const { loading, pack, progress, assets, error } = usePack(slug)
   if (loading) return <Loading />
-  if (error) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t(error === 'offline' ? 'offline' : 'notOpen')}</Notice></div>
+  if (error === 'offline' || error === 'server') return <LoadError>{t(error === 'offline' ? 'offline' : 'serverDown')}</LoadError>
+  if (error) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t('notOpen')}</Notice></div>
   const part = partsOf(pack.content).find((p) => p.kind === 'review')
   if (!part) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t('notOpen')}</Notice></div>
   return <ReviewRun pack={pack} part={part} row={progress.find((g) => g.part === part.id)} progress={progress} assets={assets} />

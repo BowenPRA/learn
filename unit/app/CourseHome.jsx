@@ -4,11 +4,12 @@
 // as cards (an XP ring, the unit's tasks as small tiles, its XP bar), and the Arcade's
 // dark banner with the gold that XP has earned.
 import { useEffect, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Coins, Gamepad2, Moon, Play, Shield, Skull, Star, Sun, Trophy } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Coins, Gamepad2, Loader2, Moon, Play, Shield, Skull, Star, Sun, Trophy } from 'lucide-react'
 import useDarkMode from '../src/hooks/useDarkMode.js'
 import { tr } from '../src/utils/lang.js'
 import { api } from '../../src/lib/api.js'
 import { loadAllUnits } from '../../src/lib/unitProgress.js'
+import LoadFailed from './LoadFailed.jsx'
 import { loadArcade } from '../../src/lib/arcade.js'
 import { UNIT_XP, nextTaskOf, taskDone, taskTitle, taskXP, unitKey, unitXP } from '../../src/data/units.js'
 import { className } from '../../src/data/subjects.js'
@@ -34,16 +35,20 @@ function Ring({ value, color, children }) {
 export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, onBack }) {
   const [isDark, toggleDark] = useDarkMode()
   const [state, setState] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let alive = true
     ;(async () => {
       const me = await api.me(await api.session())
       const mine = unitsFor(me)
-      const [progress, arcade] = await Promise.all([loadAllUnits().catch(() => ({})), loadArcade().catch(() => ({ spent: 0 }))])
-      if (alive) setState({ units: mine.filter((u) => u.track === track), all: mine, progress, spent: arcade.spent || 0 })
-    })().catch(() => alive && setState({ units: [], all: [], progress: {}, spent: 0 }))
+      const [progress, arcade] = await Promise.all([loadAllUnits(), loadArcade().catch(() => ({ spent: 0 }))])
+      if (!alive) return
+      setState({ units: mine.filter((u) => u.track === track), all: mine, progress, spent: arcade.spent || 0 })
+      setFailed(false)
+    })().catch(() => alive && setFailed(true))
     return () => { alive = false }
-  }, [track])
+  }, [track, attempt])
 
   const [lang, setLang] = useState('en')
   const first = state?.units[0]
@@ -51,7 +56,14 @@ export default function CourseHome({ track, onOpenUnit, onOpenTask, onArcade, on
     if (first) document.title = `${className(first.classKey, 'en')} · PRA Learn`
     else if (state) onBack() // no unit of this course for this student
   }, [state, first, onBack])
-  if (!first) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" role="status" aria-label="Loading" />
+  if (failed && !state) return <LoadFailed lang={lang} onAgain={async () => setAttempt((n) => n + 1)} onBack={onBack} />
+  if (!first) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950" role="status" aria-label="Loading">
+        <Loader2 className="h-10 w-10 animate-spin text-[#1cb0f6]" />
+      </div>
+    )
+  }
   const units = state.units
   const T = (en, fr) => tr(lang, en, null, fr)
 

@@ -2,7 +2,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'rea
 import { isLearnClass } from './data/subjects.js'
 import { AuthProvider, useAuth } from './lib/auth.jsx'
 import { LangProvider, useT } from './lib/i18n.jsx'
-import { DemoBand, Loading, Notice, TopBar } from './components/ui.jsx'
+import { DemoBand, LoadError, Loading, Notice, TopBar } from './components/ui.jsx'
 import SignIn from './pages/SignIn.jsx'
 import StudentHome from './pages/StudentHome.jsx'
 import PackPage from './pages/PackPage.jsx'
@@ -56,7 +56,7 @@ function Routed() {
     return (
       <Shell>
         <div className="mx-auto max-w-xl p-6">
-          <Notice tone="bad">{error ? t(error === 'offline' ? 'offline' : 'failed', { msg: error }) : t('notStaff')}</Notice>
+          {error ? <LoadError>{t(error === 'offline' ? 'offline' : 'serverDown')}</LoadError> : <Notice tone="bad">{t('notStaff')}</Notice>}
           <button type="button" className="btn-soft mt-4" onClick={signOut}>{t('signOut')}</button>
         </div>
       </Shell>

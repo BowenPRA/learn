@@ -52,8 +52,8 @@ export default function Tutoring() {
     try { await fn() } catch (e) { setErr(e.message) } finally { setBusy('') }
   }
   // stillIn: the old device could not be signed out.
-  const toCards = (cards, stillIn = false) => {
-    try { sessionStorage.setItem(CARDS_KEY, JSON.stringify({ class_key: 'tutoring', cards: cards.map((c) => ({ ...c, student_id: c.tutee_id })), still_in: stillIn })) } catch { /* ignore */ }
+  const toCards = (cards, stillIn = false, failed = '') => {
+    try { sessionStorage.setItem(CARDS_KEY, JSON.stringify({ class_key: 'tutoring', cards: cards.map((c) => ({ ...c, student_id: c.tutee_id })), still_in: stillIn, failed })) } catch { /* ignore */ }
     navigate('/tutoring/cards')
   }
 
@@ -110,7 +110,7 @@ export default function Tutoring() {
             }
             await load()
             if (failed.length) setErr(failed.join(' '))
-            if (made.length) toCards(made)
+            if (made.length) toCards(made, false, failed.join('; '))
           })}>
           {busy === 'makeall' ? <Loader2 className="h-5 w-5 animate-spin" /> : <KeyRound className="h-5 w-5" />} Make logins for all {noLogin.length} without one
         </button>
@@ -145,6 +145,7 @@ function Student({ s, courses, records, busy, run, load, toCards }) {
     toCards([res])
   })
   const reset = () => run(key('reset'), async () => {
+    if (!window.confirm(`Give ${s.name} a new code? The old one stops working, and they will be signed out.`)) return
     const res = await api.tutoring({ action: 'reset', tutee_id: s.id })
     toCards([res], res.signed_out === false)
   })

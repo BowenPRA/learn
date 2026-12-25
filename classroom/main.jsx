@@ -11,12 +11,13 @@
 // staff only, and the Phone remote button for anyone signed in.
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { HashRouter, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { HashRouter, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import './deck.css'
 import Deck from './src/components/Deck.jsx'
 import { getCourse, hasLesson, loadLesson } from './content/registry.js'
 import { useViewer } from './viewer.js'
+import PageGuard from '../src/components/PageGuard.jsx'
 import { CLASSROOM_GAMES, CLASSROOM_LESSONS } from '../src/data/classroomLessons.js'
 
 // Mr. Bowen's phone remote (the QR on a deck's "Phone remote" panel opens
@@ -96,12 +97,23 @@ function LessonView() {
   const viewer = useViewer()
   const game = isGame(courseId, slug)
   const ok = canOpen(courseId, slug) && (!game || viewer === 'checking' || viewer === 'staff')
-  const [got, retry] = useLesson(courseId, slug, ok && viewer !== 'checking')
+  // A lesson is for anyone, so it downloads while the sign-in is still being checked; only a
+  // game waits to know who is asking.
+  const [got, retry] = useLesson(courseId, slug, ok && (!game || viewer !== 'checking'))
+  // On a slow connection the check must not hold the lesson up: after four seconds the deck
+  // opens, and the teacher's buttons join it when the answer comes.
+  const [waited, setWaited] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setWaited(true), 4000)
+    return () => clearTimeout(t)
+  }, [])
+  // ?slide=12 opens the deck there (the "Carry on teaching" card on PRA Learn's staff home).
+  const [params] = useSearchParams()
   // The browser tab names the lesson: "Tides · PRA Learn".
   const title = got?.lesson?.title || ''
   useEffect(() => { if (title) document.title = `${title} · PRA Learn` }, [title])
   if (!ok || (got && !got.failed && !got.lesson)) return <ToLearn />
-  if (!got || got.failed) return <Waiting failed={Boolean(got?.failed)} onRetry={retry} />
+  if (!got || got.failed || (viewer === 'checking' && !waited)) return <Waiting failed={Boolean(got?.failed)} onRetry={retry} />
   const { lesson } = got
   // A game that is its own page (Guess the Teacher): the whole window, none of the deck's bars.
   if (lesson.slides.length === 1 && lesson.slides[0].bare) return <BareGame slide={lesson.slides[0]} />
@@ -114,7 +126,9 @@ function LessonView() {
       key={`${courseId}/${slug}`}
       lesson={{ ...lesson, plan, dashboard: null }}
       course={getCourse(courseId)}
-      remoteButton={viewer !== 'out'}
+      remoteButton={viewer !== 'out' && viewer !== 'checking'}
+      staff={viewer === 'staff'}
+      askedSlide={Number(params.get('slide')) || null}
     />
   )
 }
@@ -151,6 +165,8 @@ function PlanView() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    {/* quiet: a deck in front of a class never reloads by itself. */}
+    <PageGuard quiet>
     <HashRouter>
       <Routes>
         <Route path="/lesson/:courseId/:slug" element={<LessonView />} />
@@ -166,5 +182,6 @@ createRoot(document.getElementById('root')).render(
         <Route path="*" element={<ToLearn />} />
       </Routes>
     </HashRouter>
+    </PageGuard>
   </StrictMode>,
 )

@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { BookOpen, ChevronDown, ChevronUp, EyeOff, KeyRound, Loader2, Lock, Pencil, Presentation, Printer, Send, Unlock, UserPlus, Users } from 'lucide-react'
-import { BackLink, Loading, Notice, SectionHead, Stars } from '../components/ui.jsx'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BookOpen, ChevronDown, ChevronUp, EyeOff, KeyRound, Loader2, Lock, Pencil, PenLine, Presentation, Printer, Send, Trophy, Unlock, UserPlus, Users } from 'lucide-react'
+import { BackLink, LoadError, Loading, Notice, SectionHead, Stars } from '../components/ui.jsx'
 import { ClassroomLessonList, classroomLessonsFor } from '../components/ClassroomLessons.jsx'
 import UnitXPTable from '../components/UnitXPTable.jsx'
 import ClassWriting from '../components/ClassWriting.jsx'
 import { api } from '../lib/api.js'
 import { pick, shortDate, useT } from '../lib/i18n.jsx'
 import { className } from '../data/subjects.js'
+import { UNITS } from '../data/units.js'
 import { partsOf, starsFor } from '../pack/model.js'
 import { plainText } from '../stepPractice/text.js'
 import { slipsByKey } from '../stepPractice/model.js'
@@ -20,13 +21,31 @@ const STATUS_CLS = {
   hidden: 'bg-slate-100 text-slate-600',
 }
 
-// One class: its lessons (open, hide, due date, most missed), who did what, and
-// the students' logins. Office, head teachers and the class's teachers.
+/** A lesson's due date. Kept here until the box is left: typing the year sends 0002, 0020 and
+ *  0202 on the way to 2026, and each used to be saved (and the box locked) as it came. */
+function DueDate({ value, onSave, disabled }) {
+  const [draft, setDraft] = useState(null)
+  const commit = () => {
+    if (draft === null) return
+    if (draft !== (value || '') && (!draft || draft >= '2020-01-01')) onSave(draft || null)
+    setDraft(null)
+  }
+  return (
+    <input type="date" className="min-h-[48px] rounded-2xl border-2 border-pra-line bg-white px-3 py-2 font-bold text-pra-ink focus:border-pra-blue focus:outline-none" value={draft ?? value ?? ''}
+      onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit() }} disabled={disabled} />
+  )
+}
+
+// One class, under tabs (Bowen, 25 December 2026: it was one long page): how the students are
+// doing, their writing, its lessons and slides, and their logins. The tab is in the address
+// (?tab=), so Back from an essay or a set of answers comes back to it. Office, head teachers
+// and the class's teachers.
 export default function ClassView() {
   const { classKey: raw } = useParams()
   const classKey = decodeURIComponent(raw)
   const { t, lang } = useT()
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
   const [note, setNote] = useState('')       // a plain warning, not an error
@@ -42,17 +61,20 @@ export default function ClassView() {
     try { await fn() } catch (e) { setErr(e.message) } finally { setBusy('') }
   }
   // stillIn: the old device could not be signed out (learn-accounts said signed_out: false).
-  const toCards = (cards, stillIn = false) => {
-    try { sessionStorage.setItem(CARDS_KEY, JSON.stringify({ class_key: classKey, cards, still_in: stillIn })) } catch { /* ignore */ }
+  const toCards = (cards, stillIn = false, failed = '') => {
+    try { sessionStorage.setItem(CARDS_KEY, JSON.stringify({ class_key: classKey, cards, still_in: stillIn, failed })) } catch { /* ignore */ }
     navigate(`/t/${encodeURIComponent(classKey)}/cards`)
   }
   const makeLogins = () => run('make', async () => {
     const res = await api.accounts({ action: 'make', class_key: classKey })
-    if (res.failed?.length) setErr(res.failed.map((f) => `${f.name}: ${f.reason}`).join('; '))
-    if (res.made?.length) toCards(res.made)
-    else await load()
+    // The cards are another page: it says which logins could not be made.
+    const failed = (res.failed || []).map((f) => `${f.name} (${f.reason})`).join('; ')
+    if (res.made?.length) { toCards(res.made, false, failed); return }
+    if (failed) setNote(t('notMade', { list: failed }))
+    await load()
   })
   const newPin = (s) => run(`pin:${s.id}`, async () => {
+    if (!window.confirm(t('confirmReset', { name: s.name }))) return
     const res = await api.accounts({ action: 'reset', student_id: s.id })
     toCards([{ student_id: s.id, name: s.name, username: res.username, pin: res.pin }], res.signed_out === false || !!res.warning)
   })
@@ -77,7 +99,7 @@ export default function ClassView() {
   }
 
   if (!data && !err) return <Loading />
-  if (!data) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t('failed', { msg: err })}</Notice></div>
+  if (!data) return <LoadError>{t('failed', { msg: err })}</LoadError>
 
   const noLogin = data.students.filter((s) => s.login === 'none')
   const rowOf = (sid, pid, part) => data.progress.find((g) => g.student_id === sid && g.pack_id === pid && g.part === part)
@@ -87,6 +109,17 @@ export default function ClassView() {
   const needs = needsOf(data)
   const order = [...data.students].sort((a, b) => (a.login === 'on') !== (b.login === 'on') ? (a.login === 'on' ? -1 : 1)
     : needs[b.id].score - needs[a.id].score || a.name.localeCompare(b.name))
+
+  const units = UNITS.filter((u) => u.classKey === classKey && !u.hidden)
+  const tabs = [
+    (units.length > 0 || shown.length > 0) && ['progress', Trophy, L('Progress', 'Kết quả')],
+    units.some((u) => u.tasks.some((x) => x.kind === 'writing')) && ['writing', PenLine, L('Writing', 'Bài viết')],
+    ['lessons', data.packs.length ? BookOpen : Presentation, data.packs.length ? t('lessons') : L('Slides', 'Slide bài giảng')],
+    ['logins', KeyRound, L('Logins', 'Tài khoản')],
+  ].filter(Boolean)
+  const asked = params.get('tab')
+  const tab = tabs.some(([id]) => id === asked) ? asked : tabs[0][0]
+  const go = (id) => setParams((p) => { const next = new URLSearchParams(p); next.set('tab', id); return next }, { replace: true })
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">
@@ -99,8 +132,18 @@ export default function ClassView() {
       {err && <div className="mb-4"><Notice tone="bad">{t('failed', { msg: err })}</Notice></div>}
       {note && <div className="mb-4"><Notice tone="bad">{note}</Notice></div>}
 
+      <div className="mb-6 flex flex-wrap gap-1.5 rounded-2xl border-2 border-pra-line bg-white p-1.5 sm:w-fit" role="tablist">
+        {tabs.map(([id, Icon, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => go(id)}
+            className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 font-extrabold transition sm:flex-none sm:px-5 ${tab === id ? 'bg-pra-blue text-white' : 'text-pra-ink-soft hover:bg-pra-blue-pale hover:text-pra-blue'}`}>
+            <Icon className="h-5 w-5" strokeWidth={2.4} aria-hidden /> {label}
+            {id === 'logins' && noLogin.length > 0 && <span className={`rounded-full px-2 text-sm tabular-nums ${tab === id ? 'bg-white/25' : 'bg-pra-sun-pale text-pra-sun-ink'}`} title={t('noLogin')}>{noLogin.length}</span>}
+          </button>
+        ))}
+      </div>
+
       {/* Lessons */}
-      <section className="mb-8">
+      {tab === 'lessons' && <section className="mb-8">
         {(data.packs.length > 0 || !decks.length) && <SectionHead icon={BookOpen} tone="#116DFF">{t('lessons')}</SectionHead>}
         {!data.packs.length && !decks.length && <div className="card p-5 font-semibold text-pra-ink-soft">{t('noLessons')}</div>}
         <div className="space-y-3">
@@ -115,8 +158,7 @@ export default function ClassView() {
                   </div>
                   <label className="flex items-center gap-2 text-sm font-bold text-pra-ink-soft">
                     {t('dueOn')}
-                    <input type="date" className="min-h-[48px] rounded-2xl border-2 border-pra-line bg-white px-3 py-2 font-bold text-pra-ink focus:border-pra-blue focus:outline-none" value={p.due_on || ''}
-                      onChange={(e) => setPack(p, { due_on: e.target.value || null })} disabled={busy === `pack:${p.id}`} />
+                    <DueDate key={p.due_on || ''} value={p.due_on} onSave={(due_on) => setPack(p, { due_on })} disabled={busy === `pack:${p.id}`} />
                   </label>
                   {p.status === 'published'
                     ? <button type="button" className="btn-soft" onClick={() => setPack(p, { status: 'hidden' })} disabled={!!busy}><EyeOff className="h-5 w-5" /> {t('hide')}</button>
@@ -149,79 +191,89 @@ export default function ClassView() {
             <ClassroomLessonList lessons={decks} lang={lang} staff />
           </div>
         )}
-      </section>
+      </section>}
 
-      {/* Who did what */}
-      <section className="mb-8">
-        <div className="mb-3 flex flex-wrap items-center gap-3">
-          <div className="mr-auto">
-            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-pra-ink">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pra-green-pale"><Users className="h-5 w-5 text-pra-green-deep" strokeWidth={2.6} aria-hidden /></span>
-              {t('whoDid')}
-            </h2>
-            <p className="mt-1.5 text-sm font-semibold text-pra-ink-soft">{L('Who needs help comes first: work past its due date, then low first scores.', 'Học viên cần hỗ trợ đứng đầu: bài quá hạn, rồi điểm lần đầu thấp.')}</p>
-          </div>
-          {noLogin.length > 0
-            ? <button type="button" className="btn-primary" onClick={makeLogins} disabled={!!busy}>{busy === 'make' ? <Loader2 className="h-5 w-5 animate-spin" /> : <UserPlus className="h-5 w-5" />} {noLogin.length === 1 ? t('makeLoginFor1') : t('makeLoginsFor', { n: noLogin.length })}</button>
-            : <span className="text-sm font-bold text-pra-ink-soft">{t('everyoneHasLogin')}</span>}
-        </div>
-        <div className="card overflow-x-auto">
-          <table className={`w-full text-left text-sm ${shown.length ? 'min-w-[720px]' : ''}`}>
-            <thead>
-              <tr className="border-b-2 border-pra-line bg-pra-paper text-xs font-extrabold uppercase tracking-wider text-pra-ink-soft">
-                <th className="sticky left-0 bg-pra-paper px-4 py-3">{t('student')}</th>
-                <th className="px-3 py-3">{t('login')}</th>
-                {shown.map((p) => partsOf({ parts: p.parts }).map((part, _, all) => (
-                  <th key={`${p.id}:${part.id}`} className="px-3 py-3" title={p.title}>
-                    <span className="block max-w-[140px] truncate normal-case tracking-normal text-pra-ink">{lang === 'vn' ? p.title_vn || p.title : p.title}</span>
-                    <span className="inline-flex items-center gap-1">{part.kind === 'practice' ? <Pencil className="h-3.5 w-3.5" /> : <BookOpen className="h-3.5 w-3.5" />} {partLabel(all, part, t)}</span>
-                  </th>
-                )))}
-              </tr>
-            </thead>
-            <tbody>
-              {order.map((s) => (
-                <tr key={s.id} className="border-b-2 border-pra-line last:border-0">
-                  <td className="sticky left-0 min-w-[170px] bg-white px-4 py-3">
-                    <span className="block whitespace-nowrap font-extrabold text-pra-ink">{s.name}</span>
-                    {s.login === 'on' && needs[s.id].help && (
-                      <span className="my-0.5 inline-block whitespace-nowrap rounded-full bg-pra-coral-pale px-2 py-0.5 text-xs font-extrabold text-[#A8321F]">
-                        {L('Needs help', 'Cần hỗ trợ')}{needs[s.id].why.length ? `: ${needs[s.id].why.map((w) => L(...w)).join(', ')}` : ''}
-                      </span>
-                    )}
-                    <span className="text-xs font-semibold text-pra-ink-soft">{t('lastSeen')}: {s.last_seen ? shortDate(s.last_seen, lang) : t('never')}</span>
-                  </td>
-                  <td className="px-3 py-3">
-                    {s.login === 'none' ? <span className="font-bold text-pra-ink-soft">{t('noLogin')}</span> : (
-                      <span className="flex flex-wrap items-center gap-1">
-                        <code className={`mr-1 rounded-lg px-2 py-1 font-bold ${s.login === 'off' ? 'bg-slate-100 text-slate-500 line-through' : 'bg-pra-blue-pale text-pra-blue-ink'}`}>{s.username}</code>
-                        <button type="button" className="btn-ghost min-h-[40px] px-2" title={t('newPin')} aria-label={`${t('newPin')}: ${s.name}`} onClick={() => newPin(s)} disabled={!!busy || s.login === 'off'}><KeyRound className="h-4 w-4" /></button>
-                        <button type="button" className="btn-ghost min-h-[40px] px-2" title={s.login === 'off' ? t('unblock') : t('block')} aria-label={`${s.login === 'off' ? t('unblock') : t('block')}: ${s.name}`} onClick={() => block(s, s.login !== 'off')} disabled={!!busy}>
-                          {s.login === 'off' ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                        </button>
-                      </span>
-                    )}
-                  </td>
-                  {shown.map((p) => partsOf({ parts: p.parts }).map((part) => {
-                    const g = rowOf(s.id, p.id, part.id)
-                    return (
-                      <td key={`${p.id}:${part.id}`} className="px-3 py-3">
-                        {g?.done
-                          ? <span className="flex flex-col"><Stars n={starsFor(g.first_score ?? g.score)} size="h-4 w-4" label={t('stars', { n: starsFor(g.first_score ?? g.score) })} /><span className="text-xs font-bold text-pra-ink-soft">{t('firstScore')}: {Math.round((g.first_score ?? g.score) * 100)}%{g.runs > 1 ? ` · ${t('runs')}: ${g.runs}` : ''}</span></span>
-                          : g ? <span className="font-bold text-pra-blue">{t('started')}</span> : <span className="text-slate-300">—</span>}
-                      </td>
-                    )
-                  }))}
+      {/* Who did what in the lesson packs */}
+      {tab === 'progress' && shown.length > 0 && (
+        <section className="mb-8">
+          <SectionHead icon={Users} tone="#48971D" hint={L('Who needs help comes first: work past its due date, then low first scores.', 'Học viên cần hỗ trợ đứng đầu: bài quá hạn, rồi điểm lần đầu thấp.')}>{t('whoDid')}</SectionHead>
+          <div className="card overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead>
+                <tr className="border-b-2 border-pra-line bg-pra-paper text-xs font-extrabold uppercase tracking-wider text-pra-ink-soft">
+                  <th className="sticky left-0 bg-pra-paper px-4 py-3">{t('student')}</th>
+                  {shown.map((p) => partsOf({ parts: p.parts }).map((part, _, all) => (
+                    <th key={`${p.id}:${part.id}`} className="px-3 py-3" title={p.title}>
+                      <span className="block max-w-[140px] truncate normal-case tracking-normal text-pra-ink">{lang === 'vn' ? p.title_vn || p.title : p.title}</span>
+                      <span className="inline-flex items-center gap-1">{part.kind === 'practice' ? <Pencil className="h-3.5 w-3.5" /> : <BookOpen className="h-3.5 w-3.5" />} {partLabel(all, part, t)}</span>
+                    </th>
+                  )))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-pra-ink-soft"><Printer className="h-4 w-4 shrink-0" /> {t('cardsHow')}</p>
-      </section>
+              </thead>
+              <tbody>
+                {order.map((s) => (
+                  <tr key={s.id} className="border-b-2 border-pra-line last:border-0">
+                    <td className="sticky left-0 min-w-[170px] bg-white px-4 py-3">
+                      <span className="block whitespace-nowrap font-extrabold text-pra-ink">{s.name}</span>
+                      {s.login === 'on' && needs[s.id].help && (
+                        <span className="my-0.5 inline-block whitespace-nowrap rounded-full bg-pra-coral-pale px-2 py-0.5 text-xs font-extrabold text-[#A8321F]">
+                          {L('Needs help', 'Cần hỗ trợ')}{needs[s.id].why.length ? `: ${needs[s.id].why.map((w) => L(...w)).join(', ')}` : ''}
+                        </span>
+                      )}
+                    </td>
+                    {shown.map((p) => partsOf({ parts: p.parts }).map((part) => {
+                      const g = rowOf(s.id, p.id, part.id)
+                      return (
+                        <td key={`${p.id}:${part.id}`} className="px-3 py-3">
+                          {g?.done
+                            ? <span className="flex flex-col"><Stars n={starsFor(g.first_score ?? g.score)} size="h-4 w-4" label={t('stars', { n: starsFor(g.first_score ?? g.score) })} /><span className="text-xs font-bold text-pra-ink-soft">{t('firstScore')}: {Math.round((g.first_score ?? g.score) * 100)}%{g.runs > 1 ? ` · ${t('runs')}: ${g.runs}` : ''}</span></span>
+                            : g ? <span className="font-bold text-pra-blue">{t('started')}</span> : <span className="text-slate-300">—</span>}
+                        </td>
+                      )
+                    }))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      {tab === 'progress' && <UnitXPTable classKey={classKey} students={data.students} lang={lang} />}
+      {tab === 'writing' && <ClassWriting classKey={classKey} students={data.students} lang={lang} />}
 
-      <ClassWriting classKey={classKey} students={data.students} lang={lang} />
-      <UnitXPTable classKey={classKey} students={data.students} lang={lang} />
+      {tab === 'logins' && (
+        <section className="mb-8">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-2xl text-sm font-semibold text-pra-ink-soft">{t('cardsHow')}</p>
+            {noLogin.length > 0
+              ? <button type="button" className="btn-primary" onClick={makeLogins} disabled={!!busy}>{busy === 'make' ? <Loader2 className="h-5 w-5 animate-spin" /> : <UserPlus className="h-5 w-5" />} {noLogin.length === 1 ? t('makeLoginFor1') : t('makeLoginsFor', { n: noLogin.length })}</button>
+              : <span className="text-sm font-bold text-pra-ink-soft">{t('everyoneHasLogin')}</span>}
+          </div>
+          <ul className="card divide-y-2 divide-pra-line">
+            {[...data.students].sort((a, b) => a.name.localeCompare(b.name)).map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                <span className="min-w-[10rem] flex-1">
+                  <span className="block font-extrabold text-pra-ink">{s.name}</span>
+                  <span className="text-xs font-semibold text-pra-ink-soft">{t('lastSeen')}: {s.last_seen ? shortDate(s.last_seen, lang) : t('never')}</span>
+                </span>
+                {s.login === 'none' ? <span className="font-bold text-pra-ink-soft">{t('noLogin')}</span> : (
+                  <>
+                    <code className={`rounded-lg px-2.5 py-1.5 font-bold ${s.login === 'off' ? 'bg-slate-100 text-slate-500 line-through' : 'bg-pra-blue-pale text-pra-blue-ink'}`}>{s.username}</code>
+                    <span className="flex gap-2">
+                      <button type="button" className="btn-soft min-h-[44px] px-3 text-sm" aria-label={`${t('newPin')}: ${s.name}`} onClick={() => newPin(s)} disabled={!!busy || s.login === 'off'}>
+                        {busy === `pin:${s.id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" aria-hidden />} {t('newPin')}
+                      </button>
+                      <button type="button" className="btn-ghost min-h-[44px] px-3 text-sm" aria-label={`${s.login === 'off' ? t('unblock') : t('block')}: ${s.name}`} onClick={() => block(s, s.login !== 'off')} disabled={!!busy}>
+                        {s.login === 'off' ? <Unlock className="h-4 w-4" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />} {s.login === 'off' ? t('unblock') : t('block')}
+                      </button>
+                    </span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   )
 }

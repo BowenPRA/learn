@@ -23,8 +23,35 @@ const classroomIcons = {
   },
 }
 
+// The pictures of each classroom deck, as /classroom/pictures.json: { 'y7-science/U03_4':
+// ['assets/…jpg', …] }. They are imported deep inside a lesson's code, so only the build
+// knows them; the deck player fetches them ahead (classroom/src/lib/usePicturesAhead.js).
+const deckPictures = {
+  name: 'deck-pictures',
+  generateBundle(_, bundle) {
+    const lists = {}
+    for (const chunk of Object.values(bundle)) {
+      const deck = /\/classroom\/content\/([^/]+\/[^/]+)\/index\.js$/.exec((chunk.facadeModuleId || '').replace(/\\/g, '/'))
+      if (!deck) continue
+      const seen = new Set()
+      const pictures = new Set()
+      const walk = (name) => {
+        const c = bundle[name]
+        // Not the page's own code, which every deck shares.
+        if (!c || c.type !== 'chunk' || seen.has(name) || (c.isEntry && c !== chunk)) return
+        seen.add(name)
+        for (const a of c.viteMetadata?.importedAssets || []) if (/\.(jpe?g|png|webp|avif)$/i.test(a)) pictures.add(a)
+        c.imports.forEach(walk)
+      }
+      walk(chunk.fileName)
+      if (pictures.size) lists[deck[1]] = [...pictures]
+    }
+    this.emitFile({ type: 'asset', fileName: 'classroom/pictures.json', source: JSON.stringify(lists) })
+  },
+}
+
 export default defineConfig({
-  plugins: [classroomIcons, react()],
+  plugins: [classroomIcons, react(), deckPictures],
   base: '/',
   server: { port: 5201, strictPort: true },
   build: {

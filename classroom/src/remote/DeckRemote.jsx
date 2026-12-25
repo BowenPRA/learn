@@ -28,7 +28,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ChevronLeft, ChevronRight, Shuffle, EyeOff, Eye, Timer, ListOrdered, Loader2,
-  WifiOff, MonitorUp, RotateCw, Smartphone, Maximize2, Minimize2,
+  WifiOff, MonitorUp, RotateCw, Smartphone, Maximize2, Minimize2, Volume2,
 } from 'lucide-react'
 import { hasLesson, loadLesson } from '../../content/registry.js'
 import { useViewer } from '../../viewer.js'
@@ -36,11 +36,13 @@ import { openBus } from '../lib/remote/bus.js'
 import { cleanRoomCode } from '../lib/remote/room.js'
 import { usePresence, useWakeLock, useRemoteAppTags, lastRoom, rememberRoom, buzz } from '../lib/remote/phone.js'
 import { Sheet, Paused } from '../lib/remote/Sheet.jsx'
+import { TROUBLE, isOn } from '../lib/noise/noise.js'
+import { MODES } from '../lib/noise/meter.js'
 import { planNotes } from './planNotes.js'
 
 const HELLO_MS = 10 * 1000
 const LAPTOP_GONE_MS = 25 * 1000
-const TIMER_MINUTES = [1, 2, 3, 5]
+const TIMER_MINUTES = [1, 2, 3, 5, 10]
 // How long a picked name stays up top on the phone.
 const PICK_SHOWN_MS = 20 * 1000
 // The last room joined, so the home-screen app opens straight into it.
@@ -134,7 +136,7 @@ function RoomEntry() {
 function RemoteRoom({ room }) {
   const [host, setHost] = useState(null) // the laptop's last state, plus `at`, when it came
   const [net, setNet] = useState('connecting')
-  const [sheet, setSheet] = useState(null) // 'slides' | 'timer' | null
+  const [sheet, setSheet] = useState(null) // 'slides' | 'timer' | 'noise' | null
   const [pickAt, setPickAt] = useState(0) // when a new name was last picked
   const busRef = useRef(null)
   const touch = useRef(null)
@@ -316,8 +318,10 @@ function RemoteRoom({ room }) {
   )
   // The deck's tools. A deck that is only a game has no slides to jump between.
   const slidesTool = !GameScreen || n > 1
+  // The class noise tide: only when the laptop is signed in as staff.
+  const nz = host?.nz || null
   const tools = (
-    <div className={`grid gap-2 ${slidesTool ? 'grid-cols-4' : 'grid-cols-3'}`}>
+    <div className={`grid gap-2 ${['grid-cols-3', 'grid-cols-4', 'grid-cols-5'][Number(slidesTool) + Number(Boolean(nz))]}`}>
       <Tool icon={Shuffle} label={host?.names === 0 ? 'No list' : 'Pick'} disabled={!ready || host.names === 0} onClick={() => send('pick')} />
       <Tool
         icon={host?.blank ? Eye : EyeOff}
@@ -327,6 +331,7 @@ function RemoteRoom({ room }) {
         onClick={() => send('blank', { on: !host.blank })}
       />
       <Tool icon={Timer} label={timerLeft !== null ? clock(timerLeft) : 'Timer'} on={timerLeft !== null} disabled={!ready} onClick={() => setSheet('timer')} />
+      {nz && <Tool icon={Volume2} label="Noise" on={isOn(nz.s)} disabled={!ready} onClick={() => setSheet('noise')} />}
       {slidesTool && <Tool icon={ListOrdered} label="Slides" disabled={!ready} onClick={() => setSheet('slides')} />}
     </div>
   )
@@ -497,6 +502,10 @@ function RemoteRoom({ room }) {
         />
       )}
 
+      {sheet === 'noise' && ready && nz && (
+        <NoiseSheet nz={nz} onClose={() => setSheet(null)} onDo={(what) => send('noise', what)} />
+      )}
+
       {visible && idle && <Paused onResume={poke} />}
     </Shell>
   )
@@ -632,6 +641,38 @@ function TimerSheet({ running, onSet, onClose }) {
           >
             Stop the timer
           </button>
+        )}
+      </div>
+    </Sheet>
+  )
+}
+
+/** The class noise tide on the laptop: on and off, what counts as loud, and what quiet is here. */
+function NoiseSheet({ nz, onDo, onClose }) {
+  const on = isOn(nz.s)
+  const big = 'h-14 rounded-2xl border font-black active:scale-[0.98] transition-all'
+  return (
+    <Sheet title="Class noise on the board" onClose={onClose}>
+      <div className="space-y-3 px-2 pb-2">
+        <button onClick={() => onDo({ do: on ? 'off' : 'on' })} disabled={nz.s === 'asking'}
+          className={`${big} w-full uppercase tracking-widest ${on ? 'bg-white/5 border-white/20 text-slate-200' : 'bg-[#099adf] border-[#099adf] text-white'}`}>
+          {nz.s === 'asking' ? 'Allow it on the laptop' : on ? 'Turn it off' : 'Turn it on'}
+        </button>
+        {TROUBLE[nz.s] && <p className="rounded-2xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm font-bold text-amber-100">{TROUBLE[nz.s]}</p>}
+        {on && (
+          <>
+            <div className="grid grid-cols-3 gap-2">
+              {Object.entries(MODES).map(([k, m]) => (
+                <button key={k} onClick={() => onDo({ do: 'mode', m: k })} aria-pressed={nz.m === k}
+                  className={`${big} text-sm ${nz.m === k ? 'bg-amber-300 border-amber-200 text-slate-950' : 'bg-white/5 border-white/15 text-slate-200'}`}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <button onClick={() => onDo({ do: 'quiet' })} disabled={Boolean(nz.set)} className={`${big} w-full bg-white/5 border-white/15 text-slate-200 disabled:opacity-60`}>
+              {nz.set ? 'Listening to the quiet…' : 'The class is quiet now'}
+            </button>
+          </>
         )}
       </div>
     </Sheet>

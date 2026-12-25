@@ -105,15 +105,10 @@ function Review({ words, track, unitId, sound, lang, onLang, onDone }) {
           )}
         </div>
         <div className="mt-5 flex w-full max-w-2xl items-center justify-between gap-3">
-          <Btn tone="white" onClick={() => setI(i - 1)} disabled={i === 0}><ArrowLeft className="h-5 w-5" /></Btn>
-          <div className="flex flex-wrap justify-center gap-1.5">
-            {words.map((x, n) => (
-              <button key={x.word} type="button" onClick={() => setI(n)} aria-label={x.word}
-                className={`h-2.5 rounded-full transition-all ${n === i ? 'w-6 bg-[#1cb0f6]' : 'w-2.5 bg-slate-300 dark:bg-slate-700'}`} />
-            ))}
-          </div>
+          <Btn tone="white" onClick={() => setI(i - 1)} disabled={i === 0}><ArrowLeft className="h-5 w-5" /> {tr(lang, 'Back', null, 'Retour', 'חזרה')}</Btn>
+          <span className="text-lg font-black tabular-nums text-slate-500 dark:text-slate-400">{i + 1} / {words.length}</span>
           {i < words.length - 1
-            ? <Btn tone="blue" onClick={() => setI(i + 1)}><ArrowRight className="h-5 w-5" /></Btn>
+            ? <Btn tone="blue" onClick={() => setI(i + 1)}>{tr(lang, 'Next', null, 'Suivant', 'הבא')} <ArrowRight className="h-5 w-5" /></Btn>
             : <Btn tone="green" onClick={onDone}><Check className="h-5 w-5" /> {tr(lang, 'Done', null, 'Fini', 'סיום')}</Btn>}
         </div>
       </main>
@@ -274,7 +269,8 @@ export default function Words({ unit, track, unitId, task, record, onSave, onQui
   const [timed, setTimed] = useState(false)
   const [result, setResult] = useState(null)
   const [run, setRun] = useState(0)
-  const [lang, setLang] = useState('en')
+  // Opens in the unit page's language when the words have it.
+  const [lang, setLang] = useState(() => (['fr', 'he'].includes(langs?.[0]) && words.some((w) => w[langs[0]]) ? langs[0] : 'en'))
   // A unit with no recordings (meta.audio: false) shows no Listen buttons.
   const sound = unit.meta?.audio !== false
   // The language beside the English: French (Year 7), Hebrew (Year 12 Maths, 27 November

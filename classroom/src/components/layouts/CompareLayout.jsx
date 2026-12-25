@@ -41,7 +41,7 @@ function Column({ col, ctx, dir, many = false, scrolls = false }) {
           </div>
         )}
         {caption && (
-          <div className={`${lying ? 'max-sm:flex-1 short:!flex-none' : ''} shrink-0 max-sm:shrink text-center font-bold text-slate-500 dark:text-slate-400 leading-snug ${isDisplayMode ? 'text-[clamp(0.85rem,1.3vw,1.2rem)]' : 'text-xs sm:text-sm'}`}>
+          <div className={`${lying ? 'max-sm:flex-1 short:!flex-none' : ''} shrink-0 max-sm:shrink text-center font-bold text-slate-500 dark:text-slate-400 leading-snug ${isDisplayMode ? 'text-[clamp(0.9rem,1.5vw,1.4rem)]' : 'text-xs sm:text-sm'}`}>
             {parseInlineText(caption)}
           </div>
         )}

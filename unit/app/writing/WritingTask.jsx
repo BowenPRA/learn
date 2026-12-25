@@ -21,6 +21,7 @@ import { AlertTriangle, ArrowRight, Bot, CheckCircle2, ClipboardList, Clock, Eye
 import TopBar from '../../src/components/TopBar.jsx'
 import { essayScore } from '../../../supabase/functions/learn-grade-essay/marking.js'
 import { bestOf, correctionsLeft, markEssay, markOf, mistakeKinds, myEssays, newEssayId, saveEssay, saveRevision, shownEssays } from '../../../src/lib/essays.js'
+import { dropWriting, keepWriting, keptWriting, newestDraft } from '../../../src/lib/essayKeep.js'
 import EssayReport from './EssayReport.jsx'
 import { NO_ADDONS, addNames } from './noAddOns.js'
 import { useAddOnWatch } from './useAddOnWatch.js'
@@ -60,7 +61,7 @@ function Button({ children, onClick, disabled, tone = 'violet', className = '' }
   )
 }
 
-export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEssay }) {
+export default function WritingTask({ unit, data, task, record: progress, onSave, onQuit, onOpenEssay }) {
   // A unit's end-of-unit writing is `writing`; a short practice write (`practice: true`) is
   // named by its task (`task.writing`), may be shorter than 30 minutes, and is left out of
   // the marks-over-time line (essays.js markedOldestFirst).
@@ -78,9 +79,11 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
   const [body, setBody] = useState('')
   const [plan, setPlan] = useState({})
   const [pane, setPane] = useState('task')
+  const [paneOpen, setPaneOpen] = useState(false)   // below lg the panel is a closed bar over the writing box
   const [deadline, setDeadline] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const [problem, setProblem] = useState('')
+  const [notIn, setNotIn] = useState('')            // the hand-in itself did not get through: 'time' at 0:00, 'early' before
   const [hist, setHist] = useState({ stack: [''], i: 0 })
 
   const flags = useRef({ pasteTries: 0, tabAways: 0, secondsAway: 0, bigInserts: 0 })
@@ -90,6 +93,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
   const inserting = useRef(false)
   const histTimer = useRef(null)
   const submitting = useRef(false)
+  const base = useRef(null)          // the site's time stamp of the last save that got through
   // The latest handIn and saveDraft, for the clock and the autosave timers.
   const latest = useRef({})
 
@@ -108,9 +112,12 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
       if (!alive) return
       setMine(list)
       setStage('start')
+      // Marked after the page was closed: the mark is there, but its XP was never saved.
+      const top = bestOf(list.filter((e) => e.unitKey === unitKey && e.taskId === task.id && e.status === 'marked'))
+      if (top && !progress?.runs) onSave?.({ score: essayScore(top.report, top.revision), finished: true, saved: { essay: top.id } })
     }).catch((e) => { if (alive) { setProblem(e.message); setStage('start') } })
     return () => { alive = false }
-  }, [unitKey, task.id])
+  }, [unitKey, task.id]) // eslint-disable-line react-hooks/exhaustive-deps -- once, with the record the task opened with
 
   const pending = attempts.find((e) => e.status === 'draft' || e.status === 'submitted' || e.status === 'error')
   const running = stage === 'plan' || stage === 'write'
@@ -150,9 +157,15 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
     try {
       if (timedOut) flags.current.timedOut = true
       const saved = await saveEssay(record({ flags: { ...flags.current } }), { submit: true })
+      if (!saved) throw new Error('Your sign-in has run out. Sign in again on the PRA Learn page.')
+      dropWriting(saved.id, 'essay')
+      setNotIn('')
       setEssay(saved)
       await sendForMarking(saved.id)
     } catch (e) {
+      // Not handed in: the text is still in this box and kept in this browser, and Try again
+      // hands it in. (It used to ask for a mark, which a draft never gets.)
+      setNotIn(flags.current.timedOut ? 'time' : 'early')
       setProblem(e.message)
       setStage('error')
     } finally {
@@ -167,17 +180,29 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
 
   /* ---- saving as they write ---- */
   const saveDraft = async () => {
-    if (!essay?.id || !running) return
+    // A hand-in on its way carries the text itself; a draft saved behind it would come back
+    // "handed in" and send the essay to be marked twice.
+    if (!essay?.id || !running || submitting.current) return
     const sig = `${body}\u0000${JSON.stringify(plan)}\u0000${JSON.stringify(flags.current)}`
     if (sig === lastSaved.current) return
-    lastSaved.current = sig
     try {
       const saved = await saveEssay(record())
+      if (!saved) throw new Error('Your sign-in has run out. Sign in again on the PRA Learn page.')
+      lastSaved.current = sig
+      base.current = saved.updatedAt
+      setProblem('')
+      if (saved.status === 'draft' && latest.current.body === body) dropWriting(essay.id, 'essay')
+      if (submitting.current) return
       // Past the server's deadline it hands the essay in itself: go straight to marking.
       if (saved && saved.status !== 'draft') { setEssay(saved); sendForMarking(saved.id) }
     } catch (e) { setProblem(e.message) }
   }
-  useEffect(() => { latest.current = { handIn, saveDraft } })
+  useEffect(() => { latest.current = { handIn, saveDraft, body } })
+  // Every change is kept in this browser until the site has it (src/lib/essayKeep.js), so a
+  // dropped connection, a closed tab or a flat battery loses nothing.
+  useEffect(() => {
+    if (running && essay?.id && (body || Object.keys(plan).length)) keepWriting(essay.id, 'essay', { body, plan, flags: { ...flags.current }, base: base.current })
+  }, [running, essay?.id, body, plan])
 
   useEffect(() => {
     if (!running) return undefined
@@ -217,22 +242,35 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
     try {
       const fresh = { id: newEssayId(), unitKey, taskId: task.id, classKey: unit.classKey, promptId: current.id, prompt: promptRecord(cfg, current), minutesAllowed: minutes, body: '', plan: {}, flags: { ...flags.current } }
       const saved = await saveEssay(fresh)
+      if (!saved) throw new Error('This login cannot save writing.')
+      base.current = saved.updatedAt
       setEssay(saved)
-      setDeadline(Date.parse(saved.startedAt) + minutes * 60000)
+      // It starts now, on this device's own clock: a clock that is wrong used to hand in an
+      // empty essay at once, or show time the site was not giving.
+      setDeadline(Date.now() + minutes * 60000)
       setNow(Date.now())
       setStage('plan')
     } catch (e) { setProblem(e.message) }
   }
 
-  const resume = async (e) => {
-    if (e.status !== 'draft') { setEssay(e); sendForMarking(e.id); return }
-    const end = Date.parse(e.startedAt) + e.minutesAllowed * 60000
+  const resume = async (found) => {
+    if (found.status !== 'draft') { setEssay(found); sendForMarking(found.id); return }
+    // What this browser kept, sent at once; the answer also says what time it is at the site.
+    let e = newestDraft(found, keptWriting(found.id, 'essay'))
+    let ahead = 0   // how far this device's clock is ahead of the site's
+    try {
+      const saved = await saveEssay(e)
+      if (saved && saved.status !== 'draft') { dropWriting(saved.id, 'essay'); setEssay(saved); sendForMarking(saved.id); return }
+      if (saved?.updatedAt) { ahead = Date.now() - Date.parse(saved.updatedAt); base.current = saved.updatedAt }
+      if (saved) { e = saved; dropWriting(e.id, 'essay') }
+    } catch (err) { base.current = found.updatedAt; setProblem(err.message) }
+    const end = Date.parse(e.startedAt) + e.minutesAllowed * 60000 + ahead
     flags.current = { pasteTries: 0, tabAways: 0, secondsAway: 0, bigInserts: 0, ...e.flags }
     setEssay(e); setBody(e.body || ''); setPlan(e.plan || {}); setHist({ stack: [e.body || ''], i: 0 })
     setDeadline(end); setNow(Date.now())
     if (end <= Date.now()) {
       flags.current.timedOut = true
-      try { const saved = await saveEssay({ ...e, flags: { ...flags.current } }, { submit: true }); setEssay(saved); sendForMarking(saved.id) } catch (err) { setProblem(err.message); setStage('error') }
+      try { const saved = await saveEssay({ ...e, flags: { ...flags.current } }, { submit: true }); setEssay(saved); sendForMarking(saved.id) } catch (err) { setNotIn('time'); setProblem(err.message); setStage('error') }
       return
     }
     setStage('write')
@@ -289,8 +327,14 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
     try {
       const saved = await saveRevision(essay.id, revision)
       if (saved) setEssay(saved)
+      dropWriting(essay.id, 'fixes')
       onSave?.({ score: essayScore(essay.report, revision), finished: false, saved: { essay: essay.id } })
-    } catch (e) { setProblem(e.message) }
+    } catch (e) {
+      // Stay: the sentences are still on the screen (and kept in this browser), and Finish tries again.
+      setProblem(e.message)
+      return
+    }
+    setProblem('')
     onQuit?.()
   }
 
@@ -307,6 +351,13 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
     <TopBar onQuit={quit} current={0} total={0} progress={running ? Math.min(100, 100 - (secondsLeft / (minutes * 60)) * 100) : stage === 'report' || stage === 'revise' ? 100 : 0}
       modeTitle={cfg.practice ? 'One paragraph' : 'Timed writing'} timeLeft={running ? Math.max(0, secondsLeft) : undefined}
       quitLabel={quitLabel} />
+  )
+
+  // While writing: the last save did not get through. The clock and the writing go on.
+  const unsaved = running && problem && (
+    <p role="status" className="mx-auto mt-3 flex w-fit max-w-[92%] items-start gap-2 rounded-2xl bg-amber-100 px-4 py-2 text-sm font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} />{problem} Keep writing: your words are kept on this computer and sent when it can.
+    </p>
   )
 
   if (stage === 'loading') return <div className="min-h-screen bg-slate-50 dark:bg-slate-950">{top}</div>
@@ -391,9 +442,13 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
                   ? `You have unfinished writing: "${pending.prompt?.title}", ${countWords(pending.body)} words.`
                   : `"${pending.prompt?.title}" was handed in but not marked yet.`}
               </span>
-              <Button tone="amber" onClick={() => resume(pending)} className="!px-5 !py-2.5 !text-sm">
-                {pending.status === 'draft' ? 'Go back to it' : 'Mark it now'}
-              </Button>
+              <span className="flex shrink-0 flex-wrap justify-end gap-2">
+                {/* An essay the marker cannot mark must not stop the student writing another. */}
+                {pending.status !== 'draft' && <button type="button" onClick={start} className="rounded-2xl border-2 border-amber-300 bg-white px-4 py-2.5 text-sm font-black text-amber-800 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-300">Write a new one</button>}
+                <Button tone="amber" onClick={() => resume(pending)} className="!px-5 !py-2.5 !text-sm">
+                  {pending.status === 'draft' ? 'Go back to it' : 'Mark it now'}
+                </Button>
+              </span>
             </div>
           ) : (
             <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
@@ -410,6 +465,7 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
     return (
       <div className="min-h-screen bg-slate-50 pb-24 dark:bg-slate-950">
         {top}
+        {unsaved}
         <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section className="h-fit rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900">
             <p className="text-[12px] font-black uppercase tracking-widest text-slate-400">{p.title}</p>
@@ -428,18 +484,19 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
     return (
       <div className="min-h-screen bg-slate-50 pb-24 dark:bg-slate-950">
         {top}
+        {unsaved}
         <div className="mx-auto flex max-w-[92rem] flex-col gap-6 px-4 pt-6 sm:px-6 lg:flex-row">
           <aside className="w-full lg:w-[38%]">
             <div className="flex max-h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex gap-1 border-b border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
                 {panes.map(([id, Icon, label]) => (
-                  <button key={id} type="button" onClick={() => setPane(id)}
+                  <button key={id} type="button" onClick={() => { setPaneOpen(!paneOpen || pane !== id); setPane(id) }}
                     className={`flex items-center rounded-lg px-3 py-1.5 text-[12px] font-black uppercase tracking-widest transition ${pane === id ? 'bg-violet-600 text-white' : 'text-slate-500 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-800'}`}>
                     <Icon className="mr-1.5 h-3.5 w-3.5" strokeWidth={2.5} />{label}
                   </button>
                 ))}
               </div>
-              <div className="overflow-y-auto">
+              <div className={`overflow-y-auto ${paneOpen ? '' : 'hidden lg:block'}`}>
                 {pane === 'task' && (
                   <div className="px-6 py-5">
                     <p className="text-[12px] font-black uppercase tracking-widest text-slate-400">{p.title}</p>
@@ -524,10 +581,11 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
         {top}
         <div className="mx-auto mt-16 max-w-lg rounded-[1.5rem] border border-orange-200 bg-orange-50 p-8 dark:border-orange-900 dark:bg-orange-950/30">
-          <h2 className="flex items-center gap-2 text-xl font-black text-orange-800 dark:text-orange-300"><AlertTriangle className="h-6 w-6" />Not marked yet</h2>
+          <h2 className="flex items-center gap-2 text-xl font-black text-orange-800 dark:text-orange-300"><AlertTriangle className="h-6 w-6" />{notIn ? 'Not handed in yet' : 'Not marked yet'}</h2>
           <p className="mt-2 font-semibold text-orange-800 dark:text-orange-300">{problem}</p>
-          <p className="mt-1 text-sm font-semibold text-orange-700/80 dark:text-orange-400">Your writing is saved. You can try again now or later from this task.</p>
-          {essay?.id && <Button tone="amber" className="mt-5" onClick={() => sendForMarking(essay.id)}><RotateCcw className="mr-2 h-5 w-5" />Try again</Button>}
+          <p className="mt-1 text-sm font-semibold text-orange-700/80 dark:text-orange-400">{notIn ? 'Your writing is kept on this computer. Hand it in again when the internet is back.' : 'Your writing is saved. You can try again now or later from this task.'}</p>
+          {essay?.id && <Button tone="amber" className="mt-5" onClick={() => (notIn ? handIn(notIn === 'time') : sendForMarking(essay.id))}><RotateCcw className="mr-2 h-5 w-5" />{notIn ? 'Hand it in' : 'Try again'}</Button>}
+          {notIn === 'early' && <button type="button" onClick={() => { setNotIn(''); setStage('write') }} className="mt-3 block font-black text-orange-800 underline underline-offset-4 dark:text-orange-300">Back to my writing</button>}
         </div>
       </div>
     )
@@ -537,7 +595,8 @@ export default function WritingTask({ unit, data, task, onSave, onQuit, onOpenEs
     return (
       <div className="min-h-screen bg-slate-50 pb-24 dark:bg-slate-950">
         {top}
-        <RevisionWorkshop originalText={essay.body} revisions={essay.report?.revisions || []} onBackToScore={() => setStage('report')} onFinish={finishRevision} />
+        {problem && <p role="alert" className="mx-auto mt-3 flex w-fit max-w-[92%] items-start gap-2 rounded-2xl bg-amber-100 px-4 py-2 text-sm font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} />{problem} Your corrections are kept on this computer. Press Finish again when it is back.</p>}
+        <RevisionWorkshop keepId={essay.id} originalText={essay.body} revisions={essay.report?.revisions || []} onBackToScore={() => setStage('report')} onFinish={finishRevision} />
       </div>
     )
   }

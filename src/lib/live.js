@@ -7,7 +7,10 @@ import { isLearnClass } from '../data/subjects.js'
 
 const PACK_FIELDS = 'id, slug, class_key, title, title_vn, content, status, opens_on, due_on, version, published_at, request_id'
 import { problem } from './problem.js'
-const offline = (e) => /fetch|network|failed to/i.test(e?.message || '')
+const offline = (e) => /fetch|network|failed to|load failed/i.test(e?.message || '')
+// A sign-in that failed: a wrong name or code, too many tries, the site not answering, or no
+// connection (which has no status).
+const signInProblem = (e) => problem(e.status === 400 ? 'wrong' : e.status === 429 ? 'tooMany' : e.status >= 500 ? 'server' : 'offline', e.message)
 const must = ({ data, error }) => {
   if (error) throw problem(offline(error) ? 'offline' : 'server', error.message)
   return data
@@ -32,7 +35,7 @@ export const live = {
     if (!USERNAME_RE.test(u) || p.length < CODE_LENGTH) throw problem('wrong')
     setSharedDevice(!!shared)
     const { data, error } = await supabase.auth.signInWithPassword({ email: `${u}@${LOGIN_DOMAIN}`, password: `${p}${PASSWORD_SUFFIX}` })
-    if (error) throw problem(error.status === 400 ? 'wrong' : 'offline', error.message)
+    if (error) throw signInProblem(error)
     if (data.user?.app_metadata?.role !== 'student') {
       await supabase.auth.signOut({ scope: 'local' })
       throw problem('notStudent')
@@ -46,7 +49,7 @@ export const live = {
     if (!email.includes('@')) { email = `${email.toLowerCase()}@science.local`; pw = `${pw.trim()}-y8s` }
     setSharedDevice(false)
     const { error } = await supabase.auth.signInWithPassword({ email, password: pw })
-    if (error) throw problem(error.status === 400 ? 'wrong' : 'offline', error.message)
+    if (error) throw signInProblem(error)
   },
 
   // This device only: Supabase's default signs the person out everywhere.
@@ -90,6 +93,9 @@ export const live = {
   async pack(slug) {
     const row = must(await supabase.from('learn_packs').select(PACK_FIELDS).eq('slug', slug).maybeSingle())
     if (!row) return null
+    // A teacher may read the whole class's rows; one of those would open as their own.
+    const { data: s } = await supabase.auth.getSession()
+    if (s.session?.user?.app_metadata?.role !== 'student') return { pack: row, progress: [] }
     const progress = must(await supabase.from('learn_progress').select('*').eq('pack_id', row.id))
     return { pack: row, progress: progress || [] }
   },

@@ -86,6 +86,8 @@ one:
   `#/memories` (short address `/memories`) shows every memory to anyone with the link,
   without codes or sign places, until Bowen takes it down (`supabase/learn-hunt.sql`).
 - **The teacher's plan**: staff only (below).
+- **The teacher's tools** (countdown, class noise, blank screen button): staff only. The
+  microphone is opened only by a press, and only its loudness is used (`src/lib/noise/`).
 - **The Phone remote button**: anyone signed in. The phone page itself
   (`#/remote/<room>`) needs no sign-in and shows the plan's notes to staff only.
 - **Units** (`/unit/`, the 7.1 unit included): a sign-in, as always, since they save

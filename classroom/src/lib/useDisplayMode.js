@@ -37,12 +37,20 @@ export function useDisplayMode(containerRef, { idleMs = 3000 } = {}) {
   useEffect(() => {
     if (!isDisplayMode) return undefined
     let timeout
-    const activity = (ms = idleMs) => {
+    const activity = (ms) => {
       setIsIdle(false)
       clearTimeout(timeout)
-      timeout = setTimeout(() => setIsIdle(true), ms)
+      timeout = setTimeout(() => setIsIdle(true), ms || idleMs)
     }
-    const onActivity = () => activity()
+    // A moment later, never inside the event: setting state here redraws the deck before the
+    // same key press has reached the listeners after this one, and any of them that the
+    // redraw re-attaches misses it. The first press of a clicker after three idle seconds
+    // was lost that way, every time.
+    let soon
+    const onActivity = () => {
+      clearTimeout(soon)
+      soon = setTimeout(activity)
+    }
     pokeRef.current = activity
     activity()
     window.addEventListener('mousemove', onActivity)
@@ -51,6 +59,7 @@ export function useDisplayMode(containerRef, { idleMs = 3000 } = {}) {
     return () => {
       pokeRef.current = null
       clearTimeout(timeout)
+      clearTimeout(soon)
       window.removeEventListener('mousemove', onActivity)
       window.removeEventListener('keydown', onActivity)
       window.removeEventListener('touchstart', onActivity)

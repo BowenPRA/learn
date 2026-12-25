@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, ChevronRight, Pencil, Star } from 'lucide-react'
-import { BackLink, Loading, Notice, Stars, SubjectTile } from '../components/ui.jsx'
+import { BackLink, LoadError, Loading, Stars, SubjectTile } from '../components/ui.jsx'
 import Pip from '../components/Pip.jsx'
 import { api } from '../lib/api.js'
 import { pick, useT } from '../lib/i18n.jsx'
@@ -15,7 +15,7 @@ export default function MyResults() {
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
   useEffect(() => { api.myPacks().then(setData).catch((e) => setErr(e.code === 'offline' ? t('offline') : e.message)) }, [t])
-  if (err) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{err}</Notice></div>
+  if (err) return <LoadError>{err}</LoadError>
   if (!data) return <Loading />
   const rows = byPack(data.progress)
   const stars = data.packs.reduce((sum, p) => { const s = packStars(p.content, rows[p.id]); return { got: sum.got + s.got, max: sum.max + s.max } }, { got: 0, max: 0 })

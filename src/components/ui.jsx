@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, BookOpen, Building2, Calculator, CheckCircle2, CircleDot, Eye, FlaskConical, Footprints, Globe2,
-  GraduationCap, Languages, Lightbulb, Loader2, LogOut, Pencil, Scale, Sparkles, Star, Target, Thermometer, TrendingDown,
+  GraduationCap, Languages, Lightbulb, Loader2, LogOut, Pencil, RotateCw, Scale, Sparkles, Star, Target, Thermometer, TrendingDown,
   TrendingUp, Users, X, Zap,
 } from 'lucide-react'
 // The icons the classroom decks use most (README "icon"), so a converted deck keeps its icons.
@@ -45,6 +45,18 @@ export function LangSwitch() {
       <Languages className="ml-1 hidden h-4 w-4 text-pra-ink-soft sm:block" aria-hidden />
       {opt('en', 'EN')}
       {opt('vn', 'VI')}
+    </div>
+  )
+}
+
+/** A page that could not load: what happened, and a way to try again. Nothing on such a page is
+ *  unsaved, so trying again is simply loading it afresh. */
+export function LoadError({ children }) {
+  const { t } = useT()
+  return (
+    <div className="mx-auto max-w-xl p-6 pt-12 text-center">
+      <Notice tone="bad">{children}</Notice>
+      <button type="button" className="btn-primary mt-5" onClick={() => window.location.reload()}><RotateCw className="h-5 w-5" aria-hidden /> {t('tryAgain')}</button>
     </div>
   )
 }

@@ -349,8 +349,8 @@ function OrderActivity({ activity, lang, result, onResult, parseText, retry }) {
                 ? (ok ? <CheckCircle2 className="w-5 h-5" strokeWidth={3} /> : <span className="text-[12px] uppercase tracking-widest">{t.shouldBe} #{steps.findIndex((x) => x.id === id) + 1}</span>)
                 : (
                   <span className="flex gap-1">
-                    <button onClick={() => move(i, i - 1)} disabled={i === 0} className="p-1 rounded-lg border-2 border-slate-200 dark:border-slate-600 disabled:opacity-30" title={t.up}><ChevronUp className="w-4 h-4" strokeWidth={3} /></button>
-                    <button onClick={() => move(i, i + 1)} disabled={i === order.length - 1} className="p-1 rounded-lg border-2 border-slate-200 dark:border-slate-600 disabled:opacity-30" title={t.down}><ChevronDown className="w-4 h-4" strokeWidth={3} /></button>
+                    <button onClick={() => move(i, i - 1)} disabled={i === 0} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-slate-200 dark:border-slate-600 disabled:opacity-30" title={t.up}><ChevronUp className="w-4 h-4" strokeWidth={3} /></button>
+                    <button onClick={() => move(i, i + 1)} disabled={i === order.length - 1} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-slate-200 dark:border-slate-600 disabled:opacity-30" title={t.down}><ChevronDown className="w-4 h-4" strokeWidth={3} /></button>
                   </span>
                 )}
             </li>

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight, ArrowLeft, Check, CheckCircle2, ClipboardCopy, Eye, Lightbulb,
   PenLine, SkipForward, Sparkles, X,
@@ -9,6 +9,7 @@ import {
   summariseKinds, wordDiff,
 } from './revision.js';
 import { NO_ADDONS } from './noAddOns.js';
+import { keepWriting, keptWriting } from '../../../src/lib/essayKeep.js';
 
 /**
  * Part 2 of the timed writing task: the student makes every correction themselves.
@@ -167,26 +168,32 @@ export default function RevisionWorkshop({
   revisions = [],
   onFinish,
   onBackToScore,
+  keepId,        // the essay's id: sentences fixed so far are kept in this browser under it
 }) {
   const { cards } = useMemo(
     () => buildRevisionPlan(originalText, revisions),
     [originalText, revisions]
   );
 
+  // Fixed before the page was left: carried on from there.
+  const [kept] = useState(() => (keepId ? keptWriting(keepId, 'fixes') : null));
   const [typed, setTyped] = useState(() =>
-    Object.fromEntries(cards.map((c) => [c.id, c.original]))
+    Object.fromEntries(cards.map((c) => [c.id, kept?.typed?.[c.id] ?? c.original]))
   );
   const [status, setStatus] = useState(() =>
-    Object.fromEntries(cards.map((c) => [c.id, STATUS.TODO]))
+    Object.fromEntries(cards.map((c) => [c.id, kept?.status?.[c.id] ?? STATUS.TODO]))
   );
+  useEffect(() => {
+    if (keepId && cards.some((c) => status[c.id] !== STATUS.TODO)) keepWriting(keepId, 'fixes', { typed, status });
+  }, [keepId, cards, typed, status]);
   const [attempts, setAttempts] = useState({});
   const [revealed, setRevealed] = useState({});
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.max(0, cards.findIndex((c) => (kept?.status?.[c.id] ?? STATUS.TODO) === STATUS.TODO)));
   const [result, setResult] = useState(null);
 
   // Once every card is resolved the screen turns into the deliverable: the
   // corrected essay, editable, and copyable for the first time in the task.
-  const [step, setStep] = useState(cards.length ? 'fix' : 'final');
+  const [step, setStep] = useState(cards.some((c) => (kept?.status?.[c.id] ?? STATUS.TODO) === STATUS.TODO) ? 'fix' : 'final');
   const [view, setView] = useState('final');
   const [finalEdit, setFinalEdit] = useState(null);
   const [copied, setCopied] = useState(false);

@@ -118,10 +118,17 @@ export default function TopBar({
           className="flex items-center gap-1.5 text-slate-500 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 font-black text-xs uppercase tracking-wider transition-colors active:scale-95 group h-11 min-w-[2.75rem] justify-center short:!h-9 px-1.5 sm:px-2.5 rounded-xl border-2 border-transparent hover:border-rose-200 dark:hover:border-rose-900"
           title={quit} aria-label={quit}
         >
-          <span className="hidden lg:inline whitespace-nowrap">{quit}</span>
+          <span className="hidden sm:inline short:!hidden whitespace-nowrap">{quit}</span>
           <XIcon className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={3} />
         </button>
       </div>
+
+      {/* Below lg there is no room for the bar in the middle: how far along, as a line under it. */}
+      {displayProgress > 0 && (
+        <div className="lg:hidden absolute inset-x-0 -bottom-[3px] h-1 bg-slate-200 dark:bg-slate-800" aria-hidden="true">
+          <div className="h-full bg-[#58cc02] transition-all duration-500 ease-out" style={{ width: `${Math.min(100, displayProgress)}%` }} />
+        </div>
+      )}
     </div>
   );
 }

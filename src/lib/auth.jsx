@@ -16,7 +16,11 @@ export function AuthProvider({ children }) {
       const me = await api.me(session)
       setState({ loading: false, session, me, error: '' })
     } catch (e) {
-      setState({ loading: false, session, me: null, error: e.code || 'server' })
+      // Supabase says "signed in" again each time the tab is shown. A laptop that wakes before
+      // its Wi-Fi must keep the page it has: only a first check, or another person, may fail.
+      setState((was) => (was.me && was.session?.user?.id === session.user?.id
+        ? { ...was, session }
+        : { loading: false, session, me: null, error: e.code || 'server' }))
     }
   }, [])
 

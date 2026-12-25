@@ -98,7 +98,7 @@ export const KINDS = {
     ],
     plan: [
       Q('start', 'What do you think, in one line?', 'phones should stay in bags during class'),
-      Q('reasons', 'Two reasons, each with an example', 'focus: grades went up · fewer fights over messages'),
+      Q('reasons', 'Two reasons, each with an example', 'focus: marks went up · fewer fights over messages'),
       Q('other', 'What would someone who disagrees say? Your answer.', 'emergencies: the office phone is there'),
       Q('end', 'Your last sentence', 'class time is for learning'),
     ],

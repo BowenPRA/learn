@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertCircle, CalendarDays, CheckCircle2, ChevronRight, Coins, Gamepad2, Hourglass, LayoutGrid, Play, Presentation, Sparkles, Star, Trophy } from 'lucide-react'
-import { Bar, CourseTile, Loading, Notice, SectionHead as Head, SubjectTile } from '../components/ui.jsx'
+import { Bar, CourseTile, LoadError, Loading, SectionHead as Head, SubjectTile } from '../components/ui.jsx'
 import { ClassroomLessonList, classroomLessonsFor, classroomLink, classroomTitle, newestPerClass } from '../components/ClassroomLessons.jsx'
 import { totalXP, unitsFor, useUnitProgress } from '../components/UnitCards.jsx'
 import { UNIT_XP, nextTaskOf, taskTitle, unitHref, unitKey, unitXP } from '../data/units.js'
@@ -56,7 +56,7 @@ export default function StudentHome() {
   useEffect(() => {
     api.myPacks().then((d) => setData({ ...d, now: Date.now() })).catch((e) => setErr(e.code === 'offline' ? t('offline') : e.message))
   }, [t])
-  if (err) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{err}</Notice></div>
+  if (err) return <LoadError>{err}</LoadError>
   if (!data || !unitProgress) return <Loading />
 
   const rows = byPack(data.progress)

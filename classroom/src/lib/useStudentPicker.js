@@ -54,6 +54,7 @@ function saveRoster(names) {
 export function useStudentPicker() {
   const [names, setNames] = useState(loadRoster)
   const [current, setCurrent] = useState(null)
+  // Places in the list, not names: two students may share a name, and each gets a turn.
   const [pickedThisRound, setPickedThisRound] = useState([])
   const [noRepeat, setNoRepeat] = useState(true)
   const [justReset, setJustReset] = useState(false)
@@ -62,18 +63,21 @@ export function useStudentPicker() {
 
   const draw = useCallback(() => {
     if (!names.length) return false
-    let pool = names
+    const everyone = names.map((_, k) => k)
+    let pool = everyone
     let resetting = false
     if (noRepeat) {
-      pool = names.filter((n) => !pickedThisRound.includes(n))
+      pool = everyone.filter((k) => !pickedThisRound.includes(k))
       if (!pool.length) {
-        // Everyone has had a turn — start a new round this same press.
-        pool = names
+        // Everyone has had a turn — start a new round this same press, with
+        // anyone but the student just picked.
+        const last = pickedThisRound[pickedThisRound.length - 1]
+        pool = names.length > 1 ? everyone.filter((k) => k !== last) : everyone
         resetting = true
       }
     }
     const choice = pool[Math.floor(Math.random() * pool.length)]
-    setCurrent(choice)
+    setCurrent(names[choice])
     setPickedThisRound(resetting ? [choice] : [...new Set([...pickedThisRound, choice])])
     setJustReset(resetting)
     setPickCount((c) => c + 1)

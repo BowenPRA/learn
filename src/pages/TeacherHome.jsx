@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight, GraduationCap, KeyRound, Layers, LayoutGrid, Presentation, Users } from 'lucide-react'
-import { Loading, Notice, SubjectTile } from '../components/ui.jsx'
+import { LoadError, Loading, SubjectTile } from '../components/ui.jsx'
+import CarryOn from '../components/CarryOn.jsx'
 import { classroomLessonsFor } from '../components/ClassroomLessons.jsx'
 import StaffLibrary from '../components/StaffLibrary.jsx'
 import { CLASSROOM_GAMES } from '../data/classroomLessons.js'
@@ -44,7 +45,7 @@ export default function TeacherHome() {
   const [classes, setClasses] = useState(null)
   const [err, setErr] = useState('')
   useEffect(() => { api.classes().then(setClasses).catch((e) => setErr(e.message)) }, [])
-  if (err) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t('failed', { msg: err })}</Notice></div>
+  if (err) return <LoadError>{t('failed', { msg: err })}</LoadError>
   if (!classes) return <Loading />
 
   const decks = classroomLessonsFor(me)
@@ -77,6 +78,7 @@ export default function TeacherHome() {
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">
       <p className="eyebrow mb-1">{me?.name}</p>
       <h1 className="page-title mb-5">{t('myClassesStaff')}</h1>
+      <CarryOn lang={lang} />
       {many ? (
         <>
           <button type="button" onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="btn-soft mb-6">

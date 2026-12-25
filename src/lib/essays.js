@@ -10,6 +10,7 @@
 // learn-grade-essay Edge Function, which writes the mark itself. Demo mode keeps essays
 // in this browser and marks them with demoMark() below: a stand-in that finds a few
 // common mistakes by rule, so the whole flow can be tried without the AI.
+import { saveProblem } from './saveErrors.js'
 import { DEMO } from './api.js'
 import { supabase } from './supabase.js'
 import { findUnit, unitKey } from '../data/units.js'
@@ -23,7 +24,7 @@ const fromRow = (r) => r && ({
   minutesAllowed: r.minutes_allowed, secondsUsed: r.seconds_used, wordCount: r.word_count || 0, flags: r.flags || {},
   report: r.report || null, score: r.score, revision: r.revision || null,
   teacherScore: r.teacher_score, teacherNote: r.teacher_note || '', teacherBy: r.teacher_by || '', teacherAt: r.teacher_at,
-  startedAt: r.started_at, submittedAt: r.submitted_at, markedAt: r.marked_at, error: r.error || '',
+  startedAt: r.started_at, submittedAt: r.submitted_at, markedAt: r.marked_at, updatedAt: r.updated_at, error: r.error || '',
 })
 
 /** The mark that counts: the teacher's when they gave one, else the marker's. */
@@ -184,9 +185,13 @@ export function demoMark(text, prompt = {}) {
 
 /* ---- reading ----------------------------------------------------------- */
 
-/** Every essay of the signed-in student, newest first (drafts and writing on paper included). */
+/** Every essay of the signed-in student, newest first (drafts and writing on paper included).
+ *  None for staff: they may read their classes' essays, and the best of those would show as
+ *  the teacher's own mark. */
 export async function myEssays() {
   if (DEMO) return demoList().slice().sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)))
+  const user = (await supabase.auth.getSession()).data.session?.user
+  if (user && user.app_metadata?.role !== 'student') return []
   const { data, error } = await supabase.from('learn_essays').select('*').order('started_at', { ascending: false }).limit(300)
   if (error) throw notReady(error)
   return (data || []).map(fromRow)
@@ -200,7 +205,16 @@ export async function getEssay(id) {
   return fromRow(data)
 }
 
-const notReady = (e) => Object.assign(new Error('Writing is not set up on the live site yet, so it cannot be saved.'), { cause: e, code: 'essays' })
+const WHY = {
+  offline: 'There is no internet connection.',
+  signedout: 'Your sign-in has run out. Sign in again on the PRA Learn page.',
+  server: 'The site is not answering right now.',
+}
+// The database's own reason (`refused`) is written for people: "This essay is too long to save."
+const notReady = (e) => {
+  const code = saveProblem(e, 0, typeof navigator === 'undefined' || navigator.onLine !== false)
+  return Object.assign(new Error(WHY[code] || e?.message || WHY.server), { cause: e, code })
+}
 
 /* ---- writing ----------------------------------------------------------- */
 

@@ -14,10 +14,10 @@ export default function LoginCards({ tutoring = false }) {
   const classKey = tutoring ? 'tutoring' : decodeURIComponent(raw)
   const { t, lang } = useT()
   const navigate = useNavigate()
-  const [{ cards, stillIn }] = useState(() => {
+  const [{ cards, stillIn, failed }] = useState(() => {
     try {
       const got = JSON.parse(sessionStorage.getItem(CARDS_KEY) || 'null')
-      return got?.class_key === classKey ? { cards: got.cards || [], stillIn: !!got.still_in } : { cards: [], stillIn: false }
+      return got?.class_key === classKey ? { cards: got.cards || [], stillIn: !!got.still_in, failed: got.failed || '' } : { cards: [], stillIn: false }
     } catch { return { cards: [], stillIn: false } }
   })
   const back = tutoring ? '/tutoring' : `/t/${encodeURIComponent(classKey)}`
@@ -33,6 +33,7 @@ export default function LoginCards({ tutoring = false }) {
           ? <Notice>{tutoring ? 'Print this and give each student their card. The code is not kept anywhere: if a card is lost, press the key on the Tutoring page for a new code.' : t('cardsNote')}</Notice>
           : <Notice tone="bad">{t('cardsEmpty')}</Notice>}
         {stillIn && <div className="mt-3"><Notice tone="bad">{lang === 'vn' ? 'Đã đặt lại mã, nhưng thiết bị cũ có thể vẫn đăng nhập thêm tối đa một giờ.' : 'Code reset, but the old device may stay signed in for up to an hour.'}</Notice></div>}
+        {failed && <div className="mt-3"><Notice tone="bad">{t('notMade', { list: failed })}</Notice></div>}
         {cards.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className="btn-primary" onClick={() => window.print()}><Printer className="h-5 w-5" /> {t('print')}</button>

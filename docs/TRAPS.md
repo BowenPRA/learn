@@ -38,8 +38,21 @@ scripts with it.
 student, or the demo student, is sent home. Spot it: "the plan button is missing". Fix: sign
 in as Mr. David in the demo.
 
-**Next on the last slide leaves the page.** Back and the last slide's Next go to the PRA
-Learn home, a full page load, not a hash change. A walker that runs as one loop inside the
+**A key press that changes state can be lost.** Setting React state inside a `keydown` listener
+redraws at once, before the same press reaches the listeners after it, and an effect that
+re-attaches its listener on that redraw misses it. In full screen the first press after three
+idle seconds (waking the dock) was lost every time until 25 December 2026; the checks press fast
+and never saw it. Fix: attach a listener once and keep the newest handler in a ref (`keyHandler`
+in `classroom/src/components/Deck.jsx`), or set the state a moment later (`useDisplayMode.js`).
+When testing keys, wait 4 seconds between presses at least once.
+
+**The deck remembers its slide.** Since 25 December 2026 a reload in the same tab, or by staff in
+the same browser within three hours, opens the deck where it was. A script that opens a deck
+twice in one browser profile must clear `classroom:place` and `classroom:last-deck`, or add
+`?slide=1` after the address.
+
+**Finish on the last slide leaves the page.** Back and the bottom bar's Finish go to the PRA
+Learn home, a full page load, not a hash change (in full screen Next on the last slide stays). A walker that runs as one loop inside the
 page loses everything it measured when that happens ("The walk returned no slides"). Fix:
 walk from Node, one evaluate per slide, as the stock scripts do since 10 November 2026.
 

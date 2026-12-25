@@ -6,7 +6,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   ChevronLeft, ChevronRight, ArrowLeft, Sun, Moon, Maximize, Minimize,
-  FileText, LayoutGrid, Rocket, X, AlertTriangle, Smartphone, Timer,
+  FileText, LayoutGrid, Rocket, X, AlertTriangle, Smartphone, Timer, EyeOff, Volume2,
 } from 'lucide-react'
 import WidgetRenderer, { WidgetErrorBoundary } from './WidgetRenderer.jsx'
 import { PickButton } from './RandomStudent.jsx'
@@ -15,6 +15,8 @@ import { isRtl, tr } from '../lib/lang.js'
 // Secondary toolbar buttons: an icon always, a label only where there is room.
 const SECONDARY = 'shrink-0 flex items-center gap-2 h-11 px-3 lg:px-4 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-500 dark:text-slate-300 transition-all border-2 border-slate-200 dark:border-slate-700 active:scale-95'
 const LABEL = 'text-xs font-black uppercase tracking-widest whitespace-nowrap'
+// A button of the full-screen dock: 44px on the smallest board, bigger on a bigger one.
+const DOCK = 'shrink-0 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/25 transition-colors active:scale-95 disabled:opacity-30'
 
 /**
  * Language switch: EN / VN, plus FR on a lesson that has French and HE on one
@@ -24,9 +26,9 @@ const LABEL = 'text-xs font-black uppercase tracking-widest whitespace-nowrap'
 export function LangToggle({ langs = ['en', 'vn'], lang, setLang, tone = 'light' }) {
   if (tone === 'dark') {
     return (
-      <div className="flex items-center gap-1 px-1.5 border-r border-l border-white/20">
+      <div className="flex h-11 items-center gap-0.5 rounded-xl bg-white/10 px-0.5">
         {langs.map((l) => (
-          <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1.5 rounded-lg font-black text-xs tracking-wider ${lang === l ? 'bg-[#099adf] text-white' : 'text-white/80 hover:text-white'}`}>
+          <button key={l} onClick={() => setLang(l)} className={`h-10 min-w-[2.5rem] px-2 rounded-[0.65rem] font-black text-sm ${lang === l ? 'bg-[#099adf] text-white' : 'text-white/85 hover:bg-white/15'}`}>
             {l.toUpperCase()}
           </button>
         ))}
@@ -62,7 +64,7 @@ function RemoteButton({ remote, lang, tone = 'light' }) {
   const badge = dot && <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ring-2 ${ring} ${dot}`} />
   if (tone === 'dark') {
     return (
-      <button onClick={onOpen} className="relative p-2 rounded-xl bg-white/10 text-white hover:bg-white/20" title={title}>
+      <button onClick={onOpen} className={`${DOCK} relative`} title={title}>
         <Smartphone className="w-5 h-5" strokeWidth={2.5} />
         {badge}
       </button>
@@ -75,6 +77,47 @@ function RemoteButton({ remote, lang, tone = 'light' }) {
       <Smartphone className="w-5 h-5" strokeWidth={2.5} />
       {badge}
     </button>
+  )
+}
+
+/** The time left, ticking, for the dock's own countdown button. */
+function TimeLeft({ end }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(t)
+  }, [])
+  return <span className="text-base font-black tabular-nums">{clock(Math.max(0, Math.ceil((end - now) / 1000)))}</span>
+}
+
+/**
+ * The teacher's tools: countdown, class noise and, in the dock, a blank screen. `tools` is
+ * null for a student or a visitor. The noise button is blue while the tide is on and carries
+ * an orange dot when the microphone is not working. `data-tool`: a press here is not a press
+ * "outside" the open menu (DeckTools.jsx).
+ */
+function TeacherTools({ tools, tone = 'light' }) {
+  if (!tools) return null
+  const { tool, timerEnd, noise, onTimer, onNoise, onBlank } = tools
+  const dark = tone === 'dark'
+  const base = dark ? DOCK : `${SECONDARY} hidden md:flex hover:text-[#1cb0f6]`
+  const lit = dark ? '!bg-[#099adf]' : '!bg-[#e4f4fd] !border-[#8fcdf0] !text-[#0b7fb8] dark:!bg-[#0b3a55] dark:!text-[#8fd6ff]'
+  const on = noise === 'on' || noise === 'silent'
+  const wrong = !on && noise !== 'off' && noise !== 'asking'
+  return (
+    <>
+      <button data-tool onClick={onTimer} aria-expanded={tool === 'timer'} title="Countdown (T)" className={`${base} ${timerEnd || tool === 'timer' ? lit : ''} ${dark && timerEnd ? '!w-auto gap-1.5 px-3' : ''}`}>
+        <Timer className="w-5 h-5" strokeWidth={2.5} />
+        {dark && timerEnd && <TimeLeft end={timerEnd} />}
+      </button>
+      {dark && (
+        <button data-tool onClick={onBlank} title="Blank screen (B)" className={base}><EyeOff className="w-5 h-5" strokeWidth={2.5} /></button>
+      )}
+      <button data-tool onClick={onNoise} aria-expanded={tool === 'noise'} title={on ? 'Class noise: on (N)' : 'Class noise (N)'} className={`${base} relative ${on || tool === 'noise' ? lit : ''}`}>
+        <Volume2 className="w-5 h-5" strokeWidth={2.5} />
+        {(wrong || noise === 'silent') && <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 ring-2 ${dark ? 'ring-slate-900' : 'ring-white dark:ring-slate-900'}`} />}
+      </button>
+    </>
   )
 }
 
@@ -137,7 +180,7 @@ export function TopBar({ title, index, total, bilingual, langs, lang, setLang, i
  * right end of the top bar. Next stays the last button on the page: the check
  * scripts press the last one.
  */
-export function BottomBar({ index, total, bilingual, langs, lang, setLang, picker, onManage, onPrev, onNext, onList, onFullscreen, onPlan, selfStudyUrl, remote }) {
+export function BottomBar({ index, total, bilingual, langs, lang, setLang, picker, onManage, onPrev, onNext, onList, onFullscreen, onPlan, selfStudyUrl, remote, tools }) {
   const last = index === total - 1
   return (
     <div className="bg-white dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 px-3 sm:px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] z-20 shrink-0 short:!absolute short:!right-0 short:!top-0 short:!h-[2.625rem] short:!border-0 short:!bg-transparent short:!p-0 short:!pr-[calc(0.5rem+env(safe-area-inset-right))] short:flex short:items-center">
@@ -154,6 +197,7 @@ export function BottomBar({ index, total, bilingual, langs, lang, setLang, picke
             <Maximize className="w-5 h-5" strokeWidth={2.5} />
             <span className={`hidden xl:inline ${LABEL}`}>Full screen</span>
           </button>
+          <TeacherTools tools={tools} />
           <RemoteButton remote={remote} lang={lang} />
           {onPlan && (
             <button onClick={onPlan} className={`${SECONDARY} hidden md:flex hover:text-[#8b5cf6]`} title={tr(lang, 'Teacher lesson plan', 'Giáo án', 'Plan du cours', 'מערך השיעור')}>
@@ -181,18 +225,23 @@ export function BottomBar({ index, total, bilingual, langs, lang, setLang, picke
 
 /**
  * The floating dock in full screen, plus the thin progress line along the
- * bottom edge. Both fade out with the cursor once the presenter goes idle.
+ * bottom edge. Both fade out with the cursor once the presenter goes idle, unless
+ * one of its menus is open. In order: where we are, the class, the teacher's
+ * tools, out. Next stays the last button on the page (the check scripts press it).
  */
-export function ProjectorDock({ index, total, bilingual, langs, lang, setLang, picker, onManage, onPrev, onNext, onExit, idle, remote }) {
+export function ProjectorDock({ index, total, bilingual, langs, lang, setLang, picker, onManage, onPrev, onNext, onList, onExit, idle: resting, remote, tools }) {
+  const idle = resting && !tools?.tool
   return (
     <>
-      <div className={`absolute top-2.5 sm:top-3 right-3 sm:right-4 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md p-1.5 rounded-2xl shadow-2xl border border-white/15 z-50 transition-all duration-500 ${idle ? 'opacity-0 -translate-y-4 pointer-events-none' : 'opacity-100'}`}>
-        <button onClick={onPrev} disabled={index === 0} className="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 disabled:opacity-30" title={tr(lang, 'Back (←)', 'Trang trước (←)', 'Diapo précédente (←)', 'השקופית הקודמת (←)')}><ChevronLeft className="w-5 h-5" strokeWidth={3} /></button>
+      <div className={`absolute top-2.5 sm:top-3 right-3 sm:right-4 flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-[1.1rem] shadow-2xl border border-white/15 z-50 transition-all duration-300 ${idle ? 'opacity-0 -translate-y-4 pointer-events-none' : 'opacity-100'}`}>
+        <button onClick={onPrev} disabled={index === 0} className={DOCK} title={tr(lang, 'Back (←)', 'Trang trước (←)', 'Diapo précédente (←)', 'השקופית הקודמת (←)')}><ChevronLeft className="w-6 h-6" strokeWidth={3} /></button>
+        <button onClick={onList} className={`${DOCK} !w-auto gap-2 px-3 text-base font-black tabular-nums`} title={tr(lang, 'All slides (G)', 'Tất cả các trang (G)', 'Toutes les diapos (G)', 'כל השקופיות (G)')}><LayoutGrid className="w-4 h-4" strokeWidth={2.75} />{index + 1}/{total}</button>
         {bilingual && <LangToggle langs={langs} lang={lang} setLang={setLang} tone="dark" />}
         <PickButton picker={picker} lang={lang} onManage={onManage} tone="dark" large />
+        <TeacherTools tools={tools} tone="dark" />
         <RemoteButton remote={remote} lang={lang} tone="dark" />
-        <button onClick={onExit} className="p-2 rounded-xl bg-white/10 text-slate-300 hover:bg-rose-500 hover:text-white" title={tr(lang, 'Exit full screen (Esc)', 'Thoát toàn màn hình (Esc)', 'Quitter le plein écran (Échap)', 'יציאה ממסך מלא (Esc)')}><Minimize className="w-5 h-5" strokeWidth={2.5} /></button>
-        <button onClick={onNext} className="p-2 rounded-xl bg-[#47a602] text-white hover:bg-[#409602] ml-0.5" title={tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}><ChevronRight className="w-5 h-5" strokeWidth={3} /></button>
+        <button onClick={onExit} className={`${DOCK} hover:!bg-rose-500`} title={tr(lang, 'Exit full screen (Esc)', 'Thoát toàn màn hình (Esc)', 'Quitter le plein écran (Échap)', 'יציאה ממסך מלא (Esc)')}><Minimize className="w-5 h-5" strokeWidth={2.5} /></button>
+        <button onClick={onNext} className={`${DOCK} !w-14 !bg-[#47a602] hover:!bg-[#409602]`} title={tr(lang, 'Continue (→)', 'Tiếp tục (→)', 'Continuer (→)', 'המשך (→)')}><ChevronRight className="w-6 h-6" strokeWidth={3} /></button>
       </div>
       <div className={`absolute bottom-0 left-0 right-0 h-1.5 bg-slate-200/20 z-50 transition-opacity duration-500 ${idle ? 'opacity-0' : 'opacity-100'}`}>
         <div className="h-full bg-[#58cc02] transition-all duration-500 shadow-[0_-1px_10px_rgba(88,204,2,0.4)]" style={{ width: `${((index + 1) / total) * 100}%` }} />
@@ -229,7 +278,7 @@ function eyesOn(lang, teacher) {
 const clock = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
 
 /**
- * The countdown the phone remote starts, at the top centre of the slide (Mr
+ * The countdown (from the phone remote, or T on the laptop), at the top centre of the slide (Mr
  * Bowen's choice, 28 Oct 2026), clear of the header's icon and title on the
  * left and the projector dock on the right. Bright
  * blue with a white ring so it reads on any header colour; the last ten
@@ -237,7 +286,7 @@ const clock = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2
  * later (a click dismisses it sooner). Numbers only, so it needs no
  * translation.
  */
-export function TimerBadge({ end, isDisplayMode, onDone }) {
+export function TimerBadge({ end, isDisplayMode, hidden = false, onDone }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250)
@@ -260,7 +309,7 @@ export function TimerBadge({ end, isDisplayMode, onDone }) {
       onClick={onDone}
       // Short enough to stay above a question slide's top label, which sits as
       // little as 5vw from the top (StatementLayout's padding) when the slide is full.
-      className={`absolute z-30 left-1/2 -translate-x-1/2 flex items-center gap-[0.35em] rounded-2xl border-b-4 ring-4 ring-white shadow-[0_6px_18px_rgba(15,23,42,0.3)] font-black tabular-nums tracking-tight leading-none transition-colors ${tone} ${isDisplayMode ? 'top-2 px-[0.55em] py-[0.22em] text-[clamp(1.6rem,2.6vw,2.8rem)]' : 'top-1 px-3 py-1.5 text-xl'}`}
+      className={`absolute z-30 left-1/2 -translate-x-1/2 flex items-center gap-[0.35em] rounded-2xl border-b-4 ring-4 ring-white shadow-[0_6px_18px_rgba(15,23,42,0.3)] font-black tabular-nums tracking-tight leading-none transition ${hidden ? 'opacity-0 pointer-events-none' : ''} ${tone} ${isDisplayMode ? 'top-2 px-[0.55em] py-[0.22em] text-[clamp(1.6rem,2.6vw,2.8rem)]' : 'top-1 px-3 py-1.5 text-xl'}`}
       title="Timer"
     >
       <Timer className="w-[0.85em] h-[0.85em]" strokeWidth={2.75} />

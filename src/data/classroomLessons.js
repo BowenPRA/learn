@@ -496,11 +496,18 @@ export const CLASSROOM_UNIT_NAMES = {
     3: ['Place value and rounding', 'Giá trị theo vị trí và làm tròn số'],
     4: ['Decimals', 'Số thập phân'],
     5: ['Angles and constructions', 'Góc và dựng hình'],
+    6: ['Collecting data', 'Thu thập dữ liệu'],
+    7: ['Fractions', 'Phân số'],
+    8: ['Shapes and symmetry', 'Hình và tính đối xứng'],
   },
   'y7-science': {
     1: ['Cells', 'Tế bào'],
     2: ['Materials and their structure', 'Vật liệu và cấu tạo của chúng'],
     3: ['Forces and energy', 'Lực và năng lượng'],
+    4: ['Grouping and identifying organisms', 'Phân loại và nhận biết sinh vật'],
+    5: ['Properties of materials', 'Tính chất của vật liệu'],
+    6: ['Earth physics', 'Vật lý Trái Đất'],
+    7: ['Microorganisms in the environment', 'Vi sinh vật trong môi trường'],
   },
   // English only: the same name on the Vietnamese page.
   'upper-english': {

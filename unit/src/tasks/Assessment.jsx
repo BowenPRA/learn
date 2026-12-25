@@ -669,7 +669,7 @@ export default function Assessment(props) {
           We could not locate any questions for this specific module format.
         </p>
         <button onClick={onQuit} className="px-10 py-5 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-2xl font-black uppercase tracking-widest text-lg hover:bg-slate-50 active:translate-y-[4px] border-b-[6px] active:border-b-[2px] shadow-sm transition-all">
-          Return to Dashboard
+          Back to the unit
         </button>
       </div>
     );
@@ -1123,7 +1123,7 @@ export default function Assessment(props) {
         {phase === 'review' && (
           <div className="h-full flex flex-col">
             <div className="flex-1 overflow-y-auto custom-scrollbar">
-              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${scoreShare >= 0.7 ? 'bg-[#47a602] border-[#46A802]' : 'bg-[#FFC800] border-[#CCA000]'}`}>
+              <div className={`p-8 sm:p-12 border-b-[6px] text-center text-white shrink-0 ${scoreShare >= 0.7 ? 'bg-[#47a602] border-[#46A802]' : 'bg-[#e06c00] border-[#b85c00]'}`}>
                 <div className="w-24 h-24 bg-white/20 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-inner border-[4px] border-white/30">
                   {scoreShare >= 0.7 ? <Award className="w-12 h-12" strokeWidth={2.5} /> : <RefreshCcw className="w-12 h-12" strokeWidth={2.5} />}
                 </div>
@@ -1140,7 +1140,9 @@ export default function Assessment(props) {
               </div>
 
               <div className="p-4 sm:p-8 max-w-5xl mx-auto w-full space-y-4">
-                {scoreData.results.map((r0) => ({ ...(extractedQuestions.find((q) => q.id === r0.id) || r0), isCorrect: r0.isCorrect, userAns: r0.userAns, got: r0.got, max: r0.max })).map((res, i) => (
+                {scoreData.results.map((r0) => ({ ...(extractedQuestions.find((q) => q.id === r0.id) || r0), isCorrect: r0.isCorrect, userAns: r0.userAns, got: r0.got, max: r0.max }))
+                  // What to look at first: the wrong ones. A marked paper keeps its own order.
+                  .sort((a, b) => (marked ? 0 : Number(a.isCorrect) - Number(b.isCorrect))).map((res, i) => (
                   <div key={res.id} className={`bg-white dark:bg-slate-900 border-2 rounded-3xl overflow-hidden shadow-sm transition-all ${res.isCorrect ? 'border-slate-200 dark:border-slate-800' : 'border-rose-200 dark:border-rose-900/50'}`}>
                       <button 
                         onClick={() => setExpandedReviewId(expandedReviewId === res.id ? null : res.id)}

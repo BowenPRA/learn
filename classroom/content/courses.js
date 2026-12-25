@@ -21,6 +21,9 @@ export const COURSES = [
       3: 'Place value and rounding',
       4: 'Decimals',
       5: 'Angles and constructions',
+      6: 'Collecting data',
+      7: 'Fractions',
+      8: 'Shapes and symmetry',
     },
   },
   {
@@ -34,6 +37,10 @@ export const COURSES = [
       1: 'Cells',
       2: 'Materials and their structure',
       3: 'Forces and energy',
+      4: 'Grouping and identifying organisms',
+      5: 'Properties of materials',
+      6: 'Earth physics',
+      7: 'Microorganisms in the environment',
     },
   },
   // Upper Secondary English (class english:Upper Secondary): Mr Bowen's class decks

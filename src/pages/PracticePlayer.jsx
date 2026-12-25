@@ -5,7 +5,7 @@ import DoneScreen from '../components/DoneScreen.jsx'
 import { nextPart, partLabels, partPath } from '../components/packs.jsx'
 import StepPracticeSet from '../stepPractice/StepPracticeSet.jsx'
 import { SLIP_KEY } from '../stepPractice/model.js'
-import { Bar, CloseButton, LangSwitch, Loading, Notice } from '../components/ui.jsx'
+import { Bar, CloseButton, LangSwitch, LoadError, Loading, Notice } from '../components/ui.jsx'
 import { api } from '../lib/api.js'
 import { useAuth } from '../lib/auth.jsx'
 import { pick, useT } from '../lib/i18n.jsx'
@@ -56,7 +56,8 @@ export default function PracticePlayer() {
   const { t } = useT()
   const { loading, pack, progress, assets, error } = usePack(slug)
   if (loading) return <Loading />
-  if (error) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t(error === 'offline' ? 'offline' : 'notOpen')}</Notice></div>
+  if (error === 'offline' || error === 'server') return <LoadError>{t(error === 'offline' ? 'offline' : 'serverDown')}</LoadError>
+  if (error) return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t('notOpen')}</Notice></div>
   const asked = search.get('part')
   const part = asked ? partOf(pack.content, asked) : partsOf(pack.content).find((p) => p.kind === 'practice')
   if (!part || part.kind !== 'practice') return <div className="mx-auto max-w-3xl p-4"><Notice tone="bad">{t('notOpen')}</Notice></div>
