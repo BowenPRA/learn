@@ -9,10 +9,10 @@
 //                        with NO sound: slowed down, a sound is a low rumble, so a
 //                        slow-motion film can never carry its own. Listen goes back to
 //                        the photo, so a sound never plays over a film
-//   What moved?          a yellow line round the part, its name, and the list on the right
+//   What moved?          a green line round the part, its name, and the list on the right
 //   Next                 the next sound; after the fourth, "What is the same in all four?"
 //
-// Orange marks the button to press next.
+// Orange marks the button to press next. Green is the answer, and the button that gives it.
 //
 //   drum      the stick leaves and the skin goes on shaking        YouTube fBZ_DkihTPs
 //   guitar    a finger lets the string go and it swings            YouTube PETuX_pXLNU
@@ -23,7 +23,7 @@
 // The films are embedded, never copied (filmloop.jsx), and need the internet; the
 // recordings do not.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Volume2, Eye, ChevronRight, RotateCcw, Snail, Play, LoaderCircle, WifiOff } from 'lucide-react'
+import { Volume2, Eye, Check, ChevronRight, RotateCcw, Snail, Play, LoaderCircle, WifiOff } from 'lucide-react'
 import { useSlideButton } from '../../../src/lib/deckControls.js'
 import { FilmLoop } from './filmloop.jsx'
 import { t, pick3, fit } from './words.js'
@@ -47,7 +47,7 @@ const SOUNDS = [
     film: { yt: 'fBZ_DkihTPs', from: 23.05, to: 28.3, zoom: 1.18, x: 0.4, y: 0.5 },
     ring: { cx: 93, cy: 45, rx: 83, ry: 38, turn: 6 },
     name: ['a drum', 'un tambour', 'תוף'],
-    ask: ['A drum. Which part moves?', 'Un tambour. Quelle partie bouge ?', 'תוף. איזה חלק זז?'],
+    ask: ['A drum. Which part moves?', 'Un tambour. Quelle partie bouge ?', 'תוף. איזה חלק זז?'],
     part: ['the skin', 'la peau (skin)', 'העור (skin)'],
     rate: ['about 80 times a second', 'environ 80 fois par seconde', 'בערך 80 פעמים בשנייה'],
   },
@@ -57,7 +57,7 @@ const SOUNDS = [
     film: { yt: 'PETuX_pXLNU', from: 9.3, to: 15.6, zoom: 1.4, x: 0.42, y: 0.56 },
     ring: { cx: 61, cy: 48, rx: 9, ry: 28, turn: 3 },
     name: ['a guitar', 'une guitare', 'גיטרה'],
-    ask: ['A guitar. Which part moves?', 'Une guitare. Quelle partie bouge ?', 'גיטרה. איזה חלק זז?'],
+    ask: ['A guitar. Which part moves?', 'Une guitare. Quelle partie bouge ?', 'גיטרה. איזה חלק זז?'],
     part: ['the string', 'la corde (string)', 'המיתר (string)'],
     rate: ['about 100 times a second', 'environ 100 fois par seconde', 'בערך 100 פעמים בשנייה'],
   },
@@ -68,7 +68,7 @@ const SOUNDS = [
     lift: 0.075, // the words sit above the film's own credit line
     ring: { cx: 80, cy: 15, rx: 31, ry: 18, turn: 18 },
     name: ['a mosquito', 'un moustique', 'יתוש'],
-    ask: ['Zzzzz! Which part makes the sound?', 'Zzzzz ! Quelle partie fait ce son ?', 'זזזזז! איזה חלק משמיע את הקול?'],
+    ask: ['Zzzzz! Which part makes the sound?', 'Zzzzz ! Quelle partie fait ce son ?', 'זזזזז! איזה חלק משמיע את הקול?'],
     part: ['the wings', 'les ailes (wings)', 'הכנפיים (wings)'],
     rate: ['about 700 times a second', 'environ 700 fois par seconde', 'בערך 700 פעמים בשנייה'],
   },
@@ -78,7 +78,7 @@ const SOUNDS = [
     film: { yt: '9kHdhbEnhoA', from: 25.2, to: 30.6, shift: -0.11 },
     ring: { cx: 76, cy: 37, rx: 13, ry: 31, turn: 0 },
     name: ['your voice', 'ta voix', 'הקול שלכם'],
-    ask: ['Hand on your neck. Say “aaaah”. What moves?', 'La main sur le cou. Dis « aaaah ». Qu’est-ce qui bouge ?', 'שימו יד על הצוואר. אמרו "אאאה". מה זז?'],
+    ask: ['Hand on your neck. Say “aaaah”. What moves?', 'La main sur le cou. Dis « aaaah ». Qu’est-ce qui bouge ?', 'שימו יד על הצוואר. אמרו "אאאה". מה זז?'],
     part: ['the vocal cords', 'les cordes vocales (vocal cords)', 'מיתרי הקול (vocal cords)'],
     rate: ['about 380 times a second', 'environ 380 fois par seconde', 'בערך 380 פעמים בשנייה'],
   },
@@ -183,11 +183,11 @@ function SoundBar({ k, on, part, onClick, size, label }) {
   )
 }
 
-/** A yellow line that draws itself round the part that moves, dark underneath to show on any film. */
+/** A green line that draws itself round the part that moves, dark underneath to show on any film. */
 function Ring({ cx, cy, rx, ry, turn }) {
   return (
     <g transform={`rotate(${turn} ${cx} ${cy})`} fill="none" strokeLinecap="round">
-      {[['#000', 0.45, 2.1], ['#ffc800', 1, 1.1]].map(([colour, opacity, width]) => (
+      {[['#000', 0.5, 2.6], ['#7bdc3a', 1, 1.5]].map(([colour, opacity, width]) => (
         <ellipse key={colour} cx={cx} cy={cy} rx={rx} ry={ry} stroke={colour} strokeOpacity={opacity} strokeWidth={width} pathLength="1" strokeDasharray="1" style={{ animation: 'u061-ring .7s ease-out' }} />
       ))}
     </g>
@@ -195,12 +195,12 @@ function Ring({ cx, cy, rx, ry, turn }) {
 }
 
 /** One of the four buttons. It keeps its place, its size and its words; orange means "press me next". */
-function Step({ icon: Icon, label, next, disabled, onClick, font, tall, wrap, rtl }) {
+function Step({ icon: Icon, label, next, answer, disabled, onClick, font, tall, wrap, rtl }) {
   const ref = useRef(null)
   useSlideButton(ref, onClick)
   return (
     <button ref={ref} type="button" onClick={onClick} disabled={disabled}
-      className={`flex min-w-0 items-center justify-center rounded-xl border-2 border-b-[5px] px-2 font-black uppercase leading-tight tracking-wide transition-colors active:translate-y-[2px] active:border-b-2 disabled:pointer-events-none disabled:opacity-35 ${next ? 'border-[#a04a0e] bg-[#c25e12] text-white hover:bg-[#d06816]' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600'} ${tall ? 'flex-col gap-1 py-1.5 text-center' : wrap ? '!leading-[1.1]' : 'whitespace-nowrap'}`}
+      className={`flex min-w-0 items-center justify-center rounded-xl border-2 border-b-[5px] px-2 font-black uppercase leading-tight tracking-wide transition-colors active:translate-y-[2px] active:border-b-2 disabled:pointer-events-none disabled:opacity-35 ${next ? (answer ? 'border-[#2c5a13] bg-[#3d7a1c] text-white hover:bg-[#478c22]' : 'border-[#a04a0e] bg-[#c25e12] text-white hover:bg-[#d06816]') : answer ? 'border-[#3d7a1c] bg-white text-[#2c5a13] hover:bg-[#eaf5e1] dark:bg-slate-700 dark:text-[#c4e8a8]' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600'} ${tall ? 'flex-col gap-1 py-1.5 text-center' : wrap ? '!leading-[1.1]' : 'whitespace-nowrap'}`}
       style={{ fontSize: font, gap: tall ? undefined : font * 0.6 }}>
       <Icon className="shrink-0" style={{ width: font * 1.35, height: font * 1.35 }} strokeWidth={3} />
       <span dir={rtl}>{label}</span>
@@ -251,14 +251,14 @@ export function WhatIsMoving({ lang = 'en' }) {
   const labels = {
     listen: t(lang, 'Listen', 'Écouter', 'הקשיבו'),
     look: t(lang, 'Look in slow motion', 'Voir au ralenti', 'צפו בהילוך איטי'),
-    tell: t(lang, 'What moved?', 'Quelle partie ?', 'מה זז?'),
-    next: end ? t(lang, 'Start again', 'Encore', 'מהתחלה') : i === n - 1 ? t(lang, 'What is the same?', 'Le point commun ?', 'מה משותף?') : t(lang, 'Next', 'Suivant', 'הבא'),
+    tell: t(lang, 'What moved?', 'Quelle partie ?', 'מה זז?'),
+    next: end ? t(lang, 'Start again', 'Encore', 'מהתחלה') : i === n - 1 ? t(lang, 'What is the same?', 'Le point commun ?', 'מה משותף?') : t(lang, 'Next', 'Suivant', 'הבא'),
   }
   const longest = Math.max(...[labels.look, 'What is the same?'].map((l) => l.length))
   const stepFont = upright ? Math.max(10, Math.min(13, W * 0.031)) : Math.min(25, (group / 4 - gap - 46) / (longest * 0.76))
   const wrap = !upright && stepFont < 11 // a phone on its side: a long label takes two lines
 
-  const question = view === 'film' ? t(lang, 'What is moving?', 'Qu’est-ce qui bouge ?', 'מה זז?') : pick3(lang, s.ask)
+  const question = view === 'film' ? t(lang, 'What is moving?', 'Qu’est-ce qui bouge ?', 'מה זז?') : pick3(lang, s.ask)
   const big = (text, max) => fit(text, stage * 0.92, stage * max, 0.56)
   const filming = view === 'film' && word === 'ready'
   const waiting = view === 'film' && word !== 'ready'
@@ -280,7 +280,7 @@ export function WhatIsMoving({ lang = 'en' }) {
                   </div>
                   <div className="absolute inset-0 bg-black/60" />
                   <div dir={rtl} className="absolute inset-0 flex items-center justify-center px-[7%] text-center font-black leading-[1.12] text-white" style={{ textWrap: 'balance', fontSize: stage * 0.074, textShadow: '0 3px 18px rgba(0,0,0,.8)' }}>
-                    {t(lang, 'What is the same in all four?', 'Qu’est-ce qui est pareil dans les quatre ?', 'מה אותו הדבר בכל הארבעה?')}
+                    {t(lang, 'What is the same in all four?', 'Qu’est-ce qui est pareil dans les quatre ?', 'מה אותו הדבר בכל הארבעה?')}
                   </div>
                 </>
               ) : (
@@ -317,8 +317,10 @@ export function WhatIsMoving({ lang = 'en' }) {
                     )}
                     <span dir={rtl} className="block w-full text-start font-black leading-[1.1] text-white" style={{ textShadow: '0 2px 10px rgba(0,0,0,.9)' }}>
                       {told ? (
-                        <span className="flex flex-wrap items-baseline" style={{ columnGap: stage * 0.02 }}>
-                          <span className="block text-[#ffc800] first-letter:uppercase" style={{ fontSize: big(pick3(lang, s.part), 0.062) }}>{pick3(lang, s.part)}</span>
+                        <span className="flex flex-wrap items-center animate-in fade-in zoom-in-75 duration-300" style={{ columnGap: stage * 0.022, rowGap: stage * 0.01 }}>
+                          <span className="flex items-center rounded-xl bg-[#3d7a1c]" style={{ fontSize: fit(pick3(lang, s.part), stage * 0.72, stage * 0.072, 0.56), padding: `${stage * 0.007}px ${stage * 0.02}px`, gap: stage * 0.012, textShadow: 'none' }}>
+                            <Check style={{ width: '0.9em', height: '0.9em' }} strokeWidth={4} /><span className="block first-letter:uppercase">{pick3(lang, s.part)}</span>
+                          </span>
                           <span style={{ fontSize: stage * 0.034 }}>{pick3(lang, s.rate)}</span>
                         </span>
                       ) : <span className="block" style={{ fontSize: big(question, 0.047) }}>{question}</span>}
@@ -346,7 +348,7 @@ export function WhatIsMoving({ lang = 'en' }) {
                       <span className="block font-bold text-slate-600" style={{ fontSize: Math.min(rowH * 0.21, textW * (upright ? 0.17 : 0.12)) }}>{pick3(lang, g.name)}</span>
                       {known ? (
                         <>
-                          <span className="block font-black text-[#b4530d]" style={{ fontSize: partFont }}>{lines.map((l) => <span key={l} className="block">{l}</span>)}</span>
+                          <span className="block font-black text-[#3d7a1c]" style={{ fontSize: partFont }}>{lines.map((l) => <span key={l} className="block">{l}</span>)}</span>
                           {!upright && <span className="block font-bold text-slate-800" style={{ fontSize: fit(rate, textW, rowH * 0.21, 0.54) }}>{rate}</span>}
                         </>
                       ) : <span className="block font-black text-slate-400" style={{ fontSize: rowH * 0.32 }}>?</span>}
@@ -361,7 +363,7 @@ export function WhatIsMoving({ lang = 'en' }) {
           <div className="relative grid shrink-0 grid-cols-4" style={{ width: group, height: stepH, gap: gap * 1.6 }}>
             <Step icon={Volume2} label={labels.listen} next={next === 'listen'} disabled={end} onClick={listen} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
             <Step icon={Snail} label={labels.look} next={next === 'look'} disabled={end} onClick={look} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
-            <Step icon={Eye} label={labels.tell} next={next === 'tell'} disabled={end} onClick={tell} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
+            <Step icon={Eye} label={labels.tell} answer next={next === 'tell'} disabled={end} onClick={tell} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
             <Step icon={end ? RotateCcw : ChevronRight} label={labels.next} next={next === 'next'} onClick={end ? restart : () => go(i + 1)} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
           </div>
         </>

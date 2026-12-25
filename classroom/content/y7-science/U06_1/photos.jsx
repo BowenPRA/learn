@@ -4,13 +4,14 @@
 //
 //   StormCount   How Far Is the Storm? The lightning photo fills the slide. Press:
 //                a flash, the count 1, 2, 3 in big numbers, then REAL thunder
-//                (images/thunder.ogg, a recording from Commons). Then the sum:
-//                3 × 343 m, about 1 kilometre.
+//                (images/thunder.ogg, a recording from Commons). Then the sum, with a
+//                box where the answer goes: 3 × 343 m = [1029 m], about 1 kilometre.
 //   Boom         the exit question: the Crab Nebula, a star that really exploded
 //                (seen from China in 1054). Would you hear it?
 import { useEffect, useRef, useState } from 'react'
-import { Zap, Calculator, RotateCcw, HelpCircle } from 'lucide-react'
+import { Zap, Calculator, RotateCcw } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
+import { Answer, Blank } from '../../../src/components/Answers.jsx'
 import { t, say } from './words.js'
 import stormPic from './images/lightning.jpg'
 import thunderSound from './images/thunder.ogg'
@@ -38,7 +39,7 @@ function Card({ lang, children, big }) {
 }
 
 export function StormCount({ lang = 'en' }) {
-  const [phase, setPhase] = useState('ready') // ready → count → heard → told
+  const [phase, setPhase] = useState('ready') // ready → count → heard → sum → told
   const [count, setCount] = useState(0)
   const [boom, setBoom] = useState(0)
   const timers = useRef([])
@@ -75,7 +76,7 @@ export function StormCount({ lang = 'en' }) {
       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/50" />
       {phase !== 'ready' && <div key={`f${count === 0 ? 'go' : 'x'}`} className="pointer-events-none absolute inset-0 bg-white" style={{ opacity: 0, animation: count === 0 ? 'u061-flash 0.9s ease-out' : undefined }} />}
 
-      <Heading lang={lang} eyebrow={t(lang, 'Speed of sound · page 194', 'Vitesse du son · page 194', 'מהירות הקול · עמוד 194')} title={t(lang, 'How Far Is the Storm?', 'À quelle distance est l’orage ?', 'כמה רחוקה הסערה?')} />
+      <Heading lang={lang} eyebrow={t(lang, 'Speed of sound · page 194', 'Vitesse du son · page 194', 'מהירות הקול · עמוד 194')} title={t(lang, 'How Far Is the Storm?', 'À quelle distance est l’orage ?', 'כמה רחוקה הסערה?')} />
 
       {phase !== 'ready' && (
         <div dir="ltr" className="absolute inset-x-0 top-[30%] flex items-baseline justify-center gap-[5vw]">
@@ -84,7 +85,7 @@ export function StormCount({ lang = 'en' }) {
           ))}
         </div>
       )}
-      {phase !== 'ready' && count === 3 && (
+      {(phase === 'count' || phase === 'heard') && count === 3 && (
         <div key={`b${boom}`} className="absolute inset-x-0 top-[57%] text-center font-black italic tracking-tight text-[#ffd54a] text-[clamp(2.5rem,7vw,9rem)] short:!text-[3rem]" style={{ ...SHADOW, animation: 'u061-pop .3s ease-out' }}>
           {t(lang, 'BOOM!', 'BOUM !', 'בום!')}
         </div>
@@ -93,19 +94,21 @@ export function StormCount({ lang = 'en' }) {
       <div className="absolute inset-x-[3.4%] bottom-[3.6%] flex flex-wrap items-end justify-between gap-3 short:!bottom-2">
         <div className="min-w-0 max-w-[68%]">
           {phase === 'ready' && <Card lang={lang} big>{t(lang, 'See the flash. Count the seconds to the thunder.', 'Regarde l’éclair. Compte les secondes jusqu’au tonnerre.', 'ראו את הברק. ספרו את השניות עד הרעם.')}</Card>}
-          {phase === 'heard' && <Card lang={lang} big>{t(lang, '3 seconds. How far away is the storm?', '3 secondes. À quelle distance est l’orage ?', '3 שניות. כמה רחוקה הסערה?')}</Card>}
-          {phase === 'told' && (
+          {phase === 'heard' && <Card lang={lang} big>{t(lang, '3 seconds. How far away is the storm?', '3 secondes. À quelle distance est l’orage ?', '3 שניות. כמה רחוקה הסערה?')}</Card>}
+          {(phase === 'sum' || phase === 'told') && (
             <Card lang={lang}>
               <div>{t(lang, 'Sound goes 343 metres every second.', 'Le son parcourt 343 mètres chaque seconde.', 'הקול עובר 343 מטר בכל שנייה.')}</div>
-              <div dir="ltr" className="text-[#c25e12] text-[1.3em]">3 × 343 m = 1029 m</div>
-              <div>{t(lang, 'About 1 kilometre. The light gets here almost at once.', 'Environ 1 kilomètre. La lumière arrive presque tout de suite.', 'בערך קילומטר אחד. האור מגיע כמעט מיד.')}</div>
+              <div dir="ltr" className={`my-[0.25em] whitespace-nowrap text-[1.45em] leading-[1.2] ${lang === 'he' ? 'text-end' : ''}`}>
+                3 × 343 m = <Blank open={phase === 'told'} onToggle={() => setPhase((p) => (p === 'told' ? 'sum' : 'told'))} lang={lang}>1029 m</Blank>
+              </div>
+              <div className={phase === 'told' ? 'animate-in fade-in duration-500' : 'invisible'}><span className="text-[1.15em] text-[#3d7a1c]">{t(lang, 'About 1 kilometre.', 'Environ 1 kilomètre.', 'בערך קילומטר אחד.')}</span> {t(lang, 'The light gets here almost at once.', 'La lumière arrive presque tout de suite.', 'האור מגיע כמעט מיד.')}</div>
             </Card>
           )}
         </div>
         <div className="flex flex-wrap gap-3">
-          {phase === 'ready' && <Btn big tone="orange" icon={Zap} onClick={strike}>{say(lang, t(lang, 'Lightning!', 'Éclair !', 'ברק!'))}</Btn>}
-          {phase === 'heard' && <Btn big tone="purple" icon={Calculator} onClick={() => setPhase('told')}>{say(lang, t(lang, 'How far?', 'Quelle distance ?', 'כמה רחוק?'))}</Btn>}
-          {(phase === 'heard' || phase === 'told') && <Btn big tone="slate" icon={RotateCcw} onClick={strike}>{say(lang, t(lang, 'Again', 'Encore', 'שוב'))}</Btn>}
+          {phase === 'ready' && <Btn big tone="orange" icon={Zap} onClick={strike}>{say(lang, t(lang, 'Lightning!', 'Éclair !', 'ברק!'))}</Btn>}
+          {phase === 'heard' && <Btn big tone="orange" icon={Calculator} onClick={() => setPhase('sum')}>{say(lang, t(lang, 'Work it out', 'Calculer', 'מחשבים'))}</Btn>}
+          {(phase === 'heard' || phase === 'sum' || phase === 'told') && <Btn big tone="slate" icon={RotateCcw} onClick={strike}>{say(lang, t(lang, 'Again', 'Encore', 'שוב'))}</Btn>}
         </div>
       </div>
     </div>
@@ -116,7 +119,7 @@ export function Boom({ lang = 'en' }) {
   const [told, setTold] = useState(false)
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
-      <img src={crabPic} alt={t(lang, 'The Crab Nebula: the cloud left by a star that exploded', 'La nébuleuse du Crabe : le nuage laissé par une étoile qui a explosé', 'ערפילית הסרטן: הענן שנשאר מכוכב שהתפוצץ')} draggable={false}
+      <img src={crabPic} alt={t(lang, 'The Crab Nebula: the cloud left by a star that exploded', 'La nébuleuse du Crabe : le nuage laissé par une étoile qui a explosé', 'ערפילית הסרטן: הענן שנשאר מכוכב שהתפוצץ')} draggable={false}
         className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 50%' }} />
       <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent" />
       <Heading lang={lang} eyebrow={t(lang, 'Exit question · use the word particles', 'Question de sortie · utilise le mot particules', 'שאלת יציאה · השתמשו במילה חלקיקים')} title={t(lang, 'BOOM?', 'BOUM ?', 'בום?')} />
@@ -126,16 +129,12 @@ export function Boom({ lang = 'en' }) {
             {t(lang, 'This star really exploded. People in China saw it in the year 1054. Did they hear the BOOM?', 'Cette étoile a vraiment explosé. En Chine, on l’a vue en 1054. A-t-on entendu le BOUM ?', 'הכוכב הזה באמת התפוצץ. אנשים בסין ראו אותו בשנת 1054. האם הם שמעו את הבום?')}
           </Card>
         </div>
-        {told ? (
-          <div className="max-w-[62%]">
-            <Card lang={lang}>
-              <span className="text-[#4a8b23]">{t(lang, 'No. ', 'Non. ', 'לא. ')}</span>
-              {t(lang, 'Space is a vacuum: there are no particles to vibrate. They saw its light, but heard nothing.', 'L’espace est vide : il n’y a pas de particules pour vibrer. On a vu sa lumière, mais on n’a rien entendu.', 'החלל הוא ריק: אין חלקיקים שירטטו. הם ראו את האור שלו, אבל לא שמעו כלום.')}
-            </Card>
-          </div>
-        ) : (
-          <Btn big tone="slate" icon={HelpCircle} onClick={() => setTold(true)}>{say(lang, t(lang, 'Answer', 'Réponse', 'תשובה'))}</Btn>
-        )}
+        <div className="w-full max-w-[62%] shadow-2xl">
+          <Answer open={told} onToggle={() => setTold((v) => !v)} lang={lang} big
+            why={t(lang, 'Space is a vacuum: no particles to vibrate. They saw its light, but heard nothing.', 'L’espace est vide : pas de particules pour vibrer. On a vu sa lumière, mais on n’a rien entendu.', 'החלל הוא ריק: אין חלקיקים שירטטו. הם ראו את האור שלו, אבל לא שמעו כלום.')}>
+            {t(lang, 'No!', 'Non !', 'לא!')}
+          </Answer>
+        </div>
       </div>
     </div>
   )

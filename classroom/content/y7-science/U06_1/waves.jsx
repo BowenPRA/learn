@@ -14,11 +14,12 @@
 // loudness. Quiet is a fifth of loud. sound.js turns high notes down a little so
 // a change of pitch does not also sound like a change of loudness.
 import { useEffect, useRef, useState } from 'react'
-import { Play, Ruler, Hash, RotateCcw, Ear, HelpCircle, ChevronRight, Shuffle } from 'lucide-react'
+import { Play, Ruler, Hash, RotateCcw, Ear, Check, ChevronRight, Shuffle } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { FONT, INK, MUTED } from './art.js'
 import { t, say, svgText, fit } from './words.js'
 import { beep, silence } from './sound.js'
+import { ANSWER, ANSWER_TINT } from '../../../src/lib/answers.js'
 
 const BLUE = '#1a5fa8'
 const ORANGE = '#c25e12'
@@ -107,7 +108,7 @@ export function TwoWaves({ lang = 'en', isDisplayMode: big = false, mode = 'loud
     ? t(lang, 'Draw the loud wave first.', 'Dessine d’abord l’onde forte.', 'ציירו קודם את הגל החזק.')
     : t(lang, 'Draw the high wave first.', 'Dessine d’abord l’onde aiguë.', 'ציירו קודם את הגל הגבוה.')
   const ask = mode === 'loud'
-    ? t(lang, 'What is different?', 'Qu’est-ce qui change ?', 'מה שונה?')
+    ? t(lang, 'What is different?', 'Qu’est-ce qui change ?', 'מה שונה?')
     : t(lang, 'Count the waves.', 'Compte les ondes.', 'ספרו את הגלים.')
 
   return (
@@ -192,12 +193,13 @@ export function WhichWave({ lang = 'en', isDisplayMode: big = false }) {
             const on = lit === i || right
             const mid = 64 + (CH - 64) / 2 - 10
             return (
-              <g key={w.k} opacity={dim ? 0.3 : 1}>
-                <rect x={x} y="10" width={CW} height={CH} rx="22" fill={on ? (right ? '#e9f6df' : '#fff6d6') : '#fff'} stroke={right ? '#4a8b23' : on ? '#e0a100' : '#cbd5e1'} strokeWidth={on ? 10 : 4} />
-                <text x={x + 30} y="84" fontFamily={FONT} fontSize="70" fontWeight="bold" fill={INK}>{w.k}</text>
+              <g key={w.k} opacity={dim ? 0.25 : 1} style={{ transition: 'opacity .3s' }}>
+                <rect x={x} y="10" width={CW} height={CH} rx="22" fill={on ? (right ? ANSWER_TINT : '#fff6d6') : '#fff'} stroke={right ? ANSWER : on ? '#e0a100' : '#cbd5e1'} strokeWidth={right ? 16 : on ? 10 : 4} />
+                {right && <g className="animate-in fade-in zoom-in-50 duration-300" style={{ transformOrigin: `${x + CW - 52}px 62px` }}><circle cx={x + CW - 52} cy="62" r="36" fill={ANSWER} /><path d={`M ${x + CW - 69} 63 l 12 13 l 23 -27`} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" /></g>}
+                <text x={x + 30} y="84" fontFamily={FONT} fontSize="70" fontWeight="bold" fill={right ? ANSWER : INK}>{w.k}</text>
                 <line x1={x + 18} x2={x + CW - 18} y1={mid} y2={mid} stroke={MUTED} strokeWidth="3" strokeDasharray="10 8" />
                 <path d={wavePath(x + 26, mid, CW - 52, w.amp, w.turns)} fill="none" stroke={w.amp > 50 ? ORANGE : BLUE} strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" />
-                <text x={x + CW / 2} y={CH - 14} fontFamily={FONT} fontSize="34" fontWeight="bold" fill={MUTED} {...svgText(lang, 'middle')}>{pick(lang, w.words)}</text>
+                <text x={x + CW / 2} y={CH - 14} fontFamily={FONT} fontSize="34" fontWeight="bold" fill={right ? ANSWER : MUTED} {...svgText(lang, 'middle')}>{pick(lang, w.words)}</text>
               </g>
             )
           })}
@@ -205,18 +207,19 @@ export function WhichWave({ lang = 'en', isDisplayMode: big = false }) {
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-center gap-3">
         {round > 0 && (
-          <span dir={rtl} className={`rounded-xl bg-[#e3f3f7] px-5 py-2 font-black text-[#00566b] ${big ? 'text-[clamp(1.1rem,2vw,2.3rem)]' : 'text-xl'}`}>
+          <span key={told ? 'a' : 'q'} dir={rtl} className={`flex items-center gap-[0.4em] rounded-xl px-5 py-2 font-black ${told ? `animate-in fade-in zoom-in-75 bg-[#3d7a1c] text-white duration-300 ${big ? 'text-[clamp(1.4rem,2.7vw,3.4rem)]' : 'text-3xl'}` : `bg-[#e3f3f7] text-[#00566b] ${big ? 'text-[clamp(1.1rem,2vw,2.3rem)]' : 'text-xl'}`}`}>
+            {told && <Check className="h-[1em] w-[1em] shrink-0" strokeWidth={4} />}
             {told
               ? t(lang, `It was ${FOUR[secret].k}!`, `C’était ${FOUR[secret].k} !`, `זה היה ${FOUR[secret].k}!`)
               : t(lang, `Round ${round}: which letter?`, `Manche ${round} : quelle lettre ?`, `סבב ${round}: איזו אות?`)}
           </span>
         )}
         <Btn big={big} tone="blue" icon={Ear} onClick={hearAll}>{say(lang, t(lang, 'Hear all four', 'Écouter les quatre', 'שומעים את כל הארבעה'))}</Btn>
-        {(secret == null || told) && <Btn big={big} tone="green" icon={round ? ChevronRight : Shuffle} onClick={mystery}>{say(lang, round ? t(lang, 'Next sound', 'Son suivant', 'הצליל הבא') : t(lang, 'Play a mystery sound', 'Jouer un son mystère', 'משמיעים צליל מסתורי'))}</Btn>}
+        {(secret == null || told) && <Btn big={big} tone="orange" icon={round ? ChevronRight : Shuffle} onClick={mystery}>{say(lang, round ? t(lang, 'Next sound', 'Son suivant', 'הצליל הבא') : t(lang, 'Play a mystery sound', 'Jouer un son mystère', 'משמיעים צליל מסתורי'))}</Btn>}
         {secret != null && !told && (
           <>
-            <Btn big={big} tone="orange" icon={Play} onClick={again}>{say(lang, t(lang, 'Again', 'Encore', 'שוב'))}</Btn>
-            <Btn big={big} tone="purple" icon={HelpCircle} onClick={() => setTold(true)}>{say(lang, t(lang, 'Answer', 'Réponse', 'תשובה'))}</Btn>
+            <Btn big={big} tone="blue" icon={Play} onClick={again}>{say(lang, t(lang, 'Again', 'Encore', 'שוב'))}</Btn>
+            <Btn big={big} tone="green" icon={Check} onClick={() => setTold(true)}>{say(lang, t(lang, 'Show the answer', 'Voir la réponse', 'הצגת התשובה'))}</Btn>
           </>
         )}
       </div>

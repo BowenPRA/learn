@@ -6,23 +6,19 @@
 //                  PIC_CHANGE (gongs of the Central Highlands, photo)
 //   Vibrate        STRING       one string swinging slowly between two pale
 //                                outlines (an SVG animation, no script)
-//   Be the Air     ROW          the class in a row passes a push along
+//   (Be the Air, Which Arrow? and Ear on the Desk are widgets: asks.jsx)
 //   Sound wave     SOUND_WAVE   draw this: speaker, bunched air, ear (page 194)
-//   Which Arrow?   ARROWS       the book's Question 5, with a radio
 //   Loudness       LOUD2        a quiet and a loud wave, amplitude measured
 //   Pitch          PITCH2       3 waves and 9 waves, the same height
-//   Ear on Desk    DESK         tap one end, ear on the other (page 196)
 //   Medium         MEDIUM       the dolphin, large; gas, liquid, solid
 //   Vacuum         VACUUM       the Moon (photo) fills the panel
 //
 // Split diagrams are 840×560, goal pictures 400×340. Label <text> is written out
 // literally so `node scripts/svg-audit.mjs` can measure it.
 import {
-  INK, KEY, BLUE, RED, FONT, MUTED, WOOD, WOOD_DARK, plate, arrow, leader,
+  INK, KEY, BLUE, RED, FONT, MUTED, plate, arrow, leader,
   speaker, ear, airDots,
 } from './art.js'
-import { radio } from '../U03_6/art.js'
-import { mrBowenSvg } from '../../../src/lib/mrBowen.js'
 import guitarPic from './images/guitar.jpg'
 import gongPic from './images/gongs.jpg'
 import dolphinPic from './images/dolphin.jpg'
@@ -61,17 +57,6 @@ const graph = (x, y, w, h, color) => {
 const ampArrow = (x, mid, amp) => `<line x1="${x}" x2="${x}" y1="${mid}" y2="${mid - amp + 12}" stroke="${AMP}" stroke-width="6"/>
     <path d="M ${x - 12} ${mid - amp + 20} L ${x} ${mid - amp} L ${x + 12} ${mid - amp + 20} Z" fill="${AMP}"/>`
 
-/** A student seen from the side, facing right, arms forward onto the next one's shoulders. */
-const student = (x, floor, shirt, lean = 0, arms = true) => `<g transform="rotate(${lean} ${x} ${floor})">
-    <path d="M ${x - 8} ${floor - 104} L ${x - 16} ${floor} M ${x + 8} ${floor - 104} L ${x + 14} ${floor}" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
-    <rect x="${x - 26}" y="${floor - 206}" width="52" height="108" rx="20" fill="${shirt}" stroke="${INK}" stroke-width="4"/>
-    ${arms ? `<path d="M ${x + 8} ${floor - 186} L ${x + 74} ${floor - 180}" stroke="#e8b48c" stroke-width="13" stroke-linecap="round"/>` : ''}
-    <circle cx="${x + 4}" cy="${floor - 238}" r="28" fill="#e8b48c" stroke="${INK}" stroke-width="4"/>
-    <path d="M ${x - 24} ${floor - 240} Q ${x - 22} ${floor - 272} ${x + 8} ${floor - 268} Q ${x + 30} ${floor - 264} ${x + 30} ${floor - 248} Q ${x + 6} ${floor - 256} ${x - 4} ${floor - 236} Z" fill="#2d2a26"/>
-    <circle cx="${x + 20}" cy="${floor - 240}" r="3.5" fill="${INK}"/>
-  </g>`
-const SHIRTS = ['#0087a8', '#c25e12', '#5c2483', '#1a5fa8', '#4a8b23', '#b8860b', '#0087a8']
-
 export const DIAGRAMS = {
   // ── Today ─────────────────────────────────────────────────────────────────
   PIC_SOURCE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" class="w-full h-full">
@@ -107,19 +92,6 @@ export const DIAGRAMS = {
     ${leader(190, 140, 352, 140)}
   </svg>`,
 
-  // ── Be the air ────────────────────────────────────────────────────────────
-  ROW: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    <line x1="30" y1="452" x2="810" y2="452" stroke="#c9d3dc" stroke-width="5"/>
-    ${SHIRTS.map((c, i) => `<path d="M ${84 + i * 108} 466 l 28 0" stroke="${ORANGE}" stroke-width="8" stroke-linecap="round"/>`).join('')}
-    ${SHIRTS.map((c, i) => student(98 + i * 108, 452, c, i === 2 ? 13 : 0, i < 6)).join('')}
-    ${arrow(110, 116, 690, 116, BLUE, 9, 30)}
-    <text x="400" y="88" font-family="${FONT}" font-size="34" font-weight="bold" fill="${BLUE}" text-anchor="middle">the push travels</text>
-    <text x="98" y="506" font-family="${FONT}" font-size="28" font-weight="bold" fill="${KEY}" text-anchor="middle">speaker</text>
-    <text x="746" y="506" font-family="${FONT}" font-size="28" font-weight="bold" fill="${KEY}" text-anchor="middle">ear</text>
-    <text x="422" y="540" font-family="${FONT}" font-size="30" font-weight="bold" fill="${ORANGE}" text-anchor="middle">nobody walks: feet stay here</text>
-  </svg>`,
-
   // ── Move it ───────────────────────────────────────────────────────────────
   SOUND_WAVE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
     ${plate(840, 560)}
@@ -137,25 +109,6 @@ export const DIAGRAMS = {
     <text x="104" y="522" font-family="${FONT}" font-size="30" font-weight="bold" fill="${KEY}" text-anchor="middle">speaker</text>
   </svg>`,
 
-  ARROWS: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    <rect x="44" y="262" width="190" height="18" rx="4" fill="${WOOD}" stroke="${INK}" stroke-width="4"/>
-    <path d="M 66 280 V 330 M 212 280 V 330" stroke="${WOOD_DARK}" stroke-width="12"/>
-    <line x1="20" y1="332" x2="820" y2="332" stroke="#c9d3dc" stroke-width="4"/>
-    ${radio(140, 192, 0.8)}
-    ${mrBowenSvg({ x: 716, y: 332 - 268 * 1.04, scale: 1.04 })}
-    ${arrow(270, 168, 600, 168, BLUE, 8, 28)}
-    <text x="432" y="142" font-family="${FONT}" font-size="30" font-weight="bold" fill="${BLUE}" text-anchor="middle">direction of the sound</text>
-    ${panel(24, 356, 186, 184)}${panel(226, 356, 186, 184)}${panel(428, 356, 186, 184)}${panel(630, 356, 186, 184)}
-    <text x="50" y="398" font-family="${FONT}" font-size="36" font-weight="bold" fill="${INK}">A</text>
-    <text x="252" y="398" font-family="${FONT}" font-size="36" font-weight="bold" fill="${INK}">B</text>
-    <text x="454" y="398" font-family="${FONT}" font-size="36" font-weight="bold" fill="${INK}">C</text>
-    <text x="656" y="398" font-family="${FONT}" font-size="36" font-weight="bold" fill="${INK}">D</text>
-    ${arrow(122, 454, 122, 388, KEY, 8, 26)}${arrow(122, 454, 122, 520, KEY, 8, 26)}
-    ${wave(262, 460, 96, 34, 1.5, KEY, 8)}${arrow(352, 474, 384, 428, KEY, 8, 26)}
-    <path d="M 552 418 A 44 44 0 1 0 565 462" fill="none" stroke="${KEY}" stroke-width="8" stroke-linecap="round"/>${arrow(563, 474, 569, 444, KEY, 8, 26)}
-    ${both(660, 786, 456, KEY)}
-  </svg>`,
 
   // ── Loudness and pitch ────────────────────────────────────────────────────
   LOUD2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
@@ -177,27 +130,6 @@ export const DIAGRAMS = {
     ${wave(40, 266, 350, 120, 3, BLUE)}${wave(450, 266, 350, 120, 9, ORANGE, 6)}
     <text x="215" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${BLUE}" text-anchor="middle">3 waves</text>
     <text x="625" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${ORANGE}" text-anchor="middle">9 waves</text>
-  </svg>`,
-
-  // ── Through a solid ───────────────────────────────────────────────────────
-  DESK: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    <line x1="20" y1="480" x2="820" y2="480" stroke="#c9d3dc" stroke-width="5"/>
-    <rect x="120" y="318" width="590" height="30" rx="6" fill="${WOOD}" stroke="${INK}" stroke-width="4"/>
-    <path d="M 152 348 V 480 M 678 348 V 480" stroke="${WOOD_DARK}" stroke-width="16"/>
-    ${student(70, 480, '#0087a8', 0, false)}
-    <path d="M 80 294 Q 120 286 150 314" fill="none" stroke="#e8b48c" stroke-width="13" stroke-linecap="round"/>
-    <path d="M 238 306 q 16 27 0 54 M 328 306 q 16 27 0 54 M 418 306 q 16 27 0 54 M 508 306 q 16 27 0 54 M 598 306 q 16 27 0 54" fill="none" stroke="${ORANGE}" stroke-width="7" stroke-linecap="round"/>
-    <path d="M 764 392 L 756 480 M 778 392 L 792 480" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
-    <path d="M 772 392 L 708 316" stroke="${INK}" stroke-width="60" stroke-linecap="round"/>
-    <path d="M 772 392 L 708 316" stroke="#c25e12" stroke-width="52" stroke-linecap="round"/>
-    <path d="M 712 326 L 690 316" stroke="#e8b48c" stroke-width="13" stroke-linecap="round"/>
-    <circle cx="664" cy="288" r="29" fill="#e8b48c" stroke="${INK}" stroke-width="4"/>
-    <path d="M 650 260 Q 690 252 694 288 Q 684 300 674 296 Q 680 272 650 268 Z" fill="#2d2a26"/>
-    <text x="70" y="206" font-family="${FONT}" font-size="34" font-weight="bold" fill="${KEY}" text-anchor="middle">tap</text>
-    <text x="640" y="200" font-family="${FONT}" font-size="34" font-weight="bold" fill="${KEY}" text-anchor="middle">ear on the desk</text>
-    ${leader(652, 214, 662, 252)}
-    <text x="415" y="418" font-family="${FONT}" font-size="28" font-weight="bold" fill="${ORANGE}" text-anchor="middle">the sound goes through the wood</text>
   </svg>`,
 
   MEDIUM: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">

@@ -5,7 +5,8 @@
 //                    the ear (labelled), and the ear lights up when it arrives
 //   Keep vibrating   squash after squash
 //   Follow one dot   one dot turns red, with a line at its home: it goes
-//                    backwards and forwards and never leaves home
+//                    backwards and forwards and never leaves home. The answer turns
+//                    it green, with the arrow it really moves along
 //
 // No graph here (Mr Bowen, 24 December 2026). In slow motion: about one push a
 // second; a real sound has hundreds.
@@ -15,10 +16,11 @@
 // f(t − d / SPEED). Squashed air is where neighbours have moved together.
 // The moving parts are redrawn straight into the SVG, not through React.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Hand, Waves, Square, Eye, RotateCcw, HelpCircle } from 'lucide-react'
+import { Hand, Waves, Square, Eye, RotateCcw, Check } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { FONT, INK, KEY, speaker, ear } from './art.js'
 import { t, say, svgText } from './words.js'
+import { ANSWER } from '../../../src/lib/answers.js'
 
 const W = 1500
 const H = 520
@@ -147,12 +149,13 @@ export function SoundToYourEar({ lang = 'en', isDisplayMode: big = false }) {
   const restart = () => { events.current = []; setVibrating(false); setStep(0) }
 
   const red = dots[redAt]
+  const mark = step === 4 ? ANSWER : RED
   const prompt = [
     t(lang, 'Push once. Watch the air.', 'Pousse une fois. Regarde l’air.', 'דחיפה אחת. הסתכלו על האוויר.'),
     t(lang, 'The squashed air travels to the ear.', 'L’air comprimé voyage jusqu’à l’oreille.', 'האוויר הדחוס נע עד האוזן.'),
-    t(lang, 'Keep vibrating: squash after squash.', 'Ça vibre : compression après compression.', 'הרמקול רוטט: דחיסה אחרי דחיסה.'),
-    t(lang, 'Follow the red dot. Does it go to the ear?', 'Suis le point rouge. Va-t-il jusqu’à l’oreille ?', 'עקבו אחרי הנקודה האדומה. האם היא מגיעה לאוזן?'),
-    t(lang, 'No! It goes backwards and forwards. It stays at home.', 'Non ! Il va d’avant en arrière. Il reste chez lui.', 'לא! היא זזה קדימה ואחורה. היא נשארת בבית.'),
+    t(lang, 'Keep vibrating: squash after squash.', 'Ça vibre : compression après compression.', 'הרמקול רוטט: דחיסה אחרי דחיסה.'),
+    t(lang, 'Follow the red dot. Does it go to the ear?', 'Suis le point rouge. Va-t-il jusqu’à l’oreille ?', 'עקבו אחרי הנקודה האדומה. האם היא מגיעה לאוזן?'),
+    t(lang, 'No! Backwards and forwards. It stays at home.', 'Non ! D’avant en arrière. Il reste chez lui.', 'לא! קדימה ואחורה. היא נשארת בבית.'),
   ][step]
 
   return (
@@ -165,15 +168,22 @@ export function SoundToYourEar({ lang = 'en', isDisplayMode: big = false }) {
           ))}
           {step >= 3 && (
             <g>
-              <line x1={red.x} x2={red.x} y1={TOP - 18} y2={BOTTOM + 18} stroke={RED} strokeWidth="5" strokeDasharray="14 10" />
-              <text x={red.x} y={TOP - 30} fontFamily={FONT} fontSize="40" fontWeight="bold" fill={RED} {...svgText(lang, 'middle')}>
+              <line x1={red.x} x2={red.x} y1={TOP - 18} y2={BOTTOM + 18} stroke={mark} strokeWidth="5" strokeDasharray="14 10" />
+              <text x={red.x} y={TOP - 30} fontFamily={FONT} fontSize="40" fontWeight="bold" fill={mark} {...svgText(lang, 'middle')}>
                 {t(lang, 'its home', 'sa place', 'הבית שלה')}
               </text>
             </g>
           )}
           <path data-p="dots" d="" stroke={AIR} strokeWidth="13" strokeLinecap="round" fill="none" />
-          <circle data-p="redRing" cx={red.x} cy={red.y} r="24" fill="none" stroke={RED} strokeWidth="6" opacity={step >= 3 ? 1 : 0} />
-          <circle data-p="red" cx={red.x} cy={red.y} r="13" fill={step >= 3 ? RED : AIR} stroke={step >= 3 ? INK : 'none'} strokeWidth="3" />
+          {step === 4 && (
+            <g className="animate-in fade-in duration-300">
+              <rect x={red.x - 128} y={red.y + 34} width="256" height="56" rx="28" fill="#fff" stroke={ANSWER} strokeWidth="5" />
+              <path d={`M ${red.x - 84} ${red.y + 62} H ${red.x + 84}`} stroke={ANSWER} strokeWidth="10" />
+              <path d={`M ${red.x - 110} ${red.y + 62} l 34 -19 v 38 z M ${red.x + 110} ${red.y + 62} l -34 -19 v 38 z`} fill={ANSWER} />
+            </g>
+          )}
+          <circle data-p="redRing" cx={red.x} cy={red.y} r="24" fill="none" stroke={mark} strokeWidth="6" opacity={step >= 3 ? 1 : 0} />
+          <circle data-p="red" cx={red.x} cy={red.y} r="13" fill={step >= 3 ? mark : AIR} stroke={step >= 3 ? INK : 'none'} strokeWidth="3" />
           <g data-p="label" opacity="0">
             <rect x="-118" y={TOP - 62} width="236" height="50" rx="12" fill="#c25e12" />
             <text x="0" y={TOP - 25} fontFamily={FONT} fontSize="34" fontWeight="bold" fill="#fff" {...svgText(lang, 'middle')}>
@@ -196,14 +206,15 @@ export function SoundToYourEar({ lang = 'en', isDisplayMode: big = false }) {
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center justify-center gap-3">
-        <span dir={rtl} className={`rounded-xl px-5 py-2 font-black ${step === 4 ? 'bg-[#fbe4e2] text-[#a3241b]' : 'bg-[#e3f3f7] text-[#00566b]'} ${big ? 'text-[clamp(1.1rem,2vw,2.3rem)]' : 'text-xl'}`}>
+        <span key={step === 4 ? 'a' : 'q'} dir={rtl} className={`flex items-center gap-[0.4em] rounded-xl px-5 py-2 font-black ${step === 4 ? `animate-in fade-in zoom-in-75 bg-[#3d7a1c] text-white duration-300 ${big ? 'text-[clamp(1.4rem,2.9vw,3.6rem)]' : 'text-3xl'}` : `bg-[#e3f3f7] text-[#00566b] ${big ? 'text-[clamp(1.1rem,2vw,2.3rem)]' : 'text-xl'}`}`}>
+          {step === 4 && <Check className="h-[1em] w-[1em] shrink-0" strokeWidth={4} />}
           {prompt}
         </span>
-        {step < 2 && <Btn big={big} tone="green" icon={Hand} onClick={push}>{say(lang, t(lang, 'Push once', 'Pousser une fois', 'דחיפה אחת'))}</Btn>}
-        {step >= 1 && !vibrating && <Btn big={big} tone="orange" icon={Waves} onClick={startVib}>{say(lang, t(lang, 'Keep vibrating', 'Vibrer sans arrêt', 'רטט בלי הפסקה'))}</Btn>}
-        {vibrating && <Btn big={big} tone="slate" icon={Square} onClick={stopVib}>{say(lang, t(lang, 'Stop', 'Arrêter', 'עצירה'))}</Btn>}
+        {step < 2 && <Btn big={big} tone={step ? 'blue' : 'orange'} icon={Hand} onClick={push}>{say(lang, t(lang, 'Push once', 'Pousser une fois', 'דחיפה אחת'))}</Btn>}
+        {step >= 1 && step < 4 && !vibrating && <Btn big={big} tone="orange" icon={Waves} onClick={startVib}>{say(lang, t(lang, 'Keep vibrating', 'Vibrer sans arrêt', 'רטט בלי הפסקה'))}</Btn>}
+        {vibrating && step < 4 && <Btn big={big} tone="slate" icon={Square} onClick={stopVib}>{say(lang, t(lang, 'Stop', 'Arrêter', 'עצירה'))}</Btn>}
         {step === 2 && <Btn big={big} tone="purple" icon={Eye} onClick={follow}>{say(lang, t(lang, 'Follow one dot', 'Suivre un point', 'עוקבים אחרי נקודה'))}</Btn>}
-        {step === 3 && <Btn big={big} tone="purple" icon={HelpCircle} onClick={() => setStep(4)}>{say(lang, t(lang, 'Answer', 'Réponse', 'תשובה'))}</Btn>}
+        {step === 3 && <Btn big={big} tone="green" icon={Check} onClick={() => setStep(4)}>{say(lang, t(lang, 'Show the answer', 'Voir la réponse', 'הצגת התשובה'))}</Btn>}
         {step >= 1 && <Btn big={big} tone="blue" icon={RotateCcw} onClick={restart}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מהתחלה'))}</Btn>}
       </div>
     </div>

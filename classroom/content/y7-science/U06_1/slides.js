@@ -12,6 +12,10 @@
 //   (5–10) · a bigger wave is louder (11–12) · more waves in the same time is
 //   higher (13–16) · no air, no sound (17–20). No story holds it together.
 //
+// ANSWERS (Mr Bowen, 25 December 2026): an answer appears where the question is, in green,
+// the biggest words on the slide, with the reason smaller under it. Green is used for nothing
+// else. The pieces are src/components/Answers.jsx; the question slides are asks.jsx.
+//
 // The look and density of 3.4 Tides: one hook line, the write note, a picture
 // that fills its space. Copy-down: 6 written panels (4, 7, 12, 14, 18, 20) and 1
 // drawing (7).
@@ -29,11 +33,11 @@ import { LoudOrQuiet, HighOrLow, WhichWave } from './waves.jsx'
 import { KaraokeStory } from './story.jsx'
 import { TakeTheAirAway } from './jar.jsx'
 import { StormCount, Boom } from './photos.jsx'
+import { BeTheAir, WhyWave, WhichArrow, EarOnDesk, QuickQuestions } from './asks.jsx'
 
 const TEAL = '#0087a8'
 const PURPLE = '#5c2483'
 const ORANGE = '#c25e12'
-const GREEN = '#4a8b23'
 const BLUE = '#1a5fa8'
 
 export const slides = [
@@ -171,7 +175,7 @@ export const slides = [
     titleFr: 'Sois l’air',
     titleHe: 'היו האוויר',
     ratio: 40,
-    inlineSvg: DIAGRAMS.ROW,
+    widget: BeTheAir,
     content: 'You are the **air particles**.',
     contentFr: 'Vous êtes les **particules d’air**.',
     contentHe: 'אתם **חלקיקי האוויר**.',
@@ -186,17 +190,6 @@ export const slides = [
         textHe: 'עמדו בשורה, ידיים על הכתפיים של מי שלפניכם. הראשון **דוחף**, בעדינות. העבירו את הדחיפה הלאה. **אף אחד לא הולך!**',
       },
     ],
-    reveal: {
-      prompt: 'What got to the end of the row?',
-      promptFr: 'Qu’est-ce qui est arrivé au bout de la file ?',
-      promptHe: 'מה הגיע לסוף השורה?',
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: 'The **push**. Every person stayed in their place.',
-      answerFr: 'La **poussée**. Chacun est resté à sa place.',
-      answerHe: '**הדחיפה**. כל אחד נשאר במקום שלו.',
-    },
   },
 
   // 7. Sound wave (write + draw this): the book's figure on page 194
@@ -226,53 +219,32 @@ export const slides = [
     ],
   },
 
-  // 8. Back to the starter
+  // 8. Back to the starter: two sentences, a missing word in each
   {
-    layout: 'statement',
+    layout: 'showcase',
     accent: PURPLE,
-    eyebrow: 'Back to the starter',
-    eyebrowFr: 'Retour au début',
-    eyebrowHe: 'חזרה לשאלת הפתיחה',
+    icon: 'HelpCircle',
+    eyebrow: 'Back to the starter · finish the sentences',
+    eyebrowFr: 'Retour au début · complète les phrases',
+    eyebrowHe: 'חזרה לשאלת הפתיחה · השלימו את המשפטים',
     title: 'Why “Wave”?',
     titleFr: 'Pourquoi « onde » ?',
     titleHe: 'למה "גל"?',
-    text: 'Why is sound called a **wave**?',
-    textFr: 'Pourquoi appelle-t-on le son une **onde** ?',
-    textHe: 'למה קוראים לקול **גל**?',
-    reveal: {
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: 'The **push** travels to your ear. The **air stays**: each particle goes backwards and forwards and stays at home. A push that travels while the stuff stays is a **wave**.',
-      answerFr: 'La **poussée** voyage jusqu’à ton oreille. L’**air reste** : chaque particule va d’avant en arrière et reste chez elle. Une poussée qui voyage pendant que la matière reste, c’est une **onde**.',
-      answerHe: '**הדחיפה** נעה עד האוזן. **האוויר נשאר**: כל חלקיק זז קדימה ואחורה ונשאר בבית. דחיפה שנעה בזמן שהחומר נשאר במקום היא **גל**.',
-    },
+    widget: WhyWave,
   },
 
   // 9. Which arrow? (like the book's Question 5, page 196)
   {
-    layout: 'split',
+    layout: 'showcase',
     accent: PURPLE,
     icon: 'HelpCircle',
-    eyebrow: 'Whiteboards · like question 5, page 196',
-    eyebrowFr: 'Ardoises · comme la question 5, page 196',
-    eyebrowHe: 'לוחות מחיקים · כמו שאלה 5, עמוד 196',
+    eyebrow: 'Whiteboards · A, B, C or D · page 196',
+    eyebrowFr: 'Ardoises · A, B, C ou D · page 196',
+    eyebrowHe: 'לוחות מחיקים · A, B, C או D · עמוד 196',
     title: 'Which Arrow?',
     titleFr: 'Quelle flèche ?',
     titleHe: 'איזה חץ?',
-    ratio: 45,
-    inlineSvg: DIAGRAMS.ARROWS,
-    content: 'The radio is on. How do the **air particles** move? Write **A**, **B**, **C** or **D**.',
-    contentFr: 'La radio est allumée. Comment bougent les **particules d’air** ? Écris **A**, **B**, **C** ou **D**.',
-    contentHe: 'הרדיו דולק. איך זזים **חלקיקי האוויר**? כתבו **A**, **B**, **C** או **D**.',
-    reveal: {
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: '**D**: backwards and forwards, the same way the sound goes.',
-      answerFr: '**D** : d’avant en arrière, dans le sens du son.',
-      answerHe: 'התשובה היא **D**: קדימה ואחורה, באותו כיוון שהקול נע.',
-    },
+    widget: WhichArrow,
   },
 
   // 10. How far is the storm? A flash, a count, real thunder
@@ -371,7 +343,7 @@ export const slides = [
   // 15. Which wave? The computer plays one of four
   {
     layout: 'showcase',
-    accent: GREEN,
+    accent: BLUE,
     icon: 'Trophy',
     eyebrow: 'A game · everyone stands',
     eyebrowFr: 'Un jeu · tout le monde debout',
@@ -414,7 +386,7 @@ export const slides = [
     titleFr: 'L’oreille sur la table',
     titleHe: 'אוזן על השולחן',
     ratio: 40,
-    inlineSvg: DIAGRAMS.DESK,
+    widget: EarOnDesk,
     content: 'Which is **louder**?',
     contentFr: 'Lequel est **plus fort** ?',
     contentHe: 'מה **חזק יותר**?',
@@ -429,14 +401,6 @@ export const slides = [
         textHe: 'הקישו על השולחן **בעדינות**. בן הזוג מקשיב דרך **האוויר**. אחר כך הוא שם **אוזן על השולחן** ומקשיב שוב.',
       },
     ],
-    reveal: {
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: 'The ear on the desk: **louder**. Sound goes through a **solid** too.',
-      answerFr: 'L’oreille sur la table : **plus fort**. Le son traverse aussi un **solide**.',
-      answerHe: 'האוזן על השולחן: **חזק יותר**. קול עובר גם דרך **מוצק**.',
-    },
   },
 
   // 18. Medium (write): the dolphin
@@ -509,28 +473,18 @@ export const slides = [
   // CLOSE
   // ════════════════════════════════════════════════════════════════════════
 
-  // 21. Four quick questions
+  // 21. Four quick questions, each answer beside its own
   {
-    layout: 'callout',
+    layout: 'showcase',
     accent: PURPLE,
     icon: 'HelpCircle',
-    eyebrow: 'Whiteboards',
-    eyebrowFr: 'Ardoises',
-    eyebrowHe: 'לוחות מחיקים',
+    eyebrow: 'Whiteboards · one at a time',
+    eyebrowFr: 'Ardoises · une à la fois',
+    eyebrowHe: 'לוחות מחיקים · אחת בכל פעם',
     title: 'Four Quick Questions',
     titleFr: 'Quatre questions rapides',
     titleHe: 'ארבע שאלות מהירות',
-    content: '**1** A bee buzzes. What is vibrating?\n**2** How do you make a guitar string sound **louder**?\n**3** Draw a wave. Under it, draw a **higher** sound.\n**4** Which can sound **not** go through: wood, water, air or space?',
-    contentFr: '**1** Une abeille bourdonne. Qu’est-ce qui vibre ?\n**2** Comment rendre le son d’une corde de guitare **plus fort** ?\n**3** Dessine une onde. En dessous, dessine un son plus **aigu**.\n**4** Qu’est-ce que le son **ne** traverse **pas** : le bois, l’eau, l’air ou l’espace ?',
-    contentHe: '**1** דבורה מזמזמת. מה רוטט?\n**2** איך עושים שמיתר של גיטרה יישמע **חזק יותר**?\n**3** ציירו גל. מתחתיו, ציירו צליל **גבוה** יותר.\n**4** דרך מה הקול **לא** יכול לעבור: עץ, מים, אוויר או חלל?',
-    reveal: {
-      label: 'Answers',
-      labelFr: 'Réponses',
-      labelHe: 'תשובות',
-      answer: '**1** Its wings. **2** Pull it harder: a bigger vibration, a bigger amplitude. **3** More waves, the same height. **4** Space: it is a vacuum.',
-      answerFr: '**1** Ses ailes. **2** Pince-la plus fort : une vibration plus grande, une plus grande amplitude. **3** Plus d’ondes, la même hauteur. **4** L’espace : c’est le vide.',
-      answerHe: '**1** הכנפיים שלה. **2** פורטים חזק יותר: רטט גדול יותר, משרעת גדולה יותר. **3** יותר גלים, באותו גובה. **4** חלל: זה ריק.',
-    },
+    widget: QuickQuestions,
   },
 
   // 22. Checklist: slide 2's goals, ticked off
