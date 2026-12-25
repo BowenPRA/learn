@@ -4,10 +4,10 @@
 // sit down. No sound plays (there is no real recording of these places).
 // The rice field and the Moon are the traps: nothing to hit, and no air.
 import { useState } from 'react'
-import { HelpCircle, ChevronRight, RotateCcw } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { t, say, pick3 } from './words.js'
-import { Page, Heading, Card, Foot } from './page.jsx'
+import { Page, Heading, Foot, Ask, Again } from './page.jsx'
 import { SHADOW } from './look.js'
 import tunnelPic from './images/tunnel.jpg'
 import bedroomPic from './images/bedroom.jpg'
@@ -47,7 +47,8 @@ export function EchoOrNot({ lang = 'en' }) {
   const [told, setTold] = useState(false)
   const p = PLACES[i]
   const last = i === PLACES.length - 1
-  const next = () => { setI(last ? 0 : i + 1); setTold(false) }
+  const next = () => { setI(i + 1); setTold(false) }
+  const restart = () => { setI(0); setTold(false) }
   const choices = [
     { up: true, bg: '#1a6fc4', words: t(lang, 'Echo', 'Écho', 'הד') },
     { up: false, bg: '#b85f0d', words: t(lang, 'No echo', 'Pas d’écho', 'אין הד') },
@@ -60,27 +61,24 @@ export function EchoOrNot({ lang = 'en' }) {
         {choices.map((c) => {
           const right = told && c.up === p.echo
           return (
-            <div key={c.words} className={`flex items-center gap-[0.6em] rounded-2xl px-[0.9em] py-[0.35em] font-black text-white shadow-2xl transition-all text-[clamp(1.2rem,2.6vw,3.2rem)] short:!text-lg ${told && !right ? 'opacity-30' : ''} ${right ? 'scale-110 ring-[6px] ring-[#7ed957]' : ''}`} style={{ background: c.bg }}>
+            <div key={c.words} className={`flex items-center gap-[0.6em] rounded-2xl px-[0.9em] py-[0.35em] font-black text-white shadow-2xl transition-all text-[clamp(1.2rem,2.6vw,3.2rem)] short:!text-lg ${told && !right ? 'opacity-25' : ''} ${right ? 'scale-110 ring-[5px] ring-white' : ''}`} style={{ background: right ? '#3d7a1c' : c.bg }}>
               <Arms up={c.up} />
               <span dir={rtl}>{c.words}</span>
+              {right && <Check className="h-[1.1em] w-[1.1em]" strokeWidth={4} aria-hidden="true" />}
             </div>
           )
         })}
       </div>
       <Foot
-        buttons={(
-          <>
-            {!told && <Btn big tone="purple" icon={HelpCircle} onClick={() => setTold(true)}>{say(lang, t(lang, 'Answer', 'Réponse', 'תשובה'))}</Btn>}
-            {told && <Btn big tone="green" icon={last ? RotateCcw : ChevronRight} onClick={next}>{say(lang, last ? t(lang, 'Start again', 'Recommencer', 'מהתחלה') : t(lang, 'Next place', 'Lieu suivant', 'המקום הבא'))}</Btn>}
-          </>
-        )}
+        button={told && !last && <Btn big tone="orange" icon={ChevronRight} onClick={next}>{say(lang, t(lang, 'Next place', 'Lieu suivant', 'המקום הבא'))}</Btn>}
+        again={<Again lang={lang} dark onClick={restart} disabled={i === 0 && !told} />}
       >
-        <div dir={rtl} className="mb-2 font-black leading-none text-white text-[clamp(1.8rem,4vw,5rem)] short:!text-2xl" style={SHADOW}>{pick3(lang, p.name)}</div>
-        <Card lang={lang}>
-          {told
-            ? pick3(lang, p.why)
-            : t(lang, 'You clap once. What do you hear?', 'Tu tapes une fois dans tes mains. Qu’entends-tu ?', 'מוחאים כף פעם אחת. מה שומעים?')}
-        </Card>
+        <div dir={rtl} className="mb-2 font-black leading-none text-white text-[clamp(1.6rem,min(4vw,7vh),5rem)] short:!text-xl" style={SHADOW}>{pick3(lang, p.name)}</div>
+        <Ask lang={lang} open={told} onToggle={() => setTold((v) => !v)}
+          question={t(lang, 'You clap once. What do you hear?', 'Tu tapes une fois dans tes mains. Qu’entends-tu ?', 'מוחאים כף פעם אחת. מה שומעים?')}
+          why={pick3(lang, p.why)}>
+          {p.echo ? t(lang, 'An echo!', 'Un écho !', 'הד!') : t(lang, 'No echo!', 'Pas d’écho !', 'אין הד!')}
+        </Ask>
       </Foot>
     </Page>
   )

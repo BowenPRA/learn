@@ -1,5 +1,5 @@
 // content/y7-science/U06_2/levels.js
-// Measured, not drawn by hand. NOTE: the wave of images/cave-note.ogg (its highest
+// Measured, not drawn by hand. NOTE: the wave of images/cave-note.mp3 (its highest
 // and lowest points, 640 of them). The others are how loud each film is, moment by
 // moment, measured while it played (24 December 2026): [first second, last second,
 // levels from 0 to 1 on a decibel scale, evenly spaced].

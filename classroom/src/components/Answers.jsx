@@ -26,9 +26,10 @@ const OPEN = 'border-solid border-[#2c5a13] bg-[#3d7a1c] text-white'
 
 /**
  * `children` the answer, `why` the reason (optional), `label` what the closed slot says
- * (default "Show the answer"), `phone` its name on the phone when several share a slide.
+ * (default "Show the answer"), `phone` its name on the phone when several share a slide,
+ * `small` for a long answer in a slot that sits beside its question.
  */
-export function Answer({ open, onToggle, children, why, label, phone, lang = 'en', big = false, className = '' }) {
+export function Answer({ open, onToggle, children, why, label, phone, lang = 'en', big = false, small = false, className = '' }) {
   const ref = useRef(null)
   useSlideButton(ref, onToggle)
   const rtl = lang === 'he' ? 'rtl' : undefined
@@ -37,11 +38,11 @@ export function Answer({ open, onToggle, children, why, label, phone, lang = 'en
     <button type="button" data-card onClick={onToggle} aria-expanded={open} dir={rtl}
       className={`grid w-full shrink-0 place-items-center rounded-2xl border-[4px] px-[clamp(0.6rem,1.4vw,1.8rem)] py-[clamp(0.25rem,0.9vh,0.9rem)] text-center font-black leading-[1.12] transition-colors duration-200 ${open ? OPEN : CLOSED} ${className}`}>
       <span ref={ref} className="sr-only">{`${open ? hide(lang) : phone ?? words}`}</span>
-      <span className={`col-start-1 row-start-1 flex items-center justify-center gap-[0.45em] ${big ? 'text-[clamp(1.5rem,min(3.1vw,5.5vh),3.9rem)]' : 'text-[clamp(1.1rem,min(2.6vw,4vh),2.4rem)]'} short:!text-xl ${open ? 'animate-in fade-in zoom-in-75 duration-300' : 'invisible'}`}>
+      <span className={`col-start-1 row-start-1 flex items-center justify-center gap-[0.45em] ${small ? (big ? 'text-[clamp(1.15rem,min(2.2vw,3.9vh),2.8rem)]' : 'text-[clamp(1rem,min(1.9vw,3vh),1.7rem)]') : big ? 'text-[clamp(1.5rem,min(3.1vw,5.5vh),3.9rem)]' : 'text-[clamp(1.1rem,min(2.6vw,4vh),2.4rem)]'} short:!text-xl ${open ? 'animate-in fade-in zoom-in-75 duration-300' : 'invisible'}`}>
         <Check className="h-[1.05em] w-[1.05em] shrink-0" strokeWidth={4} aria-hidden="true" />
         <span>
           <span className="block">{children}</span>
-          {why && <span className="mt-[0.2em] block text-[0.62em] font-bold leading-[1.2]">{why}</span>}
+          {why && <span className={`mt-[0.2em] block font-bold leading-[1.2] ${small ? 'text-[0.76em]' : 'text-[0.62em]'}`}>{why}</span>}
         </span>
       </span>
       {!open && (

@@ -7,10 +7,12 @@
 // Then the trap: sound goes 343 metres in a second, so how far away is the near
 // cliff? Not 343: the sound went there and back.
 import { useEffect, useRef, useState } from 'react'
-import { Megaphone, Ruler, RotateCcw } from 'lucide-react'
+import { Megaphone } from 'lucide-react'
+import { Answer } from '../../../src/components/Answers.jsx'
 import { Btn } from '../U03_models/ui.jsx'
 import { FONT, INK, arrow } from './art.js'
 import { t, say, svgText } from './words.js'
+import { Again, Bar } from './page.jsx'
 import cliffPic from './images/cliff.jpg'
 
 const W = 1500
@@ -40,7 +42,6 @@ function arcs(cx, cy, r, dir) {
 const megaphone = (y) => `<g transform="translate(120 ${y})"><path d="M -58 -20 L 20 -20 L 78 -62 V 62 L 20 20 L -58 20 Z" fill="#d83a2e" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M 20 -20 V 20" stroke="${INK}" stroke-width="5"/><ellipse cx="78" cy="0" rx="14" ry="62" fill="#f7d9d5" stroke="${INK}" stroke-width="5"/><path d="M -36 20 L -26 62 H 0 L -6 20 Z" fill="#59626c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></g>`
 
 export function NearFar({ lang = 'en', isDisplayMode: big = false }) {
-  const rtl = lang === 'he' ? 'rtl' : undefined
   const [step, setStep] = useState(0) // 0 ask · 1 running · 2 both back · 3 the answer
   const t0 = useRef(null)
   const svg = useRef(null)
@@ -82,8 +83,7 @@ export function NearFar({ lang = 'en', isDisplayMode: big = false }) {
     t(lang, 'The same shout. Which echo comes back first?', 'Le même cri. Quel écho revient en premier ?', 'אותה צעקה. איזה הד חוזר ראשון?'),
     t(lang, 'Watch the two clocks!', 'Regarde les deux horloges !', 'הסתכלו על שני השעונים!'),
     t(lang, 'Sound goes 343 metres in 1 second. How far is the near cliff?', 'Le son : 343 mètres en 1 seconde. La falaise proche est à combien ?', 'הקול עובר 343 מטר בשנייה. כמה רחוק הצוק הקרוב?'),
-    t(lang, 'Not 343! The sound went there and back: half is about 170 metres.', 'Pas 343 ! Le son a fait l’aller et le retour : la moitié, c’est environ 170 mètres.', 'לא 343! הקול עשה הלוך וחזור: חצי זה בערך 170 מטר.'),
-  ][step]
+  ][Math.min(step, 2)]
   const names = [t(lang, 'near cliff', 'falaise proche', 'צוק קרוב'), t(lang, 'far cliff', 'falaise lointaine', 'צוק רחוק')]
 
   return (
@@ -113,8 +113,8 @@ export function NearFar({ lang = 'en', isDisplayMode: big = false }) {
                 {step === 3 && (
                   <g>
                     <g dangerouslySetInnerHTML={{ __html: arrow(X0 + 8, y - 30, cliff - 8, y - 30, OUT, 8, 28) + arrow(cliff - 8, y + 34, X0 + 8, y + 34, BACK, 16, 40) }} />
-                    <rect x={(X0 + cliff) / 2 - 104} y={y - 26} width="208" height="56" rx="12" fill="#fff" stroke={INK} strokeWidth="3" />
-                    <text x={(X0 + cliff) / 2} y={y + 16} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={INK} textAnchor="middle">{i ? '343 m' : '170 m'}</text>
+                    <rect x={(X0 + cliff) / 2 - 104} y={y - 26} width="208" height="56" rx="12" fill={i ? '#fff' : '#3d7a1c'} stroke={i ? INK : '#2c5a13'} strokeWidth="3" />
+                    <text x={(X0 + cliff) / 2} y={y + 16} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={i ? INK : '#fff'} textAnchor="middle">{i ? '343 m' : '170 m'}</text>
                   </g>
                 )}
                 <rect data-p={`box${i}`} x={CLOCK - 92} y={l.y + 34} width="250" height={LH - 68} rx="22" fill="#17324a" />
@@ -125,12 +125,15 @@ export function NearFar({ lang = 'en', isDisplayMode: big = false }) {
           })}
         </svg>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center justify-center gap-3">
-        <span dir={rtl} className={`rounded-xl px-5 py-2 font-black ${step === 3 ? 'bg-[#e9f6df] text-[#386a1a]' : 'bg-[#e3f3f7] text-[#00566b]'} ${big ? 'text-[clamp(1.05rem,1.9vw,2.3rem)]' : 'text-lg'} short:!text-base`}>{prompt}</span>
-        {step === 0 && <Btn big={big} tone="green" icon={Megaphone} onClick={shout}>{say(lang, t(lang, 'Shout!', 'Crier !', 'צועקים!'))}</Btn>}
-        {step === 2 && <Btn big={big} tone="purple" icon={Ruler} onClick={() => setStep(3)}>{say(lang, t(lang, 'Answer', 'Réponse', 'תשובה'))}</Btn>}
-        {step >= 2 && <Btn big={big} tone="slate" icon={RotateCcw} onClick={restart}>{say(lang, t(lang, 'Again', 'Encore', 'שוב'))}</Btn>}
-      </div>
+      <Bar prompt={prompt} lang={lang} big={big} again={<Again lang={lang} onClick={restart} disabled={step < 2} />}>
+        {step < 2
+          ? <Btn big={big} tone="orange" icon={Megaphone} disabled={step === 1} onClick={shout}>{say(lang, t(lang, 'Shout!', 'Crier !', 'צועקים!'))}</Btn>
+          : (
+            <Answer open={step === 3} onToggle={() => setStep(step === 3 ? 2 : 3)} lang={lang} big={big} why={t(lang, 'Not 343! It went there and back.', 'Pas 343 ! Il a fait l’aller et le retour.', 'לא 343! הוא עשה הלוך וחזור.')}>
+              {t(lang, 'About 170 metres', 'Environ 170 mètres', 'בערך 170 מטר')}
+            </Answer>
+          )}
+      </Bar>
     </div>
   )
 }

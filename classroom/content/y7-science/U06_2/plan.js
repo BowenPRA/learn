@@ -8,7 +8,7 @@ export const plan = {
     'name surfaces that reflect sound well (large, smooth and flat) and say how to stop unwanted echoes.',
   materials: [
     'THE CLASSROOM SPEAKERS, plugged in and tested before class. Sound on slides 1, 3, 7, 13, 16 and 18. Set the volume on slide 3: the back row must hear the canyon after the trumpet stops. Turn it down a little for slide 7: the balloon is loud',
-    'THE INTERNET, for the four films (slides 3, 7, 13 and 18, from YouTube). Each one waits about 5 seconds behind “Listen…” before it starts: that is normal. Slides 1 and 16 do not need it',
+    'THE INTERNET, for the four films (slides 3, 7, 13 and 18, from YouTube). Each one loads while you read out the question and starts about a second after you press Play; if you press at once, it can take about 6 seconds. Slides 1 and 16 do not need it',
     'Learner’s Book, Unit 6.2, pages 202–208',
     'Mini whiteboards and pens (slides 1, 8, 12, 23); science notebooks (slides 5, 6, 9, 11, 15, 19)',
     'Prize tickets for the last students standing in Echo or No Echo? (slide 20)',
@@ -26,16 +26,16 @@ export const plan = {
   ],
   timeline: [
     { time: '0–4 min', phase: 'Starter and goals', detail: 'Slide 1: tap the green wave. One very short flute note in a cave: the note is the fat part, the rest is the cave. Everyone writes why you hear your voice again in a cave. Take two or three ideas; do not say who is right. Slide 2: the three goals.' },
-    { time: '4–8 min', phase: 'Who is answering?', detail: 'Slide 3: total quiet, then Play the film. The label “He stops!” comes up when he stops; the canyon plays on and he points at it. Ask who was still playing, then press Answer. Blue is the trumpet, orange is the echo; there is a second, quieter echo after the first.' },
+    { time: '4–8 min', phase: 'Who is answering?', detail: 'Slide 3: total quiet, then Play the film. The label “He stops!” comes up when he stops; the canyon plays on and he points at it. Ask who was still playing, then press the green box. Blue is the trumpet, orange is the echo; there is a second, quieter echo after the first.' },
     { time: '8–13 min', phase: 'Like a ball, reflected', detail: 'Slide 4, a prediction before every press: the ball, then the sound, then both together. Slide 5: copy REFLECTED. All waves do it: light on the water, sound on a wall.' },
-    { time: '13–16 min', phase: 'Echo, back to the starter', detail: 'Slide 6: copy ECHO. Find the person in the photo. Then ask the starter again and open the answer.' },
-    { time: '16–22 min', phase: 'One pop, two rooms; the best surfaces', detail: 'Slide 7: warn them about the pop. Room A, then room B, then compare the two waves. Why does it last longer in A? Slide 8: write the letter, boards up together, then Answer. Slide 9: copy it, then point at good and bad surfaces in your own room.' },
-    { time: '22–28 min', phase: 'There and back', detail: 'Slide 10: vote (near or far), then Shout! Real speed, no sound: watch the clocks. “How far is the near cliff?” Most will say 343; wait for it, then Answer. Slide 11: copy it. Slide 12: whiteboards, the trumpet’s real echo.' },
+    { time: '13–16 min', phase: 'Echo, back to the starter', detail: 'Slide 6: copy ECHO. Find the person in the photo. Then ask the starter again; they finish the two sentences out loud, and you press each blank.' },
+    { time: '16–22 min', phase: 'One pop, two rooms; the best surfaces', detail: 'Slide 7: warn them about the pop. Room A, then room B, then compare the two waves. Why does it last longer in A? Slide 8: write the letter, boards up together, then tap the photos they chose: a wrong one is crossed out, the glass turns green. Slide 9: copy it, then point at good and bad surfaces in your own room.' },
+    { time: '22–28 min', phase: 'There and back', detail: 'Slide 10: vote (near or far), then Shout! Real speed, no sound: watch the clocks. “How far is the near cliff?” Most will say 343; wait for it, then press the green box. Slide 11: copy it. Slide 12: whiteboards, the trumpet’s real echo: Work it out, then press one box at a time, there and back first, then the half.' },
     { time: '28–34 min', phase: 'The bat', detail: 'Slide 13: play the film and listen to the calls get faster. Slide 14: everyone points at the screen and says near or far before Light on. The orange arrow is the direction, the bar is the time. Round 4 has no echo. Slide 15: draw it, about 3 minutes; a simple bat shape is fine.' },
-    { time: '34–38 min', phase: 'The boat and the pictures', detail: 'Slide 16: work out the first depth together, then “longer or shorter?” before each ping. Before Light on, they join the dots in the air. Slide 17: pairs, half a minute, then open A and B.' },
-    { time: '38–42 min', phase: 'Unwanted echoes', detail: 'Slide 18: room A, then room B, then vote: left hand A, right hand B. Slide 19: copy UNWANTED. The two places have no large, flat, bare wall.' },
+    { time: '34–38 min', phase: 'The boat and the pictures', detail: 'Slide 16: work out the first depth together, then “longer or shorter?” before each ping. Before Light on, they join the dots in the air. Slide 17: pairs, half a minute, then press the box on each picture.' },
+    { time: '38–42 min', phase: 'Unwanted echoes', detail: 'Slide 18: room A, then room B, then vote: left hand A, right hand B; the green box lights up the right room. Slide 19: copy UNWANTED. The two places have no large, flat, bare wall.' },
     { time: '42–46 min', phase: 'Echo or no echo?', detail: 'Slide 20: everyone stands; rules in the notes below. The rice field and the Moon are the traps.' },
-    { time: '46–50 min', phase: 'Close', detail: 'Slide 21: books open, questions 1 to 4; fast finishers do 5. Slide 22: thumbs up or down for each goal; notebook count. Slide 23: the exit question on whiteboards.' },
+    { time: '46–50 min', phase: 'Close', detail: 'Slide 21: books open, questions 1 to 4; fast finishers do 5. Each answer opens beside its own question. Slide 22: thumbs up or down for each goal; notebook count. Slide 23: the exit question on whiteboards.' },
   ],
   answers: [
     { q: 'Slides 1 and 6 — the voice in the cave', a: 'The sound of your voice is reflected from the rock: an echo.' },
@@ -58,8 +58,9 @@ export const plan = {
     'NOTEBOOK COUNT (slide 22): 5 written panels — reflected (5), echo (6), best surfaces (9), there and back (11), unwanted (19) — and 1 drawing (15). Only the orange panel is copied.\n\n' +
     'COLOURS. On every slide the sound going out is blue and thin, and the sound coming back is orange and wide. The book does the same with thin and wide lines (page 204).\n\n' +
     'THE SOUNDS. The flute note (slide 1) and the sonar ping (slide 16) are real recordings. The four films play with their own sound. The waves drawn under the films show how loud each film really is, measured moment by moment. No sound is made by the computer; slides 4, 10, 14 and 20 are silent.\n\n' +
-    'IF A FILM DOES NOT START. The slide says “This film needs the internet” after 12 seconds. Go to the next slide and come back, or tell the class what happens: the canyon plays on for 1.5 seconds; the pop lasts more than 4 seconds in room A.\n\n' +
-    'ECHO OR NO ECHO? (slide 20). Everyone stands. Say the place, count “3, 2, 1” and everyone answers at once: arms UP for an echo, arms DOWN for no echo. Press Answer. Wrong: sit down. The last ones standing win a prize ticket.\n\n' +
+    'IF A FILM DOES NOT START. The slide says “This film needs the internet” after 12 seconds, then goes on to the question. Tell the class what happens: the canyon plays on for 1.5 seconds; the pop lasts more than 4 seconds in room A.\n\n' +
+    'ECHO OR NO ECHO? (slide 20). Everyone stands. Say the place, count “3, 2, 1” and everyone answers at once: arms UP for an echo, arms DOWN for no echo. Press the green box. Wrong: sit down. The last ones standing win a prize ticket.\n\n' +
+    'THE ANSWERS. Green is always the answer: press a green dashed box, or a blank in a sentence, to show it; press it again to hide it. Orange is the button to press next. The round arrow in the corner starts the slide again. All of them are on your phone too. The clicker still only turns the page.\n\n' +
     'A MISTAKE TO WATCH FOR. Forgetting the way back. Slides 10, 12 and 16 all need the distance to be halved.\n\n' +
     'THE BOOK’S PRACTICAL WORK (pages 207–210) is not on the slides: the torch and mirror that model echo location (about 20 minutes; fits after 15), and the two cardboard tubes and a phone (most of a period).\n\n' +
     'WHERE IT SITS. After 6.1 Sound waves (vibrate, loudness, medium, vacuum, 343 metres a second). Next: 6.3 Structure of the Earth.\n\n' +

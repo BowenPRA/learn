@@ -8,11 +8,12 @@
 // plus the reflection, which has gone to the wall and back: (2L − d) / SPEED seconds
 // ago. The moving parts are drawn straight into the SVG, not through React.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Hand, Volume2, RotateCcw } from 'lucide-react'
+import { Hand, Volume2 } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { speaker } from '../U06_1/art.js'
 import { FONT, KEY, INK, ball, brick } from './art.js'
 import { t, say, svgText } from './words.js'
+import { Again, Bar } from './page.jsx'
 
 const W = 1500
 const H = 540
@@ -42,7 +43,6 @@ function restingAir() {
 }
 
 export function LikeABall({ lang = 'en', isDisplayMode: big = false }) {
-  const rtl = lang === 'he' ? 'rtl' : undefined
   const dots = useMemo(() => restingAir(), [])
   const [step, setStep] = useState(0) // 0 start · 1 ball gone · 2 sound gone
   const [back, setBack] = useState(false) // the last thing sent has come back
@@ -150,13 +150,11 @@ export function LikeABall({ lang = 'en', isDisplayMode: big = false }) {
         </svg>
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center justify-center gap-3">
-        <span dir={rtl} className={`rounded-xl px-5 py-2 font-black ${step === 2 && back ? 'bg-[#e9f6df] text-[#386a1a]' : 'bg-[#e3f3f7] text-[#00566b]'} ${big ? 'text-[clamp(1.1rem,2.1vw,2.5rem)]' : 'text-xl'} short:!text-base`}>{prompt}</span>
-        {step === 0 && <Btn big={big} tone="green" icon={Hand} onClick={() => send('ball')}>{say(lang, t(lang, 'Roll the ball', 'Lancer la balle', 'מגלגלים את הכדור'))}</Btn>}
-        {step === 1 && back && <Btn big={big} tone="orange" icon={Volume2} onClick={() => send('air')}>{say(lang, t(lang, 'Make a sound', 'Faire un son', 'משמיעים צליל'))}</Btn>}
-        {step === 2 && back && <Btn big={big} tone="green" icon={Hand} onClick={() => send('both')}>{say(lang, t(lang, 'Both together', 'Les deux ensemble', 'שניהם יחד'))}</Btn>}
-        {step > 0 && back && <Btn big={big} tone="slate" icon={RotateCcw} onClick={restart}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מהתחלה'))}</Btn>}
-      </div>
+      <Bar prompt={prompt} good={step === 2 && back} lang={lang} big={big} again={<Again lang={lang} onClick={restart} disabled={!step || !back} />}>
+        {step === 0 && <Btn big={big} tone="orange" icon={Hand} onClick={() => send('ball')}>{say(lang, t(lang, 'Roll the ball', 'Lancer la balle', 'מגלגלים את הכדור'))}</Btn>}
+        {step === 1 && <Btn big={big} tone="orange" icon={Volume2} disabled={!back} onClick={() => send('air')}>{say(lang, t(lang, 'Make a sound', 'Faire un son', 'משמיעים צליל'))}</Btn>}
+        {step === 2 && <Btn big={big} tone="orange" icon={Hand} disabled={!back} onClick={() => send('both')}>{say(lang, t(lang, 'Both together', 'Les deux ensemble', 'שניהם יחד'))}</Btn>}
+      </Bar>
     </div>
   )
 }

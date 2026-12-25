@@ -7,11 +7,11 @@
 // To scale, and 100 times slower than real: 343 metres a second, 209 stage units a
 // metre. The fourth round has no moth and no echo.
 import { useEffect, useRef, useState } from 'react'
-import { Radio, Lightbulb, ChevronRight, RotateCcw } from 'lucide-react'
+import { Radio, ChevronRight } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { FONT } from './art.js'
 import { t, say } from './words.js'
-import { Page, Heading, Card, Foot } from './page.jsx'
+import { Page, Heading, Card, Foot, Ask, Again } from './page.jsx'
 import { OUT, BACK } from './look.js'
 import batPic from './images/bat.jpg'
 import mothPic from './images/moth.webp'
@@ -22,10 +22,10 @@ const MX = 338 // the bat's mouth
 const MY = 452
 const SPEED = 717 // stage units a screen second: 343 m/s, 209 units a metre, 100 times slower
 const ROUNDS = [
-  { a: 8, time: 0.01, say: ['near, and a little down', 'proche, un peu en bas', 'קרוב, קצת למטה'] },
-  { a: -13, time: 0.03, say: ['far, and up', 'loin, en haut', 'רחוק, למעלה'] },
-  { a: -5, time: 0.02, say: ['in the middle, and a little up', 'au milieu, un peu en haut', 'באמצע, קצת למעלה'] },
-  { a: 0, time: null, say: ['no echo: no moth!', 'pas d’écho : pas de papillon !', 'אין הד: אין עש!'] },
+  { a: 8, time: 0.01, say: ['Near, and a little down', 'Proche, un peu en bas', 'קרוב, קצת למטה'] },
+  { a: -13, time: 0.03, say: ['Far, and up', 'Loin, en haut', 'רחוק, למעלה'] },
+  { a: -5, time: 0.02, say: ['In the middle, a little up', 'Au milieu, un peu en haut', 'באמצע, קצת למעלה'] },
+  { a: 0, time: null, say: ['No echo: no moth!', 'Pas d’écho : pas de papillon !', 'אין הד: אין עש!'] },
 ]
 const rad = (d) => (d * Math.PI) / 180
 const n1 = (v) => v.toFixed(1)
@@ -81,7 +81,7 @@ export function FindTheMoth({ lang = 'en' }) {
   }, [phase, wait])
 
   const call = () => { t0.current = performance.now(); setPhase('call') }
-  const next = () => { t0.current = null; setRound((n) => (n + 1) % ROUNDS.length); setPhase('ready') }
+  const go = (n) => { t0.current = null; setRound(n); setPhase('ready') }
   const last = round === ROUNDS.length - 1
   const heard = phase === 'heard' || phase === 'light'
 
@@ -119,21 +119,24 @@ export function FindTheMoth({ lang = 'en' }) {
       <Heading lang={lang} eyebrow={t(lang, `Useful echoes · page 204 · round ${round + 1} of 4`, `Des échos utiles · page 204 · manche ${round + 1} sur 4`, `הדים שימושיים · עמוד 204 · סיבוב ${round + 1} מתוך 4`)} title={t(lang, 'Find the Moth', 'Trouve le papillon', 'מצאו את העש')} />
 
       <Foot
-        buttons={(
+        button={(
           <>
-            {phase === 'ready' && <Btn big tone="blue" icon={Radio} onClick={call}>{say(lang, t(lang, 'Make a sound', 'Faire un son', 'משמיעים קול'))}</Btn>}
-            {phase === 'heard' && <Btn big tone="slate" icon={RotateCcw} onClick={call}>{say(lang, t(lang, 'Again', 'Encore', 'שוב'))}</Btn>}
-            {phase === 'heard' && <Btn big tone="orange" icon={Lightbulb} onClick={() => setPhase('light')}>{say(lang, t(lang, 'Light on', 'Allumer', 'מדליקים אור'))}</Btn>}
-            {phase === 'light' && <Btn big tone="green" icon={last ? RotateCcw : ChevronRight} onClick={next}>{say(lang, last ? t(lang, 'Start again', 'Recommencer', 'מהתחלה') : t(lang, 'Next round', 'Manche suivante', 'הסיבוב הבא'))}</Btn>}
+            {(phase === 'ready' || phase === 'call' || phase === 'heard') && <Btn big tone={phase === 'heard' ? 'blue' : 'orange'} icon={Radio} disabled={phase === 'call'} onClick={call}>{say(lang, t(lang, 'Make a sound', 'Faire un son', 'משמיעים קול'))}</Btn>}
+            {phase === 'light' && !last && <Btn big tone="orange" icon={ChevronRight} onClick={() => go(round + 1)}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'הסיבוב הבא'))}</Btn>}
           </>
         )}
+        again={<Again lang={lang} dark onClick={() => go(0)} disabled={phase === 'call' || (round === 0 && phase === 'ready')} />}
       >
-        <Card lang={lang}>
-          {phase === 'ready' && t(lang, 'You are the bat. Make a sound!', 'Tu es la chauve-souris. Fais un son !', 'אתם העטלף. השמיעו קול!')}
-          {phase === 'call' && t(lang, 'Wait for the echo…', 'Attends l’écho…', 'חכו להד…')}
-          {phase === 'heard' && t(lang, 'Point to the moth! Is it near or far?', 'Montre-le ! Proche ou loin ?', 'הצביעו על העש! הוא קרוב או רחוק?')}
-          {phase === 'light' && <span className="text-[#386a1a]">{t(lang, ...r.say)}</span>}
-        </Card>
+        {heard ? (
+          <Ask narrow lang={lang} open={phase === 'light'} onToggle={() => setPhase(phase === 'light' ? 'heard' : 'light')} label={t(lang, 'Light on', 'Allumer', 'מדליקים אור')}
+            question={t(lang, 'Point to the moth! Is it near or far?', 'Montre-le ! Proche ou loin ?', 'הצביעו על העש! הוא קרוב או רחוק?')}>
+            {t(lang, ...r.say)}
+          </Ask>
+        ) : (
+          <Card lang={lang}>
+            {phase === 'ready' ? t(lang, 'You are the bat. Make a sound!', 'Tu es la chauve-souris. Fais un son !', 'אתם העטלף. השמיעו קול!') : t(lang, 'Wait for the echo…', 'Attends l’écho…', 'חכו להד…')}
+          </Card>
+        )}
       </Foot>
     </Page>
   )

@@ -1,6 +1,6 @@
 // content/y7-science/U06_2/cover.jsx
 // THE TITLE SLIDE: Sơn Đoòng cave fills the slide, and across it runs the REAL sound
-// wave of one flute note played in a cave (images/cave-note.ogg, cut from a freely
+// wave of one flute note played in a cave (images/cave-note.mp3, cut from a freely
 // licensed film; its wave is NOTE in levels.js). Tap it: the note plays and the wave
 // draws itself in time with it. The note is short; the cave rings on for two seconds
 // more. The starter: you shout in a big cave, you hear your voice again. Why?
@@ -12,7 +12,7 @@ import { NOTE } from './levels.js'
 import { Page } from './page.jsx'
 import { SHADOW } from './look.js'
 import cavePic from './images/cave.jpg'
-import caveNote from './images/cave-note.ogg'
+import caveNote from './images/cave-note.mp3'
 
 const W = 1600
 const H = 300

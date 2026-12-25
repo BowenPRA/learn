@@ -17,6 +17,10 @@
 // that fills the slide, few words, real sounds. Out is blue and thin, back is orange
 // and wide, everywhere. Copy-down: 5 written panels (5, 6, 9, 11, 19) and 1 drawing (15).
 //
+// ANSWERS (25 December 2026, the way of 6.1): an answer appears where the question is, in green,
+// with the reason smaller under it. Green is the answer and nothing else; orange is the button to
+// press next, always in one place, with Again in the corner. Pieces: src/components/Answers.jsx.
+//
 // SOUND: plug in the classroom speakers. The flute note on 1 and the sonar ping on 16
 // are real recordings in images/. The films on 3, 7, 13 and 18 play with their own
 // sound, from YouTube: they need the internet. No sound is made by the computer.
@@ -32,11 +36,11 @@ import { FindTheMoth } from './moth.jsx'
 import { HowDeep } from './sea.jsx'
 import { BestEcho, CanyonWall, Pictures, TwoMoths } from './photos.jsx'
 import { EchoOrNot } from './game.jsx'
+import { EchoAgain, BookQuestions } from './asks.jsx'
 import canyonPic from './images/canyon.jpg'
 import batPic from './images/bat.jpg'
 import foamPic from './images/foam.jpg'
 import ninhBinhPic from './images/ninh-binh.jpg'
-import cavePersonPic from './images/cave-person.jpg'
 import glassPic from './images/glass.jpg'
 import tilesPic from './images/tiles.jpg'
 import metalPic from './images/metal.jpg'
@@ -179,12 +183,7 @@ export const slides = [
     titleFr: 'L’écho (echo)',
     titleHe: 'הד (echo)',
     ratio: 40,
-    widget: photo({
-      src: cavePersonPic,
-      at: '58% 60%',
-      alt: ['A tiny person on a rock in a huge cave', 'Une personne minuscule sur un rocher dans une grotte immense', 'אדם קטנטן על סלע במערה ענקית'],
-      label: ['Sơn Đoòng, Vietnam. Can you see the person?', 'Sơn Đoòng, Vietnam. Vois-tu la personne ?', 'סון דונג, וייטנאם. רואים את האדם?'],
-    }),
+    widget: EchoAgain,
     notes: [
       {
         tone: 'write',
@@ -193,17 +192,6 @@ export const slides = [
         textHe: '**הד (echo):** ההחזרה של גל קול.',
       },
     ],
-    reveal: {
-      prompt: 'You shout in a cave. Why do you hear your voice again?',
-      promptFr: 'Tu cries dans une grotte. Pourquoi entends-tu encore ta voix ?',
-      promptHe: 'צעקתם במערה. למה אתם שומעים שוב את הקול שלכם?',
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: 'The sound of your voice is **reflected** from the rock. You hear the **echo**.',
-      answerFr: 'Le son de ta voix est **réfléchi** par la roche. Tu entends l’**écho**.',
-      answerHe: 'הקול שלכם **מוחזר** מהסלע. אתם שומעים את **ההד**.',
-    },
   },
 
   // 7. One pop, two rooms: a real film, and how loud it is
@@ -422,28 +410,18 @@ export const slides = [
     widget: EchoOrNot,
   },
 
-  // 21. The book's questions 1 to 4 (pages 205 and 206)
+  // 21. The book's questions 1 to 5 (pages 205 to 207), each answer beside its own
   {
-    layout: 'callout',
+    layout: 'showcase',
     accent: PURPLE,
     icon: 'BookOpen',
-    eyebrow: 'Your book · pages 205 and 206',
-    eyebrowFr: 'Ton livre · pages 205 et 206',
-    eyebrowHe: 'הספר שלכם · עמודים 205 ו-206',
-    title: 'Questions 1 to 4',
-    titleFr: 'Questions 1 à 4',
-    titleHe: 'שאלות 1 עד 4',
-    content: 'Questions **1**, **2** and **4**: write the letter.\nQuestion **3**: write one sentence. Look at the **walls** in the two pictures.\nFinished? Try question **5**, page 207.',
-    contentFr: 'Questions **1**, **2** et **4** : écris la lettre.\nQuestion **3** : écris une phrase. Regarde les **murs** des deux images.\nTu as fini ? Essaie la question **5**, page 207.',
-    contentHe: 'שאלות **1**, **2** ו-**4**: כתבו את האות.\nשאלה **3**: כתבו משפט אחד. הסתכלו על **הקירות** בשתי התמונות.\nסיימתם? נסו את שאלה **5**, עמוד 207.',
-    reveal: {
-      label: 'Answers',
-      labelFr: 'Réponses',
-      labelHe: 'תשובות',
-      answer: '**1** C. **2** B. **3** Theatre A has large, flat walls, so there are echoes. Theatre B does not. **4** C. **5** 150 metres.',
-      answerFr: '**1** C. **2** B. **3** Le théâtre A a de grands murs plats, donc des échos. Pas le théâtre B. **4** C. **5** 150 mètres.',
-      answerHe: 'שאלה 1: תשובה C. שאלה 2: תשובה B. שאלה 3: באולם A יש קירות גדולים ושטוחים, ולכן יש הדים. באולם B אין. שאלה 4: תשובה C. שאלה 5: המרחק הוא 150 מטר.',
-    },
+    eyebrow: 'Your book · pages 205 to 207',
+    eyebrowFr: 'Ton livre · pages 205 à 207',
+    eyebrowHe: 'הספר שלכם · עמודים 205 עד 207',
+    title: 'Questions 1 to 5',
+    titleFr: 'Questions 1 à 5',
+    titleHe: 'שאלות 1 עד 5',
+    widget: BookQuestions,
   },
 
   // 22. Checklist: slide 2's goals, ticked off
