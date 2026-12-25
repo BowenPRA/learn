@@ -1,167 +1,203 @@
 // content/y7-science/U06_3/journey.jsx
-// JOURNEY TO THE CENTRE — how deep, and is it solid or liquid? (page 212). The class
-// answers before every press.
-//   0  close up: the deepest hole ever drilled, 12 km (Kola, Russia), beside Fansipan
-//   1  zoom out to the whole Earth: 6400 km to the centre; the hole cannot be seen
-//   2  the crust: solid rock     3  the mantle: hot rock that flows very slowly
-//   4  the outer core: liquid iron and nickel     5  the inner core: SOLID, squeezed
+// JOURNEY TO THE CENTRE (page 212), a full page.
+//   0  the real lid of the deepest hole ever drilled (Kola, Russia). How deep is it? 12 km
+//   1  the same hole from the side, beside Fansipan, then the picture zooms out about 160
+//      times, to a true-scale slice of the Earth: 6400 km to the centre, and no hole to see
+//   2  the crust      3  the mantle      4  the outer core      5  the inner core
+// For each layer the class says "solid" or "liquid" before the green slot is pressed; then the
+// layer lights up, and the magnifying glass shows what its particles do.
 //
-// TRUE SCALE. The zoom shrinks one picture about 370 times; the layers of the Earth keep
-// their real thicknesses (crust 35, mantle 2855, outer core 2260, inner core 1220 km), so
-// the crust is a hair. The slides' other drawings are not to scale and say so.
-// The mantle: the book says molten; nearly all of it is solid rock that creeps, so here
-// it "flows slowly" and is called neither solid nor liquid. Temperatures are about.
+// TRUE SCALE. The layers keep their real thicknesses (crust 35, mantle 2855, outer core 2260,
+// inner core 1220 km), so the crust is a hair. The mantle: the book says molten; nearly all of
+// it is solid rock that creeps, so the answer here is "rock that flows, very slowly".
+// Temperatures are about.
 import { useState } from 'react'
+import { ArrowDown, ZoomOut } from 'lucide-react'
+import { Answer } from '../../../src/components/Answers.jsx'
+import { Btn } from '../U03_models/ui.jsx'
 import { MrBowen } from '../U03_coffee/dating.jsx'
-import { INK, KEY, FONT, TEAL, RULE, MUTED, RED, BLUE, CRUST, MANTLE, OUTER, INNER, GHOST, seeded } from './art.js'
-import { t, svgText, fit, ltr } from './words.js'
+import { Page, Heading, Card, Foot, Ask, Again } from '../U06_2/page.jsx'
+import { SHADOW } from '../U06_2/look.js'
+import { INK, FONT, seeded } from './art.js'
+import { t, pick3, svgText, say, ltr } from './words.js'
 import { useGlide } from './glide.js'
 import { useClock } from './clock.js'
-import { Stage, Say } from './parts.jsx'
 import lid from './images/kola.jpg'
 
 const EARTH = 6371
-const X = 465
-const NEAR = 23, FARK = 372 / EARTH            // screen units a km, close up and at the end
-const DEPTH = [0, 0, 18, 1500, 4000, 5900]     // where the capsule stops, by step
+const X = 412, TOP = 74, LOW = 852 // the middle of the slice, its top and its point
+const NEAR = 20, FAR = (LOW - TOP) / EARTH // picture units a km, close up and at the end
+const HALF = 22 // degrees each side of the hole
+const LAYERS = [
+  { id: 'crust', km: EARTH, stop: 18, fill: '#b07a48', name: ['crust', 'croûte', 'קרום'] },
+  { id: 'mantle', km: EARTH - 35, stop: 1500, fill: 'url(#j63-mantle)', dots: '#ff9b7a', name: ['mantle', 'manteau', 'מעטפת'] },
+  { id: 'outer', km: 3480, stop: 4000, fill: 'url(#j63-outer)', dots: '#ffb347', name: ['outer core', 'noyau externe', 'ליבה חיצונית'] },
+  { id: 'inner', km: 1220, stop: 5850, fill: 'url(#j63-inner)', dots: '#ffe98a', name: ['inner core', 'noyau interne', 'ליבה פנימית'] },
+]
 const HOT = [[0, 20], [35, 800], [2890, 3700], [5150, 5000], [6371, 5300]]
 const heat = (d) => { let i = 0; while (i < HOT.length - 2 && HOT[i + 1][0] < d) i++; const [a, b] = [HOT[i], HOT[i + 1]]; return a[1] + ((d - a[0]) / (b[0] - a[0])) * (b[1] - a[1]) }
 const DOTS = (() => { const r = seeded(31); return Array.from({ length: 49 }, (_, i) => ({ x: (i % 7) - 3, y: Math.floor(i / 7) - 3, a: r() * 6.3, b: r() * 6.3, c: 0.6 + r() * 0.8 })) })()
+const STARS = (() => { const r = seeded(8); return Array.from({ length: 70 }, () => [r() * 100, r() * 100, 0.6 + r() * 1.6, 0.25 + r() * 0.6]) })()
 
 /** What the rock or metal is doing, through a magnifying glass: its particles. */
 function Lens({ cx, cy, r, kind, time, color }) {
+  const g = r / 3.1
   const at = (d) => {
-    if (kind === 'liquid') return [d.x * 27 + 15 * Math.sin(time * 1.9 * d.c + d.a) + 9 * Math.sin(time * 3.1 + d.b), d.y * 27 + 15 * Math.cos(time * 1.7 * d.c + d.b) + 9 * Math.cos(time * 2.7 + d.a)]
-    if (kind === 'creep') { const w = 7 * 27; const x = d.x * 27 + time * 7 * (3.5 - d.y); return [((((x + w / 2) % w) + w) % w) - w / 2 + 1.5 * Math.sin(time * 14 + d.a), d.y * 27 + 1.5 * Math.cos(time * 13 + d.b)] }
-    return [d.x * 27 + 2.2 * Math.sin(time * 19 + d.a), d.y * 27 + 2.2 * Math.cos(time * 17 + d.b)]
+    if (kind === 'liquid') return [d.x * g + g * 0.55 * Math.sin(time * 1.9 * d.c + d.a) + g * 0.33 * Math.sin(time * 3.1 + d.b), d.y * g + g * 0.55 * Math.cos(time * 1.7 * d.c + d.b) + g * 0.33 * Math.cos(time * 2.7 + d.a)]
+    if (kind === 'creep') { const w = 7 * g; const x = d.x * g + time * 7 * (3.5 - d.y); return [((((x + w / 2) % w) + w) % w) - w / 2 + 1.5 * Math.sin(time * 14 + d.a), d.y * g + 1.5 * Math.cos(time * 13 + d.b)] }
+    return [d.x * g + 2.2 * Math.sin(time * 19 + d.a), d.y * g + 2.2 * Math.cos(time * 17 + d.b)]
   }
   return (
-    <g>
-      <clipPath id="m63-lens"><circle cx={cx} cy={cy} r={r} /></clipPath>
-      <circle cx={cx} cy={cy} r={r} fill="#ffffff" />
-      <g clipPath="url(#m63-lens)">{DOTS.map((d, i) => { const [x, y] = at(d); return <circle key={i} cx={cx + x} cy={cy + y} r="12.5" fill={color} stroke={INK} strokeWidth="2.5" /> })}</g>
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke={INK} strokeWidth="12" /><circle cx={cx} cy={cy} r={r} fill="none" stroke="#b6c0ca" strokeWidth="6" />
+    <g className="animate-in fade-in duration-300">
+      <clipPath id="j63-lens"><circle cx={cx} cy={cy} r={r} /></clipPath>
+      <circle cx={cx} cy={cy} r={r} fill="#1b2532" />
+      <g clipPath="url(#j63-lens)">{DOTS.map((d, i) => { const [x, y] = at(d); return <circle key={i} cx={cx + x} cy={cy + y} r={g * 0.47} fill={color} stroke={INK} strokeWidth="2.5" /> })}</g>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#e7edf3" strokeWidth="9" />
     </g>
   )
 }
 
-export function Journey({ lang = 'en', isDisplayMode: big = false }) {
+// A slice of the Earth, `HALF` degrees each side of the hole, down to radius km. Close up
+// it is far wider than the picture, so its top is cut off at the edges.
+function slice(km, px, top) {
+  const r = km * px, cy = top + EARTH * px, a = (HALF * Math.PI) / 180
+  const edge = r * Math.sin(a), half = Math.min(edge, 3000)
+  const pts = []
+  for (let i = 0; i <= 80; i++) { const dx = -half + (i / 80) * 2 * half; pts.push([X + dx, cy - Math.sqrt(Math.max(0, r * r - dx * dx))]) }
+  if (edge > half) return `M ${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')} V 2600 H ${X - half} Z`
+  return `M ${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')} L ${X} ${cy.toFixed(1)} Z`
+}
+
+export function Journey({ lang = 'en' }) {
+  const rtl = lang === 'he' ? 'rtl' : undefined
   const [k, setK] = useState(0)
+  const [told, setTold] = useState(false)
   const [zoom, sendZoom] = useGlide(0)
   const [depth, sendDepth] = useGlide(0)
-  const time = useClock(k >= 2)
-  const go = (n) => { setK(n); sendZoom(n ? 1 : 0, n === 1 && k === 0 ? 4.5 : 0); sendDepth(DEPTH[n], n > k && n > 1 ? 2.4 : 0) }
-  const px = NEAR * (FARK / NEAR) ** zoom
-  const top = 134 + (44 - 134) * zoom
-  const R = EARTH * px
-  // A slice of the Earth, 50° each side of the hole, down to radius r (in km).
-  const slice = (km) => {
-    const r = km * px, cy = top + R, pts = []
-    const edge = r * Math.sin((50 * Math.PI) / 180)
-    const half = Math.min(edge, 620)
-    if (edge > half) pts.push([-edge, r - r * Math.cos((50 * Math.PI) / 180)])
-    for (let i = 0; i <= 48; i++) { const dx = -half + (i / 48) * 2 * half; pts.push([dx, r - Math.sqrt(Math.max(0, r * r - dx * dx))]) }
-    if (edge > half) pts.push([edge, r - r * Math.cos((50 * Math.PI) / 180)])
-    return `M ${pts.map(([dx, dy]) => `${(X + dx).toFixed(1)} ${(cy - r + dy).toFixed(1)}`).join(' L ')} L ${X} ${cy.toFixed(1)} Z`
-  }
+  const time = useClock(k >= 2 && told)
+  const layer = LAYERS[k - 2]
   const far = zoom > 0.995
-  const LAYERS = [
-    { km: EARTH, from: 2, fill: CRUST, soil: true },
-    { km: EARTH - 35, from: 3, fill: MANTLE, q: 4900 },
-    { km: 3480, from: 4, fill: OUTER, q: 2350 },
-    { km: 1220, from: 5, fill: INNER, q: 0 },
-  ]
-  const FACTS = {
-    2: { name: ['the crust', 'la croûte', 'הקרום'], fill: CRUST, kind: 'solid', dots: '#b07a4a', word: ['SOLID', 'SOLIDE', 'מוצק'], sub: ['rock', 'de la roche', 'סלע'] },
-    3: { name: ['the mantle', 'le manteau', 'המעטפת'], fill: MANTLE, kind: 'creep', dots: '#e08a6a', word: ['flows slowly', 'coule lentement', 'זורמת לאט'], sub: ['very hot rock', 'roche très chaude', 'סלע חם מאוד'] },
-    4: { name: ['the outer core', 'le noyau externe', 'הליבה החיצונית'], fill: '#c8740e', kind: 'liquid', dots: '#f3b04f', word: ['LIQUID', 'LIQUIDE', 'נוזל'], sub: ['iron and nickel', 'fer et nickel', 'ברזל וניקל'] },
-    5: { name: ['the inner core', 'le noyau interne', 'הליבה הפנימית'], fill: '#a87c00', kind: 'solid', dots: '#ffdf70', word: ['SOLID!', 'SOLIDE !', 'מוצק!'], sub: ['iron and nickel', 'fer et nickel', 'ברזל וניקל'] },
+  const go = (n) => {
+    setK(n); setTold(false)
+    sendZoom(n ? 1 : 0, n === 1 ? 5 : 0)
+    sendDepth(n >= 2 ? LAYERS[n - 2].stop : 0, n > k && n >= 2 ? 2.2 : 0)
   }
-  const f = FACTS[k]
-  const line = [
-    t(lang, 'The deepest hole in the world is 12 km. How far is it to the centre?', 'Le trou le plus profond du monde fait 12 km. Et jusqu’au centre ?', 'הבור העמוק ביותר בעולם: 12 ק"מ. כמה רחוק המרכז?'),
-    t(lang, 'The crust is the outside layer. Is it solid or liquid?', 'La croûte est la couche du dehors. Solide ou liquide ?', 'הקרום הוא השכבה החיצונית. מוצק או נוזל?'),
-    t(lang, 'It is thinner than this line! Next is the mantle: solid or liquid?', 'Elle est plus fine que ce trait ! Ensuite, le manteau : solide ou liquide ?', 'הוא דק יותר מהקו הזה! עכשיו המעטפת: מוצק או נוזל?'),
-    t(lang, 'It moves a few centimetres a year. Next is the outer core: solid or liquid?', 'Il bouge de quelques centimètres par an. Ensuite, le noyau externe ?', 'היא זזה כמה סנטימטרים בשנה. עכשיו הליבה החיצונית: מוצק או נוזל?'),
-    t(lang, 'It is molten: hot and liquid. The inner core is hotter: solid or liquid?', 'Il est en fusion : chaud et liquide. Le noyau interne est plus chaud : solide ou liquide ?', 'היא מותכת: חמה ונוזלית. הליבה הפנימית חמה יותר: מוצק או נוזל?'),
-    t(lang, 'The whole Earth squeezes it, so it stays solid.', 'Toute la Terre appuie dessus : il reste solide.', 'כל כדור הארץ לוחץ עליה, ולכן היא נשארת מוצקה.'),
+  const px = NEAR * (FAR / NEAR) ** zoom
+  const top = 330 + (TOP - 330) * zoom
+  const ask = [
+    [t(lang, 'This lid covers the deepest hole in the world. How deep is it?', 'Ce couvercle ferme le trou le plus profond du monde. Quelle est sa profondeur ?', 'המכסה הזה סוגר את הבור העמוק בעולם. כמה הוא עמוק?'),
+      t(lang, '12 kilometres', '12 kilomètres', '12 קילומטר'),
+      t(lang, 'People drilled for about 20 years. The hole is as wide as a plate.', 'On a creusé pendant 20 ans environ. Le trou est large comme une assiette.', 'קדחו בערך 20 שנה. הבור רחב כמו צלחת.')],
+    [t(lang, 'How far is it to the centre of the Earth?', 'Quelle distance jusqu’au centre de la Terre ?', 'כמה רחוק מרכז כדור הארץ?'),
+      t(lang, 'About 6400 km', 'Environ 6400 km', ltr('6400 km')),
+      t(lang, 'The hole is too small to see!', 'Le trou est trop petit pour le voir !', 'הבור קטן מכדי לראות אותו!')],
+    [t(lang, 'The crust: solid or liquid?', 'La croûte : solide ou liquide ?', 'הקרום: מוצק או נוזל?'),
+      t(lang, 'Solid rock', 'De la roche solide', 'סלע מוצק'),
+      t(lang, 'It is the thin line at the top!', 'C’est la ligne fine tout en haut !', 'זה הקו הדק למעלה!')],
+    [t(lang, 'The mantle: solid or liquid?', 'Le manteau : solide ou liquide ?', 'המעטפת: מוצק או נוזל?'),
+      t(lang, 'Hot rock that flows', 'De la roche chaude qui coule', 'סלע חם שזורם'),
+      t(lang, 'Very, very slowly: a few centimetres a year.', 'Très, très lentement : quelques centimètres par an.', 'לאט מאוד: כמה סנטימטרים בשנה.')],
+    [t(lang, 'The outer core: solid or liquid?', 'Le noyau externe : solide ou liquide ?', 'הליבה החיצונית: מוצק או נוזל?'),
+      t(lang, 'Liquid metal', 'Du métal liquide', 'מתכת נוזלית'),
+      t(lang, 'Iron and nickel, very hot.', 'Du fer et du nickel, très chauds.', 'ברזל וניקל, חמים מאוד.')],
+    [t(lang, 'The inner core is even hotter. Solid or liquid?', 'Le noyau interne est encore plus chaud. Solide ou liquide ?', 'הליבה הפנימית חמה עוד יותר. מוצק או נוזל?'),
+      t(lang, 'Solid metal!', 'Du métal solide !', 'מתכת מוצקה!'),
+      t(lang, 'The whole Earth presses on it.', 'Toute la Terre appuie dessus.', 'כל כדור הארץ לוחץ עליה.')],
   ][k]
-  const next = [t(lang, 'Zoom out', 'Zoom arrière', 'התרחקו'), t(lang, 'The crust', 'La croûte', 'הקרום'), t(lang, 'The mantle', 'Le manteau', 'המעטפת'), t(lang, 'The outer core', 'Le noyau externe', 'הליבה החיצונית'), t(lang, 'The inner core', 'Le noyau interne', 'הליבה הפנימית')][Math.min(k, 4)]
+  const next = [
+    t(lang, 'See it from the side', 'Le voir de côté', 'מבט מהצד'),
+    t(lang, 'Go down', 'Descendre', 'יורדים'),
+    t(lang, 'Go down', 'Descendre', 'יורדים'),
+    t(lang, 'Go down', 'Descendre', 'יורדים'),
+    t(lang, 'Go down', 'Descendre', 'יורדים'),
+  ][k]
+  const eyebrow = t(lang, 'Say it first · true scale · page 212', 'Dis-le d’abord · à l’échelle · page 212', 'אמרו קודם · בקנה מידה אמיתי · עמוד 212')
+  const title = t(lang, 'Journey to the Centre', 'Voyage au centre', 'מסע אל המרכז')
+  const foot = (
+    <Foot
+      button={told && k < 5 && (k !== 1 || far) && <Btn big tone="orange" icon={k ? ArrowDown : ZoomOut} onClick={() => go(k + 1)}>{say(lang, next)}</Btn>}
+      again={<Again lang={lang} dark onClick={() => go(0)} disabled={k === 0 && !told} />}
+    >
+      {k === 0 ? (
+        <Ask lang={lang} open={told} onToggle={() => setTold((v) => !v)} question={ask[0]} why={ask[2]}>{ask[1]}</Ask>
+      ) : (
+        <div className="flex w-[44vw] max-w-full flex-col gap-[clamp(0.25rem,1vh,0.7rem)] max-sm:!w-full">
+          <Card lang={lang}>{ask[0]}</Card>
+          <Answer open={told} onToggle={() => { if (k > 1 || far) setTold((v) => !v) }} why={ask[2]} lang={lang} big>{ask[1]}</Answer>
+        </div>
+      )}
+    </Foot>
+  )
+  if (k === 0) return <Page photo={lid} at="50% 50%" alt={t(lang, 'A rusty metal lid in the ground', 'Un couvercle de métal rouillé dans le sol', 'מכסה מתכת חלוד באדמה')}><Heading lang={lang} eyebrow={eyebrow} title={title} />{foot}</Page>
+
   const cap = [X, top + depth * px]
-  const hill = 3.143 * px, hx = X + 250 * (1 - zoom) + 8
-  const about = (v) => (v < 100 ? Math.round(v) : Math.round(v / 100) * 100).toLocaleString('en-US').replace(',', ' ')
-  const km = depth < 100 ? Math.round(depth) : Math.round(depth / 50) * 50
-  const small = (x, y, text, fill = KEY, anchor = 'middle', size = 30) => <text x={x} y={y} fontFamily={FONT} fontSize={size} fontWeight="900" fill={fill} stroke="#ffffff" strokeWidth="7" paintOrder="stroke" strokeLinejoin="round" {...svgText(lang, anchor)}>{text}</text>
+  const lit = (i) => i < k - 2 || (i === k - 2 && told)
+  const hill = 3.143 * px, hx = X + 175
+  const label = (x, y, words, size, anchor = 'middle', fill = '#ffffff') => <text x={x} y={y} fontFamily={FONT} fontSize={size} fontWeight="900" fill={fill} stroke="#07111c" strokeWidth={size * 0.2} paintOrder="stroke" strokeLinejoin="round" {...svgText(lang, anchor)}>{words}</text>
+  const mid = (i) => { const [a, b] = [LAYERS[i].km, LAYERS[i + 1]?.km ?? 0]; return LOW - ((a + b) / 2) * FAR }
+  const wide = (y) => (LOW - y) * Math.tan((HALF * Math.PI) / 180)
+  const about = (v) => (v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 100) * 100)
+  const deep = depth < 100 ? Math.round(depth) : Math.round(depth / 50) * 50
 
   return (
-    <Stage lang={lang} big={big} k={k} last={5} next={next} go={go}>
-      <defs><clipPath id="m63-view"><rect x="24" y="14" width="882" height="414" rx="16" /></clipPath><clipPath id="m63-cap"><circle cx={cap[0]} cy={cap[1]} r="25" /></clipPath></defs>
-      <g clipPath="url(#m63-view)">
-        <rect x="24" y="14" width="882" height="414" fill={zoom > 0.6 ? '#eef3f8' : '#e4f2fa'} />
-        {/* Fansipan, and the slice of the Earth */}
-        <path d={`M ${hx - hill * 1.5} ${top + 2} L ${hx - hill * 0.5} ${top - hill * 0.62} L ${hx - hill * 0.2} ${top - hill * 0.5} L ${hx} ${top - hill} L ${hx + hill * 0.5} ${top - hill * 0.45} L ${hx + hill * 0.8} ${top - hill * 0.55} L ${hx + hill * 1.6} ${top + 2} Z`} fill="#8fb27a" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        {LAYERS.map(({ km: r, from, fill, soil }) => (
-          <path key={r} d={slice(r)} fill={k >= from ? fill : soil && !k ? '#c9a27a' : GHOST} stroke={soil && k >= 2 ? CRUST : INK} strokeWidth={soil && k >= 2 ? 6 : 2.5} strokeLinejoin="round" opacity={!soil && zoom < 0.9 ? 0 : 1} />
+    <Page className="bg-[#070d18]">
+      {STARS.map(([x, y, r, o], i) => <span key={i} className="absolute rounded-full bg-white" style={{ left: `${x}%`, top: `${y}%`, width: r * 1.6, height: r * 1.6, opacity: o * zoom }} />)}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#6fb2dc] to-[#cfe6f3]" style={{ opacity: Math.max(0, 1 - zoom * 1.6) }} />
+      <svg viewBox="0 0 860 900" preserveAspectRatio="xMidYMid meet" className="absolute right-0 top-0 h-full w-[56%] overflow-visible max-sm:left-0 max-sm:top-[13%] max-sm:h-[54%] max-sm:w-full" role="img" aria-label={t(lang, 'A slice of the Earth, from the ground to the centre', 'Une tranche de la Terre, du sol jusqu’au centre', 'פרוסה של כדור הארץ, מהקרקע ועד המרכז')}>
+        <defs>
+          <radialGradient id="j63-mantle" gradientUnits="userSpaceOnUse" cx={X} cy={LOW} r={EARTH * FAR}><stop offset="0.54" stopColor="#ff7a45" /><stop offset="0.8" stopColor="#d6452a" /><stop offset="1" stopColor="#8d2417" /></radialGradient>
+          <radialGradient id="j63-outer" gradientUnits="userSpaceOnUse" cx={X} cy={LOW} r={3480 * FAR}><stop offset="0.35" stopColor="#ffd34d" /><stop offset="1" stopColor="#f58a1f" /></radialGradient>
+          <radialGradient id="j63-inner" gradientUnits="userSpaceOnUse" cx={X} cy={LOW} r={1220 * FAR}><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#ffe57a" /></radialGradient>
+          <clipPath id="j63-cap"><circle cx={cap[0]} cy={cap[1]} r="40" /></clipPath>
+        </defs>
+        {/* Fansipan, beside the hole */}
+        {zoom < 0.6 && <path d={`M ${hx - hill * 1.6} ${top + 3} L ${hx - hill * 0.5} ${top - hill * 0.62} L ${hx - hill * 0.2} ${top - hill * 0.5} L ${hx} ${top - hill} L ${hx + hill * 0.5} ${top - hill * 0.45} L ${hx + hill * 0.8} ${top - hill * 0.55} L ${hx + hill * 1.7} ${top + 3} Z`} fill="#5d8f55" stroke={INK} strokeWidth="3" strokeLinejoin="round" />}
+        {LAYERS.map(({ id, km, fill }, i) => (
+          <path key={id} d={slice(km, px, top)} fill={lit(i) ? fill : zoom < 0.4 && !i ? '#a98055' : i % 2 ? '#2b3a4d' : '#223042'} stroke={i ? '#0b1420' : lit(0) ? '#ffcf8f' : '#7f93a8'} strokeWidth={i ? 3 : far ? 5 : 3} strokeLinejoin="round" opacity={i && zoom < 0.85 ? 0 : 1} />
         ))}
-        {far && LAYERS.map(({ km: r, from, q }) => q != null && k < from && <text key={r} x={X} y={top + R - q * px + 16} fontFamily={FONT} fontSize="46" fontWeight="900" fill="#aab2ba" textAnchor="middle">?</text>)}
+        {far && LAYERS.map(({ id, name }, i) => {
+          const y = i ? mid(i) + 14 : TOP + 2
+          return lit(i)
+            ? <g key={id}>{i === 0 ? label(X + wide(TOP) - 16, TOP + 52, pick3(lang, name), 42, 'start', '#ffcf8f') : i < 3 ? label(X, y + (k - 2 === i ? 86 : 12), pick3(lang, name), 42) : label(X + wide(y) + 34, y + 6, pick3(lang, name), 42, 'start')}</g>
+            : i > 0 && !(k === 1 && told) && <text key={id} x={X} y={y + 10} fontFamily={FONT} fontSize="64" fontWeight="900" fill="#8397ab" textAnchor="middle" opacity={k >= 2 ? 1 : 0.7}>?</text>
+        })}
         {/* the hole */}
-        {zoom < 0.9 && <path d={`M ${X} ${top} V ${top + 12 * px}`} stroke={INK} strokeWidth={Math.max(1.5, 9 * (1 - zoom))} />}
-        {zoom < 0.05 && (
+        {zoom < 0.9 && <path d={`M ${X} ${top} V ${top + 12.3 * px}`} stroke="#07111c" strokeWidth={Math.max(1.5, 11 * (1 - zoom))} />}
+        {zoom < 0.06 && (
           <g>
-            <path d={`M ${X + 30} ${top + 4} V ${top + 12 * NEAR - 4}`} stroke={BLUE} strokeWidth="5" /><path d={`M ${X + 20} ${top + 18} L ${X + 30} ${top + 4} L ${X + 40} ${top + 18} M ${X + 20} ${top + 12 * NEAR - 18} L ${X + 30} ${top + 12 * NEAR - 4} L ${X + 40} ${top + 12 * NEAR - 18}`} fill="none" stroke={BLUE} strokeWidth="5" strokeLinecap="round" />
-            {small(X + 52, top + 150, ltr('12 km'), BLUE, 'start', 46)}
-            {small(hx, top - hill - 14, ltr('Fansipan 3 km'), '#3d731c', 'middle', 30)}
+            <path d={`M ${X - 34} ${top + 4} V ${top + 12.3 * NEAR - 3} M ${X - 46} ${top + 20} l 12 -16 l 12 16 M ${X - 46} ${top + 12.3 * NEAR - 19} l 12 16 l 12 -16`} fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+            {label(X - 60, top + 150, ltr('12 km'), 62, 'end')}
+            {label(hx + 10, top - hill - 18, ltr('Fansipan 3 km'), 36)}
           </g>
         )}
-        {k >= 1 && far && (
+        {k === 1 && told && far && (
           <g>
-            <path d={`M ${X} ${top} V ${cap[1]}`} stroke={INK} strokeWidth="3" strokeDasharray="4 9" />
-            {k === 1 && small(X + 40, top + 22, t(lang, '← the hole is here', '← le trou est ici', 'הבור כאן ←'), RED, 'start')}
-            {k === 1 && <g><path d={`M ${X - 318} ${top + 4} V ${top + R - 4} M ${X - 330} ${top + 22} L ${X - 318} ${top + 4} L ${X - 306} ${top + 22} M ${X - 330} ${top + R - 22} L ${X - 318} ${top + R - 4} L ${X - 306} ${top + R - 22}`} fill="none" stroke={BLUE} strokeWidth="5" strokeLinecap="round" />{small(X - 300, top + R - 24, ltr('6400 km'), BLUE, 'start', 40)}</g>}
+            <path d={`M ${X} ${TOP + 8} V ${LOW - 8} M ${X - 16} ${TOP + 30} l 16 -22 l 16 22 M ${X - 16} ${LOW - 30} l 16 22 l 16 -22`} fill="none" stroke="#8ddb5e" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         )}
-        {(far || zoom < 0.05) && (
+        {k >= 2 && far && (
           <g>
-            <path d={`M ${cap[0] - 15} ${cap[1] + 18} L ${cap[0]} ${cap[1] + 42} L ${cap[0] + 15} ${cap[1] + 18} Z`} fill="#8d98a3" stroke={INK} strokeWidth="3" opacity={k >= 2 ? 1 : 0} />
-            {k >= 2 && <g><circle cx={cap[0]} cy={cap[1]} r="25" fill="#e4f2fa" /><g clipPath="url(#m63-cap)"><MrBowen x={cap[0]} y={cap[1] - 14} scale={0.52} mood={k >= 4 ? 'dizzy' : 'happy'} /></g><circle cx={cap[0]} cy={cap[1]} r="25" fill="none" stroke={INK} strokeWidth="6" /></g>}
+            <path d={`M ${X} ${TOP} V ${cap[1]}`} stroke="#ffffff" strokeWidth="4" strokeDasharray="3 11" strokeLinecap="round" />
+            {told && <path d={`M ${cap[0] + 38} ${cap[1] + 12} L 690 566`} stroke="#e7edf3" strokeWidth="4" />}
+            {told && <Lens cx={735} cy={560} r={104} kind={['solid', 'creep', 'liquid', 'solid'][k - 2]} time={time} color={layer.dots ?? '#d9a673'} />}
+            <circle cx={cap[0]} cy={cap[1]} r="40" fill="#e4f2fa" />
+            <g clipPath="url(#j63-cap)"><MrBowen x={cap[0]} y={cap[1] - 24} scale={0.84} mood={k >= 4 ? 'dizzy' : 'happy'} /></g>
+            <circle cx={cap[0]} cy={cap[1]} r="40" fill="none" stroke="#ffffff" strokeWidth="7" />
           </g>
         )}
-      </g>
-      <rect x="24" y="14" width="882" height="414" rx="16" fill="none" stroke={RULE} strokeWidth="3" />
-
-      {k === 0 && (
-        <g>
-          <clipPath id="m63-lid"><rect x="930" y="14" width="546" height="350" rx="16" /></clipPath>
-          <image href={lid} x="930" y="14" width="546" height="350" preserveAspectRatio="xMidYMid slice" clipPath="url(#m63-lid)" />
-          <text x="1203" y="408" fontFamily={FONT} fontSize={fit(t(lang, 'the lid on the hole, in Russia', 'le couvercle du trou, en Russie', 'המכסה של הבור, ברוסיה'), 540, 32)} fontWeight="900" fill={KEY} {...svgText(lang, 'middle')}>{t(lang, 'the lid on the hole, in Russia', 'le couvercle du trou, en Russie', 'המכסה של הבור, ברוסיה')}</text>
-        </g>
-      )}
-      {k === 1 && (
-        <g>
-          <rect x="930" y="14" width="546" height="414" rx="16" fill="#f2f8fb" stroke={TEAL} strokeWidth="4" />
-          <text x="1203" y="170" fontFamily={FONT} fontSize="112" fontWeight="900" fill={BLUE} textAnchor="middle">6400 km</text>
-          <text x="1203" y="230" fontFamily={FONT} fontSize="40" fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{t(lang, 'to the centre', 'jusqu’au centre', 'עד המרכז')}</text>
-          <text x="1203" y="330" fontFamily={FONT} fontSize={fit(t(lang, 'The hole is too small to see.', 'Le trou est trop petit pour être vu.', 'הבור קטן מכדי לראות אותו.'), 510, 36)} fontWeight="800" fill={MUTED} {...svgText(lang, 'middle')}>{t(lang, 'The hole is too small to see.', 'Le trou est trop petit pour être vu.', 'הבור קטן מכדי לראות אותו.')}</text>
-        </g>
-      )}
-      {f && (
-        <g>
-          <rect x="930" y="14" width="546" height="414" rx="16" fill="#ffffff" stroke={f.fill} strokeWidth="5" />
-          <path d="M 930 84 V 30 Q 930 14 946 14 H 1460 Q 1476 14 1476 30 V 84 Z" fill={f.fill} />
-          <text x="1203" y="64" fontFamily={FONT} fontSize="44" fontWeight="900" fill="#ffffff" {...svgText(lang, 'middle')}>{t(lang, ...f.name)}</text>
-          <Lens cx={1048} cy={190} r={86} kind={f.kind} time={time} color={f.dots} />
-          <text x="1310" y="192" fontFamily={FONT} fontSize={fit(t(lang, ...f.word), 310, 62)} fontWeight="900" fill={f.kind === 'liquid' ? BLUE : f.fill} {...svgText(lang, 'middle')}>{t(lang, ...f.word)}</text>
-          <text x="1310" y="246" fontFamily={FONT} fontSize={fit(t(lang, ...f.sub), 310, 36)} fontWeight="800" fill={INK} {...svgText(lang, 'middle')}>{t(lang, ...f.sub)}</text>
-          {[[950, t(lang, 'how deep', 'profondeur', 'עומק'), k === 2 ? '0–35 km' : `${about(km)} km`], [1210, t(lang, 'about how hot', 'température, environ', 'חום, בערך'), k === 2 ? '20–800 °C' : `${about(heat(depth))} °C`]].map(([x, word, v]) => (
-            <g key={x}>
-              <rect x={x} y="306" width="246" height="106" rx="14" fill="#f7fafc" stroke={RULE} strokeWidth="3" />
-              <text x={x + 123} y="342" fontFamily={FONT} fontSize={fit(word, 226, 27)} fontWeight="800" fill={MUTED} {...svgText(lang, 'middle')}>{word}</text>
-              <text x={x + 123} y="394" fontFamily={FONT} fontSize={fit(v, 220, 44)} fontWeight="900" fill={INK} textAnchor="middle">{v}</text>
-            </g>
+      </svg>
+      <Heading lang={lang} eyebrow={eyebrow} title={title} />
+      {k >= 2 && (
+        <div dir="ltr" className="absolute left-[3.4%] top-[27%] flex gap-[2vw] font-black text-white max-sm:hidden short:!top-[30%]" style={SHADOW}>
+          {[[`${deep} km`, t(lang, 'deep', 'de profondeur', 'עומק')], [`${about(heat(depth))} °C`, t(lang, 'about how hot', 'environ', 'בערך')]].map(([v, w]) => (
+            <div key={w} className="rounded-2xl bg-white/10 px-[1.4vw] py-[0.8vh]">
+              <div className="tabular-nums leading-none text-[clamp(1.4rem,min(3.4vw,6vh),4.3rem)] short:!text-2xl">{v}</div>
+              <div dir={rtl} className="mt-[0.2em] text-white/80 text-[clamp(0.85rem,min(1.5vw,2.6vh),1.9rem)] short:!text-xs">{w}</div>
+            </div>
           ))}
-        </g>
+        </div>
       )}
-      <Say lang={lang} text={line} />
-    </Stage>
+      {foot}
+    </Page>
   )
 }

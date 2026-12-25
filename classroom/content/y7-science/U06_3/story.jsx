@@ -4,14 +4,16 @@
 //   1  He reads that the land is moving.
 //   2  He goes to the beach to watch it.
 //   3  One year later he is still there: a long beard, long fingernails.
-//   4  He measures. The land moved 4 cm.
-//   then the question (how fast do the plates move?) and the clue: his fingernails, which
-//   grew about 4 cm too (the book's comparison, page 213).
+//   4  He measures. The land moved.
+//   then the question, with its clue: his fingernails, which grew about 4 cm too (the
+//   book's comparison, page 213).
 import { useState } from 'react'
-import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
+import { Answer } from '../../../src/components/Answers.jsx'
 import { MrBowen } from '../U03_coffee/dating.jsx'
-import { INK, TEAL, BLUE, RULE, FONT, RED, GOLD } from './art.js'
+import { Bar, Again } from '../U06_2/page.jsx'
+import { INK, BLUE, RULE, FONT, RED, GOLD } from './art.js'
 import { t, pick3, svgText, say, fit } from './words.js'
 
 const W = 380, H = 400, TOP = 20, LAST = 4
@@ -23,7 +25,7 @@ const CAPTIONS = [
   [['Mr Bowen reads:', 'M. Bowen lit :', 'מר בואן קורא:'], ['“The land is moving.”', '« La terre bouge. »', '"היבשה זזה."']],
   [['He goes to the beach', 'Il va à la plage', 'הוא הולך לחוף'], ['to watch it.', 'pour regarder.', 'כדי לראות את זה.']],
   [['One year later.', 'Un an plus tard.', 'שנה אחת אחר כך.'], ['He is still watching.', 'Il regarde encore.', 'הוא עדיין מסתכל.']],
-  [['He measures it.', 'Il mesure.', 'הוא מודד.'], ['It moved 4 cm.', 'Elle a bougé de 4 cm.', 'היא זזה 4 ס"מ.']],
+  [['He measures it.', 'Il mesure.', 'הוא מודד.'], ['It moved!', 'Elle a bougé !', 'היא זזה!']],
 ]
 
 /** Beach, sea and a line of hills. */
@@ -83,14 +85,13 @@ const PANELS = [
 
 export function LandStory({ lang = 'en', isDisplayMode: big = false }) {
   const [k, setK] = useState(0)
+  const [open, setOpen] = useState(false)
   const L = (three) => pick3(lang, three)
-  const question = t(lang, 'How fast do the pieces of land move?', 'À quelle vitesse les morceaux de terre bougent-ils ?', 'באיזו מהירות זזות חתיכות היבשה?')
-  const clue = t(lang, 'A clue: look at his fingernails.', 'Un indice : regarde ses ongles.', 'רמז: הסתכלו על הציפורניים שלו.')
+  const done = k === LAST - 1
   return (
-    <div className="w-full h-full flex flex-col gap-3 select-none">
-      <div className="flex-1 min-h-0 w-full">
-        <svg viewBox="0 0 1640 610" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-          <rect x="0" y="0" width="1640" height="610" rx="16" fill="#ffffff" />
+    <div className="flex h-full w-full select-none flex-col gap-[2%]">
+      <div className="relative min-h-0 flex-1 rounded-2xl dark:bg-white">
+        <svg viewBox="0 0 1640 520" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(lang, 'Four pictures: Mr Bowen watches the land move', 'Quatre images : M. Bowen regarde la terre bouger', 'ארבע תמונות: מר בואן מסתכל על היבשה זזה')}>
           <defs>{PANELS.map((_, i) => <clipPath key={i} id={`landstory-p${i}`}><rect x={px(i)} y={TOP} width={W} height={H} rx="20" /></clipPath>)}</defs>
           {PANELS.map((Panel, i) => {
             const x = px(i), shown = i <= k
@@ -103,25 +104,22 @@ export function LandStory({ lang = 'en', isDisplayMode: big = false }) {
                 <circle cx={x + 32} cy={TOP + 32} r="24" fill={shown ? BLUE : RULE} />
                 <text x={x + 32} y={TOP + 42} fontFamily={FONT} fontSize="28" fontWeight="900" fill="#ffffff" textAnchor="middle">{i + 1}</text>
                 {shown && CAPTIONS[i].map(L).map((l, j) => (
-                  <text key={j} x={x + W / 2} y={TOP + H + 40 + j * 36} fontFamily={FONT} fontSize={fit(l, W - 10, 31)} fontWeight={j ? 700 : 900} fill={INK} {...svgText(lang, 'middle')}>{l}</text>
+                  <text key={j} x={x + W / 2} y={TOP + H + 42 + j * 40} fontFamily={FONT} fontSize={fit(l, W - 10, 34)} fontWeight={j ? 700 : 900} fill={INK} {...svgText(lang, 'middle')}>{l}</text>
                 ))}
               </g>
             )
           })}
-          {k >= 3 && (
-            <g>
-              <rect x="30" y="512" width="1580" height="92" rx="16" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-              <text x="820" y={k >= LAST ? 552 : 570} fontFamily={FONT} fontSize={fit(question, 1540, 33)} fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{question}</text>
-              {k >= LAST && <text x="820" y="590" fontFamily={FONT} fontSize={fit(clue, 1540, 30)} fontWeight="900" fill="#00697f" {...svgText(lang, 'middle')}>{clue}</text>}
-            </g>
-          )}
         </svg>
       </div>
-      <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK(k - 1)}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={() => setK(k + 1)}>{say(lang, k >= LAST - 1 ? t(lang, 'A clue', 'Un indice', 'רמז') : t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}</Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{say(lang, t(lang, 'Start over', 'Recommencer', 'מהתחלה'))}</Btn>
-      </div>
+      <Bar lang={lang} big={big}
+        prompt={done
+          ? t(lang, 'His fingernails tell you! How fast does the land move?', 'Ses ongles te le disent ! À quelle vitesse la terre bouge-t-elle ?', 'הציפורניים שלו מגלות! באיזו מהירות היבשה זזה?')
+          : t(lang, 'Say what happens next.', 'Dis ce qui va se passer.', 'אמרו מה יקרה אחר כך.')}
+        again={<Again lang={lang} onClick={() => { setK(0); setOpen(false) }} disabled={k === 0} />}>
+        {done
+          ? <Answer open={open} onToggle={() => setOpen((v) => !v)} lang={lang} big={big} small className="h-full min-h-0 !py-0 short:[&>span]:!text-sm" why={t(lang, 'As fast as your fingernails grow.', 'Aussi vite que poussent tes ongles.', 'באותה מהירות שהציפורניים גדלות.')}>{t(lang, 'About 4 cm a year', 'Environ 4 cm par an', 'בערך 4 ס"מ בשנה')}</Answer>
+          : <Btn big={big} tone="orange" icon={ChevronRight} onClick={() => setK(k + 1)}>{say(lang, t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}</Btn>}
+      </Bar>
     </div>
   )
 }

@@ -1,77 +1,75 @@
 // content/y7-science/U06_3/game.jsx
-// CRUST, MANTLE OR CORE? — the whole class standing. Your body is the Earth, from the
-// outside in: hands on your HEAD = crust, on your WAIST = mantle, on your KNEES = core.
-// A sentence; everyone answers at once. Wrong? Sit down. Rounds 4 and 5 are the traps.
-//   1 we live on it                    crust      2 iron and nickel             core
-//   3 very hot rock that flows slowly  mantle     4 the bottom of the 12 km hole  CRUST
-//   5 the rock under the sea floor     CRUST      6 the hottest part            core
+// CRUST, MANTLE OR CORE? The whole class standing; a real photo fills the slide. Your body is the
+// Earth, from the outside in: hands on your HEAD = crust, on your WAIST = mantle, on your KNEES =
+// core. Everyone answers at once. Wrong? Sit down. Rounds 4 and 5 are the traps.
+//   1 we live on it                    crust      2 iron and nickel               core
+//   3 hot rock that flows slowly       mantle     4 the bottom of the 12 km hole  CRUST
+//   5 the rock under the sea           CRUST      6 the hottest part              core
 //   7 it is broken into plates         crust      8 the biggest part (about 84%)  mantle
 import { useState } from 'react'
-import { ChevronRight, Eye, RotateCcw } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
-import { INK, MUTED, FONT, RULE, TEAL, CRUST, cutEarth } from './art.js'
-import { t, pick3, svgText, say, fit } from './words.js'
-import { Pic } from './parts.jsx'
+import { Page, Heading, Foot, Ask, Again } from '../U06_2/page.jsx'
+import { t, say, pick3 } from './words.js'
+import rockPic from './images/ganh-da-dia.jpg'
+import ironPic from './images/iron-meteorite.jpg'
+import mantlePic from './images/mantle-rock.jpg'
+import lidPic from './images/kola.jpg'
+import seaPic from './images/sea-floor.jpg'
+import moltenPic from './images/molten-iron.jpg'
+import crackPic from './images/thingvellir.jpg'
+import earthPic from './images/earth-asia.jpg'
 
-const GREEN_DARK = '#3d731c'
 const ROUNDS = [
-  { a: 'crust', name: ['We live on it.', 'Nous vivons dessus.', 'אנחנו חיים עליו.'], why: ['The crust is the outside layer.', 'La croûte est la couche du dehors.', 'הקרום הוא השכבה החיצונית.'] },
-  { a: 'core', name: ['It is made of iron and nickel.', 'Il est fait de fer et de nickel.', 'עשויה מברזל ומניקל.'], why: ['The core is metal. The other layers are rock.', 'Le noyau est en métal. Les autres couches sont en roche.', 'הליבה היא מתכת. השכבות האחרות הן סלע.'] },
-  { a: 'mantle', name: ['Very hot rock that flows slowly.', 'De la roche très chaude qui coule lentement.', 'סלע חם מאוד שזורם לאט.'], why: ['The mantle flows a few centimetres a year.', 'Le manteau coule de quelques centimètres par an.', 'המעטפת זורמת כמה סנטימטרים בשנה.'] },
-  { a: 'crust', name: ['The bottom of the deepest hole: 12 km.', 'Le fond du trou le plus profond : 12 km.', 'תחתית הבור העמוק ביותר: 12 ק"מ.'], why: ['Still the crust! It is about 35 km thick there.', 'Encore la croûte ! Elle fait environ 35 km là-bas.', 'עדיין הקרום! עוביו שם בערך 35 ק"מ.'] },
-  { a: 'crust', name: ['The rock under the sea floor.', 'La roche sous le fond de la mer.', 'הסלע מתחת לקרקעית הים.'], why: ['There is crust under the oceans, too.', 'Il y a aussi de la croûte sous les océans.', 'גם מתחת לאוקיינוסים יש קרום.'] },
-  { a: 'core', name: ['The hottest part of the Earth.', 'La partie la plus chaude de la Terre.', 'החלק החם ביותר בכדור הארץ.'], why: ['The core is about 5000 °C.', 'Le noyau est à environ 5000 °C.', 'הליבה חמה בערך 5000 מעלות.'] },
-  { a: 'crust', name: ['It is broken into large pieces.', 'Elle est cassée en grands morceaux.', 'הוא שבור לחתיכות גדולות.'], why: ['The pieces are called tectonic plates.', 'Les morceaux s’appellent les plaques tectoniques.', 'החתיכות נקראות לוחות טקטוניים.'] },
-  { a: 'mantle', name: ['The biggest part of the Earth.', 'La plus grande partie de la Terre.', 'החלק הגדול ביותר של כדור הארץ.'], why: ['More than three quarters of the Earth is mantle.', 'Plus des trois quarts de la Terre, c’est le manteau.', 'יותר משלושה רבעים מכדור הארץ הם מעטפת.'] },
+  { src: rockPic, a: 0, name: ['We live on it.', 'Nous vivons dessus.', 'אנחנו חיים עליו.'], why: ['It is the outside layer.', 'C’est la couche du dehors.', 'זו השכבה החיצונית.'] },
+  { src: ironPic, a: 2, name: ['It is made of iron and nickel.', 'C’est fait de fer et de nickel.', 'עשוי מברזל ומניקל.'], why: ['The core is metal. The crust and the mantle are rock.', 'Le noyau est en métal. La croûte et le manteau sont en roche.', 'הליבה היא מתכת. הקרום והמעטפת הם סלע.'] },
+  { src: mantlePic, a: 1, name: ['Hot rock that flows, very slowly.', 'De la roche chaude qui coule, très lentement.', 'סלע חם שזורם, לאט מאוד.'], why: ['It moves a few centimetres a year.', 'Il bouge de quelques centimètres par an.', 'היא זזה כמה סנטימטרים בשנה.'] },
+  { src: lidPic, a: 0, name: ['The bottom of the 12 km hole.', 'Le fond du trou de 12 km.', 'התחתית של הבור של 12 ק"מ.'], why: ['Still the crust! It is about 35 km thick there.', 'Encore la croûte ! Elle fait environ 35 km là-bas.', 'עדיין הקרום! שם הוא בעובי של בערך 35 ק"מ.'] },
+  { src: seaPic, a: 0, name: ['The rock under the sea.', 'La roche sous la mer.', 'הסלע שמתחת לים.'], why: ['There is crust under the oceans too.', 'Il y a aussi de la croûte sous les océans.', 'גם מתחת לאוקיינוסים יש קרום.'] },
+  { src: moltenPic, a: 2, name: ['The hottest part of the Earth.', 'La partie la plus chaude de la Terre.', 'החלק הכי חם בכדור הארץ.'], why: ['About 5000 °C.', 'Environ 5000 °C.', 'בערך 5000 מעלות.'] },
+  { src: crackPic, a: 0, name: ['It is broken into large plates.', 'C’est cassé en grandes plaques.', 'שבור ללוחות גדולים.'], why: ['Here in Iceland, two plates move apart.', 'Ici, en Islande, deux plaques s’écartent.', 'כאן באיסלנד, שני לוחות מתרחקים.'] },
+  { src: earthPic, at: '50% 50%', dark: true, a: 1, name: ['The biggest part of the Earth.', 'La plus grande partie de la Terre.', 'החלק הכי גדול בכדור הארץ.'], why: ['More than three quarters of the Earth is mantle.', 'Plus des trois quarts de la Terre, c’est le manteau.', 'יותר משלושה רבעים מכדור הארץ הם מעטפת.'] },
 ]
-const LAST = ROUNDS.length - 1
-const POSES = [
-  { id: 'crust', color: CRUST, name: ['CRUST', 'CROÛTE', 'קרום'], how: ['hands on your head', 'mains sur la tête', 'ידיים על הראש'], arms: 'M 0 -34 L -36 -56 L -14 -84 M 0 -34 L 36 -56 L 14 -84', bend: false },
-  { id: 'mantle', color: '#b8401f', name: ['MANTLE', 'MANTEAU', 'מעטפת'], how: ['hands on your waist', 'mains sur la taille', 'ידיים על המותניים'], arms: 'M 0 -34 L -38 -14 L -9 2 M 0 -34 L 38 -14 L 9 2', bend: false },
-  { id: 'core', color: '#a87c00', name: ['CORE', 'NOYAU', 'ליבה'], how: ['hands on your knees', 'mains sur les genoux', 'ידיים על הברכיים'], arms: 'M 0 -28 L -26 4 L -17 26 M 0 -28 L 26 4 L 17 26', bend: true },
+const PARTS = [
+  { bg: '#8a5a2b', name: ['Crust', 'Croûte', 'קרום'], how: ['hands on your head', 'mains sur la tête', 'ידיים על הראש'], body: 'M30 32V52M30 34L8 26L22 8M30 34L52 26L38 8M30 52L20 76M30 52L40 76' },
+  { bg: '#c2391b', name: ['Mantle', 'Manteau', 'מעטפת'], how: ['hands on your waist', 'mains sur la taille', 'ידיים על המותניים'], body: 'M30 32V52M30 33L8 42L27 52M30 33L52 42L33 52M30 52L20 76M30 52L40 76' },
+  { bg: '#946200', name: ['Core', 'Noyau', 'ליבה'], how: ['hands on your knees', 'mains sur les genoux', 'ידיים על הברכיים'], body: 'M30 32V50M30 34L10 46L18 60M30 34L50 46L42 60M30 50L16 60L20 76M30 50L44 60L40 76' },
 ]
 
-export function LayerGame({ lang = 'en', isDisplayMode: big = false }) {
+export function LayerGame({ lang = 'en' }) {
+  const rtl = lang === 'he' ? 'rtl' : undefined
   const [n, setN] = useState(0)
-  const [shown, setShown] = useState(false)
-  const L = (three) => pick3(lang, three)
+  const [told, setTold] = useState(false)
   const r = ROUNDS[n]
-  const name = L(r.name), why = L(r.why)
-  const rules = t(lang, 'Crust, mantle or core? Everyone at once. Wrong? Sit down.', 'Croûte, manteau ou noyau ? Tous ensemble. Tu t’es trompé ? Assieds-toi.', 'קרום, מעטפת או ליבה? כולם ביחד. טעיתם? שבו.')
-  const lit = { crust: ['crust'], mantle: ['mantle'], core: ['outer', 'inner'] }[r.a]
+  const last = n === ROUNDS.length - 1
   return (
-    <div className="w-full h-full flex flex-col gap-3 select-none">
-      <div className="flex-1 min-h-0 w-full">
-        <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-          <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
-          <rect x="24" y="18" width="1452" height="176" rx="18" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-          <Pic svg={cutEarth(118, 106, 76, { lit: shown ? lit : [] })} />
-          <text x="1456" y="52" fontFamily={FONT} fontSize="27" fontWeight="800" fill={MUTED} {...svgText(lang, 'end')}>{t(lang, `Round ${n + 1} of ${ROUNDS.length}`, `Manche ${n + 1} sur ${ROUNDS.length}`, `סיבוב ${n + 1} מתוך ${ROUNDS.length}`)}</text>
-          <text x="830" y="128" fontFamily={FONT} fontSize={fit(name, 1180, 60)} fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{name}</text>
-          {POSES.map((p, i) => {
-            const right = shown && r.a === p.id, x = 40 + i * 486
-            return (
-              <g key={p.id} opacity={shown && !right ? 0.28 : 1}>
-                <rect x={x} y="214" width="448" height="226" rx="20" fill={right ? '#eef6e6' : '#f7fafc'} stroke={right ? GREEN_DARK : RULE} strokeWidth={right ? 6 : 3} />
-                <g transform={`translate(${x + 96} 350) scale(1.16)`} stroke={p.color} strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
-                  <circle cx="0" cy={p.bend ? -60 : -66} r="16" fill={p.color} />
-                  <path d={`M 0 ${p.bend ? -44 : -50} V 6 ${p.bend ? 'M 0 6 L -18 28 L -15 58 M 0 6 L 18 28 L 15 58' : 'M 0 6 L -15 58 M 0 6 L 15 58'}`} />
-                  <path d={p.arms} strokeWidth="7.5" />
-                </g>
-                <text x={x + 298} y="326" fontFamily={FONT} fontSize={fit(L(p.name), 240, 54)} fontWeight="900" fill={p.color} {...svgText(lang, 'middle')}>{L(p.name)}</text>
-                <text x={x + 298} y="374" fontFamily={FONT} fontSize={fit(L(p.how), 270, 28)} fontWeight="800" fill={MUTED} {...svgText(lang, 'middle')}>{L(p.how)}</text>
-                {right && <g><circle cx={x + 412} cy="250" r="22" fill={GREEN_DARK} /><path d={`M ${x + 400} 250 l 9 9 l 14 -18`} stroke="#ffffff" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>}
-              </g>
-            )
-          })}
-          <text x="750" y="492" fontFamily={FONT} fontSize={fit(shown ? why : rules, 1420, 35)} fontWeight="900" fill={shown ? GREEN_DARK : INK} {...svgText(lang, 'middle')}>{shown ? why : rules}</text>
-        </svg>
+    <Page photo={r.src} at={r.at} alt="" className="bg-black">
+      <Heading lang={lang} eyebrow={t(lang, `A game · everyone stands · ${n + 1} of ${ROUNDS.length}`, `Un jeu · tout le monde debout · ${n + 1} sur ${ROUNDS.length}`, `משחק · כולם עומדים · ${n + 1} מתוך ${ROUNDS.length}`)} title={t(lang, 'Crust, Mantle or Core?', 'Croûte, manteau ou noyau ?', 'קרום, מעטפת או ליבה?')} />
+      <div dir="ltr" className="absolute right-[3.4%] top-[21%] flex w-[29%] flex-col gap-[1.6vh] max-sm:top-[20%] max-sm:w-[62%]">
+        {PARTS.map((p, i) => {
+          const right = told && i === r.a
+          return (
+            <div key={i} className={`flex items-center gap-[0.6em] rounded-2xl px-[0.8em] py-[0.25em] font-black text-white shadow-2xl transition-all text-[clamp(1.1rem,min(2.4vw,4.2vh),3rem)] short:!text-base ${told && !right ? 'opacity-25' : ''} ${right ? 'scale-105 ring-[5px] ring-white' : ''}`} style={{ background: right ? '#3d7a1c' : p.bg }}>
+              <svg viewBox="0 0 60 80" className="h-[2.2em] w-auto shrink-0" aria-hidden="true">
+                <g fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><circle cx="30" cy="17" r="8" fill="#fff" stroke="none" /><path d={p.body} /></g>
+              </svg>
+              <span dir={rtl} className="min-w-0 flex-1 leading-[1.05]">
+                <span className="block">{pick3(lang, p.name)}</span>
+                <span className="block text-[0.56em] font-bold leading-[1.15]">{pick3(lang, p.how)}</span>
+              </span>
+              {right && <Check className="h-[1.1em] w-[1.1em] shrink-0" strokeWidth={4} aria-hidden="true" />}
+            </div>
+          )
+        })}
       </div>
-      <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="teal" icon={Eye} disabled={shown} onClick={() => setShown(true)}>{say(lang, t(lang, 'Show the answer', 'Voir la réponse', 'הצגת התשובה'))}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} disabled={!shown || n === LAST} onClick={() => { setN(n + 1); setShown(false) }}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'לסיבוב הבא'))}</Btn>
-        <Btn big={big} tone="slate" icon={RotateCcw} disabled={n === 0 && !shown} onClick={() => { setN(0); setShown(false) }}>{say(lang, t(lang, 'Start over', 'Recommencer', 'מהתחלה'))}</Btn>
-      </div>
-    </div>
+      <Foot
+        button={told && !last && <Btn big tone="orange" icon={ChevronRight} onClick={() => { setN(n + 1); setTold(false) }}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'לסיבוב הבא'))}</Btn>}
+        again={<Again lang={lang} dark onClick={() => { setN(0); setTold(false) }} disabled={n === 0 && !told} />}
+      >
+        <Ask lang={lang} open={told} onToggle={() => setTold((v) => !v)} question={<span className="text-[1.25em]">{pick3(lang, r.name)}</span>} why={pick3(lang, r.why)}>
+          {[t(lang, 'The crust', 'La croûte', 'הקרום'), t(lang, 'The mantle', 'Le manteau', 'המעטפת'), t(lang, 'The core', 'Le noyau', 'הליבה')][r.a]}
+        </Ask>
+      </Foot>
+    </Page>
   )
 }

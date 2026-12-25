@@ -382,7 +382,7 @@ export const CLASSROOM_LESSONS = [
   {
     course: 'y7-science', slug: 'U06_3', classKey: 'science:Year 7', unit: '6.3', teacher: 'Mr. Bowen',
     title: 'Structure of the Earth',
-    subtitle: 'Go inside, find the clues and watch the land move: crust, mantle and core, Wegener’s evidence, and 225 million years on one map',
+    subtitle: 'What is under your feet, and why it moves: a journey to the centre, three clues, 225 million years on one map, and a lake of lava',
   },
   {
     course: 'y7-science', slug: 'U06_4', classKey: 'science:Year 7', unit: '6.4', teacher: 'Mr. Bowen',

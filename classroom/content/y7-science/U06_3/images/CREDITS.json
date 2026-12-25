@@ -8,27 +8,34 @@
     "usage": "Cropped to the lid"
   },
   {
-    "name": "wegener.jpg",
-    "title": "File:Alfred Wegener ca.1924-30.jpg",
-    "descUrl": "https://commons.wikimedia.org/wiki/File:Alfred_Wegener_ca.1924-30.jpg",
-    "license": "Public domain",
-    "artist": "Unknown author",
-    "usage": "Cropped"
-  },
-  {
-    "name": "mesosaurus.jpg",
-    "title": "File:Mesosaurus tenuidens (Brazilië-Vroeg Perm) Naturhistorisches Museum Wenen.jpg",
-    "descUrl": "https://commons.wikimedia.org/wiki/File:Mesosaurus_tenuidens_(Brazili%C3%AB-Vroeg_Perm)_Naturhistorisches_Museum_Wenen.jpg",
-    "license": "CC BY-SA 4.0",
-    "artist": "Paul Hermans",
-    "usage": "Cropped to the fossil"
+    "name": "ganh-da-dia.jpg",
+    "title": "File:Gành Đá Đĩa (16992911798).jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a_(16992911798).jpg",
+    "license": "CC BY 2.0",
+    "artist": "Sketyl none"
   },
   {
     "name": "mantle-rock.jpg",
     "title": "File:Peridotitic mantle xenolith.JPG",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Peridotitic_mantle_xenolith.JPG",
     "license": "CC BY-SA 1.0",
-    "artist": "Woudloper 10:57, 31 January 2007 (UTC)",
+    "artist": "Woudloper",
+    "usage": "Cropped"
+  },
+  {
+    "name": "lava-river.jpg",
+    "title": "File:USGS Kīlauea multimediaFile-2062.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:USGS_K%C4%ABlauea_multimediaFile-2062.jpg",
+    "license": "Public domain",
+    "artist": "United States Geological Survey",
+    "usage": "Cropped; slide 5, before the film (the same volcano)"
+  },
+  {
+    "name": "molten-iron.jpg",
+    "title": "File:In-stream inoculation addition while molten cast iron is poured to a green sand mold in a foundry in Bangladesh.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:In-stream_inoculation_addition_while_molten_cast_iron_is_poured_to_a_green_sand_mold_in_a_foundry_in_Bangladesh.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sm faysal",
     "usage": "Cropped"
   },
   {
@@ -39,6 +46,53 @@
     "artist": "Kevin Walsh"
   },
   {
+    "name": "mesosaurus.jpg",
+    "title": "File:Mesosaurus tenuidens (Brazilië-Vroeg Perm) Naturhistorisches Museum Wenen.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Mesosaurus_tenuidens_(Brazili%C3%AB-Vroeg_Perm)_Naturhistorisches_Museum_Wenen.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Paul Hermans",
+    "usage": "Cropped to the fossil"
+  },
+  {
+    "name": "mesosaurus-whole.jpg",
+    "title": "File:Mesosaurus tenuidens (Brazilië-Vroeg Perm) Naturhistorisches Museum Wenen.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Mesosaurus_tenuidens_(Brazili%C3%AB-Vroeg_Perm)_Naturhistorisches_Museum_Wenen.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Paul Hermans",
+    "usage": "The whole photo, the museum label covered; slide 10"
+  },
+  {
+    "name": "wegener.jpg",
+    "title": "File:Alfred Wegener ca.1924-30.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Alfred_Wegener_ca.1924-30.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "usage": "Made smaller"
+  },
+  {
+    "name": "wegener-1912.jpg",
+    "title": "File:Wegener Expedition-1912 008.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Wegener_Expedition-1912_008.jpg",
+    "license": "Public domain",
+    "artist": "Unknown photographer; Archive of the Alfred Wegener Institute",
+    "usage": "Cropped; slide 14"
+  },
+  {
+    "name": "lava-lake.jpg",
+    "title": "File:Erta-ale lac-de-lave 2001.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Erta-ale_lac-de-lave_2001.jpg",
+    "license": "CC BY 2.5",
+    "artist": "Hervé Sthioul",
+    "usage": "Cropped; slide 15, before the film (the same lava lake)"
+  },
+  {
+    "name": "sea-floor.jpg",
+    "title": "File:Nur05018-Pillow lavas off Hawaii.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Nur05018-Pillow_lavas_off_Hawaii.jpg",
+    "license": "Public domain",
+    "artist": "NOAA Photo Library (nur05018), OAR/National Undersea Research Program"
+  },
+  {
     "name": "thingvellir.jpg",
     "title": "File:Almannagjá rift at Þingvellir National Park.jpg",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Almannagj%C3%A1_rift_at_%C3%9Eingvellir_National_Park.jpg",
@@ -46,11 +100,50 @@
     "artist": "Olga Ernst"
   },
   {
-    "name": "ganh-da-dia.jpg",
-    "title": "File:Gành Đá Đĩa (16992911798).jpg",
-    "descUrl": "https://commons.wikimedia.org/wiki/File:G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a_(16992911798).jpg",
-    "license": "CC BY 2.0",
-    "artist": "Sketyl none"
+    "name": "iceland-crack.jpg",
+    "title": "File:SCUBA Silfra.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:SCUBA_Silfra.jpg",
+    "license": "Public domain",
+    "artist": "Thomei08",
+    "usage": "Cropped; slide 24, before the film"
+  },
+  {
+    "name": "earth-asia.jpg",
+    "title": "EPIC image epic_1b_20240420042159, 20 April 2024",
+    "descUrl": "https://epic.gsfc.nasa.gov/?date=2024-04-20",
+    "license": "Public domain",
+    "artist": "NASA EPIC camera, NOAA DSCOVR spacecraft",
+    "usage": "Cropped to the Earth, colours made stronger; slides 1 and 21"
+  },
+  {
+    "name": "earth.jpg",
+    "title": "File:Blue Marble Next Generation + topography + bathymetry.jpg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Blue_Marble_Next_Generation_%2B_topography_%2B_bathymetry.jpg",
+    "license": "Public domain",
+    "artist": "Reto Stöckli, NASA Earth Observatory",
+    "usage": "Made smaller and brighter; the land on every map (landgl.js) and the map on slide 18"
+  },
+  {
+    "name": "blocks.png",
+    "title": "Natural Earth 1:50m land",
+    "descUrl": "https://www.naturalearthdata.com/",
+    "license": "Public domain",
+    "artist": "Natural Earth",
+    "usage": "Which piece of land each point of earth.jpg belongs to"
+  },
+  {
+    "name": "clue-shapes.jpg",
+    "title": "South America and Africa pushed together, made for this lesson",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Blue_Marble_Next_Generation_%2B_topography_%2B_bathymetry.jpg",
+    "license": "Public domain (satellite picture)",
+    "artist": "Drawn by slide 9 (clues.jsx) from earth.jpg"
+  },
+  {
+    "name": "clue-rocks.jpg",
+    "title": "The same, with the matching rocks, made for this lesson",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Blue_Marble_Next_Generation_%2B_topography_%2B_bathymetry.jpg",
+    "license": "Public domain (satellite picture)",
+    "artist": "Drawn by slide 9 (clues.jsx) from earth.jpg"
   },
   {
     "name": "../world.js (land)",
@@ -74,5 +167,37 @@
     "license": "Open Data Commons Attribution License",
     "artist": "Peter Bird; prepared by Hugo Ahlenius, Nordpil",
     "usage": "Small plates joined to their neighbours, as on the book’s map"
+  },
+  {
+    "name": "../eurasia.js",
+    "title": "PB2002 plates (Bird, 2003)",
+    "descUrl": "https://github.com/fraxen/tectonicplates",
+    "license": "Open Data Commons Attribution License",
+    "artist": "Peter Bird; prepared by Hugo Ahlenius, Nordpil",
+    "usage": "The Eurasian plate, with the small plates the book joins to it"
+  },
+  {
+    "name": "YouTube 6J6X9PsAR5w",
+    "title": "Rivers of molten lava high up Pulama Pali - Kilauea Volcano Hawaii",
+    "descUrl": "https://www.youtube.com/watch?v=6J6X9PsAR5w",
+    "license": "(c) the maker - NOT openly licensed",
+    "artist": "Leigh Hilbert",
+    "usage": "A Strange River, 0:50 to 0:58, silent. Embedded from YouTube, never copied"
+  },
+  {
+    "name": "YouTube PZjPGdXMMso",
+    "title": "Lava Lake Tectonics",
+    "descUrl": "https://www.youtube.com/watch?v=PZjPGdXMMso",
+    "license": "(c) the maker - NOT openly licensed",
+    "artist": "Chris Rowan",
+    "usage": "What Moves the Land?, 0:12 to 0:24, silent. Embedded from YouTube, never copied"
+  },
+  {
+    "name": "YouTube tliU5A8m7Lg",
+    "title": "Silfra Fissure - Dive Between Two Continental Plates",
+    "descUrl": "https://www.youtube.com/watch?v=tliU5A8m7Lg",
+    "license": "(c) the maker - NOT openly licensed",
+    "artist": "Wonder World",
+    "usage": "The Crack That Grows, 0:27 to 0:33, silent. Embedded from YouTube, never copied"
   }
 ]
