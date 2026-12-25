@@ -129,6 +129,4 @@
 @media (prefers-reduced-motion: reduce) { .scene-shake, .scene-quake, .scene-flash { animation-duration: 0.01s; animation-iteration-count: 1; } }
 @keyframes scene-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1 } to { stroke-dasharray: 1; stroke-dashoffset: 0 } }
 .scene-draw { animation: scene-draw 0.9s ease-out; }
-@keyframes scene-nudge { 0%, 82%, 100% { translate: 0 0 } 87% { translate: 7px 0 } 93% { translate: -4px 0 } }
-.scene-nudge:not(:active):not(:focus) { animation: scene-nudge 3.2s ease-in-out infinite; }
 @keyframes scene-pan { from { transform: scale(1) } to { transform: scale(1.12) translate(-1.5%, -1%) } }

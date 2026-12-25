@@ -104,20 +104,15 @@ export const isLouderAndHigher = (v) => !!v && v.height > HUM.height && v.waves 
 
 // ── "Fix the Film" ─────────────────────────────────────────────────────────
 /**
- * What is still wrong with a clip's sound. `fix` { loud, pitch, start, off } is what the student
- * set; `want` has only the parts this clip marks: `loud` and `pitch` as the levels that are right,
- * [least, most], `start` in seconds (`near` either side), or `off: true`. The answer names each
- * part still wrong, and which way it has to go: { pitch: 1 } is "higher".
+ * What is still wrong with a clip's sound. `fix` { loud, pitch } are the levels the student set;
+ * `want` has only the parts this clip marks, as the levels that are right, [least, most]. The
+ * answer names each part still wrong, and which way it has to go: { pitch: 1 } is "higher".
  */
-export function filmMark(fix, want, near = 0.3) {
-  if (want.off) return fix.off ? {} : { off: true }
-  if (fix.off) return { off: true }
+export function filmMark(fix, want) {
   const bad = {}
-  for (const k of ['loud', 'pitch']) {
-    const range = want[k]
-    if (range && (fix[k] < range[0] || fix[k] > range[1])) bad[k] = fix[k] < range[0] ? 1 : -1
+  for (const [k, [least, most]] of Object.entries(want)) {
+    if (fix[k] < least || fix[k] > most) bad[k] = fix[k] < least ? 1 : -1
   }
-  if (want.start != null && Math.abs(fix.start - want.start) > near) bad.start = Math.sign(want.start - fix.start)
   return bad
 }
 

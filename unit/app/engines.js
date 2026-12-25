@@ -50,7 +50,7 @@ export const ENGINES = {
     props: usual,
     toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.scenes?.list || []).length : 0),
   },
-  // Fix the Film (Science 6.1): clips whose sound is wrong, mended in a small video editor. The
+  // Fix the Film (Science 6.1): clips whose sound is wrong or missing. The
   // same player; the unit's `film` is a list of scenes like `scenes`.
   FixTheFilm: {
     nativeMax: 100,

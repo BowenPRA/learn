@@ -93,11 +93,15 @@ shape). Marks are full at the first try and half after a mistake; at the end the
 a screen right for full marks ("Fix N" on the tile). Saved after every screen
 (`src/utils/scenesSave.js`); it opens at the first screen not done.
 
-**Fix the Film** (engine `FixTheFilm`, the unit's `film`, the same player): six clips whose sound
-is wrong, in a small video editor (`src/data/Y7_SCI/U06_1/film/Editor.jsx`), then a free studio. A
-taller wave is louder, more waves is the recording really played faster, and the sound is dragged
-along a timeline. The tools come one at a time: the wave, then the time, then taking the sound out.
-`want` gives the right levels as a range, since a real sound has no one right loudness. Three jobs
+**Fix the Film** (engine `FixTheFilm`, the unit's `film`, the same player): six short clips, then a
+free studio (`src/data/Y7_SCI/U06_1/film/`). In three the sound is wrong and the student changes its
+wave with − and + and hears it at once: more waves (the blackbird; the recording really is played
+faster), a taller wave (the storm), then both (the mosquito). In three the sound is missing and one
+tap plays the film with the answer: the cannon far away, the Moon, under the sea. `want` gives the
+right levels as a range, since a real sound has no one right loudness. The first version had a
+timeline to drag the sound along and a sum for the seconds; Mr. Bowen found that "too much" the same
+day: **keep what is fun to hear, with one kind of thing to do on a screen**. The top line says what
+is wrong, and the line by the buttons names the button to press next, one step at a time. Three clips
 are real films from Wikimedia Commons (`media/CREDITS.json`; the studio names the makers).
 
 **Sound** is `src/utils/soundDesk.js`; every rule for marking is in `src/utils/soundMarks.js`

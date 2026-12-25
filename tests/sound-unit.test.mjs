@@ -55,13 +55,13 @@ test('shaping a wave: the one change asked for, and nothing else', () => {
 })
 
 test('Fix the Film: each part still wrong is named, and which way it must go', () => {
-  const want = { pitch: [0, 1], loud: [2, 4], start: 5 }
-  assert.deepEqual(filmMark({ pitch: 4, loud: 0, start: 0 }, want), { pitch: -1, loud: 1, start: 1 })
-  assert.deepEqual(filmMark({ pitch: 1, loud: 3, start: 5.25 }, want), {})
-  assert.deepEqual(filmMark({ pitch: 1, loud: 3, start: 5.5 }, want), { start: -1 })
-  assert.deepEqual(filmMark({ pitch: 1, loud: 3, start: 5, off: true }, want), { off: true })
-  assert.deepEqual(filmMark({ off: false }, { off: true }), { off: true })
-  assert.deepEqual(filmMark({ off: true }, { off: true }), {})
+  const mosquito = { pitch: [3, 4], loud: [0, 1] }
+  assert.deepEqual(filmMark({ pitch: 1, loud: 3 }, mosquito), { pitch: 1, loud: -1 })
+  assert.deepEqual(filmMark({ pitch: 3, loud: 3 }, mosquito), { loud: -1 })
+  assert.deepEqual(filmMark({ pitch: 4, loud: 0 }, mosquito), {})
+  // a clip that marks only the pitch does not mind how loud it is
+  assert.deepEqual(filmMark({ pitch: 2, loud: 0 }, { pitch: [3, 4] }), { pitch: 1 })
+  assert.deepEqual(filmMark({ pitch: 3, loud: 0 }, { pitch: [3, 4] }), {})
   assert.equal(rateAt(3, 3), 1)
   assert.ok(rateAt(4, 3) > 1 && rateAt(2, 3) < 1)
   assert.deepEqual([worth(0), worth(1), worth(5), worth(1, 2)], [1, 0.5, 0.5, 1])
