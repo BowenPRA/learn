@@ -79,9 +79,9 @@ export function StormCount({ lang = 'en' }) {
       <Heading lang={lang} eyebrow={t(lang, 'Speed of sound · page 194', 'Vitesse du son · page 194', 'מהירות הקול · עמוד 194')} title={t(lang, 'How Far Is the Storm?', 'À quelle distance est l’orage ?', 'כמה רחוקה הסערה?')} />
 
       {phase !== 'ready' && (
-        <div dir="ltr" className="absolute inset-x-0 top-[30%] flex items-baseline justify-center gap-[5vw]">
+        <div dir="ltr" className={`absolute inset-x-0 flex items-baseline justify-center gap-[5vw] transition-all duration-300 ${phase === 'sum' || phase === 'told' ? 'top-[21%]' : 'top-[30%]'}`}>
           {[1, 2, 3].map((k) => (
-            <span key={k} className="font-black leading-none text-white text-[clamp(5rem,15vw,19rem)] short:!text-[6rem]" style={{ ...SHADOW, opacity: count >= k ? 1 : 0, animation: count === k ? 'u061-pop .35s ease-out' : undefined }}>{k}</span>
+            <span key={k} className="font-black leading-none text-white text-[clamp(5rem,min(15vw,25vh),19rem)] [@media(max-height:700px)]:text-[6.2rem] short:!text-[6rem]" style={{ ...SHADOW, opacity: count >= k ? 1 : 0, animation: count === k ? 'u061-pop .35s ease-out' : undefined }}>{k}</span>
           ))}
         </div>
       )}

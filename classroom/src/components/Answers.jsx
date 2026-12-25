@@ -37,7 +37,7 @@ export function Answer({ open, onToggle, children, why, label, phone, lang = 'en
     <button type="button" data-card onClick={onToggle} aria-expanded={open} dir={rtl}
       className={`grid w-full shrink-0 place-items-center rounded-2xl border-[4px] px-[clamp(0.6rem,1.4vw,1.8rem)] py-[clamp(0.25rem,0.9vh,0.9rem)] text-center font-black leading-[1.12] transition-colors duration-200 ${open ? OPEN : CLOSED} ${className}`}>
       <span ref={ref} className="sr-only">{`${open ? hide(lang) : phone ?? words}`}</span>
-      <span className={`col-start-1 row-start-1 flex items-center justify-center gap-[0.45em] ${big ? 'text-[clamp(1.5rem,3.1vw,3.9rem)]' : 'text-[clamp(1.15rem,2.6vw,2.4rem)]'} short:!text-xl ${open ? 'animate-in fade-in zoom-in-75 duration-300' : 'invisible'}`}>
+      <span className={`col-start-1 row-start-1 flex items-center justify-center gap-[0.45em] ${big ? 'text-[clamp(1.5rem,min(3.1vw,5.5vh),3.9rem)]' : 'text-[clamp(1.1rem,min(2.6vw,4vh),2.4rem)]'} short:!text-xl ${open ? 'animate-in fade-in zoom-in-75 duration-300' : 'invisible'}`}>
         <Check className="h-[1.05em] w-[1.05em] shrink-0" strokeWidth={4} aria-hidden="true" />
         <span>
           <span className="block">{children}</span>

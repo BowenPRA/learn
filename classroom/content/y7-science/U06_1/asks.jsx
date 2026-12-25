@@ -171,8 +171,8 @@ export function EarOnDesk({ lang = 'en', isDisplayMode: big = false }) {
 }
 
 // ── 21. Four quick questions ───────────────────────────────────────────────
-const TwoWaves = () => (
-  <svg viewBox="0 0 420 96" className="h-[clamp(2.4rem,9vh,6.2rem)] w-auto max-w-full short:!h-7" aria-hidden="true">
+const TwoWaves = ({ big }) => (
+  <svg viewBox="0 0 420 96" className={`w-auto max-w-full short:!h-7 ${big ? 'h-[clamp(2.4rem,8vh,6.2rem)]' : 'h-[clamp(1.6rem,5.4vh,3.6rem)]'}`} aria-hidden="true">
     <Svg html={wave(8, 24, 404, 17, 3, '#cfe8bb', 6) + wave(8, 72, 404, 17, 9, '#ffffff', 6)} />
   </svg>
 )
@@ -193,8 +193,8 @@ export function QuickQuestions({ lang = 'en', isDisplayMode: big = false }) {
             <span className="flex aspect-square w-[1.7em] shrink-0 items-center justify-center rounded-full bg-[#5c2483] text-white">{i + 1}</span>
             <span>{parseInlineText(pick3(lang, k.q), { strongClass: 'font-black text-[#c25e12] dark:text-[#ffb46b]' })}</span>
           </div>
-          <Answer open={open.includes(i)} onToggle={() => flip(i)} label="" phone={t(lang, `Answer ${i + 1}`, `Réponse ${i + 1}`, `תשובה ${i + 1}`)} lang={lang} big={big} className="h-full min-h-0" why={k.why && pick3(lang, k.why)}>
-            {k.draw ? <TwoWaves /> : pick3(lang, k.a)}
+          <Answer open={open.includes(i)} onToggle={() => flip(i)} label="" phone={t(lang, `Answer ${i + 1}`, `Réponse ${i + 1}`, `תשובה ${i + 1}`)} lang={lang} big={big} className="h-full min-h-0 !py-0" why={k.why && pick3(lang, k.why)}>
+            {k.draw ? <TwoWaves big={big} /> : pick3(lang, k.a)}
           </Answer>
         </div>
       ))}

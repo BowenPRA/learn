@@ -47,12 +47,12 @@ export function TakeTheAirAway({ lang = 'en', isDisplayMode: big = false }) {
               <text x="516" y="352" fontFamily={FONT} fontSize="30" fontWeight="bold" fill="#d83a2e" {...svgText(lang, 'end')}>{t(lang, 'air out', 'l’air sort', 'האוויר יוצא')}</text>
               <text x="250" y="40" fontFamily={FONT} fontSize="34" fontWeight="bold" fill={KEY} {...svgText(lang, 'middle')}>{t(lang, 'an alarm in a glass jar', 'une alarme dans un bocal', 'שעון מעורר בצנצנת זכוכית')}</text>
             </svg>
-            <div dir={rtl} className="flex min-w-0 flex-1 flex-col justify-center gap-[3%]">
-              <div className={`font-black leading-tight text-slate-900 dark:text-white ${big ? 'text-[clamp(1.4rem,3vw,3.6rem)]' : 'text-3xl'}`}>
+            <div dir={rtl} className="flex min-w-0 flex-1 flex-col justify-center gap-[clamp(0.3rem,1.5vh,1rem)]">
+              <div className={`font-black leading-tight text-slate-900 dark:text-white ${big ? 'text-[clamp(1.4rem,min(3vw,5.4vh),3.6rem)]' : 'text-[clamp(1.1rem,min(2.4vw,3.5vh),1.9rem)]'}`}>
                 {t(lang, 'A pump takes the air out of the jar. The sound gets…', 'Une pompe enlève l’air du bocal. Le son devient…', 'משאבה מוציאה את האוויר מהצנצנת. הקול נעשה…')}
               </div>
               {CHOICES.map((c, k) => (
-                <div key={c[0]} className={`flex items-center gap-[3%] rounded-2xl border-4 px-[3%] font-black transition-all duration-300 ${phase === 'ask' ? 'border-[#5c2483]/30 bg-white py-[1.6%] text-slate-900' : k === 1 ? 'scale-[1.03] border-[#3d7a1c] bg-[#eaf5e1] py-[1.6%] text-[#2c5a13] shadow-xl' : 'border-slate-200 bg-white py-[0.6%] text-slate-900 opacity-25'} ${big ? 'text-[clamp(1.3rem,2.7vw,3.2rem)]' : 'text-2xl'}`}>
+                <div key={c[0]} className={`flex items-center gap-[3%] rounded-2xl border-4 px-[3%] font-black transition-all duration-300 ${phase === 'ask' ? 'border-[#5c2483]/30 bg-white py-[1.6%] text-slate-900' : k === 1 ? 'scale-[1.03] border-[#3d7a1c] bg-[#eaf5e1] py-[1.6%] text-[#2c5a13] shadow-xl' : 'border-slate-200 bg-white py-0 text-slate-900 opacity-25'} ${big ? 'text-[clamp(1.3rem,min(2.7vw,4.9vh),3.2rem)]' : 'text-[clamp(0.95rem,min(2vw,2.8vh),1.5rem)]'}`}>
                   <span className={`flex aspect-square w-[1.6em] shrink-0 items-center justify-center rounded-full text-white ${phase === 'told' && k === 1 ? 'bg-[#3d7a1c]' : 'bg-[#5c2483]'}`}>{phase === 'told' && k === 1 ? <Check className="h-[1.05em] w-[1.05em]" strokeWidth={4} /> : k + 1}</span>
                   {pick(lang, c)}
                 </div>
