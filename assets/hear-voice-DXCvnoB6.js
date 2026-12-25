@@ -1,0 +1,1 @@
+var e=`/assets/hear-voice-DK9t3Xsg.mp3`;export{e as t};
