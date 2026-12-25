@@ -139,6 +139,9 @@ are hash routes (`/#/...`), because GitHub Pages has no server rewrites.
 - **Task kind engine**: interactive screens listed in ENGINES. `unit/app/engines.js`
 - **Tide Lab**: Science 3.4 river tide task. `unit/src/tasks/TideLab.jsx`
 - **Protractor**: drag and turn a protractor onto 8 angles, read and type the size. `unit/app/tasks/ProtractorTask.jsx`
+- **Lesson of scenes** (Science 6.1, the pattern for science units): full-window screens answered on the picture, no two in a row alike; one bar at the foot; put-it-right at the end. `unit/src/tasks/Scenes.jsx`, `unit/src/components/scenes/kit.jsx`, `unit/src/utils/scenesSave.js`
+- **Fix the Film**: Science 6.1: clips with the wrong sound, mended in a small video editor (loudness, pitch, start time, sound out), then a free studio with any film and any sound. `unit/src/data/Y7_SCI/U06_1/film/Editor.jsx`, `unit/src/utils/soundDesk.js`, `unit/src/utils/soundMarks.js`
+- **Quiz questions with their own picture or sound** (`type: 'own'`): Science 6.1's moving particles, two notes to hear, a wave to shape. `unit/src/data/Y7_SCI/U06_1/QuizViews.jsx`, `unit/src/tasks/Assessment.jsx`
 - **Quadrilaterals (QuadCheck)**: draw from a sketch, fourth angle, 360° check. `unit/src/tasks/ZeroLine.jsx`
 - **Bus Stop (short division)**: the whole bus stop open from the first problem, as on paper: every digit and remainder typed, +0 to add a zero, the answer typed underneath (rounded for a `dp` item). One Check marks up to the first mistake, which gets a hint; Hint and Show me only on request; a problem filled in pays half. Items may be fractions ("Write 13/8 as a decimal"). The board in hand is saved as it is typed and reopens as it was; the end of a go offers to redo the problems paid half; the answers so far beside the board from 1024 px. Maths 7.1's Fractions to decimals (engine BusStop). `unit/src/tasks/ShortDivision.jsx`, `unit/src/utils/shortDivision.js`
 - **Balance (solving equations)**: the Dashboard's Balance task: the equation on a beam, one move (+ − × ÷ a number or an x term) done to both sides at a time, the written working building up beside it; Undo, Reset, Show me (half marks); an item's `tidy` shows the equation as written (a bracket, like terms) above its first line. Saves after each equation and opens at the first one not solved. No answer key: the moves, target and hint come from the equation. Upper Secondary Maths 1 (engine Balance). `unit/src/tasks/EquationBalance.jsx`, `unit/src/components/math/LinearMath.jsx`, `unit/src/utils/linearEquation.js`
@@ -311,3 +314,4 @@ Units (`src/data/units.js`), in order:
 
 Lesson packs: one converted pack (Year 5 Maths, `packs/`) and three hand-made demo packs
 on negative numbers (`src/lib/demo/packY5Negatives.js`).
+- **Science 6.1 Sound Waves** (three parts, English, French, Hebrew): Lesson 35, Fix the Film 40, Quiz 25. `unit/src/data/Y7_SCI/U06_1/data.js`

@@ -183,6 +183,25 @@ export const UNITS = [
     ],
   },
   {
+    // Science 6.1 (Bowen, 25 December 2026: "a full unit for my student to do online ... 3
+    // parts (an adapted version of the classroom lesson with fat trimmed where students should
+    // answer questions, some kind of interesting activity with well made widgets, and a quiz)
+    // ... my previous units were too repetitive and monotonous ... more engaging and less busy
+    // work ... my exemplar for science online units"). Three tasks, 100 XP: a lesson of
+    // scenes (unit/src/tasks/Scenes.jsx), Fix the Film, and a quiz. English, French, Hebrew.
+    track: 'Y7_SCI', unit: 'U06_1', classKey: 'science:Year 7', label: '6.1', teacher: 'Mr. Bowen',
+    title: 'Sound Waves', titleFr: 'Les ondes sonores', titleHe: 'גלי קול',
+    subtitle: 'What sound is, how it gets to your ear, and how to change it. Turn your sound on.',
+    subtitleFr: 'Ce qu’est le son, comment il arrive à ton oreille, et comment le changer. Mets le son.',
+    subtitleHe: 'מהו קול, איך הוא מגיע לאוזן ואיך משנים אותו. הדליקו את הקול.',
+    classroom: { course: 'y7-science', slug: 'U06_1' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Waves', tone: 'navy', note: '12 screens', noteFr: '12 écrans', noteHe: '12 מסכים' },
+      { id: 'film', kind: 'engine', engine: 'FixTheFilm', xp: 40, title: 'Fix the Film', titleFr: 'Répare le film', titleHe: 'תקנו את הסרט', icon: 'Clapperboard', tone: 'violet', note: 'The sound is wrong', noteFr: 'Le son est faux', noteHe: 'הקול לא נכון' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the

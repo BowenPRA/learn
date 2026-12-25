@@ -228,6 +228,7 @@ function UnitRoute() {
       const s = r.saved || {}
       return ids.length && ids.every((id) => Number(s[id]) > 0) ? ids.filter((id) => Number(s[id]) < 1).length : 0
     }
+    if (t.kind === 'engine') return ENGINES[t.engine]?.toFix?.(data, r.saved) || 0
     return 0
   }
   const fixes = Object.fromEntries(u.tasks.map((t) => [t.id, fixOf(t)]))
@@ -307,7 +308,7 @@ function UnitRoute() {
   const done = (blob) => (task.kind === 'notes' ? !!blob?.finished : true)
   const onProgress = task.kind === 'quiz'
     ? (raw, blob, meta) => save(task.id, { score: raw == null ? null : scoreOf(raw), saved: blob, finished: !!meta?.finished })
-    : (raw, blob) => save(task.id, { score: scoreOf(raw), saved: blob, finished: task.kind === 'notes' && !!blob?.finished })
+    : (raw, blob) => save(task.id, { score: scoreOf(raw), saved: blob, finished: (task.kind === 'notes' || !!t.finishes) && !!blob?.finished })
   const onComplete = (raw, blob) => finish(task.id, { score: scoreOf(raw), finished: done(blob), ...(task.kind === 'quiz' && blob === undefined ? {} : { saved: blob }) })
   const pool = t.pool(task.kind === 'notes' && task.notes ? { ...data, notes: data[task.notes] } : data, { track: srcTrack, unitId: srcUnit })
   const Comp = t.component

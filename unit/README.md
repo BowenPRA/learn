@@ -57,11 +57,52 @@ A task's `kind` in `src/data/units.js`:
 | `words` | The unit's key words: review cards, then a vocab quiz | `realWords` in the unit's `data.js`, played by `app/Words.jsx` |
 | `engine` | An interactive task with its own screen | `app/engines.js` (one entry a task) |
 | `steps` | Step-by-step problems in the Workbook's question types, all new | `content/<TRACK>/<UNIT>/<set>.js`, played by `src/stepPractice/` |
-| `quiz` | The end-of-unit quiz | `assessment` in the unit's `data.js`, played by `src/tasks/Assessment.jsx` |
+| `quiz` | The end-of-unit quiz | `assessment` in the unit's `data.js`, played by `src/tasks/Assessment.jsx`. A question may be the unit's own picture or sound: `type: 'own'` with a `View` and a `right(answer)` |
 | `writing` | Timed writing, AI-marked, then the corrections; kept in My Writing | `writing` in the unit's `data.js`, played by `app/writing/WritingTask.jsx` |
 
 The classroom deck is not a task: it stays exactly as taught, and the unit page links to
 it ("From the classroom").
+
+## The pattern for a science unit: 6.1 Sound Waves
+
+Science 6.1 (25 December 2026) is built to be the model for the next science units. Mr. Bowen
+asked for it in three parts, "an adapted version of the classroom lesson with fat trimmed where
+students should answer questions, some kind of interesting activity with well made widgets, and a
+quiz", because "my previous units were too repetitive and monotonous … more engaging and less busy
+work". What makes it different:
+
+- **Three tasks, 100 XP**: Lesson 35, Fix the Film 40, Quiz 25. No key-word cards, no step sets, no
+  copying into the notebook (the class did that with the deck). Each idea is met once in the
+  lesson, used in the activity, and asked in a new place in the quiz.
+- **The student answers on the picture**, never in a multiple-choice panel beside it, and **no two
+  screens in a row work the same way**: tap the part that moves, plant a flag, move like a particle,
+  time the thunder, pull a string, shape a wave, pump out the air.
+- **One bar at the foot that never moves**: Back, one short sentence, the orange button (press this
+  next), Continue. Green is the answer and nothing else, as on the 6.1 deck.
+- **A first guess is kept** and comes back when the student knows (screens 1 and 6).
+- **Real things**: the deck's recordings and slow-motion films, real clips in the activity, and an
+  experiment away from the screen (screen 10).
+
+**The lesson** is a list of scenes played by `src/tasks/Scenes.jsx` (engine `Scenes`, `step:
+'learn'`, the unit's `scenes`): `{ title, found, list: [{ id, C, of, name }] }`. A scene is a
+component that gets `{ scene, lang, done, data, onDone(got, data) }`, draws itself with `<Frame>`
+and calls `onDone` once; `of: 0` is a screen with nothing marked. The pieces are in
+`src/components/scenes/`: `kit.jsx` (Frame, Go, Tile, Gap, Told, SoundBar), `kit.js` (`t`,
+sizes, sounds, timers), `Sentences.jsx` (gaps filled with tiles), `WaveBoard.jsx` (a wave to
+shape). Marks are full at the first try and half after a mistake; at the end the student can put
+a screen right for full marks ("Fix N" on the tile). Saved after every screen
+(`src/utils/scenesSave.js`); it opens at the first screen not done.
+
+**Fix the Film** (engine `FixTheFilm`, the unit's `film`, the same player): six clips whose sound
+is wrong, in a small video editor (`src/data/Y7_SCI/U06_1/film/Editor.jsx`), then a free studio. A
+taller wave is louder, more waves is the recording really played faster, and the sound is dragged
+along a timeline. The tools come one at a time: the wave, then the time, then taking the sound out.
+`want` gives the right levels as a range, since a real sound has no one right loudness. Three jobs
+are real films from Wikimedia Commons (`media/CREDITS.json`; the studio names the makers).
+
+**Sound** is `src/utils/soundDesk.js`; every rule for marking is in `src/utils/soundMarks.js`
+(`tests/sound-unit.test.mjs`). The slow-motion films need the internet; without it the photo and
+the green ring stay. French spacing and left-to-right sums in Hebrew are handled by `t` in `kit.js`.
 
 ## The units so far
 
@@ -69,6 +110,7 @@ it ("From the classroom").
 |---|---|
 | Science 3.4 Tides | Lesson 20, Key words 10, Tide Lab 30, Workbook 20, Quiz 20 |
 | Maths 5.3 Drawing Lines and Quadrilaterals | Lesson 25, Protractor 30, Workbook 25, Quadrilaterals 20 |
+| Science 6.1 Sound Waves | Lesson 35, Fix the Film 40, Quiz 25 (100 on offer): the pattern above |
 | Science 5.2 Comparing Metals and Non-metals (`hidden`: no lesson yet) | Key words 20, Metal or non-metal? 20, Test it 15, Mystery substances 25, Quiz 20 |
 | Upper Secondary English 1 Complete Sentences | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Quiz 15, Timed writing 30; finished only with the quiz and the timed writing done |
 | Maths 7.1 Ordering Fractions | Lesson 25, Mixed ↔ improper 20, Which is bigger? 20, Fractions to decimals 25, Quiz 20 (110 on offer) |

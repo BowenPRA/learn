@@ -264,7 +264,7 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
       {!isReviewing && (
         <div dir={lang === 'he' ? 'rtl' : undefined} className="bg-[#1CB0F6]/10 border-2 border-[#1CB0F6]/30 rounded-xl p-3 flex items-center text-[#1899D6] text-xs sm:text-sm font-black uppercase tracking-widest shadow-sm">
           <Target className="w-5 h-5 me-3 shrink-0" strokeWidth={2.5} />
-          {tr(lang, 'Drag an item or tap to select, then tap an empty box to place it.', null, null, 'גררו פריט, או לחצו עליו ואז על התיבה הריקה.')}
+          {tr(lang, 'Drag an item or tap to select, then tap an empty box to place it.', null, 'Fais glisser un élément, ou touche-le puis touche une case vide.', 'גררו פריט, או לחצו עליו ואז על התיבה הריקה.')}
         </div>
       )}
 
@@ -272,7 +272,7 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
         <div className="bg-slate-100 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 border-dashed rounded-2xl p-4 sm:p-6 min-h-[120px] flex flex-wrap gap-3 items-center justify-center shadow-inner">
           {availableBank.length === 0 ? (
             <span className="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest text-sm flex items-center">
-              <Check className="w-5 h-5 mr-2" /> All items placed
+              <Check className="w-5 h-5 me-2" /> {tr(lang, 'All items placed', null, 'Tout est placé', 'הכול במקום')}
             </span>
           ) : (
             availableBank.map(item => (
@@ -326,7 +326,7 @@ const DndQuestion = ({ question, value, onChange, isReviewing, lang = 'en' }) =>
                 {placedVals.length === 0 && !isReviewing && (
                   <div className={`flex items-center justify-center w-full font-black uppercase tracking-widest transition-opacity text-sm ${isTargetActive ? 'text-[#1CB0F6] opacity-100 animate-pulse' : 'text-slate-300 dark:text-slate-600 opacity-50'}`}>
                     <CornerDownRight className="w-5 h-5 mr-2" />
-                    {isTargetActive ? tr(lang, 'Tap Here To Place', null, null, 'לחצו כאן כדי להניח') : tr(lang, 'Drop Items Here', null, null, 'הניחו כאן')}
+                    {isTargetActive ? tr(lang, 'Tap Here To Place', null, 'Touche ici', 'לחצו כאן כדי להניח') : tr(lang, 'Drop Items Here', null, 'Pose-les ici', 'הניחו כאן')}
                   </div>
                 )}
                 {placedVals.length === 0 && isReviewing && (
@@ -724,7 +724,12 @@ export default function Assessment(props) {
 
       if (!userAns) return { ...q, isCorrect: false, userAns: null, got: 0, max };
 
-      if (q.type === 'mcq') {
+      // `own` (Science 6.1): a question with its own picture to answer on (`View`), and its own
+      // `right(answer)`. It counts as one question, like the others.
+      if (q.type === 'own') {
+        isCorrect = !!q.right(userAns);
+      }
+      else if (q.type === 'mcq') {
         isCorrect = userAns === q.correct;
       } 
       else if (q.type === 'inline' || q.type === 'fill_blank') {
@@ -876,7 +881,7 @@ export default function Assessment(props) {
   const currentAnswer = answers[currentQ?.id];
   let isAnswered = false;
   if (currentQ) {
-    if (currentQ.type === 'mcq') isAnswered = !!currentAnswer;
+    if (currentQ.type === 'mcq' || currentQ.type === 'own') isAnswered = !!currentAnswer;
     if (currentQ.type === 'inline' || currentQ.type === 'fill_blank') {
       const totalBlanks = Object.keys(currentQ.blanks || {}).length;
       isAnswered = currentAnswer && Object.keys(currentAnswer).length === totalBlanks && Object.values(currentAnswer).every(v => String(v).trim() !== '');
@@ -1079,6 +1084,7 @@ export default function Assessment(props) {
                   </div>
 
                   <div className="flex-1">
+                    {currentQ.type === 'own' && <currentQ.View key={currentQ.id} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} lang={lang} />}
                     {currentQ.type === 'mcq' && <MCQQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
                     {currentQ.type === 'inline' && <InlineQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
                     {currentQ.type === 'fill_blank' && <FillBlankQuestion question={currentQ} value={currentAnswer} onChange={handleAnswerChange} isReviewing={false} />}
@@ -1182,6 +1188,7 @@ export default function Assessment(props) {
                           )}
 
                           <div className="max-w-3xl mx-auto">
+                            {res.type === 'own' && <res.View value={res.userAns} isReviewing={true} lang={lang} />}
                             {res.type === 'mcq' && <MCQQuestion question={res} value={res.userAns} isReviewing={true} />}
                             {res.type === 'inline' && <InlineQuestion question={res} value={res.userAns} isReviewing={true} />}
                             {res.type === 'fill_blank' && <FillBlankQuestion question={res} value={res.userAns} isReviewing={true} />}

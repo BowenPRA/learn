@@ -4,6 +4,7 @@
 // reports its score out of `nativeMax`. A new interactive task adds one entry to ENGINES.
 import { lazy } from 'react'
 import { assetUrl, slideAudioUrl } from '../src/utils/assetPaths.js'
+import { scenesLeft } from '../src/utils/scenesSave.js'
 
 const TASKS = import.meta.glob('../src/tasks/*.jsx')
 const task = (name) => lazy(TASKS[`../src/tasks/${name}.jsx`])
@@ -38,6 +39,27 @@ const usual = ({ pool, saved, onComplete, onProgress, onQuit }) => ({ pool, save
 
 /** The interactive tasks, by the name a unit's task gives in `engine` (src/data/units.js). */
 export const ENGINES = {
+  // A lesson of scenes (Science 6.1, 25 December 2026): full-window screens the student works
+  // on, no two in a row alike. The unit's `scenes`: { title, found, list: [{ id, C, of, name }] }.
+  // `finishes`: its save says for itself when it is finished, as the lesson deck's does.
+  Scenes: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.scenes,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.scenes?.list || []).length : 0),
+  },
+  // Fix the Film (Science 6.1): clips whose sound is wrong, mended in a small video editor. The
+  // same player; the unit's `film` is a list of scenes like `scenes`.
+  FixTheFilm: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.film,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.film?.list || []).length : 0),
+  },
   TideLab: {
     nativeMax: 10,
     component: task('TideLab'),
