@@ -45,7 +45,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Stroboscopy_Normal_Female_Vocal_Cords.webm",
     "license": "CC BY 3.0",
     "artist": "James P. Thomas (voicedoctor.net)",
-    "usage": "Source of hear-voice.ogg (seconds 1.08 to 4.48 of its sound, her own voice). The film itself is no longer shown"
+    "usage": "Source of hear-voice.mp3 (seconds 1.06 to 4.46 of its sound, her own voice). The film itself is no longer shown"
   },
   {
     "name": "gongs.jpg",
@@ -104,23 +104,23 @@
     "usage": "BOOM? exit question (slide 23): the Crab Nebula, a star that exploded (resized)"
   },
   {
-    "name": "hear-drum.ogg",
+    "name": "hear-drum.mp3",
     "title": "File:Floor tom.ogg",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Floor_tom.ogg",
     "license": "CC BY-SA 3.0",
     "artist": "Clngre (Wikimedia Commons)",
-    "usage": "What Is Moving? (slide 3), Listen: the last hit, seconds 2.26 to 3.76, level raised"
+    "usage": "What Is Moving? (slide 3), Listen: the last hit, seconds 2.24 to 3.79, faded out, level raised"
   },
   {
-    "name": "hear-guitar.ogg",
+    "name": "hear-guitar.mp3",
     "title": "File:Fingerpicking pattern 1 pimami chitarra.webm",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Fingerpicking_pattern_1_pimami_chitarra.webm",
     "license": "CC BY-SA 3.0",
     "artist": "Elenaf",
-    "usage": "What Is Moving? (slide 3), Listen: the first plucked string, seconds 3.70 to 4.85 of the film's sound, level raised"
+    "usage": "What Is Moving? (slide 3), Listen: the last plucked string (98 vibrations a second), seconds 14.83 to 17.53 of the film's sound, faded out, level raised"
   },
   {
-    "name": "hear-mosquito.ogg",
+    "name": "hear-mosquito.mp3",
     "title": "File:Komar.flac",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Komar.flac",
     "license": "CC BY-SA 4.0",
@@ -128,11 +128,11 @@
     "usage": "What Is Moving? (slide 3), Listen: the buzz at seconds 0.70–1.50 and 5.60–6.65, joined, low knocks filtered out (below 420 Hz), level raised"
   },
   {
-    "name": "hear-voice.ogg",
+    "name": "hear-voice.mp3",
     "title": "File:Stroboscopy Normal Female Vocal Cords.webm",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Stroboscopy_Normal_Female_Vocal_Cords.webm",
     "license": "CC BY 3.0",
     "artist": "James P. Thomas (voicedoctor.net)",
-    "usage": "What Is Moving? (slide 3), Listen: her voice, seconds 1.08 to 4.48 of the film's sound, level raised"
+    "usage": "What Is Moving? (slide 3), Listen: her voice, seconds 1.06 to 4.46 of the film's sound, faded in and out, level changed"
   }
 ]

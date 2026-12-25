@@ -102,7 +102,7 @@ export const slides = [
     ],
   },
 
-  // 3. What Is Moving? A real sound first, then a silent slow-motion loop
+  // 3. What Is Moving? A real sound first, then a silent slow-motion loop; four buttons that stay put
   {
     layout: 'showcase',
     accent: ORANGE,
