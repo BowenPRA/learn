@@ -181,6 +181,11 @@ export const CLASSROOM_LESSONS = [
     subtitle: 'Terms and term-to-term rules; finite and infinite sequences; a sheet of paper folded to the Moon',
   },
   {
+    course: 'y7-math', slug: 'U09_2', classKey: 'math:Year 7', unit: '9.2', teacher: 'Mr. Bowen',
+    title: 'Sequences of Patterns',
+    subtitle: 'Shapes that grow by a rule: count them, put them in a table, and find pattern 10 without drawing it',
+  },
+  {
     course: 'y7-science', slug: 'U00_1', classKey: 'science:Year 7', unit: 'Day 1', teacher: 'Mr. Bowen', hidden: true,
     title: 'Day One: Welcome to Year 7',
     subtitle: 'Homeroom · Science — Tue 4 Aug 2026',
