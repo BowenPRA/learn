@@ -83,6 +83,15 @@ English check, act it out, whiteboards, game.
 
 ## Maths specifically
 
+**The maths exemplar is 9.1 Generating Sequences (`classroom/content/y7-math/U09_1`)**, approved by Mr Bowen on
+26 December 2026. It is 6.1's standard in maths. Open it beside 6.1 and copy its patterns:
+
+- **A missing number** lands in green in its own place in the row, and the rule appears on the arrows only when it is
+  pressed (slide 9, `Terms` in `terms.jsx`).
+- **A sum with several steps** goes line by line, one press a step, and each green answer drops into the next line
+  (slide 11, `Working` in `terms.jsx`).
+- **A number the class was given** stays black. Green is only for what they worked out.
+
 - The English of the question is the lesson. Teach the Workbook's question words ("Give a
   reason", "Explain why", "Is there evidence that…", "Suggest", "Critique") as English, with
   a sentence frame for the answer.
