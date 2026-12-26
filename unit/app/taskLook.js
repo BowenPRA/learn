@@ -1,10 +1,10 @@
 // How a task looks on the unit page: its picture and its colour (a tile's face and the
 // darker edge under it, as on the Dashboard). A task takes its kind's look unless
 // src/data/units.js gives it its own `icon` or `tone`.
-import { AreaChart, ArrowLeftRight, BookOpen, Calculator, Clapperboard, ClipboardCheck, Cylinder, Diamond, Divide, DraftingCompass, FileText, Flame, FlaskConical, Globe, Languages, Layers, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Radar, Scale, Scissors, Search, Shapes, Sigma, Spline, Superscript, Target, TrendingUp, Waves, Wrench } from 'lucide-react'
+import { AreaChart, ArrowLeftRight, BookOpen, Calculator, Clapperboard, ClipboardCheck, Cylinder, Diamond, Divide, DraftingCompass, Drum, FileText, Flame, FlaskConical, Globe, Languages, Layers, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Radar, Scale, Scissors, Search, Shapes, Sigma, Spline, Superscript, Target, TrendingUp, Waves, Wrench } from 'lucide-react'
 
 // AreaChart, Cylinder and Sigma: Year 12 Maths 4's Areas, Volumes and Integrate (7 December 2026)
-const ICONS = { AreaChart, ArrowLeftRight, BookOpen, Calculator, Clapperboard, ClipboardCheck, Cylinder, Diamond, Divide, DraftingCompass, FileText, Flame, FlaskConical, Globe, Languages, Layers, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Radar, Scale, Scissors, Search, Shapes, Sigma, Spline, Superscript, Target, TrendingUp, Waves, Wrench }
+const ICONS = { AreaChart, ArrowLeftRight, BookOpen, Calculator, Clapperboard, ClipboardCheck, Cylinder, Diamond, Divide, DraftingCompass, Drum, FileText, Flame, FlaskConical, Globe, Languages, Layers, Lightbulb, NotebookPen, PenLine, Plus, Puzzle, Radar, Scale, Scissors, Search, Shapes, Sigma, Spline, Superscript, Target, TrendingUp, Waves, Wrench }
 
 const TONES = {
   slate: ['#64748b', '#475569'],

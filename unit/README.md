@@ -159,6 +159,37 @@ under your feet, and why does it move?
 - The one film (the lava lake, silent) comes from YouTube; without the internet the photo stays and the
   screen can still be finished. No sound anywhere in this unit.
 
+### Maths 9.1 Generating Sequences, the first maths one
+
+Mr. Bowen, 26 December 2026: "a very high quality three task online module for math 9.1 like we did
+with the science units". Question of the lesson, the deck's own: how many folds of a sheet of paper
+reach the Moon? Rules from term to term only; the nth term is 9.3's.
+
+- **Lesson, 12 screens** (`src/data/Y7_MATH/U09_1/lesson/`): the Moon, three folds and a first guess (42,
+  42 000 or 42 000 000) · say how many layers before each fold · tap the 4th term (8, not the number
+  4), the term after 16, something that shows the rule · Mr Bowen crosses three rivers: tap the stone
+  that comes next, a wrong one goes under · the Years of the Goat on a wall of 70 years, on and back
+  · the road to Huế: the two stones that show the rule, then what is under the mud · 4, 8, …: 12 or
+  16? Either is right; give both rules · a machine of two steps, each answer going back in · "then":
+  build the machine from words, then from a sequence · NASA's countdown, finite and infinite · tap the
+  last term, or the three dots · to the Moon: tap where the paper will be after one more fold.
+- **Make the Beat** (engine `MakeTheBeat`, the unit's `beat`): musicians call a drum machine a sequencer.
+  Tap the beats (drum: 1, add 4; clap: 5, add 8) · one wrong beat, found and mended · three marimba
+  tunes copied by setting the first term and the rule · the beats where two rules meet · a studio. "For
+  ever" there is the real sequence: the second bar is beats 17 to 32, multiply by 2 plays less and
+  less, and a rule that subtracts reaches its last term and stops.
+- **For the next maths units** (`src/components/scenes/`): `NumberRow.jsx` is the row of tiles with the rule
+  on its arrows; `typed.js` is a number typed where it belongs, which lands by itself when it is
+  right (a number shorter than the answer waits for Check). A rule on an arrow is blue when given and
+  green when it is the answer: orange stays "press this next". `machine.jsx` is the number machine.
+  `Sentences.jsx` has `strict`: a word only goes into the orange gap.
+- **Numbers and marking** are in `src/utils/sequenceMarks.js` (`tests/sequence-unit.test.mjs`): every sequence
+  is worked out from its first term and rule. The quiz's words are in `quiz.js`, without pictures, so the
+  test can read them. No number is the Workbook's.
+- **Sound**: the drum is the real floor tom of Science 6.1; clap, bell, wood block and marimba are worked out
+  in `beat/voices.js`. `beat/useBeat.js` keeps time on the browser's audio clock, and runs in silence, with
+  the lights, where there is no sound. Everything works offline.
+
 ## The units so far
 
 | Unit | Tasks (XP) |
@@ -168,6 +199,7 @@ under your feet, and why does it move?
 | Science 6.1 Sound Waves | Lesson 35, Fix the Film 40, Quiz 25 (100 on offer): the pattern above |
 | Science 6.2 Reflections of Sound | Lesson 35, Find It in the Dark 40, Quiz 25 (100 on offer) |
 | Science 6.3 Structure of the Earth | Lesson 35, Move the World 40, Quiz 25 (100 on offer) |
+| Maths 9.1 Generating Sequences | Lesson 35, Make the Beat 40, Quiz 25 (100 on offer) |
 | Science 5.2 Comparing Metals and Non-metals (`hidden`: no lesson yet) | Key words 20, Metal or non-metal? 20, Test it 15, Mystery substances 25, Quiz 20 |
 | Upper Secondary English 1 Complete Sentences | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Quiz 15, Timed writing 30; finished only with the quiz and the timed writing done |
 | Maths 7.1 Ordering Fractions | Lesson 25, Mixed ↔ improper 20, Which is bigger? 20, Fractions to decimals 25, Quiz 20 (110 on offer) |

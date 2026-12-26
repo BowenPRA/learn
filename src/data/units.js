@@ -234,6 +234,24 @@ export const UNITS = [
     ],
   },
   {
+    // Maths 9.1 (Bowen, 26 December 2026: "a very high quality three task online module for math
+    // 9.1 like we did with the science units"). The first maths unit in the pattern of Science
+    // 6.1: a lesson of scenes (the deck's question, how many folds of paper reach the Moon),
+    // Make the Beat (a drum machine played by sequences) and a quiz. 100 XP. English, French,
+    // Hebrew. Rules from term to term only: the nth term is 9.3.
+    track: 'Y7_MATH', unit: 'U09_1', classKey: 'math:Year 7', label: '9.1', teacher: 'Mr. Bowen',
+    title: 'Generating Sequences', titleFr: 'Générer des suites', titleHe: 'יוצרים סדרות',
+    subtitle: 'One number and one rule: from a sheet of paper to the Moon, and then to your own music. Turn your sound on.',
+    subtitleFr: 'Un nombre et une règle : d’une feuille de papier à la Lune, puis à ta propre musique. Mets le son.',
+    subtitleHe: 'מספר אחד וכלל אחד: מדף נייר ועד הירח, ואז למוזיקה שלכם. הדליקו את הקול.',
+    classroom: { course: 'y7-math', slug: 'U09_1' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Layers', tone: 'navy', note: '12 screens', noteFr: '12 écrans', noteHe: '12 מסכים' },
+      { id: 'beat', kind: 'engine', engine: 'MakeTheBeat', xp: 40, title: 'Make the Beat', titleFr: 'Crée le rythme', titleHe: 'יוצרים קצב', icon: 'Drum', tone: 'violet', note: 'Music from numbers', noteFr: 'De la musique avec des nombres', noteHe: 'מוזיקה ממספרים' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the

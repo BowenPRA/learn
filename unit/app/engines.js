@@ -80,6 +80,16 @@ export const ENGINES = {
     props: usual,
     toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.move?.list || []).length : 0),
   },
+  // Make the Beat (Maths 9.1): a drum machine played by sequences. Tap a rule's beats, mend a
+  // rhythm, copy three tunes, find where two rules meet, then a studio. The unit's `beat`, like `scenes`.
+  MakeTheBeat: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.beat,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.beat?.list || []).length : 0),
+  },
   TideLab: {
     nativeMax: 10,
     component: task('TideLab'),

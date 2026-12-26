@@ -130,3 +130,5 @@
 @keyframes scene-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1 } to { stroke-dasharray: 1; stroke-dashoffset: 0 } }
 .scene-draw { animation: scene-draw 0.9s ease-out; }
 @keyframes scene-pan { from { transform: scale(1) } to { transform: scale(1.12) translate(-1.5%, -1%) } }
+/* A wrong number in a slot shakes its head (Maths 9.1, components/scenes/typed.js). */
+@keyframes scene-no { 0%, 100% { translate: 0 0 } 20%, 60% { translate: -7px 0 } 40%, 80% { translate: 7px 0 } }
