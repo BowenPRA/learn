@@ -186,6 +186,11 @@ export const CLASSROOM_LESSONS = [
     subtitle: 'Shapes that grow by a rule: count them, put them in a table, and find pattern 10 without drawing it',
   },
   {
+    course: 'y7-math', slug: 'U09_3', classKey: 'math:Year 7', unit: '9.3', teacher: 'Mr. Bowen',
+    title: 'Using the nth Term',
+    subtitle: 'From the position number straight to the term: 6n, n + 9, and term 100 in one step',
+  },
+  {
     course: 'y7-science', slug: 'U00_1', classKey: 'science:Year 7', unit: 'Day 1', teacher: 'Mr. Bowen', hidden: true,
     title: 'Day One: Welcome to Year 7',
     subtitle: 'Homeroom · Science — Tue 4 Aug 2026',
