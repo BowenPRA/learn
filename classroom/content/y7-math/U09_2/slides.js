@@ -25,7 +25,7 @@ import { Cover, PushTogether, DinnerFor40 } from './tables.jsx'
 import { BuildIt, Double } from './build.jsx'
 import { WhatIsNew, ToTable, FourPatterns, FarOnes, IsHeCorrect, DrawYourOwn } from './asks.jsx'
 import { JumpsVote, FarAway } from './far.jsx'
-import { ChairStack, CatOnIt } from './real.jsx'
+import { ChairStack, DogOnIt } from './real.jsx'
 import { RealOrFake } from './game.jsx'
 
 const TEAL = '#0087a8'
@@ -310,7 +310,7 @@ export const slides = [
   // SAY WHY
   // ════════════════════════════════════════════════════════════════════════
 
-  // 15. Two patterns are under the cats
+  // 15. Two patterns are under the dogs
   {
     layout: 'showcase',
     accent: ORANGE,
@@ -318,10 +318,10 @@ export const slides = [
     eyebrow: 'Missing patterns · step by step',
     eyebrowFr: 'Motifs manquants · étape par étape',
     eyebrowHe: 'דגמים חסרים · צעד אחר צעד',
-    title: 'The Cats Sat on It',
-    titleFr: 'Les chats sont assis dessus',
-    titleHe: 'החתולים התיישבו על זה',
-    widget: CatOnIt,
+    title: 'The Dogs Sat on It',
+    titleFr: 'Les chiens sont assis dessus',
+    titleHe: 'הכלבים התיישבו על זה',
+    widget: DogOnIt,
   },
 
   // 16. "Is he correct? Explain your answer."

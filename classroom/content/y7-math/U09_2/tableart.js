@@ -1,9 +1,8 @@
 // content/y7-math/U09_2/tableart.js
 // Dinner in the street at night, seen from above: a table, the people round it (some in a nón
-// lá), and Mr Bowen's cats. All strings of SVG. A table is T wide; whoever sits at it is SEAT
+// lá), and Mr Bowen's dogs. All strings of SVG. A table is T wide; whoever sits at it is SEAT
 // away from its middle. The people and the bowls are drawn facing down (the table is below
 // them) and turned to their side of it.
-import { cat, COATS } from '../U09_1/art.js'
 import { mrBowenSvg } from '../../../src/lib/mrBowen.js'
 
 export const T = 112
@@ -36,10 +35,8 @@ export function person(x, y, turn, i) {
     ${top}${bowl}</g>`
 }
 
-// a cat's head and shoulders: the sitting cat of 9.1, cut off at the chest
-export const catHead = (x, y, s, i) => `<svg x="${x - 34 * s}" y="${y - 36 * s}" width="${68 * s}" height="${70 * s}" viewBox="-34 -104 68 70">${cat(0, 0, 1, COATS[(i * 2 + Math.floor(i / 5)) % COATS.length], i).replace(/<path d="M -?24 -8[^>]*>/g, '')}</svg>`
 export const bowenHead = (x, y, s) => `<svg x="${x - 60 * s}" y="${y - 62 * s}" width="${120 * s}" height="${128 * s}" viewBox="-60 -36 120 128">${mrBowenSvg({ x: 0, y: 0, scale: 1 })}</svg>`
-export const fishPlate = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="15" fill="#fbfaf5" stroke="#3e78b8" stroke-width="2.6"/><path d="M -9 0 Q -2 -7 6 0 Q -2 7 -9 0 Z M 5 0 l 6 -5 v 10 z" fill="#7d93a8" stroke="#4b5f73" stroke-width="1.4"/></g>`
+export const bonePlate = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="15" fill="#fbfaf5" stroke="#3e78b8" stroke-width="2.6"/><path d="M -5 -2.2 H 5 A 3.3 3.3 0 1 1 9 0 A 3.3 3.3 0 1 1 5 2.2 H -5 A 3.3 3.3 0 1 1 -9 0 A 3.3 3.3 0 1 1 -5 -2.2 Z" fill="#ecd6ab" stroke="#7d5f36" stroke-width="1.5" stroke-linejoin="round"/></g>`
 
 /** The street: dark stones and pools of lantern light. Fills any page. */
 export const STREET = {

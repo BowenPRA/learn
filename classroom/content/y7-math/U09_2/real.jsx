@@ -2,17 +2,18 @@
 //   ChairStack  slide 14   a real stack of chairs: one chair is about 80 cm, and each new chair
 //                          adds about 12 cm (measured on the photo: 526 px for a whole chair, 75 px
 //                          from one chair's feet to the next, so 80 cm to 11.4). How tall are 8?
-//   CatOnIt     slide 15   four patterns on squared paper; two of Mr Bowen's cats sit on two of
+//   DogOnIt     slide 15   four patterns on squared paper; two of Mr Bowen's dogs sit on two of
 //                          them. Two jumps from 11 to 19, so the rule is add 4; then the numbers
-//                          under the cats; then the cats go and the class checks
+//                          under the dogs; then the dogs go and the class checks
 import { useState } from 'react'
-import { Cat } from 'lucide-react'
+import { Dog } from 'lucide-react'
 import { Btn } from '../../y7-science/U03_models/ui.jsx'
 import { Page, Heading, Bar, Again } from '../../y7-science/U06_2/page.jsx'
 import { SHADOW } from '../../y7-science/U06_2/look.js'
 import { Answer } from '../../../src/components/Answers.jsx'
 import { Under } from './under.jsx'
-import { FONT, cat, COATS } from '../U09_1/art.js'
+import { dog, BRUNO, LOOKS } from '../../../src/lib/dogs.js'
+import { FONT } from '../U09_1/art.js'
 import { counts } from './patterns.js'
 import { Pieces, Frame } from './pattern.jsx'
 import { t, say, ruleWords, english, patternName } from './words.js'
@@ -62,10 +63,10 @@ export function ChairStack({ lang = 'en' }) {
   )
 }
 
-// ── 15. The cat sat on it ──────────────────────────────────────────────────
+// ── 15. The dog sat on it ──────────────────────────────────────────────────
 const SQUARED = { backgroundColor: '#ffffff', backgroundImage: 'linear-gradient(#dbe6ef 1.5px, transparent 1.5px), linear-gradient(90deg, #dbe6ef 1.5px, transparent 1.5px)', backgroundSize: '1.5vw 1.5vw' }
 const BOX = [7.5, 11.5]
-export function CatOnIt({ lang = 'en', isDisplayMode: big = false }) {
+export function DogOnIt({ lang = 'en', isDisplayMode: big = false }) {
   const [rule, setRule] = useState(false)
   const [has, setHas] = useState([])
   const [gone, setGone] = useState(false)
@@ -82,9 +83,9 @@ export function CatOnIt({ lang = 'en', isDisplayMode: big = false }) {
             <div className="absolute inset-0" style={SQUARED} />
             <Pieces kind="aitch" n={n} box={BOX} tone={gone && n > 1 ? 'new' : 'plain'} pad={0.3} />
             {n % 2 === 1 && (
-              <svg viewBox="-55 -101 110 101" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full" aria-hidden="true"
+              <svg viewBox="-55 -107 110 107" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full" aria-hidden="true"
                 style={{ transition: 'transform 1.1s cubic-bezier(.5,0,.8,.6), opacity .5s .7s', transform: gone ? `translateX(${n === 1 ? -115 : 115}%)` : 'none', opacity: gone ? 0 : 1 }}
-                dangerouslySetInnerHTML={{ __html: cat(0, 0, 1, COATS[n === 1 ? 0 : 1], n === 1 ? 1 : 0) }} />
+                dangerouslySetInnerHTML={{ __html: dog(0, 0, 1, n === 1 ? BRUNO : LOOKS.brownPoodle, n === 1 ? 1 : 0) }} />
             )}
           </Frame>
         ))}
@@ -94,12 +95,12 @@ export function CatOnIt({ lang = 'en', isDisplayMode: big = false }) {
           arrows={[0, 1, 2].map(() => ({ text: '+ 4', state: rule ? 'answer' : known ? 'ask' : 'off' }))} />
       <Bar lang={lang} big={big} again={<Again lang={lang} onClick={again} disabled={!rule && !has.length && !gone} />}
         prompt={gone ? t(lang, 'Were you right?', 'Avais-tu raison ?', 'צדקתם?')
-          : both ? t(lang, 'Now check: move the cats.', 'Maintenant, vérifie : déplace les chats.', 'עכשיו בודקים: מזיזים את החתולים.')
+          : both ? t(lang, 'Now check: move the dogs.', 'Maintenant, vérifie : déplace les chiens.', 'עכשיו בודקים: מזיזים את הכלבים.')
             : rule ? t(lang, 'Draw patterns 1 and 3. How many squares?', 'Dessine les motifs 1 et 3. Combien de carrés ?', 'ציירו את דגמים 1 ו-3. כמה ריבועים?')
               : known ? t(lang, 'From 11 to 19 is two jumps. What is the rule?', 'De 11 à 19, il y a deux sauts. Quelle est la règle ?', 'מ-11 ל-19 יש שתי קפיצות. מה הכלל?')
                 : t(lang, 'Count the squares you can see: patterns 2 and 4.', 'Compte les carrés que tu vois : motifs 2 et 4.', 'ספרו את הריבועים שרואים: דגמים 2 ו-4.')}>
         {both || gone
-          ? <Btn big={big} tone="orange" icon={Cat} disabled={gone} onClick={() => setGone(true)}>{say(lang, t(lang, 'Move the cats', 'Déplace les chats', 'מזיזים את החתולים'))}</Btn>
+          ? <Btn big={big} tone="orange" icon={Dog} disabled={gone} onClick={() => setGone(true)}>{say(lang, t(lang, 'Move the dogs', 'Déplace les chiens', 'מזיזים את הכלבים'))}</Btn>
           : <Answer open={rule} onToggle={() => { setRule((v) => !v); setHas((o) => [...new Set([...o, 1, 3])]) }} lang={lang} big={big} small className="h-full min-h-0 !py-0" why={[lang === 'he' ? `\u2066${english(lang, '+', 4)}\u2069` : english(lang, '+', 4), t(lang, '8 in two jumps, 4 in one', '8 en deux sauts, 4 en un', '8 בשתי קפיצות, 4 באחת')].filter(Boolean).join(' · ')}>{ruleWords(lang, '+', 4)}</Answer>}
       </Bar>
     </div>

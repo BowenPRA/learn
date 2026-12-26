@@ -4,7 +4,7 @@
 //   BeTheSequence   everyone stands in a line and counts off: that is their position number. The
 //                   screen gives the rule (× 6, then + 9, then − 4); each one says their own term.
 //                   Then: what would student 100 say? One step, not 99
-//   Race            Mr Bowen adds 13 again and again, 99 jumps in real time; a cat does 13 × 100
+//   Race            Mr Bowen adds 13 again and again, 99 jumps in real time; Bruno does 13 × 100
 import { useEffect, useRef, useState } from 'react'
 import { ChevronRight, Megaphone, Flag } from 'lucide-react'
 import { Btn } from '../../y7-science/U03_models/ui.jsx'
@@ -12,7 +12,8 @@ import { Bar, Again } from '../../y7-science/U06_2/page.jsx'
 import { MrBowen } from '../../y7-science/U03_coffee/dating.jsx'
 import { ANSWER } from '../../../src/lib/answers.js'
 import { Tile } from '../U09_1/terms.jsx'
-import { FONT, INK, BLUE, PURPLE, ORANGE, cat, COATS } from '../U09_1/art.js'
+import { FONT, INK, BLUE, PURPLE, ORANGE } from '../U09_1/art.js'
+import { dog, BRUNO } from '../../../src/lib/dogs.js'
 import { term, does } from './rules.js'
 import { t, say, show, svgText } from './words.js'
 
@@ -126,24 +127,24 @@ export function Race({ lang = 'en', isDisplayMode: big = false }) {
   const p = at < 100 ? jumps % 1 : 0
   const c = ms < 0 ? 0 : Math.min(1, ms / 900)
   const done = at === 100
-  const catX = X(1 + 99 * c), catY = B - 4 * 150 * c * (1 - c)
+  const dogX = X(1 + 99 * c), dogY = B - 4 * 150 * c * (1 - c)
   const his = t(lang, 'Mr Bowen: add 13, again and again', 'M. Bowen : ajoute 13, encore et encore', 'מר בואן: מוסיף 13, שוב ושוב')
-  const hers = t(lang, 'The cat: 13 × 100', 'Le chat : 13 × 100', 'החתול: \u206613 × 100\u2069')
+  const brunos = t(lang, 'Bruno: 13 × 100', 'Bruno : 13 × 100', 'ברונו: \u206613 × 100\u2069')
   const label = (y, words, fill) => <text className="max-sm:hidden" x={lang === 'he' ? 1300 : 200} y={y} fontFamily={FONT} fontSize="38" fontWeight="900" fill={fill} {...(lang === 'he' ? { textAnchor: 'start', direction: 'rtl' } : svgText(lang, 'start'))}>{words}</text>
   return (
     <div className="flex h-full w-full select-none flex-col gap-[1.8%]">
       <div dir={lang === 'he' ? 'rtl' : undefined} className={`shrink-0 text-center font-black leading-tight text-slate-900 max-sm:px-8 dark:text-white ${big ? 'text-[clamp(1.3rem,min(3vw,5.3vh),3.8rem)]' : 'text-[clamp(1.1rem,2.4vw,2.1rem)]'} short:!text-lg`}>
         <span dir="ltr" className="whitespace-nowrap">13, 26, 39, 52, …</span>{' '}<span className="text-[#5c2483] dark:text-[#cfa8ea]">{t(lang, 'What is term 100?', 'Quel est le terme 100 ?', 'מהו איבר 100?')}</span>
       </div>
-      <div dir={lang === 'he' ? 'rtl' : undefined} className="hidden shrink-0 text-center text-base font-black leading-snug max-sm:block"><div className="text-[#1a5fa8] dark:text-[#8cc4f5]">{his}</div><div className="text-[#5c2483] dark:text-[#cfa8ea]">{hers}</div></div>
+      <div dir={lang === 'he' ? 'rtl' : undefined} className="hidden shrink-0 text-center text-base font-black leading-snug max-sm:block"><div className="text-[#1a5fa8] dark:text-[#8cc4f5]">{his}</div><div className="text-[#5c2483] dark:text-[#cfa8ea]">{brunos}</div></div>
       <div className="relative min-h-0 flex-1 rounded-2xl dark:bg-white">
-        <svg viewBox="0 -18 1500 504" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen and a cat race to term 100', 'M. Bowen et un chat font la course jusqu’au terme 100', 'מר בואן וחתול מתחרים מי יגיע לאיבר 100')}>
+        <svg viewBox="0 -18 1500 504" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen and Bruno race to term 100', 'M. Bowen et Bruno font la course jusqu’au terme 100', 'מר בואן וברונו מתחרים מי יגיע לאיבר 100')}>
           <Track y={A} /><Track y={B} />
           {label(20, his, BLUE)}
-          {label(306, hers, PURPLE)}
+          {label(306, brunos, PURPLE)}
           <MrBowen x={X(at + p)} y={A - 268 * 0.6 - 34 * p * (1 - p)} scale={0.6} />
           {ms >= 0 && <Badge x={X(at + p) + (at + p < 60 ? 116 : -122)} y={A - 40} v={13 * at} ok={done} />}
-          <g dangerouslySetInnerHTML={{ __html: cat(catX, catY, 1.28, COATS[0], 0) }} />
+          <g dangerouslySetInnerHTML={{ __html: dog(dogX, dogY, 1.28, BRUNO) }} />
           {c === 1 && <g className="animate-in fade-in duration-300"><Badge x={X(100) - 160} y={B - 34} v={1300} ok /></g>}
         </svg>
       </div>

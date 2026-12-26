@@ -28,7 +28,7 @@ import { Cover, ToTheMoon } from './moon.jsx'
 import { FoldIt } from './fold.jsx'
 import { Jumps } from './jumps.jsx'
 import { FindTheRule, GoatYears, FillTheGaps, ThirdTerm, LineByLine, SameWords, FirstThree, TwoRules } from './asks.jsx'
-import { Cats } from './cats.jsx'
+import { Dogs } from './dogs.jsx'
 import { SixOrEight } from './race.jsx'
 import { Countdown } from './countdown.jsx'
 import { StopOrGoOn } from './game.jsx'
@@ -281,7 +281,7 @@ export const slides = [
     widget: FirstThree,
   },
 
-  // 14. Mr Bowen's cats
+  // 14. Bruno's house: dogs that come and go
   {
     layout: 'showcase',
     accent: BLUE,
@@ -289,10 +289,10 @@ export const slides = [
     eyebrow: 'Word problem · what happens next?',
     eyebrowFr: 'Problème · que se passe-t-il ensuite ?',
     eyebrowHe: 'שאלה מילולית · מה יקרה עכשיו?',
-    title: 'Mr Bowen’s Cats',
-    titleFr: 'Les chats de M. Bowen',
-    titleHe: 'החתולים של מר בואן',
-    widget: Cats,
+    title: 'Bruno’s House',
+    titleFr: 'Chez Bruno',
+    titleHe: 'הבית של ברונו',
+    widget: Dogs,
   },
 
   // 15. 2, 4, …: 6 or 8? Two rules side by side

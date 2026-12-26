@@ -1,8 +1,9 @@
 // content/y7-math/U09_3/vetart.js
 // THE VET'S WAITING ROOM: the wall and floor behind it, the ticket machine, the sign that shows
-// the number, a cat with a ticket on its chest, and a hundred cats. Drawn as SVG strings, 1600 wide,
-// with the floor under the cats at FLOOR.
-import { FONT, INK, cat, COATS } from '../U09_1/art.js'
+// the number, a dog with a ticket on its chest, and a hundred dogs. Drawn as SVG strings, 1600 wide,
+// with the floor under the dogs at FLOOR.
+import { FONT, INK } from '../U09_1/art.js'
+import { dog, BRUNO, FRIENDS } from '../../../src/lib/dogs.js'
 import { mrBowenSvg } from '../../../src/lib/mrBowen.js'
 
 export const W = 1600, H = 420, FLOOR = 372
@@ -20,8 +21,8 @@ export function ticket(x, y, v, { s = 1, fill = '#ffffff', ink = INK, edge = INK
   </g>`
 }
 
-/** Cat number k, sitting on the floor at x with its ticket. */
-export const catWith = (x, k, v, s = 1.34, look) => `${cat(x, FLOOR, s, COATS[(k * 2 + 1) % COATS.length], k)}${v === undefined ? '' : ticket(x, FLOOR - 25 * s, v, { s: s * 0.92, tilt: k % 2 ? -3 : 3, ...look })}`
+/** Dog number k, sitting on the floor at x with its ticket. Bruno is number 1. */
+export const dogWith = (x, k, v, s = 1.34, look) => `${dog(x, FLOOR, s, k === 1 ? BRUNO : FRIENDS[(k * 2 + 3) % FRIENDS.length], k)}${v === undefined ? '' : ticket(x, FLOOR - 25 * s, v, { s: s * 0.92, tilt: k % 2 ? -3 : 3, ...look })}`
 
 /** The machine that gives the tickets, on its post, and Mr Bowen beside it. */
 export const machine = (x, v) => `
@@ -41,7 +42,7 @@ export const sign = (x, y, v, on = false) => `
   <rect x="${x - 96}" y="${y - 52}" width="192" height="104" rx="16" fill="#1d232a" stroke="#0d1116" stroke-width="5"/>
   <text x="${x}" y="${y + 28}" font-family="${FONT}" font-size="78" font-weight="900" fill="${on ? '#a5e07c' : '#ffb648'}" text-anchor="middle">${v}</text>`
 
-/** Five drawings of a small cat, once, to be used a hundred times. */
-export const COAT_DEFS = COATS.map((c, i) => `<g id="vet93-${i}">${cat(0, 0, 0.72, c, i)}<rect x="-16" y="-26" width="32" height="20" rx="3" fill="#fff" stroke="${INK}" stroke-width="2"/></g>`).join('')
-/** Where cat k (from 0) sits in the crowd: four rows of 25, the back row first. */
-export const seat = (k) => { const r = Math.floor(k / 25), c = k % 25; return [50 + c * 62.2 + (r % 2 ? 6 : -6), 134 + r * 80, (k * 3 + r) % 5] }
+/** Every dog once, small, to be used a hundred times. Bruno is 0. */
+export const DOG_DEFS = [BRUNO, ...FRIENDS].map((look, i) => `<g id="vet93-${i}">${dog(0, 0, 0.72, look, i)}<rect x="-16" y="-26" width="32" height="20" rx="3" fill="#fff" stroke="${INK}" stroke-width="2"/></g>`).join('')
+/** Where dog k (from 0) sits in the crowd: four rows of 25, the back row first. */
+export const seat = (k) => { const r = Math.floor(k / 25), c = k % 25; return [50 + c * 62.2 + (r % 2 ? 6 : -6), 134 + r * 80, k ? 1 + ((k * 3 + r) % FRIENDS.length) : 0] }

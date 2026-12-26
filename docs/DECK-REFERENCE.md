@@ -60,6 +60,7 @@ classroom/
     lib/lang.js             tr, field, deckLangs: the language switch
     lib/deckControls.js     widget buttons on the phone remote
     lib/mrBowen.js          the shared Mr Bowen cartoon for story strips
+    lib/dogs.js             Bruno and seven other dogs, for word problems
     lib/useDeckRemote.js    the laptop's end of the phone remote
     lib/remote/             bus, room code, QR and phone pieces
     remote/DeckRemote.jsx   the phone's screen, #/remote/<room>

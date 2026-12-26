@@ -7,7 +7,7 @@
 // BUILT LIKE 9.1 AND 9.2: every answer lands where the question is, in green, and green is used
 // for nothing else. The letter n is orange and in italics, as the book prints it.
 //
-// ONE QUESTION: the first cat gets ticket 24; what ticket does cat 100 get? The answer, in order:
+// ONE QUESTION: Bruno is first at the vet and gets ticket 24; what ticket does dog 100 get? The answer, in order:
 //   every term has a position number, and the same thing is done to each one (3–4) · any position
 //   is n, so the rule is 6n or n + 9 (5–8) · put the position in place of n: term 100 in one step
 //   (9–12) · find the rule yourself (13–18) · n + 23, so 123 and not 124 (19).
@@ -20,7 +20,7 @@
 //
 // COPY-DOWN: 3 written panels: position number (4), the nth term (6), any term (12).
 import { DIAGRAMS } from './diagrams.js'
-import { Cover, LastCat, TwoRules } from './vet.jsx'
+import { Cover, LastDog, TwoRules } from './vet.jsx'
 import { BeTheSequence, Race } from './line.jsx'
 import { MeetN, WriteIt, SevenN, PutItIn, MakeIt, WhatHappened, PlusOrTimes, FindRule, IsHeCorrect } from './asks.jsx'
 import { Storm } from './storm.jsx'
@@ -36,7 +36,7 @@ export const slides = [
   // EVERY TERM HAS A POSITION
   // ════════════════════════════════════════════════════════════════════════
 
-  // 1. Title and starter: 100 cats at the vet
+  // 1. Title and starter: 100 dogs at the vet
   {
     // ['game'], not 'game': the full-page layout, with the clicker still working.
     layout: ['game'],
@@ -371,10 +371,10 @@ export const slides = [
   // 19. Back to the starter: 123, not 124
   {
     layout: ['game'],
-    title: 'The Last Cat',
-    titleFr: 'Le dernier chat',
-    titleHe: 'החתול האחרון',
-    widget: LastCat,
+    title: 'The Last Dog',
+    titleFr: 'Le dernier chien',
+    titleHe: 'הכלב האחרון',
+    widget: LastDog,
   },
 
   // 20. Checklist: slide 2's goals, ticked off

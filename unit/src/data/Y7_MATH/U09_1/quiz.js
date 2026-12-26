@@ -1,15 +1,15 @@
 // Maths 9.1's quiz: eight questions, about six minutes (ten are given). None of them is in the
 // lesson or in Make the Beat: each puts one idea in a new place, with its own numbers. Three are
 // answered on a picture (`own`, QuizViews.jsx), two are typed, one is sorted, two are chosen.
-//   1 a lift, the next terms · 2 cats that come and go, a rule from words · 3 a price that does not
+//   1 a lift, the next terms · 2 dogs that come and go, a rule from words · 3 a price that does not
 //   fit · 4 going back to the first terms · 5 the 4th term is three jumps · 6 which machine, two
 //   steps in order · 7 finite or infinite · 8 two terms are not enough
 import { liftRight, machineRight } from '../../../utils/sequenceMarks.js'
-import { COATS, cat } from '../../../../../classroom/content/y7-math/U09_1/art.js'
+import { dog, BRUNO, FRIENDS } from '../../../../../classroom/src/lib/dogs.js'
 
-// Mr Bowen's 30 cats, five rows of six, in the coats of the lesson's cats
-const CATS = Array.from({ length: 30 }, (_, i) => cat(72 + (i % 6) * 108 + (Math.floor(i / 6) % 2) * 44, 116 + Math.floor(i / 6) * 100, 0.98, COATS[(i * 3 + Math.floor(i / 6)) % COATS.length], i)).join('')
-const cats = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 536"><rect width="730" height="536" fill="#fbf4e6"/><rect y="72" width="730" height="464" fill="#e3bd8a"/>${CATS}</svg>`)}`
+// The 30 dogs at Bruno's house, five rows of six; Bruno is in the middle of the front row
+const DOGS = Array.from({ length: 30 }, (_, i) => dog(72 + (i % 6) * 108 + (Math.floor(i / 6) % 2) * 44, 116 + Math.floor(i / 6) * 100, 0.98, i === 26 ? BRUNO : FRIENDS[(i * 3 + Math.floor(i / 6)) % FRIENDS.length], i)).join('')
+const dogs = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 536"><rect width="730" height="536" fill="#fbf4e6"/><rect y="72" width="730" height="464" fill="#e3bd8a"/>${DOGS}</svg>`)}`
 
 export const questions = [
   {
@@ -22,12 +22,12 @@ export const questions = [
     expHe: 'מ-2 ל-6 יש 4, וגם מ-6 ל-10 יש 4. הכלל הוא הוסיפו 4: \u206614, 18, 22\u2069.',
   },
   {
-    id: 'q2_cats', type: 'fill_blank', image: cats,
-    title: 'Mr Bowen has 30 cats. Every week 2 new cats come and 5 cats go home. How many cats does he have after 4 weeks?',
-    titleFr: 'M. Bowen a 30 chats. Chaque semaine, 2 nouveaux chats arrivent et 5 chats rentrent chez eux. Combien de chats a-t-il après 4 semaines ?',
-    titleHe: 'למר בואן יש 30 חתולים. בכל שבוע באים 2 חתולים חדשים ו-5 חתולים הולכים הביתה. כמה חתולים יש לו אחרי 4 שבועות?',
-    textParts: ['', ' cats'], textPartsFr: ['', ' chats'], textPartsHe: ['', ' חתולים'],
-    blanks: { 1: { correct: '18', accept: ['18 cats', '18 chats', '18 חתולים'] } },
+    id: 'q2_cats', /* its first name; answers are saved under it */ type: 'fill_blank', image: dogs,
+    title: 'There are 30 dogs at Bruno’s house. Every week 2 new dogs come and 5 dogs go home. How many dogs are there after 4 weeks?',
+    titleFr: 'Il y a 30 chiens chez Bruno. Chaque semaine, 2 nouveaux chiens arrivent et 5 chiens rentrent chez eux. Combien de chiens y a-t-il après 4 semaines ?',
+    titleHe: 'בבית של ברונו יש 30 כלבים. בכל שבוע באים 2 כלבים חדשים ו-5 כלבים הולכים הביתה. כמה כלבים יש שם אחרי 4 שבועות?',
+    textParts: ['', ' dogs'], textPartsFr: ['', ' chiens'], textPartsHe: ['', ' כלבים'],
+    blanks: { 1: { correct: '18', accept: ['18 dogs', '18 chiens', '18 כלבים'] } },
     expEn: '2 come and 5 go: every week there are 3 fewer. Subtract 3, four times: 30, 27, 24, 21, 18.',
     expFr: '2 arrivent et 5 partent : chaque semaine, il y en a 3 de moins. Soustrais 3, quatre fois : 30, 27, 24, 21, 18.',
     expHe: '2 באים ו-5 הולכים: בכל שבוע יש 3 פחות. החסירו 3, ארבע פעמים: \u206630, 27, 24, 21, 18\u2069.',

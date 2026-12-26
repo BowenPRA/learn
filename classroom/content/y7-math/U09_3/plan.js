@@ -38,10 +38,10 @@ export const plan = {
     { time: '44–46 min', phase: 'The storm', detail: 'Slide 16: press Lightning! and count aloud. The number they stop on is n. Two storms, then the rule.' },
     { time: '46–48 min', phase: 'Is he correct?', detail: 'Slide 17: thumbs up or down, then the whole sentence aloud with the missing words.' },
     { time: '48–51 min', phase: 'Times, plus or minus?', detail: 'Slide 18: everyone stands. “3, 2, 1” and all arms at once: crossed for ×, both out for +, one out for −. The traps are rounds 2, 5, 7 and 8.' },
-    { time: '51–55 min', phase: 'The last cat, and out', detail: 'Slide 19: back to the guesses from slide 1. Three boxes, then Call the cats: the sign counts to 123. Slide 20: thumbs for each line. Slide 21: the exit question on whiteboards or paper.' },
+    { time: '51–55 min', phase: 'The last dog, and out', detail: 'Slide 19: back to the guesses from slide 1. Three boxes, then Call the dogs: the sign counts to 123. Slide 20: thumbs for each line. Slide 21: the exit question on whiteboards or paper.' },
   ],
   answers: [
-    { q: 'Slides 1 and 19: the last cat’s ticket', a: '123. Every ticket is the cat’s number + 23 (1 + 23 = 24), so the nth term is n + 23 and cat 100 gets 100 + 23 = 123. 124 comes from adding 24.' },
+    { q: 'Slides 1 and 19: the last dog’s ticket', a: '123. Every ticket is the dog’s number + 23 (1 + 23 = 24), so the nth term is n + 23 and dog 100 gets 100 + 23 = 123. 124 comes from adding 24.' },
     { q: 'Slide 3: you are the sequence', a: '× 6: 6, 12, 18, … 72; student 100 says 600. + 9: 10, 11, 12, … 21; 109. − 4: −3, −2, −1, 0, 1, … 8; 96.' },
     { q: 'Slide 5: meet n', a: '6 × n = 6n. n + 9 stays n + 9.' },
     { q: 'Slide 7: write it with n', a: '1: 11n. 2: n + 5. 3: n − 3. 4: 10 − n.' },

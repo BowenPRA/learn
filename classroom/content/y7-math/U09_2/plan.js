@@ -34,7 +34,7 @@ export const plan = {
     { time: '38–40 min', phase: 'Is it double?', detail: 'Slide 12: vote. Then push the two rows together: two pens land in one place and one comes out.' },
     { time: '40–44 min', phase: 'Find the far pattern', detail: 'Slide 13: whiteboards, one row at a time, the sum and the answer. Row 4 goes down.' },
     { time: '44–46 min', phase: 'The stack', detail: 'Slide 14: how many chairs in the marked stack? Then the height. Ask who in the room is about that tall.' },
-    { time: '46–48 min', phase: 'The cats sat on it', detail: 'Slide 15: count 2 and 4. Two jumps make 8, so one jump is 4. Draw what is under each cat, then move the cats.' },
+    { time: '46–48 min', phase: 'The dogs sat on it', detail: 'Slide 15: count 2 and 4. Two jumps make 8, so one jump is 4. Draw what is under each dog, then move the dogs.' },
     { time: '48–50 min', phase: 'Is he correct?', detail: 'Slide 16: thumbs up or down, then the whole sentence aloud, with the missing words.' },
     { time: '50–52 min', phase: 'Real or fake?', detail: 'Slide 17: everyone stands. “3, 2, 1” and all arms at once. The traps are rounds 2, 4, 6 and 7.' },
     { time: '52–55 min', phase: 'The tables, and out', detail: 'Slide 18: back to the guesses from slide 1. Push the first two tables together and watch who loses their place. Three more tables, then the answer. Slide 19, deadpan, if there is time. Slide 20: thumbs for each line. Slide 21: the exit question on whiteboards or paper.' },
@@ -50,7 +50,7 @@ export const plan = {
     { q: 'Slide 12: is it double?', a: 'B, 31. Two pattern 5s have 32 pens, but where they meet two pens lie in one place: 16 + 16 − 1 = 31.' },
     { q: 'Slide 13: far patterns', a: '1: 5 + 5 × 4 = 25. 2: 8 + 10 × 3 = 38. 3: 7 + 20 × 6 = 127. 4: 40 − 9 × 2 = 22.' },
     { q: 'Slide 14: the stack', a: '8 chairs; 80 + 7 × 12 = 164 cm. The two sizes are rounded: on the photo, a whole chair is 7 times as tall as the step from one chair to the next.' },
-    { q: 'Slide 15: under the cats', a: 'Pattern 2 has 11 and pattern 4 has 19. Two jumps make 8, so the rule is add 4. Pattern 3 has 15, pattern 1 has 7.' },
+    { q: 'Slide 15: under the dogs', a: 'Pattern 2 has 11 and pattern 4 has 19. Two jumps make 8, so the rule is add 4. Pattern 3 has 15, pattern 1 has 7.' },
     { q: 'Slide 16: is he correct?', a: '1: yes, pattern 6 has 6 × 7 = 42 dots. 2: no, 6, 8, 10, … are all even and 35 is odd. 3: no, he counted 20 jumps; there are 19: 4 + 19 × 3 = 61.' },
     { q: 'Slide 17: real or fake?', a: '1 real. 2 fake: 4 squares in a block need only 12 pens. 3 real. 4 fake: one leg is too long. 5 real: 24, 20, 16, 12. 6 fake: a dot is missing in the third flower. 7 fake: 5 houses is pattern 5. 8 real: 20 tiles.' },
     { q: 'Slide 19: dinner for 40', a: '19 tables. 40 − 4 = 36 more seats; 36 ÷ 2 = 18 more tables; 1 + 18 = 19. Check: 19 × 2 + 2 = 40.' },
@@ -60,7 +60,7 @@ export const plan = {
     'NOTEBOOK COUNT (slide 20): 3 written panels: sequence of patterns (4), the table and the rule (7), a far pattern (11). The table on slide 6 is practice.\n\n' +
     'THE ANSWERS. Green is always the answer. Press a dashed green box or card to show it; press it again to hide it. Orange in a picture is what is new. Every box is also a button on your phone. The clicker still only turns the page.\n\n' +
     'MISTAKES TO WATCH FOR. Counting a shared pen twice (slides 3, 8 and 12). Ten jumps to pattern 10 (slide 9). Doubling pattern 5 to get pattern 10 (slide 12). Mixing up the pattern number and how many pieces it has (slide 6).\n\n' +
-    'THE CATS are the ones from 9.1, slide 14: by month 10 he has 39.\n\n' +
+    'THE DOGS are the ones from 9.1, slide 14: by month 10 there are 39, with Bruno.\n\n' +
     'WHERE IT SITS. The second lesson of Unit 9. Next: 9.3, the nth term. The other way on slide 18 (10 above, 10 below, 2 at the ends) is the first step to it: 10 × 2 + 2.\n\n' +
     'LANGUAGES: English, French and Hebrew (right to left); no Vietnamese. The widgets follow the EN / FR / HE switch; the still diagrams stay in English. In French and Hebrew the rule boxes also give the English words.',
 }

@@ -5,7 +5,7 @@
 //   PushTogether  slide 18   the answer. A second table comes with its 4 people: 8. Push the two
 //                            together and the two people in the middle have no place: 6. So every
 //                            table adds only 2, and 10 tables seat 4 + 9 × 2 = 22, not 40
-//   DinnerFor40   slide 19   the same rule the other way: Mr Bowen and his 39 cats (9.1, slide
+//   DinnerFor40   slide 19   the same rule the other way: Bruno, 38 more dogs and Mr Bowen (9.1, slide
 //                            14, month 10) need 19 tables
 import { useEffect, useRef, useState } from 'react'
 import { ChevronsRightLeft, Pencil, Plus } from 'lucide-react'
@@ -16,7 +16,8 @@ import { Answer, Blank } from '../../../src/components/Answers.jsx'
 import { Stage, Terms } from '../U09_1/terms.jsx'
 import { size, rowWidth } from '../U09_1/size.js'
 import { FONT } from '../U09_1/art.js'
-import { STREET, T, SEAT, table, person, catHead, bowenHead, fishPlate } from './tableart.js'
+import { STREET, T, SEAT, table, person, bowenHead, bonePlate } from './tableart.js'
+import { dogHead, BRUNO, FRIENDS } from '../../../src/lib/dogs.js'
 import { t, say } from './words.js'
 
 const Raw = ({ html, ...rest }) => <g {...rest} dangerouslySetInnerHTML={{ __html: html }} />
@@ -140,9 +141,10 @@ const K = 0.6 // these tables are smaller: 19 of them fit
 const D = T * K
 const ROW = 104
 const SIT = 58
-const guest = (i, k) => {
+const friend = (i) => FRIENDS[i % FRIENDS.length]
+const guest = (k) => {
   const x = (k + 0.5) * D
-  return `${catHead(x, -SIT, 0.82, i)}${fishPlate(x, -18, 0.62)}${catHead(x, SIT, 0.82, i + 7)}${fishPlate(x, 16, 0.62)}`
+  return `${dogHead(x, -SIT, 0.82, friend(k * 2))}${bonePlate(x, -18, 0.62)}${dogHead(x, SIT, 0.82, friend(k * 2 + 3))}${bonePlate(x, 16, 0.62)}`
 }
 const board = (k) => `<rect x="${k * D + 1}" y="${-D / 2}" width="${D - 2}" height="${D}" rx="5" fill="#d9a566" stroke="#7a4b1e" stroke-width="3"/>`
 export function DinnerFor40({ lang = 'en' }) {
@@ -165,17 +167,17 @@ export function DinnerFor40({ lang = 'en' }) {
     <Page className=""><div className="absolute inset-0" style={STREET} />
       <Heading lang={lang} eyebrow={t(lang, 'Word problem', 'Problème', 'שאלה מילולית')} title={t(lang, 'Dinner for 40', 'Dîner pour 40', 'ארוחת ערב ל-40')}>
         <div dir={rtl} className="mt-[1vh] text-balance text-start font-black leading-[1.15] text-white text-[clamp(1rem,min(2.6vw,4.4vh),3.3rem)] short:!mt-1 short:!text-sm" style={SHADOW}>
-          {t(lang, 'Mr Bowen comes to dinner with his 39 cats. They want one long table. ', 'M. Bowen vient dîner avec ses 39 chats. Ils veulent une seule longue table. ', 'מר בואן בא לארוחת ערב עם 39 החתולים שלו. הם רוצים שולחן אחד ארוך. ')}
+          {t(lang, 'Bruno has a dinner party: 39 dogs and Mr Bowen. They want one long table. ', 'Bruno donne un dîner : 39 chiens et M. Bowen. Ils veulent une seule longue table. ', 'ברונו עושה ארוחת ערב: 39 כלבים ומר בואן. הם רוצים שולחן אחד ארוך. ')}
           <span className="text-[#ffd966]">{t(lang, 'How many tables do they need?', 'Combien de tables faut-il ?', 'כמה שולחנות הם צריכים?')}</span>
         </div>
       </Heading>
       <div className="absolute inset-x-[1.5%] bottom-[39%] top-[38.5%] short:!bottom-[44%] max-sm:bottom-[56%] max-sm:top-[33%]">
-        <svg viewBox="0 0 1500 212" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen and his cats at the table', 'M. Bowen et ses chats à table', 'מר בואן והחתולים שלו ליד השולחן')}>
+        <svg viewBox="0 0 1500 212" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen, Bruno and the other dogs at the table', 'M. Bowen, Bruno et les autres chiens à table', 'מר בואן, ברונו ושאר הכלבים ליד השולחן')}>
           <g style={{ transform: `translate(${left}px, ${ROW}px)`, transition: 'transform .12s linear' }}>
             <Raw html={bowenHead(-48, -6, 0.72)} />
             {Array.from({ length: n }, (_, k) => <Raw key={k} html={board(k)} />)}
-            {Array.from({ length: n }, (_, k) => <Raw key={`g${k}`} html={guest(k, k)} />)}
-            <Raw html={catHead(n * D + 34, -2, 0.9, 3)} />
+            {Array.from({ length: n }, (_, k) => <Raw key={`g${k}`} html={guest(k)} />)}
+            <Raw html={dogHead(n * D + 34, -2, 0.9, BRUNO)} />
           </g>
         </svg>
       </div>
@@ -189,8 +191,8 @@ export function DinnerFor40({ lang = 'en' }) {
       </div>
       <div className="absolute inset-x-[3.4%] bottom-[2.6%]">
         <Bar lang={lang} big again={<Again lang={lang} dark onClick={again} disabled={!has.length && n === 1} />}
-          prompt={n === 19 ? t(lang, '19 × 2 + 2 = 40. The fish is good.', '19 × 2 + 2 = 40. Le poisson est bon.', '\u206619 × 2 + 2 = 40\u2069. הדג טעים.') : ready ? t(lang, 'Check it.', 'Vérifie.', 'בודקים.') : t(lang, 'One table has 4 seats. Fill one box at a time.', 'Une table a 4 places. Complète une case à la fois.', 'בשולחן אחד יש 4 מקומות. משבצת אחת בכל פעם.')}>
-          <Btn big tone="orange" icon={Plus} disabled={!ready || n > 1} onClick={fill}>{say(lang, t(lang, 'Bring the cats', 'Fais venir les chats', 'קוראים לחתולים'))}</Btn>
+          prompt={n === 19 ? t(lang, '19 × 2 + 2 = 40. The bones are good.', '19 × 2 + 2 = 40. Les os sont bons.', '\u206619 × 2 + 2 = 40\u2069. העצמות טעימות.') : ready ? t(lang, 'Check it.', 'Vérifie.', 'בודקים.') : t(lang, 'One table has 4 seats. Fill one box at a time.', 'Une table a 4 places. Complète une case à la fois.', 'בשולחן אחד יש 4 מקומות. משבצת אחת בכל פעם.')}>
+          <Btn big tone="orange" icon={Plus} disabled={!ready || n > 1} onClick={fill}>{say(lang, t(lang, 'Bring the dogs', 'Fais venir les chiens', 'קוראים לכלבים'))}</Btn>
         </Bar>
       </div>
     </Page>
