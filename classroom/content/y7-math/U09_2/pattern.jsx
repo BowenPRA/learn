@@ -2,13 +2,15 @@
 // How a pattern of patterns.js is drawn, and the two cards it sits in.
 //
 //   <Pieces>  the drawing itself, as SVG. `tone`: 'plain'; 'new', the pieces added in this
-//             pattern in orange (or what was eaten, dashed); 'answer', the same pieces in green
+//             pattern in orange (or what was eaten, dashed); 'answer', the same pieces in green.
+//             `since` k: everything added from pattern k on, not only the last pieces
+//   <Trio>    patterns 1, 2 and 3 in one row, with one scale; `names` under them, `lit` what is new
 //   <Frame>   a white card with a pattern in it
 //   <Slot>    the same card as a dashed green question mark; press it and the pattern is there
 //   <Count>   a number in its tile (terms.jsx of 9.1), given or a slot, in the middle of its space
 //
 // Every card in a row gets the same `box`, so the shapes keep one scale and are seen to grow.
-import { useRef } from 'react'
+import { Fragment, useRef } from 'react'
 import { useSlideButton } from '../../../src/lib/deckControls.js'
 import { ANSWER, ANSWER_DARK } from '../../../src/lib/answers.js'
 import { Tile } from '../U09_1/terms.jsx'
@@ -19,7 +21,7 @@ import { t, show, patternName } from './words.js'
 
 const U = 40
 const LOOK = {
-  dot: ['#0087a8', '#00566b'], heart: ['#0087a8', '#00566b'], sq: ['#7fb2e0', '#1a4f8a'], choc: ['#7a4a2b', '#4a2a16'], tile: ['#e9b98a', '#9a5f2c'], stick: [BLUE, '#0f3f73'],
+  dot: ['#0087a8', '#00566b'], heart: ['#fbd65c', '#8a6410'], sq: ['#7fb2e0', '#1a4f8a'], choc: ['#7a4a2b', '#4a2a16'], tile: ['#e4e9ee', '#5d6c7b'], stick: [BLUE, '#0f3f73'],
 }
 const NEW = ['#ef8a3a', '#a8490a']
 const GREEN = [ANSWER, ANSWER_DARK]
@@ -78,8 +80,9 @@ export function Piece({ p, c, pen = false }) {
 /**
  * Pattern n of a kind. `box` [w, h] in squares: the room every card in the row has. `parts`
  * replaces the pieces (the fakes of slide 17). `pop`: the new pieces come in one after another.
+ * `paper`: squared paper behind it, its lines where the squares of the pattern are.
  */
-export function Pieces({ kind, n, box, tone = 'plain', parts, pop = false, pen = false, pad = 0.35, className = 'absolute inset-0 h-full w-full', align }) {
+export function Pieces({ kind, n, box, tone = 'plain', parts, pop = false, pen = false, pad = 0.35, className = 'absolute inset-0 h-full w-full', align, since, paper = false }) {
   const def = KINDS[kind]
   const [w, h] = def.size(n)
   const [bw, bh] = box
@@ -90,11 +93,12 @@ export function Pieces({ kind, n, box, tone = 'plain', parts, pop = false, pen =
   const fresh = tone === 'answer' ? GREEN : NEW
   let k = 0
   return (
-    <svg viewBox={`${-pad * U} ${-pad * U} ${(bw + 2 * pad) * U} ${(bh + 2 * pad) * U}`} className={className} aria-hidden="true">
+    <svg viewBox={`${-pad * U} ${-pad * U} ${(bw + 2 * pad) * U} ${(bh + 2 * pad) * U}`} className={`${className} ${paper ? 'overflow-visible' : ''}`} aria-hidden="true">
       <g transform={`translate(${dx * U} ${dy * U})`}>
+        {paper && <path d={Array.from({ length: 61 }, (_, i) => `M ${(i - 30) * U} ${-30 * U} V ${30 * U} M ${-30 * U} ${(i - 30) * U} H ${30 * U}`).join(' ')} fill="none" stroke="#d3e0ea" strokeWidth="2.4" />}
         {def.under?.(n).map((u, i) => <Water key={i} {...u} />)}
         {list.map((p, i) => {
-          const mine = tone !== 'plain' && p.b === n
+          const mine = tone !== 'plain' && (since ? p.b >= since : p.b === n)
           const late = pop && p.b === n ? k++ : 0
           return (
             <g key={i} className={pop && p.b === n ? 'animate-in fade-in zoom-in-50 duration-300' : undefined} style={pop && p.b === n ? { transformBox: 'fill-box', transformOrigin: 'center', animationDelay: `${Math.min(late, 11) * 70}ms`, animationFillMode: 'both' } : undefined}>
@@ -108,36 +112,50 @@ export function Pieces({ kind, n, box, tone = 'plain', parts, pop = false, pen =
   )
 }
 
-/** Patterns 1, 2 and 3 of a kind side by side in one drawing, so they have one scale. */
-export function Trio({ kind, gap = 0.9, pen = false, pad = 0.2 }) {
+/**
+ * Patterns 1, 2 and 3 of a kind side by side. Each has a share of the row as wide as its drawing,
+ * so all three have one scale. `gap`: the space between two patterns, in squares. `names`:
+ * "pattern 1" under each. `lit`: what is new in 2 and 3 is orange.
+ */
+export function Trio({ kind, gap = 0.9, pen = false, pad = 0.2, names = false, lit = false, lang = 'en' }) {
   const def = KINDS[kind]
   const sizes = [1, 2, 3].map((n) => def.size(n))
   const tall = Math.max(...sizes.map((z) => z[1]))
-  const at = [0, sizes[0][0] + gap, sizes[0][0] + sizes[1][0] + 2 * gap]
   return (
-    <svg viewBox={`${-pad * U} ${-pad * U} ${(at[2] + sizes[2][0] + 2 * pad) * U} ${(tall + 2 * pad) * U}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
-      {at.map((x, i) => (
-        <g key={i} transform={`translate(${x * U} ${(def.align === 'foot' ? tall - sizes[i][1] : def.align === 'top' ? 0 : (tall - sizes[i][1]) / 2) * U})`}>
-          {def.make(i + 1).map((p, k) => <Piece key={k} p={p} pen={pen} c={LOOK[p.k]} />)}
-        </g>
+    <div dir="ltr" className="absolute inset-0 flex items-stretch">
+      {sizes.map(([w, h], i) => (
+        <Fragment key={i}>
+          {i > 0 && <div style={{ flex: `${gap} 1 0` }} />}
+          <div className="flex min-h-0 min-w-0 flex-col gap-[0.5vh]" style={{ flex: `${w + 2 * pad} 1 0` }}>
+            <div className="relative min-h-0 flex-1">
+              <svg viewBox={`${-pad * U} ${-pad * U} ${(w + 2 * pad) * U} ${(tall + 2 * pad) * U}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+                <g transform={`translate(0 ${(def.align === 'foot' ? tall - h : def.align === 'top' ? 0 : (tall - h) / 2) * U})`}>
+                  {def.make(i + 1).map((p, k) => <Piece key={k} p={p} pen={pen} c={lit && i > 0 && p.b === i + 1 ? NEW : LOOK[p.k]} />)}
+                </g>
+              </svg>
+            </div>
+            {names && <div className="flex justify-center"><Name lang={lang} className="whitespace-nowrap max-sm:!text-[0.62rem] dark:!text-slate-600">{patternName(lang, i + 1)}</Name></div>}
+          </div>
+        </Fragment>
       ))}
-    </svg>
+    </div>
   )
 }
 
 const Name = ({ children, lang, className = '' }) => <div dir={lang === 'he' ? 'rtl' : undefined} className={`shrink-0 text-center font-black leading-none text-slate-600 text-[clamp(0.85rem,min(1.5vw,2.7vh),1.8rem)] short:!text-xs dark:text-slate-300 ${className}`}>{children}</div>
 const CARD = 'relative min-h-0 w-full flex-1 overflow-hidden rounded-2xl border-[4px]'
 
-export function Frame({ n, lang, name = true, children, className = '', edge = 'border-slate-300 bg-white', ...rest }) {
+// `name`: true for "pattern 3", or other words; `nameLook`: classes for it
+export function Frame({ n, lang, name = true, nameLook, children, className = '', edge = 'border-slate-300 bg-white', ...rest }) {
   return (
     <div className={`flex h-full min-h-0 min-w-0 flex-col gap-[0.5vh] ${className}`}>
       <div data-card className={`${CARD} ${edge}`}>{children ?? <Pieces n={n} {...rest} />}</div>
-      {name && <Name lang={lang}>{typeof name === 'string' ? name : patternName(lang, n)}</Name>}
+      {name && <Name lang={lang} className={nameLook}>{typeof name === 'string' ? name : patternName(lang, n)}</Name>}
     </div>
   )
 }
 
-export function Slot({ n, lang, open, onToggle, name = true, phone, children, className = '', ...rest }) {
+export function Slot({ n, lang, open, onToggle, name = true, nameLook, phone, children, className = '', ...rest }) {
   const ref = useRef(null)
   useSlideButton(ref, onToggle)
   return (
@@ -146,7 +164,7 @@ export function Slot({ n, lang, open, onToggle, name = true, phone, children, cl
         <span ref={ref} className="sr-only">{open ? t(lang, 'Hide', 'Cacher', 'הסתרה') : phone ?? patternName(lang, n)}</span>
         {open ? (children ?? <Pieces n={n} tone="answer" pop {...rest} />) : <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-black leading-none text-[#2c5a13]" style={{ fontSize: 'min(46cqh, 40cqw)' }}>?</span>}
       </button>
-      {name && <Name lang={lang}>{patternName(lang, n)}</Name>}
+      {name && <Name lang={lang} className={nameLook}>{typeof name === 'string' ? name : patternName(lang, n)}</Name>}
     </div>
   )
 }

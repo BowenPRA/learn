@@ -882,6 +882,8 @@ export default function Assessment(props) {
   let isAnswered = false;
   if (currentQ) {
     if (currentQ.type === 'mcq' || currentQ.type === 'own') isAnswered = !!currentAnswer;
+    // `full(answer)`, optional on an `own` question: Next waits until every part is answered (Maths 9.1).
+    if (currentQ.type === 'own' && isAnswered && currentQ.full) isAnswered = !!currentQ.full(currentAnswer);
     if (currentQ.type === 'inline' || currentQ.type === 'fill_blank') {
       const totalBlanks = Object.keys(currentQ.blanks || {}).length;
       isAnswered = currentAnswer && Object.keys(currentAnswer).length === totalBlanks && Object.values(currentAnswer).every(v => String(v).trim() !== '');

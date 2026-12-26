@@ -44,7 +44,8 @@ export function Cover({ lang = 'en' }) {
             {t(lang, 'Starter · write your guess', 'Pour commencer · écris ta réponse', 'משימת פתיחה · כתבו ניחוש')}
           </div>
           <div dir={rtl} className="mt-[0.3vh] text-balance font-black leading-tight text-slate-900 text-[clamp(1.2rem,2.6vw,3.3rem)] short:!text-lg">
-            {t(lang, '4 people sit at one table. How many people sit at 10 tables in a row?', '4 personnes s’assoient à une table. Combien de personnes à 10 tables collées en rang ?', 'ליד שולחן אחד יושבים 4 אנשים. כמה אנשים יושבים ליד 10 שולחנות צמודים בשורה?')}
+            <div>{t(lang, '4 people sit at one table.', '4 personnes s’assoient à une table.', 'ליד שולחן אחד יושבים 4 אנשים.')}</div>
+            <div>{t(lang, 'How many people sit at 10 tables pushed together?', 'Combien de personnes à 10 tables collées en rang ?', 'כמה אנשים יושבים ליד 10 שולחנות צמודים בשורה?')}</div>
           </div>
         </div>
       </div>
@@ -120,11 +121,11 @@ export function PushTogether({ lang = 'en' }) {
       </div>
       <div className="absolute inset-x-[3.4%] bottom-[2.6%]">
         <Bar lang={lang} big again={<Again lang={lang} dark onClick={again} disabled={n === 1 && !extra} />}
-          prompt={end ? (open ? t(lang, '10 above, 10 below, 1 at each end.', '10 en haut, 10 en bas, 1 à chaque bout.', '10 למעלה, 10 למטה, 1 בכל קצה.') : t(lang, 'Now the starter: how many people at 10 tables?', 'La question du début : combien de personnes à 10 tables ?', 'עכשיו שאלת הפתיחה: כמה אנשים ליד 10 שולחנות?'))
+          prompt={end ? (open ? t(lang, '10 above, 10 below, 1 at each end.', '10 en haut, 10 en bas, 1 à chaque bout.', '10 למעלה, 10 למטה, 1 בכל קצה.') : t(lang, 'Now the starter: how many people at 10 tables?', 'La question du début : combien de personnes à 10 tables ?', 'עכשיו שאלת הפתיחה: כמה אנשים ליד 10 שולחנות?'))
             : phase === 'push' ? t(lang, 'Watch the two people in the middle.', 'Regarde les deux personnes au milieu.', 'הסתכלו על שני האנשים באמצע.')
-              : phase === 'near' && n === 1 ? t(lang, '8 people. What happens when the tables touch?', '8 personnes. Que se passe-t-il quand les tables se touchent ?', '8 אנשים. מה קורה כשהשולחנות נצמדים?')
+              : phase === 'near' && n === 1 ? t(lang, '8 people. What happens when the tables touch?', '8 personnes. Que se passe-t-il quand les tables se touchent ?', '8 אנשים. מה קורה כשהשולחנות נצמדים?')
                 : n === 1 ? t(lang, 'One more table comes, with 4 people.', 'Une autre table arrive, avec 4 personnes.', 'מגיע עוד שולחן, עם 4 אנשים.')
-                  : t(lang, 'Two people lost their place. How many now?', 'Deux personnes ont perdu leur place. Combien maintenant ?', 'שני אנשים איבדו את המקום. כמה עכשיו?')}>
+                  : t(lang, 'Two people lost their place. How many now?', 'Deux personnes ont perdu leur place. Combien maintenant ?', 'שני אנשים איבדו את המקום. כמה עכשיו?')}>
           {end
             ? <Answer open={open} onToggle={answer} lang={lang} big small className="h-full min-h-0 !py-0" why={<span dir="ltr" className="inline-block">4 + 9 × 2 = 22</span>}>{t(lang, '22 people, not 40', '22 personnes, pas 40', '22 אנשים, לא 40')}</Answer>
             : phase === 'near' && n === 1
@@ -167,8 +168,9 @@ export function DinnerFor40({ lang = 'en' }) {
     <Page className=""><div className="absolute inset-0" style={STREET} />
       <Heading lang={lang} eyebrow={t(lang, 'Word problem', 'Problème', 'שאלה מילולית')} title={t(lang, 'Dinner for 40', 'Dîner pour 40', 'ארוחת ערב ל-40')}>
         <div dir={rtl} className="mt-[1vh] text-balance text-start font-black leading-[1.15] text-white text-[clamp(1rem,min(2.6vw,4.4vh),3.3rem)] short:!mt-1 short:!text-sm" style={SHADOW}>
-          {t(lang, 'Bruno has a dinner party: 39 dogs and Mr Bowen. They want one long table. ', 'Bruno donne un dîner : 39 chiens et M. Bowen. Ils veulent une seule longue table. ', 'ברונו עושה ארוחת ערב: 39 כלבים ומר בואן. הם רוצים שולחן אחד ארוך. ')}
-          <span className="text-[#ffd966]">{t(lang, 'How many tables do they need?', 'Combien de tables faut-il ?', 'כמה שולחנות הם צריכים?')}</span>
+          <div>{t(lang, 'Bruno has a dinner party: 39 dogs and Mr Bowen.', 'Bruno donne un dîner : 39 chiens et M. Bowen.', 'ברונו עושה ארוחת ערב: 39 כלבים ומר בואן.')}</div>
+          <div>{t(lang, 'They push the tables together in one row.', 'Ils collent les tables en une seule rangée.', 'הם מצמידים את השולחנות בשורה אחת.')}</div>
+          <div className="text-[#ffd966]">{t(lang, 'How many tables do they need?', 'Combien de tables faut-il ?', 'כמה שולחנות הם צריכים?')}</div>
         </div>
       </Heading>
       <div className="absolute inset-x-[1.5%] bottom-[39%] top-[38.5%] short:!bottom-[44%] max-sm:bottom-[56%] max-sm:top-[33%]">
@@ -182,12 +184,16 @@ export function DinnerFor40({ lang = 'en' }) {
         </svg>
       </div>
       <div className="absolute inset-x-[3.4%] bottom-[19%] top-[62%] grid grid-cols-3 gap-[1.6%] short:!bottom-[23%] short:!top-[57%] max-sm:bottom-[24%] max-sm:top-[45%] max-sm:grid-cols-1">
-        {STEPS.map(([name, sum, v], i) => (
+        {STEPS.map(([name, sum, v], i) => {
+          // the sum of a card has the answer of the card before it in it, so it waits for that one
+          const live = i === 0 || has.includes(i - 1) || has.includes(i)
+          return (
           <div key={i} data-card className="flex min-h-0 flex-col items-center justify-center gap-[0.6vh] rounded-2xl bg-white/95 px-2 text-center font-black text-slate-900 shadow-xl">
-            <div dir={rtl} className="leading-tight text-slate-600 text-[clamp(0.8rem,min(1.6vw,2.8vh),2rem)] short:!text-[0.7rem]">{name}</div>
-            <div dir="ltr" className="whitespace-nowrap leading-tight text-[clamp(1.2rem,min(3vw,5.2vh),3.8rem)] short:!text-lg">{sum}<Blank open={has.includes(i)} onToggle={() => flip(i)} phone={name} lang={lang}>{v}</Blank></div>
+            <div dir={rtl} className={`leading-tight text-slate-600 transition-opacity duration-300 text-[clamp(0.8rem,min(1.6vw,2.8vh),2rem)] short:!text-[0.7rem] ${live ? '' : 'opacity-40'}`}>{name}</div>
+            <div dir="ltr" className="flex h-[1.65em] items-center gap-[0.15em] whitespace-nowrap leading-tight text-[clamp(1.2rem,min(3vw,5.2vh),3.8rem)] short:!text-lg">{live && <>{sum}<Blank open={has.includes(i)} onToggle={() => flip(i)} phone={name} lang={lang}>{v}</Blank></>}</div>
           </div>
-        ))}
+          )
+        })}
       </div>
       <div className="absolute inset-x-[3.4%] bottom-[2.6%]">
         <Bar lang={lang} big again={<Again lang={lang} dark onClick={again} disabled={!has.length && n === 1} />}

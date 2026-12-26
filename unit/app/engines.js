@@ -80,6 +80,17 @@ export const ENGINES = {
     props: usual,
     toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.move?.list || []).length : 0),
   },
+  // The Drone Show (Maths 9.3): every drone does the rule to its own number and flies to that height.
+  // Tap the drone for a ring, the rule for a line of light, the drones that go under the water, the
+  // number where two rules meet, then a studio. The unit's `show`, like `scenes`.
+  DroneShow: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.show,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.show?.list || []).length : 0),
+  },
   // Make the Beat (Maths 9.1): a drum machine played by sequences. Tap a rule's beats, mend a
   // rhythm, copy three tunes, find where two rules meet, then a studio. The unit's `beat`, like `scenes`.
   MakeTheBeat: {
@@ -89,6 +100,16 @@ export const ENGINES = {
     pool: (u) => u.beat,
     props: usual,
     toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.beat?.list || []).length : 0),
+  },
+  // Light the River (Maths 9.2): paper lanterns on the water, in patterns that grow by their rule. Put the
+  // new ones in, find the wrong one, send the boat with the right number, then a studio. The unit's `river`.
+  LightTheRiver: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.river,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.river?.list || []).length : 0),
   },
   TideLab: {
     nativeMax: 10,

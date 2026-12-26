@@ -26,12 +26,12 @@ export function Goat({ lang, done, onDone }) {
   const gap = miss && Math.abs(miss.by)
   return (
     <Frame lang={lang} done={done || all}
-      ask={all ? t(lang, 'Add 12 to go on. Subtract 12 to go back.', 'Ajoute 12 pour avancer. Soustrais 12 pour reculer.', 'הוסיפו 12 כדי להתקדם. החסירו 12 כדי לחזור.')
-        : t(lang, '2003 and 2015 were Years of the Goat. Find the four others.', '2003 et 2015 étaient des années de la Chèvre. Trouve les quatre autres.', '2003 ו-2015 היו שנות העז. מצאו את ארבע השנים האחרות.')}
+      ask={all ? t(lang, 'Add 12 to go forwards. Subtract 12 to go back.', 'Ajoute 12 pour avancer. Soustrais 12 pour reculer.', 'הוסיפו 12 כדי להתקדם. החסירו 12 כדי לחזור.')
+        : t(lang, '2003 and 2015 were Years of the Goat. Find the other four.', '2003 et 2015 étaient des années de la Chèvre. Trouve les quatre autres.', '2003 ו-2015 היו שנות העז. מצאו את ארבע השנים האחרות.')}
       say={all ? { kind: 'good', text: t(lang, 'The next one is very near: it begins at Tết, on 6 February 2027.', 'La prochaine est toute proche : elle commence au Tết, le 6 février 2027.', 'הבאה קרובה מאוד: היא מתחילה בטט, ב-6 בפברואר 2027.') }
-        : miss ? { kind: 'miss', text: miss.n > 2 ? t(lang, 'Count from 2003 to 2015. The jump is always that big, on and back.', 'Compte de 2003 à 2015. Le saut est toujours aussi grand, en avant et en arrière.', 'ספרו מ-2003 עד 2015. הקפיצה תמיד באותו גודל, קדימה ואחורה.')
-          : miss.by > 0 ? t(lang, `${miss.y} is ${gap} ${gap === 1 ? 'year' : 'years'} after ${miss.from}. How long is it from 2003 to 2015?`, `${miss.y}, c’est ${gap} an${gap === 1 ? '' : 's'} après ${miss.from}. Et de 2003 à 2015 ?`, `${miss.y} היא ${gap === 1 ? 'שנה אחת' : `${gap} שנים`} אחרי ${miss.from}. כמה זמן עבר מ-2003 עד 2015?`)
-            : t(lang, `${miss.y} is ${gap} ${gap === 1 ? 'year' : 'years'} before ${miss.from}. How long is it from 2003 to 2015?`, `${miss.y}, c’est ${gap} an${gap === 1 ? '' : 's'} avant ${miss.from}. Et de 2003 à 2015 ?`, `${miss.y} היא ${gap === 1 ? 'שנה אחת' : `${gap} שנים`} לפני ${miss.from}. כמה זמן עבר מ-2003 עד 2015?`) }
+        : miss ? { kind: 'miss', text: miss.n > 2 ? t(lang, 'Count the years from 2003 to 2015. Every jump is that big, forwards and back.', 'Compte les années de 2003 à 2015. Chaque saut est aussi grand, en avant et en arrière.', 'ספרו את השנים מ-2003 עד 2015. כל קפיצה באותו גודל, קדימה ואחורה.')
+          : miss.by > 0 ? t(lang, `${miss.y} is ${gap} ${gap === 1 ? 'year' : 'years'} after ${miss.from}. How many years from 2003 to 2015?`, `${miss.y}, c’est ${gap} an${gap === 1 ? '' : 's'} après ${miss.from}. Combien d’années de 2003 à 2015 ?`, `${miss.y} היא ${gap === 1 ? 'שנה אחת' : `${gap} שנים`} אחרי ${miss.from}. כמה שנים יש מ-2003 עד 2015?`)
+            : t(lang, `${miss.y} is ${gap} ${gap === 1 ? 'year' : 'years'} before ${miss.from}. How many years from 2003 to 2015?`, `${miss.y}, c’est ${gap} an${gap === 1 ? '' : 's'} avant ${miss.from}. Combien d’années de 2003 à 2015 ?`, `${miss.y} היא ${gap === 1 ? 'שנה אחת' : `${gap} שנים`} לפני ${miss.from}. כמה שנים יש מ-2003 עד 2015?`) }
           : { kind: 'hint', text: found.length ? t(lang, left === 1 ? 'Yes! One more.' : `Yes! ${left} more.`, left === 1 ? 'Oui ! Encore une.' : `Oui ! Encore ${left}.`, left === 1 ? 'כן! עוד אחת.' : `כן! עוד ${left}.`) : t(lang, 'Tap a year. Some are later, some are earlier.', 'Touche une année. Certaines sont après, d’autres avant.', 'לחצו על שנה. חלק מאוחרות יותר, חלק מוקדמות יותר.') }}>
       {(box) => {
         const upright = box.w < box.h * 1.05

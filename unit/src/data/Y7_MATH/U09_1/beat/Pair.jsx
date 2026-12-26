@@ -1,6 +1,6 @@
 // MAKE THE BEAT 4. Two instruments, two rules: the bell starts on 1 and adds 3, the clap starts on 4
-// and adds 4. On which beats do both play? A wrong pad says who plays there; after two mistakes the
-// bell's beats light up. Then both play, and the two beats can be heard.
+// and adds 4. On which beats do both play? A wrong pad says who plays there and keeps that light;
+// after two mistakes the bell's beats light up. Then both play, and the two beats can be heard.
 import { useEffect, useRef, useState } from 'react'
 import { Play as PlayIcon } from 'lucide-react'
 import { Frame, Go } from '../../../../components/scenes/kit.jsx'
@@ -14,6 +14,7 @@ import { VOICES, ready } from './voices.js'
 export function Pair({ lang, done, onDone }) {
   const [found, setFound] = useState(done ? TOGETHER : [])
   const [miss, setMiss] = useState(null)
+  const [told, setTold] = useState([]) // beats that a mistake has shown to be one voice's
   const [count, setCount] = useState(0) // all the mistakes, for the help
   const misses = useRef(0)
   const got = useRef(0)
@@ -25,7 +26,7 @@ export function Pair({ lang, done, onDone }) {
   const tap = (v) => {
     if (full || found.includes(v)) return
     const who = togetherMark(v)
-    if (who !== 'both') { misses.current += 1; setCount(count + 1); setMiss({ v, who }); if (who !== 'none') hit({ voice: who }); return }
+    if (who !== 'both') { misses.current += 1; setCount(count + 1); setMiss({ v, who }); if (who !== 'none') { hit({ voice: who }); setTold([...told, v]) } return }
     PAIR.forEach((p) => hit({ voice: p.voice }))
     got.current += worth(misses.current); misses.current = 0; setMiss(null)
     const now = [...found, v]
@@ -35,7 +36,7 @@ export function Pair({ lang, done, onDone }) {
   const looks = Object.fromEntries(found.map((v) => [v, 'right']))
   if (miss) looks[miss.v] = 'wrong'
   const under = {}
-  for (const [i, p] of PAIR.entries()) for (const v of p.list) if (full || (count > 1 && i === 0) || (count > 3 && i === 1) || v === p.first) under[v] = [...(under[v] || []), VOICES[p.voice].hue]
+  for (const [i, p] of PAIR.entries()) for (const v of p.list) if (full || (count > 1 && i === 0) || (count > 3 && i === 1) || v === p.first || told.includes(v)) under[v] = [...(under[v] || []), VOICES[p.voice].hue]
   const other = miss && PAIR.find((p) => p.voice !== miss.who)
   return (
     <Frame lang={lang} dark done={done || full}
@@ -43,7 +44,7 @@ export function Pair({ lang, done, onDone }) {
       say={full ? { kind: 'good', text: t(lang, 'Those two numbers are terms of both sequences. Listen for them.', 'Ces deux nombres sont des termes des deux suites. Écoute-les.', 'שני המספרים האלה הם איברים בשתי הסדרות. הקשיבו להם.') }
         : miss ? { kind: 'miss', text: miss.who === 'none' ? t(lang, `Nobody plays on ${miss.v}. Work out the beats of the bell first: 1, …`, `Personne ne joue au temps ${miss.v}. Trouve d’abord les temps de la cloche : 1, …`, `אף אחד לא מנגן ב-${miss.v}. קודם מצאו את הפעימות של הפעמון: ${inline([1, '…'])}`)
           : t(lang, `${pick3('en', VOICES[miss.who].the)} plays on ${miss.v}, but ${pick3('en', VOICES[other.voice].the).toLowerCase()} does not.`, `${pick3('fr', VOICES[miss.who].the)} joue au temps ${miss.v}, mais pas ${pick3('fr', VOICES[other.voice].the).toLowerCase()}.`, `${pick3('he', VOICES[miss.who].the)} בפעימה ${miss.v}, אבל ${pick3('he', VOICES[other.voice].the)} לא.`) }
-          : { kind: 'hint', text: found.length ? t(lang, 'Yes! One more.', 'Oui ! Encore un.', 'כן! עוד אחת.') : t(lang, 'Work out the beats of each one. A piece of paper helps.', 'Trouve les temps de chacun. Un papier peut aider.', 'מצאו את הפעימות של כל אחד. דף נייר עוזר.') }}
+          : { kind: 'hint', text: found.length ? t(lang, 'Yes! One more.', 'Oui ! Encore un.', 'כן! עוד אחת.') : t(lang, 'First find the beats of the bell, then the beats of the clap. Paper helps.', 'Trouve d’abord les temps de la cloche, puis ceux du clap. Un papier aide.', 'קודם מצאו את הפעימות של הפעמון, ואז את של מחיאת הכף. דף נייר עוזר.') }}
       actions={full ? <Go tone="plain" icon={PlayIcon} disabled={beat.on} onClick={run}>{t(lang, 'Play', 'Lire', 'הפעלה')}</Go> : null}>
       {(box) => {
         const low = box.h < 250

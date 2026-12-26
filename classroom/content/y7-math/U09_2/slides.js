@@ -1,6 +1,6 @@
 // content/y7-math/U09_2/slides.js
 // Year 7 Mathematics · 9.2 Generating sequences (2): sequences of patterns, the second lesson of
-// Unit 9. 21 slides, about 55 minutes. Source: Workbook Unit 9, Section 9.2 (pp. 124–128) and
+// Unit 9. 21 slides, about 55 minutes. Source: Workbook Unit 9, Section 9.2 (pp. 124–129) and
 // the Teacher Resource's ideas for 9.2; there is no Learner's Book for this unit. Every drawing
 // on the slides is our own, so Exercise 9.2 is unspent. No homework slide.
 //
@@ -13,7 +13,7 @@
 //   goes in a table (5–8) · pattern 10 is 9 jumps after pattern 1 (9–14) · say why (15–17).
 // Slide 1 asks how many people sit at 10 tables in a row; slide 18 answers it.
 // The idea under all of it: shapes that touch share something, a pen or a place at the table,
-// so pattern 10 is not ten times pattern 1, and not double pattern 5.
+// so pattern 10 is not ten times pattern 1, and pattern 8 is not double pattern 4.
 //
 // ENGLISH, FRENCH AND HEBREW: every string has an …Fr and an …He twin and no …Vn twin. Hebrew
 // runs right to left; patterns, tables and sums stay left to right. The still diagrams stay in English.
@@ -59,13 +59,13 @@ export const slides = [
     title: 'Today You Will…',
     titleFr: 'Aujourd’hui, tu vas…',
     titleHe: 'היום תלמדו…',
-    text: 'Say how many, without drawing it.',
-    textFr: 'Dire combien, sans dessiner.',
-    textHe: 'להגיד כמה יש, בלי לצייר.',
+    text: 'Say how many in pattern 10, without drawing it.',
+    textFr: 'Dire combien dans le motif 10, sans le dessiner.',
+    textHe: 'להגיד כמה יש בדגם 10, בלי לצייר אותו.',
     columns: [
       {
         heading: 'What is new?',
-        headingFr: 'Quoi de nouveau ?',
+        headingFr: 'Quoi de nouveau ?',
         headingHe: 'מה חדש?',
         accent: ORANGE,
         icon: 'Search',
@@ -92,9 +92,9 @@ export const slides = [
         accent: PURPLE,
         icon: 'ArrowRight',
         inlineSvg: DIAGRAMS.PIC_FAR,
-        caption: 'Count a big one without drawing.',
-        captionFr: 'Compter un grand sans dessiner.',
-        captionHe: 'לספור דגם גדול בלי לצייר.',
+        caption: 'Jump from pattern 1 to pattern 10.',
+        captionFr: 'Sauter du motif 1 au motif 10.',
+        captionHe: 'לקפוץ מדגם 1 לדגם 10.',
       },
     ],
   },
@@ -133,7 +133,7 @@ export const slides = [
       {
         tone: 'write',
         text: '**Sequence of patterns:** shapes that change by a rule.\nCount each pattern. The numbers make a sequence.',
-        textFr: '**Suite de motifs (sequence of patterns) :** des formes qui changent avec une règle.\nCompte chaque motif. Les nombres font une suite.',
+        textFr: '**Suite de motifs (sequence of patterns) :** des formes qui changent avec une règle.\nCompte chaque motif. Les nombres font une suite.',
         textHe: '**סדרה של דגמים (sequence of patterns):** צורות שמשתנות לפי כלל.\nסופרים כל דגם. המספרים יוצרים סדרה.',
       },
     ],
@@ -152,7 +152,7 @@ export const slides = [
     eyebrowFr: 'Dis-le d’abord · puis dessine',
     eyebrowHe: 'אמרו קודם · אחר כך ציירו',
     title: 'What Is New?',
-    titleFr: 'Quoi de nouveau ?',
+    titleFr: 'Quoi de nouveau ?',
     titleHe: 'מה חדש?',
     widget: WhatIsNew,
   },
@@ -162,9 +162,10 @@ export const slides = [
     layout: 'showcase',
     accent: BLUE,
     icon: 'Table',
-    eyebrow: 'Copy the table · fill it in',
-    eyebrowFr: 'Recopie le tableau · complète-le',
-    eyebrowHe: 'העתיקו את הטבלה · השלימו אותה',
+    // the Workbook's own words for it
+    eyebrow: 'Copy and complete the table · fill it in',
+    eyebrowFr: 'Recopie et complète · « Copy and complete the table »',
+    eyebrowHe: 'העתיקו והשלימו · "Copy and complete the table"',
     title: 'From Picture to Table',
     titleFr: 'Du dessin au tableau',
     titleHe: 'מהציור לטבלה',
@@ -176,9 +177,9 @@ export const slides = [
     layout: 'split',
     accent: TEAL,
     icon: 'Table',
-    eyebrow: 'Write this down',
-    eyebrowFr: 'Recopie',
-    eyebrowHe: 'העתיקו למחברת',
+    eyebrow: 'Key words · page 124',
+    eyebrowFr: 'Mots clés · page 124',
+    eyebrowHe: 'מילות מפתח · עמוד 124',
     title: 'The Table and the Rule',
     titleFr: 'Le tableau et la règle',
     titleHe: 'הטבלה והכלל',
@@ -190,9 +191,10 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: '**Table:** the pattern number on top, how many under it.\n**Rule:** what is added each time. Here: **add 4**.',
-        textFr: '**Tableau (table) :** le numéro du motif en haut, combien en dessous.\n**Règle (rule) :** ce qu’on ajoute à chaque fois. Ici : **ajoute 4** (add 4).',
-        textHe: '**טבלה (table):** מספר הדגם למעלה, וכמה יש מתחתיו.\n**כלל (rule):** מה מוסיפים בכל פעם. כאן: **הוסיפו 4** (add 4).',
+        // the definition is word for word the one on slide 6 of 9.1
+        text: '**Table:** the pattern number on top, the number of tiles under it.\n**Term-to-term rule:** how to get from one term to the next. Here: **add 4**.',
+        textFr: '**Tableau (table) :** le numéro du motif en haut, le nombre de carreaux en dessous.\n**Règle terme à terme (term-to-term rule) :** comment passer d’un terme au suivant. Ici : **ajoute 4** (add 4).',
+        textHe: '**טבלה (table):** מספר הדגם למעלה, ומספר האריחים מתחתיו.\n**כלל מאיבר לאיבר (term-to-term rule):** איך עוברים מאיבר אחד לאיבר הבא. כאן: **הוסיפו 4** (add 4).',
       },
     ],
   },
@@ -202,9 +204,9 @@ export const slides = [
     layout: 'showcase',
     accent: PURPLE,
     icon: 'HelpCircle',
-    eyebrow: 'Whiteboards · write the first five numbers and the rule',
-    eyebrowFr: 'Ardoises · écris les cinq premiers nombres et la règle',
-    eyebrowHe: 'לוחות מחיקים · כתבו את חמשת המספרים הראשונים ואת הכלל',
+    eyebrow: 'Whiteboards · one at a time',
+    eyebrowFr: 'Ardoises · un motif à la fois',
+    eyebrowHe: 'לוחות מחיקים · דגם אחד בכל פעם',
     title: 'Four Patterns',
     titleFr: 'Quatre motifs',
     titleHe: 'ארבעה דגמים',
@@ -224,12 +226,12 @@ export const slides = [
     eyebrowFr: 'Vote · main gauche A, main droite B',
     eyebrowHe: 'הצבעה · יד שמאל A, יד ימין B',
     title: 'How Many Jumps?',
-    titleFr: 'Combien de sauts ?',
+    titleFr: 'Combien de sauts ?',
     titleHe: 'כמה קפיצות?',
     widget: JumpsVote,
   },
 
-  // 10. Pattern 10 in three lines, then built to check; then pattern 20
+  // 10. Pattern 10 in three lines, then built to check (4 blue and 27 orange pens); then pattern 20
   {
     layout: 'showcase',
     accent: BLUE,
@@ -257,19 +259,19 @@ export const slides = [
     ratio: 43,
     inlineSvg: DIAGRAMS.FAR,
     content: 'The pens again: **add 3**.',
-    contentFr: 'Encore les stylos : **ajoute 3**.',
+    contentFr: 'Encore les stylos : **ajoute 3**.',
     contentHe: 'שוב העטים: **הוסיפו 3**.',
     notes: [
       {
         tone: 'write',
-        text: '**Pattern 10** is **9 jumps** after pattern 1.\npattern 1 + jumps × rule\n4 + 9 × 3 = 31',
-        textFr: '**Le motif 10** est **9 sauts** après le motif 1.\nmotif 1 + sauts × règle\n4 + 9 × 3 = 31',
-        textHe: '**דגם 10** נמצא **9 קפיצות** אחרי דגם 1.\nדגם 1 + קפיצות × כלל\n\u20664 + 9 × 3 = 31\u2069',
+        text: '**Jumps:** the pattern number − 1. Pattern 10 is **9 jumps** after pattern 1.\npattern 1 + jumps × rule\n4 + 9 × 3 = 31',
+        textFr: '**Sauts (jumps) :** le numéro du motif − 1. Le motif 10 est **9 sauts** après le motif 1.\nmotif 1 + sauts × règle\n4 + 9 × 3 = 31',
+        textHe: '**קפיצות (jumps):** מספר הדגם פחות 1. דגם 10 נמצא **9 קפיצות** אחרי דגם 1.\nדגם 1 + קפיצות × כלל\n\u20664 + 9 × 3 = 31\u2069',
       },
     ],
   },
 
-  // 12. Is it double? Two pattern 5s pushed together
+  // 12. Is it double? Two pattern 4s pushed together
   {
     layout: 'showcase',
     accent: PURPLE,
@@ -278,7 +280,7 @@ export const slides = [
     eyebrowFr: 'Vote · main gauche A, main droite B',
     eyebrowHe: 'הצבעה · יד שמאל A, יד ימין B',
     title: 'Is It Double?',
-    titleFr: 'Est-ce le double ?',
+    titleFr: 'Est-ce le double ?',
     titleHe: 'האם זה כפול?',
     widget: Double,
   },
@@ -288,9 +290,10 @@ export const slides = [
     layout: 'showcase',
     accent: PURPLE,
     icon: 'HelpCircle',
-    eyebrow: 'Whiteboards · one at a time',
-    eyebrowFr: 'Ardoises · une à la fois',
-    eyebrowHe: 'לוחות מחיקים · אחת בכל פעם',
+    // the Workbook: "Show how you worked out your answers."
+    eyebrow: 'Whiteboards · show how you worked it out',
+    eyebrowFr: 'Ardoises · montre ton calcul',
+    eyebrowHe: 'לוחות מחיקים · הראו איך חישבתם',
     title: 'Find the Far Pattern',
     titleFr: 'Trouve le motif lointain',
     titleHe: 'מוצאים את הדגם הרחוק',
@@ -330,10 +333,10 @@ export const slides = [
     accent: BLUE,
     icon: 'MessageSquare',
     eyebrow: 'English check · “Explain your answer”',
-    eyebrowFr: 'Point d’anglais · « Explain your answer »',
+    eyebrowFr: 'Point d’anglais · « Explain your answer »',
     eyebrowHe: 'בודקים אנגלית · "Explain your answer"',
     title: 'Is He Correct?',
-    titleFr: 'A-t-il raison ?',
+    titleFr: 'A-t-il raison ?',
     titleHe: 'האם הוא צודק?',
     widget: IsHeCorrect,
   },
@@ -344,10 +347,10 @@ export const slides = [
     accent: BLUE,
     icon: 'Trophy',
     eyebrow: 'A game · everyone stands · wrong? Sit down',
-    eyebrowFr: 'Un jeu · tout le monde debout · faux ? Assieds-toi',
+    eyebrowFr: 'Un jeu · tout le monde debout · faux ? Assieds-toi',
     eyebrowHe: 'משחק · כולם עומדים · טעיתם? שבו',
     title: 'Real or Fake?',
-    titleFr: 'Vrai ou faux ?',
+    titleFr: 'Vrai ou faux ?',
     titleHe: 'אמיתי או מזויף?',
     widget: RealOrFake,
   },
@@ -385,10 +388,10 @@ export const slides = [
     eyebrowFr: 'Avant de partir',
     eyebrowHe: 'לפני שיוצאים',
     title: 'Can You Do These?',
-    titleFr: 'Sais-tu faire ceci ?',
+    titleFr: 'Sais-tu faire ceci ?',
     titleHe: 'אתם יודעים לעשות את זה?',
     content: '> Check your notebook: **3 written panels**.',
-    contentFr: '> Vérifie ton cahier : **3 encadrés recopiés**.',
+    contentFr: '> Vérifie ton cahier : **3 encadrés recopiés**.',
     contentHe: '> בדקו את המחברת: **3 מסגרות מועתקות**.',
     items: [
       { text: 'See what is **new** and say the **term-to-term rule**.', textFr: 'Voir ce qui est **nouveau** et dire la **règle terme à terme**.', textHe: 'לראות מה **חדש** ולהגיד את **הכלל מאיבר לאיבר**.' },

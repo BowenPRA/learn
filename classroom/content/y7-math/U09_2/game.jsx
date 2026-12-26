@@ -2,8 +2,8 @@
 // REAL OR FAKE? — the whole class standing. Patterns 1, 2 and 3 are right. Is the next card
 // really pattern 4? Real: arms up in a circle. Fake: arms crossed. All at once; wrong, sit down.
 // The traps: four squares, but not in a row, so 12 pens (2); one leg too long (4); a dot missing
-// (6); a good picture, but of pattern 5 (7). A pattern can get smaller (5), and fish are not
-// tiles (8). After the answer, what is wrong turns orange.
+// (6); a good picture, but of pattern 5 (7). A pattern can get smaller (5). After the answer,
+// what is wrong turns orange.
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Btn } from '../../y7-science/U03_models/ui.jsx'
@@ -16,19 +16,22 @@ import { t, say, pick3 } from './words.js'
 const plain = (list) => list.map((p) => ({ ...p, b: 0 }))
 const st = (x1, y1, x2, y2) => ({ k: 'stick', x1, y1, x2, y2, b: 0 })
 const BLOCK = [0, 1, 2].flatMap((y) => [st(1, y, 2, y), st(2, y, 3, y)]).concat([1, 2, 3].flatMap((x) => [st(x, 0, x, 1), st(x, 1, x, 2)])) // two rows of two
+  .map((p) => (p.y2 > 1 ? { ...p, b: 4 } : p)) // the second row is what is wrong
+const FIVE = KINDS.houses.make(5).map((p) => ({ ...p, b: p.b === 5 ? 4 : 0 }))
 const ARCH = [...plain(KINDS.arch.make(4)), { k: 'sq', x: 3, y: 5, b: 4 }]
 const FLOWERS = (() => { const l = plain(KINDS.flowers.make(4)); const lost = l[7 * 2 + 2]; return l.filter((p) => p !== lost).concat({ k: 'lost', x: lost.x, y: lost.y, b: 4 }) })()
 
 const ROUNDS = [
   { kind: 'plus', box: [7, 7], real: true, why: ['One more dot on each arm.', 'Un point de plus sur chaque bras.', 'עוד נקודה אחת בכל זרוע.'] },
-  { kind: 'pens', box: [4, 2], fake: BLOCK, real: false, why: ['4 squares, but only 12 pens. Pattern 4 has 13.', '4 carrés, mais seulement 12 stylos. Le motif 4 en a 13.', '4 ריבועים, אבל רק 12 עטים. בדגם 4 יש 13.'] },
+  { kind: 'pens', box: [4, 2], fake: BLOCK, real: false, why: ['Not in a row: 12 pens, not 13.', 'Pas en rang : 12 stylos, pas 13.', 'לא בשורה: 12 עטים, לא 13.'] },
   { kind: 'tee', box: [3, 5], real: true, why: ['The leg gets 1 longer.', 'La jambe a 1 carré de plus.', 'הרגל ארוכה יותר בריבוע אחד.'] },
   { kind: 'arch', box: [4, 6], fake: ARCH, real: false, align: 'top', why: ['One leg is too long.', 'Une jambe est trop longue.', 'רגל אחת ארוכה מדי.'] },
-  { kind: 'choc', box: [6, 6], real: true, why: ['It gets smaller: subtract 4.', 'Il devient plus petit : soustrais 4.', 'הוא קטן: החסירו 4.'] },
-  { kind: 'flowers', box: [12.9, 2.74], fake: FLOWERS, real: false, wide: true, why: ['One dot is missing: 27, not 28.', 'Il manque un point : 27, pas 28.', 'חסרה נקודה אחת: 27, לא 28.'] },
-  { kind: 'houses', box: [5, 1.62], fake: plain(KINDS.houses.make(5)), real: false, why: ['5 houses: this is pattern 5.', '5 maisons : c’est le motif 5.', '5 בתים: זה דגם 5.'] },
-  { kind: 'pond', box: [6, 6], real: true, why: ['20 tiles. The fish are not tiles.', '20 carreaux. Les poissons ne sont pas des carreaux.', '20 אריחים. הדגים הם לא אריחים.'] },
+  { kind: 'choc', box: [6, 6], real: true, why: ['It gets smaller: subtract 4.', 'Il devient plus petit : soustrais 4.', 'הוא קטן: החסירו 4.'] },
+  { kind: 'flowers', box: [12.9, 2.74], fake: FLOWERS, real: false, wide: true, why: ['One dot is missing: 27, not 28.', 'Il manque un point : 27, pas 28.', 'חסרה נקודה אחת: 27, לא 28.'] },
+  { kind: 'houses', box: [5, 1.62], fake: FIVE, real: false, why: ['5 houses: this is pattern 5.', '5 maisons : c’est le motif 5.', '5 בתים: זה דגם 5.'] },
+  { kind: 'pond', box: [6, 6], real: true, why: ['One more tile on each side: 20.', 'Un carreau de plus de chaque côté : 20.', 'עוד אריח אחד בכל צד: 20.'] },
 ]
+const NAME = '!text-[clamp(0.85rem,min(1.85vw,3.3vh),2.3rem)] short:!text-xs' // one size for all four, so the cards stay in line
 // drawn on 120 × 110, as in the game of 9.1
 const POSES = [
   { real: true, c: '#1a5fa8', name: ['Real', 'Vrai', 'אמיתי'], how: ['arms in a circle', 'bras en cercle', 'ידיים במעגל'], en: 'real', arms: ['M44 44C16 30 22 4 57 3', 'M76 44C104 30 98 4 63 3'] },
@@ -57,8 +60,8 @@ export function RealOrFake({ lang = 'en', isDisplayMode: big = false }) {
   return (
     <div className="flex h-full w-full select-none flex-col gap-[2%]">
       <div key={n} className="grid min-h-0 flex-[1.7] gap-[1.4%] animate-in fade-in duration-300 max-sm:grid-rows-2 max-sm:![grid-template-columns:repeat(2,minmax(0,1fr))]" style={{ gridTemplateColumns: cols }}>
-        {[1, 2, 3].map((k) => <Frame key={k} n={k} lang={lang} kind={r.kind} box={r.wide ? [KINDS[r.kind].size(k)[0], r.box[1]] : r.box} align={r.align} pen={r.kind === 'pens'} />)}
-        <Frame n={4} lang={lang} name={t(lang, 'pattern 4?', 'motif 4 ?', 'דגם 4?')} edge={told && r.real ? 'border-[#3d7a1c] bg-[#f3faee]' : told ? 'border-[#c25e12] bg-[#fdf1e6]' : 'border-slate-700 bg-white'}>
+        {[1, 2, 3].map((k) => <Frame key={k} n={k} lang={lang} kind={r.kind} box={r.wide ? [KINDS[r.kind].size(k)[0], r.box[1]] : r.box} align={r.align} pen={r.kind === 'pens'} nameLook={NAME} />)}
+        <Frame n={4} lang={lang} name={t(lang, 'Is this pattern 4?', 'Est-ce le motif 4 ?', 'האם זה דגם 4?')} nameLook={`${NAME} whitespace-nowrap !text-slate-900 dark:!text-white`} edge={told && r.real ? 'border-[#3d7a1c] bg-[#f3faee]' : told ? 'border-[#c25e12] bg-[#fdf1e6]' : 'border-slate-700 bg-white'}>
           <Pieces kind={r.kind} n={4} box={r.box} parts={r.fake} align={r.fake && r.kind === 'pens' ? 'left' : r.align} pen={r.kind === 'pens'} tone={told ? (r.real ? 'answer' : 'new') : 'plain'} />
         </Frame>
       </div>

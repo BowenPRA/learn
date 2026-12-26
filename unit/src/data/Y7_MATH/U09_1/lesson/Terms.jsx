@@ -1,5 +1,5 @@
 // SCREEN 3. The three words of the lesson, on the paper's own row. Tap the 4th term: it is 8, and
-// the number 4 is the trap. Tap the term after 16. Tap the thing that shows the rule: an arrow.
+// the number 4 is the trap. Tap the term after 16. Tap the rule: any arrow.
 import { useRef, useState } from 'react'
 import { Frame } from '../../../../components/scenes/kit.jsx'
 import { pick3, t } from '../../../../components/scenes/kit.js'
@@ -11,13 +11,14 @@ import { Pile } from './paper.jsx'
 export function Terms({ lang, done, onDone }) {
   const [at, setAt] = useState(done ? 3 : 0) // fourth → after → rule → told
   const [miss, setMiss] = useState(null) // { kind, i }
+  const [places, setPlaces] = useState(false) // 1st, 2nd, 3rd … under the tiles, after a first mistake
   const misses = useRef(0)
   const got = useRef(0)
   const right = () => {
     got.current += worth(misses.current); misses.current = 0; setMiss(null); setAt(at + 1)
     if (at === 2) onDone(got.current)
   }
-  const wrong = (kind, i) => { misses.current += 1; setMiss({ kind, i, n: misses.current }) }
+  const wrong = (kind, i) => { misses.current += 1; setPlaces(true); setMiss({ kind, i, n: misses.current }) }
   const tapTile = (i) => {
     if (at === 0) { const how = placeMark(LAYERS, i, 4); if (how === 'right') right(); else wrong(how, i) }
     if (at === 1) { if (LAYERS[i] === 32) right(); else wrong('after', i) }
@@ -34,12 +35,12 @@ export function Terms({ lang, done, onDone }) {
   }[miss.kind]
   return (
     <Frame lang={lang} done={done || told}
-      ask={told ? t(lang, 'A sequence is made of terms, and one rule.', 'Une suite est faite de termes et d’une règle.', 'סדרה בנויה מאיברים ומכלל אחד.')
+      ask={told ? t(lang, 'The term-to-term rule takes you from one term to the next.', 'La règle terme à terme mène d’un terme au suivant.', 'הכלל מאיבר לאיבר מעביר אתכם מאיבר אחד לאיבר הבא.')
         : [t(lang, 'Tap the 4th term.', 'Touche le 4e terme.', 'לחצו על איבר מספר 4.'),
           t(lang, 'Tap the term after 16.', 'Touche le terme après 16.', 'לחצו על האיבר שאחרי 16.'),
-          t(lang, 'Now tap something that shows the rule.', 'Touche maintenant quelque chose qui montre la règle.', 'עכשיו לחצו על משהו שמראה את הכלל.')][at]}
+          t(lang, 'Now tap the rule.', 'Maintenant, touche la règle.', 'עכשיו לחצו על הכלל.')][at]}
       sub={t(lang, 'The numbers from your paper make a sequence. Each number is a term.', 'Les nombres de ta feuille font une suite. Chaque nombre est un terme.', 'המספרים מהדף שלכם יוצרים סדרה. כל מספר הוא איבר.')}
-      say={told ? { kind: 'good', text: t(lang, 'How you get from one term to the next is the term-to-term rule.', 'La façon de passer d’un terme au suivant s’appelle la règle terme à terme.', 'הדרך לעבור מאיבר אחד לאיבר הבא נקראת כלל מאיבר לאיבר.') }
+      say={told ? { kind: 'good', text: t(lang, 'Here it is multiply by 2, on every arrow.', 'Ici, c’est multiplie par 2, sur chaque flèche.', 'כאן הכלל הוא כפלו ב-2, על כל חץ.') }
         : miss ? { kind: 'miss', text: pick3(lang, WHY) }
           : { kind: 'hint', text: at === 0 ? t(lang, 'Tap it in the row.', 'Touche-le dans la suite.', 'לחצו עליו בשורה.') : t(lang, 'Yes! One more.', 'Oui ! Encore une.', 'כן! עוד אחת.') }}>
       {(box) => {
@@ -49,7 +50,7 @@ export function Terms({ lang, done, onDone }) {
         const items = LAYERS.map((v, i) => ({
           v, name: `${v}`, onTap: told ? undefined : () => tapTile(i),
           state: (at > 0 && i === 3) || (at > 1 && i === 5) ? 'right' : miss?.i === i ? 'wrong' : 'given',
-          label: at > 0 ? (told || i === 3 ? termName(lang, i) : pick3(lang, PLACE[i])) : null,
+          label: at > 0 || places ? (told || (at > 0 && i === 3) ? termName(lang, i) : pick3(lang, PLACE[i])) : null,
         }))
         const th = Math.min(7, (box.h - tile * 2.5) / 34)
         const row = tile * 7.2

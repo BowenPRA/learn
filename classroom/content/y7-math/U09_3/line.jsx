@@ -1,10 +1,11 @@
 // content/y7-math/U09_3/line.jsx
-// THE CLASS IS THE SEQUENCE (slide 3) and THE RACE TO TERM 100 (slide 11).
+// THE CLASS IS THE SEQUENCE (slide 3) and THE RACE TO THE 100TH TERM (slide 11).
 //
 //   BeTheSequence   everyone stands in a line and counts off: that is their position number. The
 //                   screen gives the rule (× 6, then + 9, then − 4); each one says their own term.
 //                   Then: what would student 100 say? One step, not 99
-//   Race            Mr Bowen adds 13 again and again, 99 jumps in real time; Bruno does 13 × 100
+//   Race            Mr Bowen adds 13 again and again, 99 jumps in real time; Bruno uses the nth
+//                   term, 13n, so 13 × 100
 import { useEffect, useRef, useState } from 'react'
 import { ChevronRight, Megaphone, Flag } from 'lucide-react'
 import { Btn } from '../../y7-science/U03_models/ui.jsx'
@@ -14,8 +15,8 @@ import { ANSWER } from '../../../src/lib/answers.js'
 import { Tile } from '../U09_1/terms.jsx'
 import { FONT, INK, BLUE, PURPLE, ORANGE } from '../U09_1/art.js'
 import { dog, BRUNO } from '../../../src/lib/dogs.js'
-import { term, does } from './rules.js'
-import { t, say, show, svgText } from './words.js'
+import { term, does, put } from './rules.js'
+import { t, say, show, svgText, ltr, withN } from './words.js'
 
 // ── 3. You are the sequence ─────────────────────────────────────────────────────
 const RULES = [
@@ -83,8 +84,8 @@ export function BeTheSequence({ lang = 'en', isDisplayMode: big = false }) {
       </div>
       <Bar lang={lang} big={big} again={<Again lang={lang} onClick={() => go(0)} disabled={q === 0 && !open.length} />}
         prompt={!all ? t(lang, 'Say your answer out loud, in order.', 'Dis ta réponse à voix haute, dans l’ordre.', 'אמרו את התשובה בקול, לפי הסדר.')
-          : !far ? t(lang, 'What would student 100 say?', 'Que dirait l’élève 100 ?', 'מה היה אומר תלמיד 100?')
-            : t(lang, 'You did not need the other 99.', 'Tu n’as pas eu besoin des 99 autres.', 'לא הייתם צריכים את 99 האחרים.')}>
+          : !far ? t(lang, 'What would student 100 say?', 'Que dirait l’élève 100 ?', 'מה היה אומר תלמיד 100?')
+            : <><span className="block" dir="ltr">{put(r, 100)} = {term(r, 100)}</span><span className="block">{t(lang, 'You did not need the other 99.', 'Tu n’as pas eu besoin des 99 autres.', 'לא הייתם צריכים את 99 האחרים.')}</span></>}>
         {far && all && !last
           ? <Btn big={big} tone="orange" icon={ChevronRight} onClick={() => go(q + 1)}>{say(lang, t(lang, 'Next rule', 'Règle suivante', 'הכלל הבא'))}</Btn>
           : <Btn big={big} tone="orange" icon={Megaphone} disabled={all} onClick={run}>{say(lang, t(lang, 'Show the line', 'Voir la file', 'הצגת השורה'))}</Btn>}
@@ -97,6 +98,8 @@ export function BeTheSequence({ lang = 'en', isDisplayMode: big = false }) {
 const X = (n) => 130 + (n - 1) * 12.55 // term n on the track
 const A = 214, B = 440 // the two floors
 const JUMP = 115 // ms for one jump of his
+/** Words with n in italics and in orange, and so the number that takes its place: "nth term = 13n, so 13 × 100". */
+const inSvg = (s) => s.split(/(?<!\p{L})(n(?=th\b|[^\p{L}’]|$)|100)/u).map((p, i) => (p === 'n' ? <tspan key={i} fill={ORANGE} fontFamily="Georgia, serif" fontStyle="italic">n</tspan> : p === '100' ? <tspan key={i} fill={ORANGE}>100</tspan> : p))
 const Track = ({ y }) => ( // the terms are written in the track itself
   <g>
     <rect x="70" y={y} width="1386" height="42" rx="12" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="3" />
@@ -128,17 +131,17 @@ export function Race({ lang = 'en', isDisplayMode: big = false }) {
   const c = ms < 0 ? 0 : Math.min(1, ms / 900)
   const done = at === 100
   const dogX = X(1 + 99 * c), dogY = B - 4 * 150 * c * (1 - c)
-  const his = t(lang, 'Mr Bowen: add 13, again and again', 'M. Bowen : ajoute 13, encore et encore', 'מר בואן: מוסיף 13, שוב ושוב')
-  const brunos = t(lang, 'Bruno: 13 × 100', 'Bruno : 13 × 100', 'ברונו: \u206613 × 100\u2069')
-  const label = (y, words, fill) => <text className="max-sm:hidden" x={lang === 'he' ? 1300 : 200} y={y} fontFamily={FONT} fontSize="38" fontWeight="900" fill={fill} {...(lang === 'he' ? { textAnchor: 'start', direction: 'rtl' } : svgText(lang, 'start'))}>{words}</text>
+  const his = t(lang, 'Mr Bowen: add 13, again and again', 'M. Bowen : ajoute 13, encore et encore', 'מר בואן: מוסיף 13, שוב ושוב')
+  const brunos = t(lang, 'Bruno: nth term = 13n, so 13 × 100', 'Bruno : nth term = 13n, donc 13 × 100', `ברונו: ${ltr('nth term = 13n')}, אז ${ltr('13 × 100')}`)
+  const label = (y, words, fill) => <text className="max-sm:hidden" x={lang === 'he' ? 1300 : 200} y={y} fontFamily={FONT} fontSize="38" fontWeight="900" fill={fill} {...(lang === 'he' ? { textAnchor: 'start', direction: 'rtl' } : svgText(lang, 'start'))}>{inSvg(words)}</text>
   return (
     <div className="flex h-full w-full select-none flex-col gap-[1.8%]">
       <div dir={lang === 'he' ? 'rtl' : undefined} className={`shrink-0 text-center font-black leading-tight text-slate-900 max-sm:px-8 dark:text-white ${big ? 'text-[clamp(1.3rem,min(3vw,5.3vh),3.8rem)]' : 'text-[clamp(1.1rem,2.4vw,2.1rem)]'} short:!text-lg`}>
-        <span dir="ltr" className="whitespace-nowrap">13, 26, 39, 52, …</span>{' '}<span className="text-[#5c2483] dark:text-[#cfa8ea]">{t(lang, 'What is term 100?', 'Quel est le terme 100 ?', 'מהו איבר 100?')}</span>
+        <span dir="ltr" className="whitespace-nowrap">13, 26, 39, 52, …</span>{' '}<span className="text-[#5c2483] dark:text-[#cfa8ea]">{t(lang, 'What is the 100th term?', 'Quel est le 100e terme ?', 'מהו האיבר ה-100?')}</span>
       </div>
-      <div dir={lang === 'he' ? 'rtl' : undefined} className="hidden shrink-0 text-center text-base font-black leading-snug max-sm:block"><div className="text-[#1a5fa8] dark:text-[#8cc4f5]">{his}</div><div className="text-[#5c2483] dark:text-[#cfa8ea]">{brunos}</div></div>
+      <div dir={lang === 'he' ? 'rtl' : undefined} className="hidden shrink-0 text-center text-base font-black leading-snug max-sm:block"><div className="text-[#1a5fa8] dark:text-[#8cc4f5]">{his}</div><div className="text-[#5c2483] dark:text-[#cfa8ea]">{withN(brunos)}</div></div>
       <div className="relative min-h-0 flex-1 rounded-2xl dark:bg-white">
-        <svg viewBox="0 -18 1500 504" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen and Bruno race to term 100', 'M. Bowen et Bruno font la course jusqu’au terme 100', 'מר בואן וברונו מתחרים מי יגיע לאיבר 100')}>
+        <svg viewBox="0 -24 1500 510" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen and Bruno race to the 100th term', 'M. Bowen et Bruno font la course jusqu’au 100e terme', 'מר בואן וברונו מתחרים מי יגיע לאיבר ה-100')}>
           <Track y={A} /><Track y={B} />
           {label(20, his, BLUE)}
           {label(306, brunos, PURPLE)}
@@ -149,10 +152,10 @@ export function Race({ lang = 'en', isDisplayMode: big = false }) {
         </svg>
       </div>
       <Bar lang={lang} big={big} again={<Again lang={lang} onClick={reset} disabled={ms < 0} />}
-        prompt={ms < 0 ? t(lang, 'Who gets there first?', 'Qui arrive en premier ?', 'מי יגיע ראשון?')
-          : done ? t(lang, 'The same answer: 99 jumps, or 1 step.', 'La même réponse : 99 sauts, ou 1 étape.', 'אותה תשובה: 99 קפיצות, או צעד אחד.')
+        prompt={ms < 0 ? t(lang, 'Who gets there first?', 'Qui arrive en premier ?', 'מי יגיע ראשון?')
+          : done ? t(lang, 'The same answer: 99 jumps, or 1 step.', 'La même réponse : 99 sauts, ou 1 étape.', 'אותה תשובה: 99 קפיצות, או צעד אחד.')
             : t(lang, `Mr Bowen: ${at - 1} jumps`, `M. Bowen : ${at - 1} sauts`, `מר בואן: ${at - 1} קפיצות`)}>
-        <Btn big={big} tone="orange" icon={Flag} disabled={ms >= 0} onClick={start}>{say(lang, t(lang, 'Go!', 'Partez !', 'צאו לדרך!'))}</Btn>
+        <Btn big={big} tone="orange" icon={Flag} disabled={ms >= 0} onClick={start}>{say(lang, t(lang, 'Go!', 'Partez !', 'צאו לדרך!'))}</Btn>
       </Bar>
     </div>
   )

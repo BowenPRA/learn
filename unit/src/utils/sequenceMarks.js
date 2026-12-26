@@ -170,7 +170,15 @@ export const togetherMark = (v) => (TOGETHER.includes(v) ? 'both' : PAIR.find((p
 
 // ── the quiz ───────────────────────────────────────────────────────────────
 export const LIFT = { floors: 24, given: [2, 6, 10], want: [14, 18, 22] }
+export const liftFull = (a) => Array.isArray(a) && a.length === LIFT.want.length
 export const liftRight = (a) => Array.isArray(a) && a.length === LIFT.want.length && LIFT.want.every((v) => a.includes(v))
+/** The first two terms, typed: { 1: '25', 2: '31' }, the same form as before the row of tiles. */
+export const BACK = { want: [25, 31], given: [37, 43, 49] }
+export const backFull = (a) => BACK.want.every((_, i) => String(a?.[i + 1] ?? '').trim() !== '')
+export const backRight = (a) => BACK.want.every((v, i) => numberMark(a?.[i + 1] ?? '', v) === 'right')
+/** Sorted into boxes: { finite: [ids], infinite: [ids] }. Full when every one of `sets` is in a box. */
+export const sortFull = (a, sets) => Object.values(a || {}).flat().length === Object.values(sets).flat().length
+export const sortRight = (a, sets) => Object.entries(sets).every(([k, ids]) => (a?.[k] || []).length === ids.length && ids.every((id) => a[k].includes(id)))
 export const PRICES = { list: [15, 30, 45, 65, 75], wrong: 3 }
 export const QUIZ_SEQUENCE = [3, 8, 18, 38]
 export const QUIZ_MACHINES = [

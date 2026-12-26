@@ -188,7 +188,7 @@ export const CLASSROOM_LESSONS = [
   {
     course: 'y7-math', slug: 'U09_3', classKey: 'math:Year 7', unit: '9.3', teacher: 'Mr. Bowen',
     title: 'Using the nth Term',
-    subtitle: 'From the position number straight to the term: 6n, n + 9, and term 100 in one step',
+    subtitle: 'From the position number straight to the term: 6n, n + 9, and the 100th term in one step',
   },
   {
     course: 'y7-science', slug: 'U00_1', classKey: 'science:Year 7', unit: 'Day 1', teacher: 'Mr. Bowen', hidden: true,

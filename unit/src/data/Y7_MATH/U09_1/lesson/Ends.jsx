@@ -17,11 +17,18 @@ const WHY = [
 ]
 const NAME = [null, null, ['the days of April', 'les jours d’avril', 'הימים של חודש אפריל'], null, null]
 const MISS = {
+  early: ['The numbers go on after the dots. Go to the very end.', 'Les nombres continuent après les points. Va jusqu’au bout.', 'המספרים ממשיכים אחרי הנקודות. לכו עד הסוף.'],
   dots: ['Look after the dots: there is one more number.', 'Regarde après les points : il y a encore un nombre.', 'הסתכלו אחרי הנקודות: יש עוד מספר אחד.'],
-  goes: ['Look at the end of the row. What do the three dots mean?', 'Regarde le bout de la suite. Que veulent dire les trois points ?', 'הסתכלו על סוף השורה. מה אומרות שלוש הנקודות?'],
-  early: ['There is something after it. Go to the very end.', 'Il y a quelque chose après. Va jusqu’au bout.', 'יש משהו אחריו. לכו עד הסוף.'],
 }
 const show = (v) => String(v).replace('-', '−')
+/** Why the tile tapped is not the end of the row: the dots go on, or there is a term after it. */
+const why = (r, { how, i }) => {
+  const v = show(r.list[i])
+  const after = r.list[i + 1]
+  if (how === 'goes') return [`The three dots mean: it goes on. ${v} is not the last term.`, `Les trois points veulent dire : elle continue. ${v} n’est pas le dernier terme.`, `שלוש הנקודות אומרות: היא נמשכת. ${v} הוא לא האיבר האחרון.`]
+  if (how === 'early' && after !== '…') return [`${v} is not the last term: ${show(after)} comes after it.`, `${v} n’est pas le dernier terme : ${show(after)} vient après.`, `${v} הוא לא האיבר האחרון: אחריו בא ${show(after)}.`]
+  return how === 'dots' ? MISS.dots : MISS.early
+}
 
 export function Ends({ lang, done, onDone }) {
   const [n, setN] = useState(done ? ENDS.length - 1 : 0)
@@ -41,7 +48,7 @@ export function Ends({ lang, done, onDone }) {
   return (
     <Frame lang={lang} done={done || (last && right)}
       ask={t(lang, 'Tap the last term. If there is no last term, tap the three dots.', 'Touche le dernier terme. S’il n’y en a pas, touche les trois points.', 'לחצו על האיבר האחרון. אם אין איבר אחרון, לחצו על שלוש הנקודות.')}
-      say={right ? { kind: 'good', text: pick3(lang, WHY[n]) } : miss ? { kind: 'miss', text: pick3(lang, MISS[miss.how]) }
+      say={right ? { kind: 'good', text: pick3(lang, WHY[n]) } : miss ? { kind: 'miss', text: pick3(lang, why(r, miss)) }
         : { kind: 'hint', text: t(lang, `Sequence ${n + 1} of ${ENDS.length}`, `Suite ${n + 1} sur ${ENDS.length}`, `סדרה ${n + 1} מתוך ${ENDS.length}`) }}
       actions={right && !last ? <Go icon={ChevronRight} onClick={() => { setN(n + 1); setRight(false); setMiss(null) }}>{t(lang, 'Next', 'Suivante', 'הבאה')}</Go> : null}>
       {(box) => {

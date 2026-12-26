@@ -165,11 +165,11 @@ Mr. Bowen, 26 December 2026: "a very high quality three task online module for m
 with the science units". Question of the lesson, the deck's own: how many folds of a sheet of paper
 reach the Moon? Rules from term to term only; the nth term is 9.3's.
 
-- **Lesson, 12 screens** (`src/data/Y7_MATH/U09_1/lesson/`): the Moon, three folds and a first guess (42,
-  42 000 or 42 000 000) · say how many layers before each fold · tap the 4th term (8, not the number
-  4), the term after 16, something that shows the rule · Mr Bowen crosses three rivers: tap the stone
+- **Lesson, 12 screens** (`src/data/Y7_MATH/U09_1/lesson/`): the Moon, three folds (the paper gets thicker)
+  and a first guess (42, 42 000 or 42 000 000) · say how many layers before each fold · tap the 4th term
+  (8, not the number 4), the term after 16, the rule · Mr Bowen crosses three rivers: tap the stone
   that comes next, a wrong one goes under · the Years of the Goat on a wall of 70 years, on and back
-  · the road to Huế: the two stones that show the rule, then what is under the mud · 4, 8, …: 12 or
+  · the road to Huế: the two clean stones next to each other show the rule, then what is under the mud, on and back · 4, 8, …: 12 or
   16? Either is right; give both rules · a machine of two steps, each answer going back in · "then":
   build the machine from words, then from a sequence · NASA's countdown, finite and infinite · tap the
   last term, or the three dots · to the Moon: tap where the paper will be after one more fold.
@@ -180,15 +180,68 @@ reach the Moon? Rules from term to term only; the nth term is 9.3's.
   less, and a rule that subtracts reaches its last term and stops.
 - **For the next maths units** (`src/components/scenes/`): `NumberRow.jsx` is the row of tiles with the rule
   on its arrows; `typed.js` is a number typed where it belongs, which lands by itself when it is
-  right (a number shorter than the answer waits for Check). A rule on an arrow is blue when given and
+  right (a wrong one waits for Check or Enter, so a slip can be put right). A rule on an arrow is blue when given and
   green when it is the answer: orange stays "press this next". `machine.jsx` is the number machine.
   `Sentences.jsx` has `strict`: a word only goes into the orange gap.
 - **Numbers and marking** are in `src/utils/sequenceMarks.js` (`tests/sequence-unit.test.mjs`): every sequence
   is worked out from its first term and rule. The quiz's words are in `quiz.js`, without pictures, so the
-  test can read them. No number is the Workbook's.
+  test can read them. A quiz question answered on a picture (`own`) may have `full(answer)`: Next waits until
+  every part is answered. No number is the Workbook's.
 - **Sound**: the drum is the real floor tom of Science 6.1; clap, bell, wood block and marimba are worked out
   in `beat/voices.js`. `beat/useBeat.js` keeps time on the browser's audio clock, and runs in silence, with
   the lights, where there is no sound. Everything works offline.
+
+### Maths 9.2 Sequences of Patterns, on the pattern of 9.1
+
+Mr. Bowen, 26 December 2026: units for 9.2 and 9.3 "on the same pattern" as 9.1, "as easy to understand as
+possible and engaging". Question of the lesson, the deck's own: 4 people sit at one table; how many sit at 10
+tables pushed together? In every task a wrong answer is seen, not only told.
+
+- **Lesson, 10 screens** (`src/data/Y7_MATH/U09_2/lesson/`): the tables and a first guess · take a handful of pens
+  for one more square (one too many rolls off the pen that two squares share) · tap what is new in pattern 3 ·
+  tiles round Bruno's pool, written in the table (without the corners the water runs out) · "How many dogs are in
+  pattern 4?" or "Which pattern has 4 dogs?", tapped in the table · Bruno sat on pattern 3: draw it, then go
+  back to pattern 1 · how many jumps to the bone (one too many: splash) · pattern 10, then 21, in three lines
+  that build a star · "Is he correct?", a sentence to finish · tap the two people who lose their place, then 22.
+- **Light the River** (engine `LightTheRiver`, the unit's `river`): paper lanterns on the river in Hội An at the full
+  moon, seen from above, so that any shape can lie there. Tap the water to make pattern 4 · find the lantern
+  that went out, then the one too many · the boat brings exactly the number written: dark places, or lanterns
+  drifting away (yellow and red in one table; pattern 10 is not double pattern 5) · 2 lanterns, add 4, any
+  shape · a studio: paint pattern 1 and the new ones, and grow it as far as pattern 20.
+- **The river** is one canvas: `river/water.js` paints it, `river/River.jsx` has the camera and a real button over
+  every place to tap, `river/camera.js` the views and the notes (Make the Beat's marimba; it works in silence).
+  Each colour of lantern is painted once and copied, so hundreds stay smooth. `grow()` in the marking file makes
+  a painted pattern bigger by exactly the new ones and never puts two in one place.
+- **Every pattern is a list of pieces** in `src/utils/patternMarks.js`, with all marking
+  (`tests/pattern-unit.test.mjs` counts them up to pattern 21). `shapes.jsx` draws them with the deck's own
+  pieces, and has the table (`PatternTable`) that screens 4 and 5 and the river share. The people, tables and
+  street are the deck's `tableart.js`. No sequence is the Workbook's, except the tables' 4, 6, 8, ….
+
+### Maths 9.3 Using the nth Term, on the pattern of 9.1
+
+Mr. Bowen, 26 December 2026: units for 9.2 and 9.3 "on the same pattern" as 9.1. Question of the lesson, the
+deck's own: 100 dogs at the vet, Bruno first with ticket 24; what ticket does the last dog get? Rules of
+one step only (6n, n + 9, n − 4, 10 − n), as in the Workbook.
+
+- **Lesson, 11 screens** (`src/data/Y7_MATH/U09_3/lesson/`): a first guess, a ticket for the last dog · every dog
+  says its number × 6, dog 100 too · the names position number and term, on the Workbook's table · the letter n:
+  numbers hung on a dog in its place, then 6 × n closes to 6n and opens again for 8 · four sentences, four dogs
+  with a rule each, always 21 · a number put in place of n (213 is the trap in 21n) · n − 4 and 4 − n tapped on a
+  number line · a race to the 100th term, which Mr Bowen never wins however slowly the student reads · a rule
+  runs along the table and stops where it does not fit · Mr Bowen's own dogs on his stairs, a photo: how many
+  steps are above each, 15 − n · back to the vet: + 23, so 123, and all 100 dogs come in.
+- **Drone Show** (engine `DroneShow`, the unit's `show`, played by `Scenes`): over the Hàn River in Đà Nẵng at night
+  every drone does the rule to its own number and flies to that height. Tap the drone for a ring · the rule for
+  a line of light, and a wrong rule flies past the rings · the drones that n − 3 sends under the water · the number
+  where two rules meet · a studio of four groups, a marimba note for each height, and the dragon breathes fire.
+  Taps only, on a drone or a rule: on a phone held sideways one height is about 17 pixels.
+- **The letter n** is violet and in italics (`words.js`, `withN`): on the deck it is orange, but here orange is
+  the button to press next. `nth term = 6n` stays in English in every language, as in the Workbook.
+- **Nothing below zero is typed**: the number pad of an iPhone has no minus. Those answers are tapped.
+- **Numbers and marking** are in `src/utils/nthMarks.js` (`tests/nth-unit.test.mjs`); a rule is the deck's own data
+  (`rules.js`). The test holds the list of the Workbook's and the deck's rules, and the quiz uses none of them.
+- `show/sky.jsx` and `show/geo.js` can draw any rule as heights over the river; the photo is the deck's
+  (`U09_3/images/stairs.jpg`), and nothing in the unit needs the internet.
 
 ## The units so far
 
@@ -200,6 +253,8 @@ reach the Moon? Rules from term to term only; the nth term is 9.3's.
 | Science 6.2 Reflections of Sound | Lesson 35, Find It in the Dark 40, Quiz 25 (100 on offer) |
 | Science 6.3 Structure of the Earth | Lesson 35, Move the World 40, Quiz 25 (100 on offer) |
 | Maths 9.1 Generating Sequences | Lesson 35, Make the Beat 40, Quiz 25 (100 on offer) |
+| Maths 9.2 Sequences of Patterns | Lesson 35, Light the River 40, Quiz 25 (100 on offer) |
+| Maths 9.3 Using the nth Term | Lesson 35, Drone Show 40, Quiz 25 (100 on offer) |
 | Science 5.2 Comparing Metals and Non-metals (`hidden`: no lesson yet) | Key words 20, Metal or non-metal? 20, Test it 15, Mystery substances 25, Quiz 20 |
 | Upper Secondary English 1 Complete Sentences | Lesson 15, Key words 10, Grammar edit 20, Find & Fix 15, Fix it your way 15, Quiz 15, Timed writing 30; finished only with the quiz and the timed writing done |
 | Maths 7.1 Ordering Fractions | Lesson 25, Mixed ↔ improper 20, Which is bigger? 20, Fractions to decimals 25, Quiz 20 (110 on offer) |

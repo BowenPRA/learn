@@ -5,9 +5,10 @@
 //   GoatYears      slide 8   a real sequence: 1991, 2003, 2015, 2027, and one going back
 //   FillTheGaps    slide 9   find two terms next to each other, find the rule, fill the row
 //   ThirdTerm      slide 10  a vote: 11 or 14? The third term is two jumps
-//   LineByLine     slide 11  multiply by 3, then subtract 2: one line for each term
+//   LineByLine     slide 11  multiply by 3, then subtract 2: one line for each term; the terms
+//                            are solid green in one column, the numbers on the way are pale
 //   SameWords      slide 12  add 3 then multiply by 2, beside multiply by 2 then add 3
-//   FirstThree     slide 13  a first term and a rule: write the first three terms
+//   FirstThree     slide 13  a first term and a rule: write the first three terms, and show the working
 //   TwoRules       slide 21  the exit question: 3, 9, … with two different rules
 //
 // Every sequence is worked out from its first number and its rule. None is in Exercise 9.1.
@@ -20,37 +21,45 @@ import { Answer, Choice } from '../../../src/components/Answers.jsx'
 import { useChoice } from '../../../src/lib/answers.js'
 import { Stage, Terms, Working } from './terms.jsx'
 import { size, rowWidth } from './size.js'
-import { t, pick3, say, ruleWords, english, apply, show } from './words.js'
+import { t, pick3, say, ltr, ruleWords, english, apply, show } from './words.js'
 import { BLUE, PURPLE } from './art.js'
 import goatPic from './images/goat.jpg'
 import moonPic from './images/moon.jpg'
 
 const run = (first, ops, n) => { const l = [first]; while (l.length < n) l.push(ops.reduce((v, [op, k]) => apply(v, op, k), l[l.length - 1])); return l }
 const Num = ({ children }) => <span className="flex aspect-square w-[1.75em] shrink-0 items-center justify-center rounded-full bg-[#5c2483] text-white text-[clamp(0.95rem,min(1.7vw,3vh),1.9rem)] font-black short:!text-sm">{children}</span>
-const Head = ({ children, lang, big, wide = false }) => <div dir={lang === 'he' ? 'rtl' : undefined} className={`self-end ${wide ? 'max-sm:hidden' : 'max-sm:pe-8'} text-center font-black leading-tight text-slate-500 dark:text-slate-300 ${big ? 'text-[clamp(0.95rem,min(1.6vw,2.9vh),1.9rem)]' : 'text-[clamp(0.8rem,1.4vw,1.2rem)]'} short:!text-xs`}>{children}</div>
+/** What to do, over its column. `only`: 'wide' for a column a phone does not have, 'phone' for the same words over the whole row there. */
+const Head = ({ children, lang, big, only, className = '' }) => <div dir={lang === 'he' ? 'rtl' : undefined} className={`self-end ${only === 'wide' ? 'max-sm:hidden' : only === 'phone' ? 'sm:hidden' : ''} text-center font-black leading-tight text-slate-700 dark:text-slate-200 ${big ? 'text-[clamp(1rem,min(2vw,3.6vh),2.4rem)]' : 'text-[clamp(0.9rem,1.7vw,1.5rem)]'} short:!text-sm ${className}`}>{children}</div>
 const useOpen = () => {
   const [open, setOpen] = useState([])
   return { open, has: (k) => open.includes(k), flip: (k) => setOpen((o) => (o.includes(k) ? o.filter((v) => v !== k) : [...o, k])), show: (k) => setOpen((o) => (o.includes(k) ? o : [...o, k])), clear: () => setOpen([]) }
 }
 
+/** What to do to go back: the rule box says it once a term before the first one has opened. */
+const goBack = (lang, n) => t(lang, `Going back: subtract ${n}`, `En arrière\u00a0: soustrais ${n}`, `אחורה: החסירו ${n}`)
+
 // ── 7. Find the rule ───────────────────────────────────────────────────────
-const FIND = [[6, '+', 5], [40, '−', 4], [3, '×', 2], [160, '÷', 2]]
+// The rule lands in its box and on every arrow of its row. Row 2 goes below 0. In row 3 the first
+// two terms look like "add 3": the box answers it (`not`), because a rule must work at every step.
+const FIND = [{ first: 6, op: '+', n: 5 }, { first: 14, op: '−', n: 4 }, { first: 3, op: '×', n: 2, not: ['Add 3? No:', 'Ajoute 3 ? Non :', 'להוסיף 3? לא:', '6 + 3 = 9'] }, { first: 160, op: '÷', n: 2 }]
 export function FindTheRule({ lang = 'en', isDisplayMode: big = false }) {
   const o = useOpen()
   return (
-    <div className="grid h-full w-full select-none grid-cols-[auto_minmax(0,2.55fr)_minmax(0,1fr)] grid-rows-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-[1.6%] gap-y-[1.8%] max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:grid-rows-[auto_repeat(8,minmax(0,1fr))]">
-      <span /><Head lang={lang} big={big}>{t(lang, 'Write the next two terms.', 'Écris les deux termes suivants.', 'כתבו את שני האיברים הבאים.')}</Head><Head wide lang={lang} big={big}>{t(lang, 'What is the rule?', 'Quelle est la règle ?', 'מה הכלל?')}</Head>
-      {FIND.map(([first, op, n], i) => {
+    <div className="grid h-full w-full select-none grid-cols-[auto_minmax(0,2.3fr)_minmax(0,1fr)] grid-rows-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-[1.8%] gap-y-[2.6%] max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:grid-rows-[auto_repeat(8,minmax(0,1fr))]">
+      <span className="max-sm:hidden" /><Head only="wide" lang={lang} big={big}>{t(lang, 'Write the next two terms.', 'Écris les deux termes suivants.', 'כתבו את שני האיברים הבאים.')}</Head><Head only="wide" lang={lang} big={big}>{t(lang, 'What is the rule?', 'Quelle est la règle ?', 'מה הכלל?')}</Head>
+      <Head only="phone" lang={lang} big={big} className="col-span-2 px-8">{t(lang, 'Write the next two terms. What is the rule?', 'Écris les deux termes suivants. Quelle est la règle ?', 'כתבו את שני האיברים הבאים. מה הכלל?')}</Head>
+      {FIND.map(({ first, op, n, not }, i) => {
         const list = run(first, [[op, n]], 6)
         const flip = () => o.flip(`t${i}`)
         return (
           <div key={i} className="contents">
             <Num>{i + 1}</Num>
             <div className="flex h-full min-h-0 w-full"><Stage>
-              <Terms lang={lang} wide={2.1} gap={0.42} style={size(rowWidth(6, 2.1, 0.42), 1.42, 0.98)}
+              <Terms lang={lang} low wide={2.1} gap={0.42} style={size(rowWidth(6, 2.1, 0.42), 2.05, 0.99)}
+                arrows={list.slice(1).map(() => ({ text: `${op} ${n}`, state: o.has(`r${i}`) ? 'answer' : 'off' }))}
                 items={list.map((v, k) => ({ v: show(v), slot: k > 3, open: o.has(`t${i}`), onToggle: flip, phone: k === 4 ? t(lang, `${i + 1}: next two terms`, `${i + 1} : termes suivants`, `${i + 1}: האיברים הבאים`) : '' }))} />
             </Stage></div>
-            <Answer open={o.has(`r${i}`)} onToggle={() => o.flip(`r${i}`)} label="" phone={t(lang, `${i + 1}: the rule`, `${i + 1} : la règle`, `${i + 1}: הכלל`)} lang={lang} big={big} small className="h-full min-h-0 !py-0 max-sm:col-start-2" why={english(lang, op, n)}>{ruleWords(lang, op, n)}</Answer>
+            <Answer open={o.has(`r${i}`)} onToggle={() => o.flip(`r${i}`)} label="" phone={t(lang, `${i + 1}: the rule`, `${i + 1} : la règle`, `${i + 1}: הכלל`)} lang={lang} big={big} small className="h-[92%] min-h-0 !px-[0.4em] !py-0 max-sm:col-start-2 short:[&>span]:!text-xs" why={not ? <>{pick3(lang, not)} {ltr(not[3])}</> : english(lang, op, n)}>{ruleWords(lang, op, n)}</Answer>
           </div>
         )
       })}
@@ -76,7 +85,7 @@ export function GoatYears({ lang = 'en' }) {
       <div className="absolute inset-x-[3.4%] top-[53%] bottom-[19%] flex">
         <Stage plain>
           <Terms lang={lang} wide={2.95} gap={0.5} style={size(rowWidth(6, 2.95, 0.5), 2.6)}
-            arrows={list.slice(1).map((_, i) => ({ text: i === 0 ? '− 12' : '+ 12', back: i === 0, state: (i === 0 ? o.has(0) : rule) ? 'answer' : 'off', colour: rule ? '#a5e07c' : undefined }))}
+            arrows={list.slice(1).map((_, i) => ({ text: i === 0 ? '− 12' : '+ 12', back: i === 0, state: (i === 0 ? o.has(0) : rule) ? 'answer' : 'off', colour: '#a5e07c' }))}
             items={list.map((v, i) => ({ v, slot: i === 0 || i === 5, open: o.has(i), onToggle: () => o.flip(i), phone: i ? t(lang, 'After 2027', 'Après 2027', 'אחרי 2027') : t(lang, 'Before 1991', 'Avant 1991', 'לפני 1991') }))} />
         </Stage>
       </div>
@@ -85,7 +94,7 @@ export function GoatYears({ lang = 'en' }) {
           prompt={rule
             ? t(lang, 'The next goat year? And the one before 1991?', 'La prochaine année de la chèvre ? Et celle avant 1991 ?', 'מהי שנת העז הבאה? ומה הייתה לפני 1991?')
             : t(lang, 'How do you get from one goat year to the next?', 'Comment passer d’une année de la chèvre à la suivante ?', 'איך מגיעים משנת עז אחת לבאה?')}>
-          <Answer open={rule} onToggle={() => o.flip('r')} lang={lang} big small className="h-full min-h-0 !py-0" why={english(lang, '+', 12)}>{ruleWords(lang, '+', 12)}</Answer>
+          <Answer open={rule} onToggle={() => o.flip('r')} lang={lang} big small className="h-full min-h-0 !py-0" why={o.has(0) ? [english(lang, '+', 12), goBack(lang, 12)].filter(Boolean).join(' · ') : english(lang, '+', 12)}>{ruleWords(lang, '+', 12)}</Answer>
         </Bar>
       </div>
     </Page>
@@ -107,10 +116,11 @@ export function FillTheGaps({ lang = 'en', isDisplayMode: big = false }) {
   const go = (k) => { setQ(k); setStep(0); o.clear() }
   const full = gaps.every(o.has)
   const back = gaps[0] === 0 ? pair : 0 // before the pair, the way to a missing first term is back
+  const wentBack = back > 0 && (o.has(0) || o.has(1))
   const items = list.map((v, i) => ({ v: show(v), slot: gaps.includes(i), open: o.has(i), onToggle: () => { setStep(2); o.flip(i) }, phone: t(lang, `Term ${i + 1}`, `Terme ${i + 1}`, `איבר ${i + 1}`), lit: step > 0 && (i === pair || i === pair + 1) }))
   const arrows = list.slice(1).map((_, i) => (i === pair
     ? { text: `${op} ${n}`, state: step === 0 ? 'off' : step === 1 ? 'ask' : 'answer' }
-    : i < back ? { text: `− ${n}`, back: true, state: step === 2 && (o.has(0) || o.has(1)) ? 'answer' : 'off' } : { text: `${op} ${n}`, state: step === 2 ? 'answer' : 'off' }))
+    : i < back ? { text: `− ${n}`, back: true, state: step === 2 && wentBack ? 'answer' : 'off' } : { text: `${op} ${n}`, state: step === 2 ? 'answer' : 'off' }))
   const a = list[pair], b = list[pair + 1]
   return (
     <div className="flex h-full w-full select-none flex-col gap-[1.8%]">
@@ -122,7 +132,7 @@ export function FillTheGaps({ lang = 'en', isDisplayMode: big = false }) {
               : t(lang, 'Now fill the gaps.', 'Maintenant, complète.', 'עכשיו השלימו את החסרים.')}>
         {step === 0 ? <Btn big={big} tone="orange" icon={Search} onClick={() => setStep(1)}>{say(lang, t(lang, 'Show the two terms', 'Voir les deux termes', 'הצגת שני האיברים'))}</Btn>
           : full && q === 0 ? <Btn big={big} tone="orange" icon={ChevronRight} onClick={() => go(1)}>{say(lang, t(lang, 'Next sequence', 'Suite suivante', 'הסדרה הבאה'))}</Btn>
-            : <Answer open={step === 2} onToggle={() => setStep(step === 2 ? 1 : 2)} lang={lang} big={big} small className="h-full min-h-0 !py-0" why={english(lang, op, n)}>{ruleWords(lang, op, n)}</Answer>}
+            : <Answer open={step === 2} onToggle={() => setStep(step === 2 ? 1 : 2)} lang={lang} big={big} small className="h-full min-h-0 !py-0" why={wentBack ? [english(lang, op, n), goBack(lang, n)].filter(Boolean).join(' · ') : english(lang, op, n)}>{ruleWords(lang, op, n)}</Answer>}
       </Bar>
     </div>
   )
@@ -147,12 +157,12 @@ export function ThirdTerm({ lang = 'en', isDisplayMode: big = false }) {
             <Stage plain flex={q.state(i) === 'right' ? 0.9 : 1}><span style={size(2.6, 1.15)} className="leading-none">{v}</span></Stage>
             {q.state(i) === 'right' && (
               <Stage plain flex={0.95}><Terms lang={lang} className="animate-in fade-in duration-500" style={size(rowWidth(3, 2.2, 1.1), 3.35)} gap={1.1} labels
-                items={list.slice(0, 3).map((x, k) => ({ v: x, label: pick3(lang, names[k]) }))} arrows={[0, 1].map(() => ({ text: '− 3', state: 'given' }))} /></Stage>
+                items={list.slice(0, 3).map((x, k) => ({ v: x, answer: k === 2, label: pick3(lang, names[k]) }))} arrows={[0, 1].map(() => ({ text: '− 3', state: 'given' }))} /></Stage>
             )}
           </Choice>
         ))}
       </div>
-      <Answer open={q.open} onToggle={q.toggle} lang={lang} big={big} why={t(lang, 'The first term is already there: only two jumps.', 'Le premier terme est déjà là : deux sauts seulement.', 'האיבר הראשון כבר שם: רק שתי קפיצות.')}>
+      <Answer open={q.open} onToggle={q.toggle} lang={lang} big={big} why={t(lang, '20 is the first term, so only two jumps. 11 is the fourth term.', '20 est le premier terme : deux sauts seulement. 11 est le quatrième.', '20 הוא האיבר הראשון, ולכן רק שתי קפיצות. 11 הוא האיבר הרביעי.')}>
         {t(lang, 'B: the third term is 14', 'B : le troisième terme est 14', 'תשובה B: האיבר השלישי הוא 14')}
       </Answer>
     </div>
@@ -179,7 +189,7 @@ export function LineByLine({ lang = 'en', isDisplayMode: big = false }) {
         <span>{t(lang, 'Rule: ', 'Règle : ', 'כלל: ')}<TwoSteps ops={ops} lang={lang} />.</span>
       </div>
       <Stage>
-        <Working first={4} ops={ops} count={4} done={done} onDone={setDone} colours={[BLUE, PURPLE]} names={ORDINALS.map((o) => pick3(lang, o))} lang={lang} style={size(17.5, 6.94, 0.98)} />
+        <Working soft column={t(lang, 'sequence', 'suite', 'סדרה')} first={4} ops={ops} count={4} done={done} onDone={setDone} colours={[BLUE, PURPLE]} names={ORDINALS.map((o) => pick3(lang, o))} lang={lang} style={size(17.7, 7.86, 0.99)} />
       </Stage>
       <div className="absolute end-0 top-0 max-sm:bottom-0 max-sm:top-auto"><Again lang={lang} onClick={() => setDone(0)} disabled={!done} /></div>
     </div>
@@ -216,31 +226,41 @@ export function SameWords({ lang = 'en', isDisplayMode: big = false }) {
         })}
       </div>
       <Answer open={told} onToggle={() => o.flip('no')} lang={lang} big={big} why={t(lang, '“Then” tells you what to do second.', '« Puis » (then) dit ce qu’on fait en deuxième.', '"ואז" (then) אומר מה עושים בשלב השני.')}>
-        {t(lang, 'No. The order matters.', 'Non. L’ordre compte.', 'לא. הסדר חשוב.')}
+        {t(lang, 'No. The order changes the numbers.', 'Non. L’ordre change les nombres.', 'לא. הסדר משנה את המספרים.')}
       </Answer>
     </div>
   )
 }
 
 // ── 13. The first three terms ──────────────────────────────────────────────
+// The first term was given, so it lands black; the other two are green. The working lands under the
+// rule: "Show your working" in the Workbook means these lines. Its room is there from the start.
+/** "9 + 6 = 15", one for each jump. */
+const workings = (list, ops) => list.slice(0, -1).map((v, i) => `${show(v)} ${ops.map((s) => s.join(' ')).join(' ')} = ${show(list[i + 1])}`)
 const THREE = [[9, [['+', 6]]], [50, [['−', 8]]], [5, [['×', 3]]], [3, [['×', 2], ['+', 4]]]]
 export function FirstThree({ lang = 'en', isDisplayMode: big = false }) {
   const o = useOpen()
   const cell = `flex h-full items-center font-black leading-tight text-slate-900 dark:text-white ${big ? 'text-[clamp(1.1rem,min(2.4vw,4.3vh),3rem)]' : 'text-[clamp(1rem,2vw,1.7rem)]'} short:!text-base`
   return (
-    <div className="grid h-full w-full select-none grid-cols-[auto_minmax(0,0.62fr)_minmax(0,1.5fr)_minmax(0,2fr)] grid-rows-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-[1.8%] gap-y-[1.8%] max-sm:grid-cols-[auto_minmax(0,0.6fr)_minmax(0,1.6fr)] max-sm:grid-rows-[auto_repeat(8,minmax(0,1fr))]">
+    <div className="grid h-full w-full select-none grid-cols-[auto_minmax(0,0.6fr)_minmax(0,1.72fr)_minmax(0,1.9fr)] grid-rows-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-[1.6%] gap-y-[1.8%] max-sm:grid-cols-[auto_minmax(0,0.6fr)_minmax(0,1.6fr)] max-sm:grid-rows-[auto_auto_repeat(8,minmax(0,1fr))]">
+      <Head only="phone" lang={lang} big={big} className="col-span-3 px-8">{t(lang, 'Write the first three terms.', 'Écris les trois premiers termes.', 'כתבו את שלושת האיברים הראשונים.')}</Head>
       <span />
       <Head lang={lang} big={big}>{t(lang, 'First term', 'Premier terme', 'איבר ראשון')}</Head>
       <Head lang={lang} big={big}>{t(lang, 'Rule', 'Règle', 'כלל')}</Head>
-      <Head wide lang={lang} big={big}>{t(lang, 'Write the first three terms.', 'Écris les trois premiers termes.', 'כתבו את שלושת האיברים הראשונים.')}</Head>
+      <Head only="wide" lang={lang} big={big}>{t(lang, 'Write the first three terms.', 'Écris les trois premiers termes.', 'כתבו את שלושת האיברים הראשונים.')}</Head>
       {THREE.map(([first, ops], i) => (
         <div key={i} className="contents">
           <Num>{i + 1}</Num>
-          <div className={`${cell} justify-center text-[1.3em]`}>{first}</div>
-          <div dir={lang === 'he' ? 'rtl' : undefined} className={cell}><span>{ops.length > 1 ? <TwoSteps ops={ops} lang={lang} plate={false} /> : ruleWords(lang, ...ops[0])}</span></div>
+          <div className={`${cell} justify-center`}><span className="text-[1.25em]">{first}</span></div>
+          <div dir={lang === 'he' ? 'rtl' : undefined} className={cell}>
+            <span>
+              <span className="block">{ops.length > 1 ? <TwoSteps ops={ops} lang={lang} plate={false} /> : ruleWords(lang, ...ops[0])}</span>
+              <span dir="ltr" className={`mt-[0.3em] flex flex-wrap gap-x-[1em] ${lang === 'he' ? 'justify-end' : ''} text-[0.72em] text-[#2c5a13] dark:text-[#c4e8a8] ${o.has(i) ? 'animate-in fade-in duration-300' : 'invisible'}`}>{workings(run(first, ops, 3), ops).map((w) => <span key={w} className="whitespace-nowrap">{w}</span>)}</span>
+            </span>
+          </div>
           <div className="flex h-full min-h-0 w-full max-sm:col-span-3"><Stage>
             <Terms lang={lang} wide={2.6} gap={0.5} style={size(rowWidth(3, 2.6, 0.5), 1.42, 0.98)}
-              items={run(first, ops, 3).map((v, k) => ({ v: show(v), slot: true, open: o.has(i), onToggle: () => o.flip(i), phone: k ? '' : t(lang, `Answer ${i + 1}`, `Réponse ${i + 1}`, `תשובה ${i + 1}`) }))} />
+              items={run(first, ops, 3).map((v, k) => ({ v: show(v), slot: true, given: k === 0, open: o.has(i), onToggle: () => o.flip(i), phone: k ? '' : t(lang, `Answer ${i + 1}`, `Réponse ${i + 1}`, `תשובה ${i + 1}`) }))} />
           </Stage></div>
         </div>
       ))}
@@ -254,7 +274,7 @@ export function TwoRules({ lang = 'en' }) {
   const rtl = lang === 'he' ? 'rtl' : undefined
   const RULES = [['+', 6], ['×', 3]]
   return (
-    <Page className="bg-[#05070d]">
+    <Page className="bg-black">
       <img src={moonPic} alt={t(lang, 'The full Moon', 'La pleine Lune', 'הירח המלא')} draggable={false} className="absolute -right-[9%] -top-[14%] h-[92%] w-auto max-w-none opacity-80 max-sm:h-[60%]" />
       <Heading lang={lang} eyebrow={t(lang, 'Exit question', 'Question de sortie', 'שאלת סיום')} title={t(lang, 'Two Rules', 'Deux règles', 'שני כללים')} />
       <div className="absolute left-[3.4%] top-[28%] flex h-[23%] w-[56%] max-sm:w-[92%]"><Stage plain className="!items-start"><Terms lang={lang} dots wide={2.2} style={size(8, 1.5, 1)} items={[{ v: 3 }, { v: 9 }]} className="[&>span:last-child]:!text-white" /></Stage></div>

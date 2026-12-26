@@ -1,7 +1,9 @@
 // SCREEN 12. The answer to screen 1. The paper is folded again, and everything is drawn to scale:
 // beside Mr Bowen, Everest, the Earth, and at last between the Earth and the Moon. Twice the
 // student taps where the paper will be after one more fold: at 82 cm, and at 41 folds, when it is
-// only a little over half way. One more is enough, because every fold doubles all of it.
+// only a little over half way. One more is enough, because every fold doubles all of it. A dashed
+// arrow goes on from the end of the paper: that is where to tap. Beside Mr Bowen all is in
+// centimetres, so that 82 and 164 are seen to be double.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronsUp } from 'lucide-react'
 import everestPic from '../../../../../../classroom/content/y7-math/U09_1/images/everest.jpg'
@@ -11,13 +13,14 @@ import { PAPER, PAPER_BACK, PAPER_EDGE } from '../../../../../../classroom/conte
 import { thickness } from '../../../../../../classroom/content/y7-math/U09_1/thickness.js'
 import { mrBowenSvg } from '../../../../../../classroom/src/lib/mrBowen.js'
 import { Frame, Go } from '../../../../components/scenes/kit.jsx'
-import { FONT, GREEN, pick3, svgText, t, unitsFor, useScene } from '../../../../components/scenes/kit.js'
+import { FONT, GREEN, ORANGE, pick3, svgText, t, unitsFor, useScene } from '../../../../components/scenes/kit.js'
 import { MOON_AWAY, heightMark, high, worth } from '../../../../utils/sequenceMarks.js'
 import { GUESSES } from '../words.js'
 
 const NB = '\u00a0'
 const SHADOW = { textShadow: '0 4px 20px rgba(0,0,0,.95), 0 1px 3px rgba(0,0,0,.95)' }
 const sceneOf = (n) => (n <= 14 ? 0 : n <= 27 ? 1 : n <= 37 ? 2 : 3)
+const TALL = `${Math.round(high(14) * 100)}${NB}cm` // 14 folds, beside Mr Bowen
 const STOPS = [13, 14, 27, 37, 41, 42] // where the folding waits
 const km = (m) => `${String(Math.round(m / 1e6) * 1000).replace(/\B(?=(\d{3})+(?!\d))/g, NB)} km`
 
@@ -26,6 +29,7 @@ export function Moon({ lang, done, onDone }) {
   const [n, setN] = useState(done ? 42 : 0)
   const [busy, setBusy] = useState(false)
   const [tapped, setTapped] = useState(null) // metres
+  const [tries, setTries] = useState(0)
   const timer = useRef(0)
   const misses = useRef(0)
   const got = useRef(0)
@@ -40,24 +44,26 @@ export function Moon({ lang, done, onDone }) {
   const press = () => { const end = STOPS.find((s) => s > n); to(end, n < 13 ? 330 : 430) }
   const tap = (m) => {
     if (!asking) return
-    if (heightMark(m, high(n + 1)) !== 'right') { misses.current += 1; setTapped(m); return }
+    if (heightMark(m, high(n + 1)) !== 'right') { misses.current += 1; setTapped(m); setTries(misses.current); return }
     got.current += worth(misses.current); misses.current = 0
     to(n + 1, 420, n === 41 ? () => onDone(got.current) : null)
   }
   const guess = GUESSES.find((g) => g.id === notes.guess)
   const scene = sceneOf(n)
   const what = n === 13 ? `${Math.round((tapped || 0) * 100)}${NB}cm` : km(tapped || 0)
+  const now = thickness(n)
   const low = tapped != null && heightMark(tapped, high(n + 1)) === 'low'
   return (
     <Frame lang={lang} photo done={done || told}
       ask={told ? t(lang, '42 folds reach the Moon!', '42 plis atteignent la Lune !', '42 קיפולים מגיעים לירח!')
-        : asking ? (n === 13 ? t(lang, 'How high after one more fold? Tap the place.', 'Quelle hauteur après un pli de plus ? Touche l’endroit.', 'עד איזה גובה אחרי עוד קיפול אחד? לחצו על המקום.') : t(lang, 'Where will the paper be after one more fold? Tap the place.', 'Où arrivera le papier après un pli de plus ? Touche l’endroit.', 'לאן יגיע הדף אחרי עוד קיפול אחד? לחצו על המקום.'))
-          : [t(lang, 'One sheet is 0.1 mm thick. The rule: multiply by 2.', 'Une feuille fait 0.1 mm. La règle : multiplie par 2.', 'עובי של דף אחד הוא 0.1 מ"מ. הכלל: כפלו ב-2.'), t(lang, 'Now beside Everest, the highest mountain.', 'Maintenant, à côté de l’Everest, la plus haute montagne.', 'עכשיו ליד האוורסט, ההר הגבוה ביותר.'), t(lang, 'Now beside the whole Earth.', 'Maintenant, à côté de la Terre entière.', 'עכשיו ליד כדור הארץ כולו.'), t(lang, 'Now on the way to the Moon.', 'Maintenant, en route vers la Lune.', 'עכשיו בדרך לירח.')][scene]}
+        : asking ? (n === 13 ? t(lang, 'How high will the paper be after one more fold? Tap the place.', 'Quelle hauteur après un pli de plus ? Touche l’endroit.', 'מה יהיה גובה הדף אחרי עוד קיפול אחד? לחצו על המקום.') : t(lang, 'How far will the paper reach after one more fold? Tap the place.', 'Jusqu’où ira le papier après un pli de plus ? Touche l’endroit.', 'לאן יגיע הדף אחרי עוד קיפול אחד? לחצו על המקום.'))
+          : [<><span className="inline-block">{t(lang, `First term: 0.1${NB}mm (one sheet).`, `Premier terme : 0.1${NB}mm (une feuille).`, `איבר ראשון: 0.1${NB}מ"מ (דף אחד).`)}</span> <span className="inline-block">{t(lang, 'Rule: multiply by 2.', 'Règle : multiplie par 2.', 'כלל: כפלו ב-2.')}</span></>, t(lang, 'Now beside Everest, the highest mountain.', 'Maintenant, à côté de l’Everest, la plus haute montagne.', 'עכשיו ליד האוורסט, ההר הגבוה ביותר.'), t(lang, 'Now beside the whole Earth.', 'Maintenant, à côté de la Terre entière.', 'עכשיו ליד כדור הארץ כולו.'), t(lang, 'Now on the way to the Moon.', 'Maintenant, en route vers la Lune.', 'עכשיו בדרך לירח.')][scene]}
       say={told ? { kind: 'good', text: !guess ? t(lang, 'One number and one rule: 0.1 mm, multiply by 2.', 'Un nombre et une règle : 0.1 mm, multiplie par 2.', 'מספר אחד וכלל אחד: 0.1 מ"מ, כפלו ב-2.')
         : guess.right ? t(lang, 'Your first guess was right! Nobody can really fold paper so often: the record is 12.', 'Ta première idée était juste ! En vrai, personne ne peut plier autant : le record est de 12.', 'הניחוש הראשון שלכם היה נכון! באמת אי אפשר לקפל כל כך הרבה: השיא הוא 12.')
-          : t(lang, `Your first guess was ${pick3('en', guess.words)}. Doubling grows very fast! The real record is 12 folds.`, `Ta première idée était ${pick3('fr', guess.words)}. Doubler, ça grandit très vite ! Le vrai record est de 12 plis.`, `הניחוש הראשון שלכם היה ${pick3('he', guess.words)}. הכפלה גדלה מהר מאוד! השיא האמיתי הוא 12 קיפולים.`) }
-        : tapped != null ? { kind: 'miss', text: low ? t(lang, `You tapped ${what}. A fold puts all of the paper on top of itself.`, `Tu as touché ${what}. Un pli pose tout le papier sur lui-même.`, `לחצתם על \u2066${what}\u2069. קיפול מעלה את כל הדף על עצמו.`) : t(lang, `You tapped ${what}. That is too far: one fold only doubles it.`, `Tu as touché ${what}. C’est trop loin : un pli double seulement.`, `לחצתם על \u2066${what}\u2069. זה רחוק מדי: קיפול אחד רק מכפיל ב-2.`) }
-          : { kind: 'hint', text: asking ? (n === 41 ? t(lang, 'After 41 folds it is a little over half way.', 'Après 41 plis, on est à un peu plus de la moitié.', 'אחרי 41 קיפולים עברנו קצת יותר מחצי הדרך.') : t(lang, 'After 13 folds the paper is 82 cm high.', 'Après 13 plis, le papier fait 82 cm de haut.', 'אחרי 13 קיפולים גובה הדף הוא 82 ס"מ.'))
+          : t(lang, `Your first guess was ${pick3('en', guess.words)}. Doubling grows very fast! In real life the record is 12 folds.`, `Ta première idée était ${pick3('fr', guess.words)}. Doubler, ça grandit très vite ! En vrai, le record est de 12 plis.`, `הניחוש הראשון שלכם היה ${pick3('he', guess.words)}. הכפלה גדלה מהר מאוד! במציאות השיא הוא 12 קיפולים.`) }
+        : tapped != null ? { kind: 'miss', text: tries > 1 ? t(lang, `You tapped ${what}. One fold doubles it: ${now} and ${now} more.`, `Tu as touché ${what}. Un pli double le papier : ${now} et encore ${now}.`, `לחצתם על \u2066${what}\u2069. קיפול אחד מכפיל ב-2: \u2066${now}\u2069 ועוד \u2066${now}\u2069.`)
+          : low ? t(lang, `You tapped ${what}. That is not enough: one fold doubles all of it.`, `Tu as touché ${what}. Ce n’est pas assez : un pli double tout le papier.`, `לחצתם על \u2066${what}\u2069. זה לא מספיק: קיפול אחד מכפיל ב-2 את הכול.`) : t(lang, `You tapped ${what}. That is too far: one fold only doubles it.`, `Tu as touché ${what}. C’est trop loin : un pli double seulement.`, `לחצתם על \u2066${what}\u2069. זה רחוק מדי: קיפול אחד רק מכפיל ב-2.`) }
+          : { kind: 'hint', text: asking ? (n === 41 ? t(lang, 'After 41 folds the paper is a little more than half way to the Moon.', 'Après 41 plis, le papier a fait un peu plus de la moitié du chemin.', 'אחרי 41 קיפולים הדף עבר קצת יותר מחצי הדרך לירח.') : t(lang, 'After 13 folds the paper is 82 cm high.', 'Après 13 plis, le papier fait 82 cm de haut.', 'אחרי 13 קיפולים גובה הדף הוא 82 ס"מ.'))
             : busy ? t(lang, 'Watch it grow.', 'Regarde-le grandir.', 'הסתכלו איך הוא גדל.')
               : n === 0 ? t(lang, 'This is your sheet again. Press Keep folding.', 'Revoici ta feuille. Appuie sur Continuer de plier.', 'זה שוב הדף שלכם. לחצו על להמשיך לקפל.')
                 : n === 14 ? t(lang, 'Yes, it doubled! Nearly as high as Mr Bowen. Press Keep folding.', 'Oui, il a doublé ! Presque aussi haut que M. Bowen. Appuie sur Continuer de plier.', 'כן, הוא הוכפל! כמעט בגובה של מר בואן. לחצו על להמשיך לקפל.')
@@ -74,7 +80,7 @@ export function Moon({ lang, done, onDone }) {
               <span className={`tabular-nums ${told ? 'rounded-[0.18em] bg-[#3d7a1c] px-[0.14em] py-[0.02em]' : ''}`}>{n}</span>
               <span style={{ fontSize: big * 0.36 }}>{n === 1 ? t(lang, 'fold', 'pli', 'קיפול') : t(lang, 'folds', 'plis', 'קיפולים')}</span>
             </div>
-            <div dir="ltr" className={`mt-[0.15em] font-black leading-none tabular-nums text-[#ffd966] ${lang === 'he' ? 'text-right' : ''}`} style={{ fontSize: big * 0.52 }}>{thickness(n)}</div>
+            <div dir="ltr" className={`mt-[0.15em] font-black leading-none tabular-nums text-[#ffd966] ${lang === 'he' ? 'text-right' : ''}`} style={{ fontSize: big * 0.52 }}>{n === 14 ? TALL : now}</div>
           </div>
         )
       }}
@@ -84,6 +90,13 @@ export function Moon({ lang, done, onDone }) {
 
 const Label = ({ x, y, lang, anchor = 'middle', size = 26, fill = '#ffffff', children }) => <text x={x} y={y} fontFamily={FONT} fontSize={size} fontWeight="900" fill={fill} stroke="#05070d" strokeWidth={size * 0.24} paintOrder="stroke" strokeLinejoin="round" {...svgText(lang, anchor)}>{children}</text>
 
+/** Where to tap: an orange dashed arrow on from the end of the paper, up, or to the right when `flat`. */
+const Way = ({ x, y, to, flat, light }) => (
+  <g fill="none" stroke={light ? '#ff9f4a' : ORANGE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" className="animate-pulse">
+    <path d={flat ? `M${x} ${y}H${to - 6}` : `M${x} ${y}V${to + 6}`} strokeDasharray="3 15" />
+    <path d={flat ? `M${to - 16} ${y - 15}L${to} ${y}L${to - 16} ${y + 15}` : `M${x - 15} ${to + 16}L${x} ${to}L${x + 15} ${to + 16}`} />
+  </g>
+)
 /** A pile of paper `long` units, from (x, y) up, or to the right when `flat`. */
 function Paper({ x, y, long, wide, flat, tone }) {
   if (long < 0.4) return null
@@ -144,8 +157,9 @@ function Sky({ box, n, scene, tapped, onTap, told, lang }) {
         <g dangerouslySetInnerHTML={{ __html: mrBowenSvg({ x: g.mx, y: floor - 268 * S, scale: S }) }} />
         {/* a measure: every half metre */}
         {[0.5, 1, 1.5, 2].map((v) => (
-          <g key={v}><path d={`M${g.px - 78} ${floor - v * per0}H${g.px + 78}`} stroke="#8a7f6a" strokeWidth="3" strokeDasharray="10 9" /><rect x={g.px + 80} y={floor - v * per0 - 17} width="66" height="34" rx="10" fill="#f7efdf" /><text x={g.px + 86} y={floor - v * per0 + 8} fontFamily={FONT} fontSize="23" fontWeight="800" fill="#5b5140">{`${v}${NB}m`}</text></g>
+          <g key={v}><path d={`M${g.px - 78} ${floor - v * per0}H${g.px + 78}`} stroke="#8a7f6a" strokeWidth="3" strokeDasharray="10 9" /><rect x={g.px + 80} y={floor - v * per0 - 17} width="82" height="34" rx="10" fill="#f7efdf" /><text x={g.px + 85} y={floor - v * per0 + 8} fontFamily={FONT} fontSize="21" fontWeight="800" fill="#5b5140">{`${v * 100}${NB}cm`}</text></g>
         ))}
+        {onTap && scene === 0 && <Way x={g.px} y={floor - m * per0 - 14} to={floor - 2.02 * per0} />}
         {scene === 0 && <Paper x={g.px} y={floor} long={m * per0} wide={104} />}
       </g>
       <g style={show(1)}>
@@ -164,6 +178,7 @@ function Sky({ box, n, scene, tapped, onTap, told, lang }) {
       <g style={show(3)}>
         {Array.from({ length: 70 }, (_, i) => <circle key={i} cx={(i * 397) % W} cy={(i * 211) % H} r={1 + (i % 3) * 0.7} fill="#fff" opacity={0.25 + (i % 4) * 0.15} />)}
         {[1, 2, 3, 4].map((v) => { const [x, y] = far(v * 1e8); return <g key={v}><path d={upright ? `M${x - 34} ${y}h68` : `M${x} ${y - 34}v68`} stroke="#8fa3b8" strokeWidth="3" /><Label x={upright ? x - 46 : x} y={upright ? y + 8 : y + 62} anchor={upright ? 'end' : 'middle'} lang="en" size={21} fill="#c3d0dc">{km(v * 1e8)}</Label></g> })}
+        {onTap && scene === 3 && (upright ? <Way x={axis.x} y={far(m)[1] - 14} to={far(4.55e8)[1]} light /> : <Way x={far(m)[0] + 14} y={axis.y} to={far(4.55e8)[0]} flat light />)}
         {scene === 3 && <Paper x={axis.x} y={axis.y} long={m * per3} wide={34} flat={!upright} />}
         <circle cx={axis.x} cy={axis.y} r={ground + 1.5} fill="#fff" /><image href={earthPic} x={axis.x - ground * 1.02} y={axis.y - ground * 1.02} width={ground * 2.04} height={ground * 2.04} clipPath="url(#u091-e3)" />
         <image href={moonPic} x={moonX - 1737e3 * per3 * 1.05} y={moonY - 1737e3 * per3} width={1737e3 * per3 * 2.1} height={1737e3 * per3 * 2} clipPath="url(#u091-m3)" />
@@ -178,7 +193,7 @@ function Sky({ box, n, scene, tapped, onTap, told, lang }) {
           {scene === 0 || upright ? <path d={`M${mark[0] - 92} ${mark[1]}h184`} stroke="#ff7a6b" strokeWidth="7" strokeLinecap="round" /> : <path d={`M${mark[0]} ${mark[1] - 46}v92`} stroke="#ff7a6b" strokeWidth="7" strokeLinecap="round" />}
         </g>
       )}
-      {scene === 0 && n === 14 && <g className="animate-in fade-in duration-500"><rect x={g.px - 60} y={floor - m * per0 - 58} width="120" height="48" rx="14" fill={GREEN} stroke="#fff" strokeWidth="4" /><text x={g.px} y={floor - m * per0 - 24} fontFamily={FONT} fontSize="30" fontWeight="900" fill="#fff" textAnchor="middle">{thickness(14)}</text></g>}
+      {scene === 0 && n === 14 && <g className="animate-in fade-in duration-500"><rect x={g.px - 60} y={floor - m * per0 - 58} width="120" height="48" rx="14" fill={GREEN} stroke="#fff" strokeWidth="4" /><text x={g.px} y={floor - m * per0 - 24} fontFamily={FONT} fontSize="30" fontWeight="900" fill="#fff" textAnchor="middle">{TALL}</text></g>}
     </svg>
   )
 }

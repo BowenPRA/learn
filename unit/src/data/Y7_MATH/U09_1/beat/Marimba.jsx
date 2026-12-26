@@ -8,8 +8,9 @@ import { VOICES } from './voices.js'
 export default function Marimba({ box, given = [], mine = [], wrong = [], lit, onTap, lang }) {
   const upright = box.w < box.h * 1.05
   const step = (upright ? box.h : box.w) / 16
-  const deep = upright ? Math.min(box.w - 24, Math.max(340, box.w * 0.62)) : Math.min(box.h * 0.56, 260)
   const dot = Math.min(step * 0.82, upright ? 30 : box.h * 0.17, 46)
+  // on a phone the circles stand left and right of the bars, inside the screen
+  const deep = upright ? Math.min(box.w - 2 * dot * 1.22 - 12, Math.max(340, box.w * 0.62)) : Math.min(box.h * 0.56, 260)
   const note = (k, i, mineToo) => {
     const bad = wrong.includes(i)
     const back = mineToo ? (bad ? '#dc2626' : '#3d7a1c') : VOICES.marimba.hue

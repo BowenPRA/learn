@@ -252,6 +252,40 @@ export const UNITS = [
     ],
   },
   {
+    // Maths 9.2 (Bowen, 26 December 2026: units for 9.2 and 9.3 "on the same pattern" as 9.1). A
+    // lesson of scenes (the deck's question: 10 tables pushed together, how many people?), Light the
+    // River (paper lanterns on the water in Hội An, in patterns that grow by their rule) and a quiz.
+    // 100 XP. English, French, Hebrew.
+    track: 'Y7_MATH', unit: 'U09_2', classKey: 'math:Year 7', label: '9.2', teacher: 'Mr. Bowen',
+    title: 'Sequences of Patterns', titleFr: 'Suites de motifs', titleHe: 'סדרות של דגמים',
+    subtitle: 'See what is new, find the rule, and light a river of lanterns with it. Pattern 10, without drawing it.',
+    subtitleFr: 'Vois ce qui est nouveau, trouve la règle, et illumine une rivière de lanternes. Le motif 10, sans le dessiner.',
+    subtitleHe: 'רואים מה חדש, מוצאים את הכלל, ומאירים איתו נהר של עששיות. דגם 10, בלי לצייר אותו.',
+    classroom: { course: 'y7-math', slug: 'U09_2' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Layers', tone: 'navy', note: '10 screens', noteFr: '10 écrans', noteHe: '10 מסכים' },
+      { id: 'river', kind: 'engine', engine: 'LightTheRiver', xp: 40, title: 'Light the River', titleFr: 'Illumine la rivière', titleHe: 'מאירים את הנהר', icon: 'Flame', tone: 'violet', note: 'Lanterns that grow by a rule', noteFr: 'Des lanternes qui suivent une règle', noteHe: 'עששיות שגדלות לפי כלל' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
+    // Maths 9.3 (Bowen, 26 December 2026: units for 9.2 and 9.3 "on the same pattern" as 9.1). A
+    // lesson of scenes (the deck's question: 100 dogs at the vet, which ticket does the last one
+    // get), the Drone Show (each drone does the rule to its own number and flies to that height)
+    // and a quiz. 100 XP. English, French, Hebrew. Rules of one step only, as in the Workbook.
+    track: 'Y7_MATH', unit: 'U09_3', classKey: 'math:Year 7', label: '9.3', teacher: 'Mr. Bowen',
+    title: 'Using the nth Term', titleFr: 'Le n-ième terme', titleHe: 'האיבר ה-n',
+    subtitle: 'From the position number to the term in one step: 100 dogs at the vet, then a drone show of your own.',
+    subtitleFr: 'Du numéro de position au terme en une étape : 100 chiens chez le vétérinaire, puis ton propre spectacle de drones.',
+    subtitleHe: 'ממספר המקום אל האיבר בצעד אחד: 100 כלבים אצל הווטרינר, ואז מופע רחפנים משלכם.',
+    classroom: { course: 'y7-math', slug: 'U09_3' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Layers', tone: 'navy', note: '11 screens', noteFr: '11 écrans', noteHe: '11 מסכים' },
+      { id: 'show', kind: 'engine', engine: 'DroneShow', xp: 40, title: 'Drone Show', titleFr: 'Spectacle de drones', titleHe: 'מופע רחפנים', icon: 'Sparkles', tone: 'violet', note: 'Lines of light from rules', noteFr: 'Des lignes de lumière avec des règles', noteHe: 'קווים של אור מכללים' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
     // Upper Secondary English (freshman English): grammar and writing, in English only.
     // Every unit ends with two writing assignments (Bowen, 23 November 2026): timed writing on
     // the site, marked by the AI out of 12, and writing on paper in class, marked by the

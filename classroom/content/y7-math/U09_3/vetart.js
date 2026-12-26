@@ -1,6 +1,6 @@
 // content/y7-math/U09_3/vetart.js
 // THE VET'S WAITING ROOM: the wall and floor behind it, the ticket machine, the sign that shows
-// the number, a dog with a ticket on its chest, and a hundred dogs. Drawn as SVG strings, 1600 wide,
+// the number, the word VET, a dog with a ticket on its chest, and a hundred dogs. Drawn as SVG strings, 1600 wide,
 // with the floor under the dogs at FLOOR.
 import { FONT, INK } from '../U09_1/art.js'
 import { dog, BRUNO, FRIENDS } from '../../../src/lib/dogs.js'
@@ -36,6 +36,9 @@ export const bowen = (x, s = 1.06) => mrBowenSvg({ x, y: FLOOR - 268 * s, scale:
 export function paw(x, y, s, fill) {
   return `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}"><ellipse cx="0" cy="9" rx="13" ry="10.5"/><ellipse cx="-17" cy="-3" rx="5.4" ry="7.4"/><ellipse cx="-6.5" cy="-13" rx="5.4" ry="7.6"/><ellipse cx="6.5" cy="-13" rx="5.4" ry="7.6"/><ellipse cx="17" cy="-3" rx="5.4" ry="7.4"/></g>`
 }
+
+/** The name of the place on the wall, with a paw: the picture says what a vet is. */
+export const vetName = (x, y, word) => `${paw(x, y, 1.9, '#ffffff')}<text x="${x}" y="${y + 74}" font-family="${FONT}" font-size="44" font-weight="900" letter-spacing="3" fill="#ffffff" text-anchor="middle">${word}</text>`
 
 /** The lit sign on the wall: the number it is calling. */
 export const sign = (x, y, v, on = false) => `

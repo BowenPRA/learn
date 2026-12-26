@@ -1,13 +1,15 @@
 // SCREEN 6. The road to Huế: a stone every 9 km says how far it still is, and three are under mud.
-// First the student taps two stones that show the rule (they must be next to each other, and
-// clean); then writes the numbers under the mud, on from 60 and back from 69.
+// First the student taps two clean stones that are next to each other: they show the rule. Then they
+// write the numbers under the mud, on from 60 and back from 69: going back, an arrow with a
+// question mark points at the stone, and it says + 9 when the number is right.
 import { useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Frame, Go } from '../../../../components/scenes/kit.jsx'
-import { FONT, GREEN, INK, ORANGE, t, unitsFor } from '../../../../components/scenes/kit.js'
+import { BLUE, FONT, GREEN, INK, ORANGE, pick3, t, unitsFor } from '../../../../components/scenes/kit.js'
 import { Slot } from '../../../../components/scenes/NumberRow.jsx'
 import { useTyped } from '../../../../components/scenes/typed.js'
 import { ROAD, muddyMiss, pairMark, worth } from '../../../../utils/sequenceMarks.js'
+import { PRESS_CHECK } from '../words.js'
 
 const LIST = ROAD.list
 const MUD = 'M-44 -30Q-58 -52 -30 -50Q-14 -66 6 -52Q34 -62 40 -40Q62 -30 48 -8Q60 14 34 20Q24 38 2 28Q-20 40 -34 22Q-60 18 -48 -6Q-60 -18 -44 -30Z'
@@ -27,7 +29,7 @@ export function Road({ lang, done, onDone }) {
       got.current += worth(misses.current); misses.current = 0; setMiss(null); setClean(clean + 1)
       if (clean === 2) onDone(got.current)
     },
-    onMiss: (v) => { misses.current += 1; setMiss({ kind: muddyMiss(now, v), v }) },
+    onMiss: (v) => { misses.current += 1; setMiss({ kind: muddyMiss(now, v), v, n: misses.current }) },
   })
   const tap = (i) => {
     if (shown) return
@@ -41,19 +43,21 @@ export function Road({ lang, done, onDone }) {
   const near = now == null ? null : LIST[back ? now + 1 : now - 1]
   const WHY = {
     mud: t(lang, 'There is mud on that stone: you cannot read it.', 'Il y a de la boue sur cette pierre : on ne peut pas la lire.', 'יש בוץ על האבן הזאת: אי אפשר לקרוא אותה.'),
-    far: t(lang, 'There are other stones between those two. Find two that stand next to each other.', 'Il y a d’autres pierres entre ces deux-là. Trouves-en deux côte à côte.', 'יש אבנים אחרות בין שתי אלה. מצאו שתיים שעומדות זו ליד זו.'),
-    way: back ? t(lang, 'This stone is further from Huế. Go back: do the opposite.', 'Cette pierre est plus loin de Huế. Reviens en arrière : fais le contraire.', 'האבן הזאת רחוקה יותר מהואה. חזרו אחורה: עשו את ההפך.') : t(lang, 'The numbers get smaller on the way to Huế.', 'Les nombres diminuent en allant vers Huế.', 'המספרים קטנים בדרך להואה.'),
-    sum: back ? t(lang, `Not ${miss?.v}. Going back, the rule turns round: ${near} and 9 more.`, `Pas ${miss?.v}. En arrière, la règle s’inverse : ${near} et encore 9.`, `לא ${miss?.v}. כשחוזרים, הכלל מתהפך: ${near} ועוד 9.`) : t(lang, `Not ${miss?.v}. From 69 to 60 it is 9 less. Do the same from 60.`, `Pas ${miss?.v}. De 69 à 60, c’est 9 de moins. Fais pareil à partir de 60.`, `לא ${miss?.v}. מ-69 ל-60 יורדים 9. עשו אותו דבר מ-60.`),
+    far: t(lang, 'There are other stones between those two. Find two that are next to each other.', 'Il y a d’autres pierres entre ces deux-là. Trouves-en deux côte à côte.', 'יש אבנים אחרות בין שתי אלה. מצאו שתיים שעומדות זו ליד זו.'),
+    way: back ? t(lang, 'This stone is further from Huế: its number is bigger.', 'Cette pierre est plus loin de Huế : son nombre est plus grand.', 'האבן הזאת רחוקה יותר מהואה: המספר שלה גדול יותר.') : t(lang, 'The numbers get smaller on the way to Huế.', 'Les nombres diminuent en allant vers Huế.', 'המספרים קטנים בדרך להואה.'),
+    sum: back ? t(lang, `Not ${miss?.v}. Going back, do the opposite: add 9.`, `Pas ${miss?.v}. En arrière, fais le contraire : ajoute 9.`, `לא ${miss?.v}. אחורה עושים את ההפך: הוסיפו 9.`) : t(lang, `Not ${miss?.v}. From 69 to 60 it is 9 less. Do the same from 60.`, `Pas ${miss?.v}. De 69 à 60, c’est 9 de moins. Fais pareil à partir de 60.`, `לא ${miss?.v}. מ-69 ל-60 יורדים 9. עשו אותו דבר מ-60.`),
+    from: t(lang, `Not ${miss?.v}. Start at ${near} and add 9.`, `Pas ${miss?.v}. Pars de ${near} et ajoute 9.`, `לא ${miss?.v}. התחילו מ-${near} והוסיפו 9.`),
   }
   return (
     <Frame lang={lang} photo done={done || told}
       ask={told ? t(lang, 'One arrow shows the rule. Then you know every stone.', 'Une flèche montre la règle. Alors tu connais toutes les pierres.', 'חץ אחד מראה את הכלל. ואז יודעים את כל האבנים.')
-        : !shown ? t(lang, 'Which two stones show the rule? Tap them.', 'Quelles sont les deux pierres qui montrent la règle ? Touche-les.', 'אילו שתי אבנים מראות את הכלל? לחצו עליהן.')
-          : back ? t(lang, 'Now go back. What is under this mud?', 'Maintenant, en arrière. Qu’y a-t-il sous cette boue ?', 'עכשיו אחורה. מה מתחת לבוץ הזה?') : t(lang, 'What is on the last stone?', 'Qu’y a-t-il sur la dernière pierre ?', 'מה כתוב על האבן האחרונה?')}
-      sub={shown ? null : t(lang, 'The road to Huế has a stone every few kilometres. Three are muddy.', 'La route de Huế a une pierre tous les quelques kilomètres. Trois sont pleines de boue.', 'בדרך להואה יש אבן כל כמה קילומטרים. שלוש מלאות בוץ.')}
-      say={told ? { kind: 'good', text: t(lang, 'On to Huế: subtract 9. Back again: add 9.', 'Vers Huế : soustrais 9. En arrière : ajoute 9.', 'לכיוון הואה: החסירו 9. חזרה: הוסיפו 9.') }
-        : miss ? { kind: 'miss', text: WHY[miss.kind] }
-          : { kind: 'hint', text: shown ? t(lang, 'Write the number on the stone.', 'Écris le nombre sur la pierre.', 'כתבו את המספר על האבן.') : pair.length ? t(lang, 'Now the second stone.', 'Maintenant, la deuxième pierre.', 'עכשיו האבן השנייה.') : t(lang, 'Tap two clean stones.', 'Touche deux pierres propres.', 'לחצו על שתי אבנים נקיות.') }}
+        : !shown ? t(lang, 'Which two clean stones are next to each other? Tap them.', 'Quelles sont les deux pierres propres côte à côte ? Touche-les.', 'אילו שתי אבנים נקיות עומדות זו ליד זו? לחצו עליהן.')
+          : back ? t(lang, 'Now go back. What number is under this mud?', 'Maintenant, en arrière. Quel nombre est sous cette boue ?', 'עכשיו אחורה. איזה מספר מתחת לבוץ הזה?') : t(lang, 'What number is on the last stone?', 'Quel nombre est sur la dernière pierre ?', 'איזה מספר כתוב על האבן האחרונה?')}
+      sub={shown ? null : t(lang, 'The stones are all the same distance apart. Three have mud on them.', 'La distance entre les pierres est toujours la même. Trois ont de la boue.', 'המרחק בין האבנים תמיד שווה. על שלוש מהן יש בוץ.')}
+      say={told ? { kind: 'good', text: t(lang, 'To Huế: subtract 9. Back from Huế: add 9.', 'Vers Huế : soustrais 9. En arrière : ajoute 9.', 'לכיוון הואה: החסירו 9. בחזרה: הוסיפו 9.') }
+        : slot.waiting ? { kind: 'hint', text: pick3(lang, PRESS_CHECK) }
+        : miss ? { kind: 'miss', text: back && miss.n > 1 ? WHY.from : WHY[miss.kind] }
+          : { kind: 'hint', text: shown ? t(lang, 'Write the number on the stone.', 'Écris le nombre sur la pierre.', 'כתבו את המספר על האבן.') : pair.length ? t(lang, 'Now the second stone.', 'Maintenant, la deuxième pierre.', 'עכשיו האבן השנייה.') : t(lang, 'Those two stones show the rule.', 'Ces deux pierres montrent la règle.', 'שתי האבנים האלה מראות את הכלל.') }}
       actions={shown && !told ? <Go icon={Check} disabled={!slot.value} onClick={slot.check}>{t(lang, 'Check', 'Vérifier', 'בדיקה')}</Go> : null}
       under={(box) => <View box={box} pair={pair} clean={clean} now={now} slot={slot} told={told} lang={lang} onTap={shown ? null : tap} />} />
   )
@@ -72,8 +76,9 @@ function View({ box, pair, clean, now, slot, told, lang, onTap }) {
   const { W, H, s, sky } = g
   const got = ROAD.order.slice(0, clean)
   const shown = pair.length === 2
-  // which arrows are written: the pair's, then each one the student has used
-  const used = shown ? [3, ...(clean > 0 ? [4] : []), ...(clean > 1 ? [2] : []), ...(clean > 2 ? [1, 0] : [])] : []
+  // which arrows are written: the pair's, then each one the student has used. From 69 they run back
+  const used = shown ? [3, ...(clean > 0 ? [4, 2] : []), ...(clean > 1 ? [1] : []), ...(clean > 2 ? [0] : [])] : []
+  const open = now === 1 || now === 2 ? now : -1 // the jump back that is asked for now
   const top = 176 * s
   const band = (y) => (
     <g key={y}>
@@ -111,16 +116,29 @@ function View({ box, pair, clean, now, slot, told, lang, onTap }) {
             </g>
           )
         })}
+        {/* which way the road goes: six stones in two rows, on a phone, still run to Huế */}
+        <g fontFamily={FONT} fontSize="25" fontWeight="900" fill="#1f3a14">
+          <text x={W - 20} y={H - 14} textAnchor="end">{'Huế →'}</text>{!g.upright && <text x="20" y={H - 14}>{'← Hội An'}</text>}
+        </g>
         {used.map((i) => {
           const wrap = g.upright && i === 2
           const [x0, x1] = [g.x(i), g.x(i + 1)]
           const y = g.foot(i) - top
-          if (wrap) return <g key={i} className="animate-in fade-in duration-500"><Flag x={W - 62} y={g.foot(i) + 46} text="− 9" /></g>
+          const back = i < 3
+          const hue = i === open ? BLUE : GREEN
+          const text = i === open ? '?' : back ? '+ 9' : '− 9'
+          // on a phone the way back from 69 leaves on the left and comes in on the right, a row higher
+          const low = g.foot(3) - top
+          const [line, head, flag] = wrap
+            ? [`M${x1 - 12} ${low - 4}Q${x1 - 50} ${low - 48} -20 ${low - 44}M${W + 20} ${y - 44}Q${x0 + 50} ${y - 48} ${x0 + 12} ${y - 6}`, `M${x0 + 34} ${y - 12}L${x0 + 12} ${y - 6}L${x0 + 14} ${y - 30}`, [W - 44, y - 42]]
+            : back
+              ? [`M${x1 - 12} ${y - 4}Q${(x0 + x1) / 2} ${y - 60 * s} ${x0 + 12} ${y - 6}`, `M${x0 + 34} ${y - 12}L${x0 + 12} ${y - 6}L${x0 + 14} ${y - 30}`, [(x0 + x1) / 2, y - 40 * s]]
+              : [`M${x0 + 12} ${y - 4}Q${(x0 + x1) / 2} ${y - 60 * s} ${x1 - 12} ${y - 6}`, `M${x1 - 34} ${y - 12}L${x1 - 12} ${y - 6}L${x1 - 14} ${y - 30}`, [(x0 + x1) / 2, y - 40 * s]]
           return (
-            <g key={i} className="animate-in fade-in duration-500">
-              <path d={`M${x0 + 12} ${y - 4}Q${(x0 + x1) / 2} ${y - 60 * s} ${x1 - 12} ${y - 6}`} fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" />
-              <path d={`M${x0 + 12} ${y - 4}Q${(x0 + x1) / 2} ${y - 60 * s} ${x1 - 12} ${y - 6}M${x1 - 34} ${y - 12}L${x1 - 12} ${y - 6}L${x1 - 14} ${y - 30}`} fill="none" stroke={GREEN} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-              <Flag x={(x0 + x1) / 2} y={y - 40 * s} text="− 9" />
+            <g key={`${i}${text}`} className="animate-in fade-in duration-500">
+              <path d={line} fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" />
+              <path d={`${line}${head}`} fill="none" stroke={hue} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+              <Flag x={flag[0]} y={flag[1]} text={text} hue={hue} />
             </g>
           )
         })}
@@ -134,4 +152,4 @@ function View({ box, pair, clean, now, slot, told, lang, onTap }) {
   )
 }
 
-const Flag = ({ x, y, text }) => <g transform={`translate(${x} ${y})`}><rect x="-38" y="-22" width="76" height="44" rx="13" fill={GREEN} stroke="#fff" strokeWidth="3.5" /><text y="11" fontFamily={FONT} fontSize="30" fontWeight="900" fill="#fff" textAnchor="middle">{text}</text></g>
+const Flag = ({ x, y, text, hue = GREEN }) => <g transform={`translate(${x} ${y})`}><rect x="-38" y="-22" width="76" height="44" rx="13" fill={hue} stroke="#fff" strokeWidth="3.5" /><text y="11" fontFamily={FONT} fontSize="30" fontWeight="900" fill="#fff" textAnchor="middle">{text}</text></g>

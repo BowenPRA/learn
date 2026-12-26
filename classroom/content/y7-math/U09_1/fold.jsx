@@ -2,7 +2,8 @@
 // FOLD IT — the class folds a real sheet of paper and says the number of layers; the screen
 // folds one too. One press, one fold. On the left the sheet from above: half of it turns over
 // onto the other half. On the right the same fold from the side and much bigger, where the
-// layers can be counted: 1, 2, 4, 8, 16, 32, each time as high again.
+// layers can be counted: 1, 2, 4, 8, 16, 32, each time as high again. A label on the bottom sheet
+// shows what one layer is.
 //
 // The number stays a dashed slot until it is pressed, or until the next fold. After the fifth
 // fold the question is what happens to the number each time; the answer lights × 2 on every arrow.
@@ -106,6 +107,10 @@ export function FoldIt({ lang = 'en', isDisplayMode: big = false }) {
             </g>
           )}
           {moving && settle > 0 && <Pile x0={SX - HALF} x1={SX + HALF * settle} y={FLOOR} k={2 * k} />}
+          <g className={`transition-opacity duration-200 ${moving ? 'opacity-0' : ''}`}>
+            <path d={`M 1238 ${FLOOR - 22} L ${SX + HALF + 9} ${FLOOR - TH / 2 - 1}`} stroke={INK} strokeWidth="4" strokeLinecap="round" />
+            <text x="1246" y={FLOOR - 16} fontFamily={FONT} fontSize="33" fontWeight="900" fill={INK} {...svgText(lang, 'start')}>{t(lang, '1 layer', '1 couche', 'שכבה 1')}</text>
+          </g>
           <text x={SX} y="376" fontFamily={FONT} fontSize="31" fontWeight="800" fill={INK} {...svgText(lang, 'middle')}>{t(lang, 'from the side, much bigger', 'de côté, en très grand', 'מהצד, בהגדלה')}</text>
         </svg>
       </Stage>

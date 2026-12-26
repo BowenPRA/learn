@@ -104,6 +104,8 @@ test('screen 12: 41 folds are not enough and 42 are', () => {
   assert.ok(M.high(41) < M.MOON_AWAY && M.high(42) > M.MOON_AWAY)
   assert.ok(M.high(41) > M.MOON_AWAY / 2)
   assert.equal(thickness(13), '82\u00a0cm')
+  assert.equal(Math.round(M.high(13) * 100), 82) // beside Mr Bowen, in centimetres:
+  assert.equal(Math.round(M.high(14) * 100), 164) // seen to be double
   assert.ok(M.high(14) < 1.8 && M.high(27) > 8849 && M.high(37) > 12742000)
   assert.equal(M.heightMark(1.6, M.high(14)), 'right')
   assert.equal(M.heightMark(0.92, M.high(14)), 'low') // a little more is not double
@@ -147,14 +149,21 @@ test('the quiz: eight questions, each with one right answer that its rule gives'
   assert.equal(q.q2_cats.blanks[1].correct, String(M.sequence(30, [['+', 2], ['−', 5]], 5)[4]))
   assert.deepEqual(['p0', 'p1', 'p2', 'p3', 'p4'].filter(q.q3_board.right), ['p3'])
   assert.deepEqual(M.PRICES.list.filter((v, i) => v !== 15 * (i + 1)), [65])
-  assert.deepEqual(M.sequence(Number(q.q4_back.blanks[1].correct), [['+', 6]], 5), [25, 31, 37, 43, 49])
-  assert.equal(q.q4_back.blanks[2].correct, '31')
+  assert.deepEqual(M.sequence(M.BACK.want[0], [['+', 6]], 5), [...M.BACK.want, ...M.BACK.given])
+  assert.ok(q.q4_back.right({ 1: '25', 2: ' 31' }))
+  for (const a of [null, {}, { 1: '25' }, { 1: '31', 2: '25' }]) assert.ok(!q.q4_back.right(a))
   const key = q.q5_fourth.options.find((o) => o.val === q.q5_fourth.correct)
   assert.equal(key.text, `B. ${M.sequence(50, [['−', 8]], 4)[3]}`)
   assert.deepEqual(['A', 'B', 'C', 'D'].filter(q.q6_machine.right), ['B'])
   const sorted = q.q7_sort.correctSets
   assert.deepEqual([...sorted.finite, ...sorted.infinite].sort(), q.q7_sort.bank.map((x) => x.id).sort())
   for (const x of q.q7_sort.bank) if (/\d/.test(x.text)) assert.equal(sorted.infinite.includes(x.id), x.text.endsWith('…'), x.text)
+  assert.ok(q.q7_sort.right({ finite: ['hour', 'book', 'four'], infinite: ['dots', 'even', 'down'] }))
+  for (const a of [null, { finite: ['book'], infinite: [] }, { finite: ['book', 'four', 'down'], infinite: ['dots', 'hour', 'even'] }]) assert.ok(!q.q7_sort.right(a))
+  // an answer on a picture is complete only when every part is there
+  assert.deepEqual([[14], [14, 18], [14, 18, 20]].map(q.q1_lift.full), [false, false, true])
+  assert.deepEqual([{ 1: '25' }, { 1: '25', 2: '' }, { 1: '3', 2: '4' }].map(q.q4_back.full), [false, false, true])
+  assert.deepEqual([{ finite: ['book'], infinite: [] }, { finite: ['book', 'four', 'down'], infinite: ['dots', 'hour', 'even'] }].map(q.q7_sort.full), [false, true])
   assert.equal(q.q8_two.correct, 'C')
   for (const x of questions) for (const k of ['title', 'titleFr', 'titleHe', 'expEn', 'expFr', 'expHe']) assert.ok(x[k], `${x.id} ${k}`)
 })

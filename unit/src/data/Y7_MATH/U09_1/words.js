@@ -18,6 +18,9 @@ export const PLACE = [['1st', '1er', '1'], ['2nd', '2e', '2'], ['3rd', '3e', '3'
 /** "4th term", "4e terme", "איבר 4". */
 export const termName = (lang, i) => { const p = pick3(lang, PLACE[i]); return pick3(lang, [`${p} term`, `${p} terme`, `איבר ${p}`]) }
 
+/** A wrong number is typed and waits (typed.js). */
+export const PRESS_CHECK = ['Press Check.', 'Appuie sur Vérifier.', 'לחצו על בדיקה.']
+
 const NB = '\u00a0'
 export const GUESSES = [
   { id: 'few', n: '42', words: ['42 folds', '42 plis', '42 קיפולים'], right: true },

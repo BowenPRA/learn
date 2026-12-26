@@ -1,16 +1,19 @@
 // content/y7-math/U09_3/slides.js
-// Year 7 Mathematics · 9.3 Using the nth term, the third lesson of Unit 9. 21 slides, about 55
+// Year 7 Mathematics · 9.3 Using the nth term, the third lesson of Unit 9. 22 slides, about 55
 // minutes. Source: Workbook Unit 9, Section 9.3 (pp. 129–133) and the Teacher Resource's ideas for
 // 9.3; there is no Learner's Book for this unit. Every number on the slides is our own, so
 // Exercise 9.3 is unspent. No homework slide.
 //
 // BUILT LIKE 9.1 AND 9.2: every answer lands where the question is, in green, and green is used
-// for nothing else. The letter n is orange and in italics, as the book prints it.
+// for nothing else. The letter n is orange and in italics, as the book prints it, and so is the
+// number that takes its place. Words: "the 100th term", never "term 100"; "term to term" and "nth
+// term", never "the rule" alone where both are near (words.js).
 //
 // ONE QUESTION: Bruno is first at the vet and gets ticket 24; what ticket does dog 100 get? The answer, in order:
 //   every term has a position number, and the same thing is done to each one (3–4) · any position
-//   is n, so the rule is 6n or n + 9 (5–8) · put the position in place of n: term 100 in one step
-//   (9–12) · find the rule yourself (13–18) · n + 23, so 123 and not 124 (19).
+//   is n, so the rule is 6n or n + 9 (5–8) · put the position in place of n: the 100th term in one
+//   step (9–12) · find the rule yourself (13–15) · on real things, and back from a term to its
+//   position (16–17) · say why, and be quick (18–19) · n + 23, so 123 and not 124 (20).
 // The idea under all of it: 9.1 and 9.2 went from one term to the next; here we go from the
 // position to the term. "Add 22" is not "n + 22" (14).
 //
@@ -23,6 +26,7 @@ import { DIAGRAMS } from './diagrams.js'
 import { Cover, LastDog, TwoRules } from './vet.jsx'
 import { BeTheSequence, Race } from './line.jsx'
 import { MeetN, WriteIt, SevenN, PutItIn, MakeIt, WhatHappened, PlusOrTimes, FindRule, IsHeCorrect } from './asks.jsx'
+import { Stairs } from './stairs.jsx'
 import { Storm } from './storm.jsx'
 import { TimesPlusMinus } from './game.jsx'
 
@@ -46,7 +50,7 @@ export const slides = [
     widget: Cover,
   },
 
-  // 2. Today (the checklist on slide 20 ticks off the same three)
+  // 2. Today (the checklist on slide 21 ticks off the same three)
   {
     layout: 'compare',
     accent: TEAL,
@@ -57,9 +61,9 @@ export const slides = [
     title: 'Today You Will…',
     titleFr: 'Aujourd’hui, tu vas…',
     titleHe: 'היום תלמדו…',
-    text: 'Find term 100 in one step.',
-    textFr: 'Trouver le terme 100 en une étape.',
-    textHe: 'למצוא את איבר 100 בצעד אחד.',
+    text: 'Find the 100th term in one step.',
+    textFr: 'Trouver le 100e terme en une étape.',
+    textHe: 'למצוא את האיבר ה-100 בצעד אחד.',
     columns: [
       {
         heading: 'Look at the position',
@@ -102,9 +106,9 @@ export const slides = [
     layout: 'showcase',
     accent: ORANGE,
     icon: 'Users',
-    eyebrow: 'Stand in a line · count off: 1, 2, 3, …',
-    eyebrowFr: 'Mettez-vous en file · comptez : 1, 2, 3, …',
-    eyebrowHe: 'עמדו בשורה · ספרו: \u20661, 2, 3, …\u2069',
+    eyebrow: 'Stand in a line · say your number: 1, 2, 3, …',
+    eyebrowFr: 'Mettez-vous en file · dites votre numéro : 1, 2, 3, …',
+    eyebrowHe: 'עמדו בשורה · אמרו את המספר שלכם: \u20661, 2, 3, …\u2069',
     title: 'You Are the Sequence',
     titleFr: 'La suite, c’est vous',
     titleHe: 'אתם הסדרה',
@@ -131,7 +135,7 @@ export const slides = [
       {
         tone: 'write',
         text: '**Position number:** the place of a term: 1,\u00a02,\u00a03,\u00a0…\nDo the **same thing** to every position number to get the terms.',
-        textFr: '**Numéro de position (position number) :** la place d’un terme\u00a0: 1,\u00a02,\u00a03,\u00a0…\nFais la **même chose** à chaque numéro pour trouver les termes.',
+        textFr: '**Numéro de position (position number) :** la place d’un terme\u00a0: 1,\u00a02,\u00a03,\u00a0…\nFais la **même chose** à chaque numéro pour trouver les termes.',
         textHe: '**מספר המקום (position number):** המקום של האיבר: \u20661, 2, 3, …\u2069\nעושים **אותו דבר** לכל מספר מקום כדי למצוא את האיברים.',
       },
     ],
@@ -141,14 +145,14 @@ export const slides = [
   // ANY POSITION IS n
   // ════════════════════════════════════════════════════════════════════════
 
-  // 5. 6 × 1, 6 × 2, 6 × 3, … 6 × n
+  // 5. 6 × 1, 6 × 2, 6 × 3, … 6 × n: only the orange number changes
   {
     layout: 'showcase',
     accent: ORANGE,
     icon: 'MessageSquare',
-    eyebrow: 'English check · nth: say “enth”, like “tenth”',
-    eyebrowFr: 'Point d’anglais · nth : dis « enth », comme « tenth »',
-    eyebrowHe: 'בודקים אנגלית · nth: אומרים "enth", כמו "tenth"',
+    eyebrow: 'What changes from left to right?',
+    eyebrowFr: 'Qu’est-ce qui change de gauche à droite ?',
+    eyebrowHe: 'מה משתנה משמאל לימין?',
     title: 'Meet n',
     titleFr: 'Voici n',
     titleHe: 'תכירו: n',
@@ -174,9 +178,9 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: '**nth term:** the term at position *n*. *n* can be any position number.\nnth term = 6n   (6 × n)',
-        textFr: '**n-ième terme (nth term) :** le terme à la position *n*. *n* est n’importe quel numéro.\nnth term = 6n   (6 × n)',
-        textHe: '**האיבר ה-\u2066n\u2069 (\u2066nth term\u2069):** האיבר במקום *n*. ה-*n* הוא כל מספר מקום.\n\u2066nth term = 6n   (6 × n)\u2069',
+        text: '**nth term:** the term at position *n*.\n*n* can be any position number: 1,\u00a02,\u00a03,\u00a0…\n*n*th term = 6*n* (6 × *n*)',
+        textFr: '**n-ième terme (nth term) :** le terme à la position *n*.\n*n* peut être n’importe quel numéro : 1,\u00a02,\u00a03,\u00a0…\n*n*th term = 6*n* (6 × *n*)',
+        textHe: '**האיבר ה-\u2066n\u2069 (\u2066nth term\u2069):** האיבר במקום *n*.\nה-*n* יכול להיות כל מספר מקום: \u20661, 2, 3, …\u2069\n\u2066*n*th term = 6*n* (6 × *n*)\u2069',
       },
     ],
   },
@@ -195,7 +199,7 @@ export const slides = [
     widget: WriteIt,
   },
 
-  // 8. Vote: is term 3 of 7n equal to 73 or 21?
+  // 8. Vote: is the third term of 7n equal to 73 or 21?
   {
     layout: 'showcase',
     accent: PURPLE,
@@ -204,7 +208,7 @@ export const slides = [
     eyebrowFr: 'Vote · main gauche A, main droite B',
     eyebrowHe: 'הצבעה · יד שמאל A, יד ימין B',
     title: '73 or 21?',
-    titleFr: '73 ou 21 ?',
+    titleFr: '73 ou 21 ?',
     titleHe: '73 או 21?',
     widget: SevenN,
   },
@@ -213,17 +217,17 @@ export const slides = [
   // USE THE RULE — any term, in one step
   // ════════════════════════════════════════════════════════════════════════
 
-  // 9. The position takes the place of n
+  // 9. The position number takes the place of both n's: 2nd term = 2 + 12
   {
     layout: 'showcase',
     accent: BLUE,
     icon: 'ArrowDown',
-    eyebrow: 'Work it out · one term at a time',
-    eyebrowFr: 'Calcule · un terme à la fois',
-    eyebrowHe: 'מחשבים · איבר אחד בכל פעם',
-    title: 'Put It In',
-    titleFr: 'Mets-le dedans',
-    titleHe: 'שמים אותו בפנים',
+    eyebrow: 'The book says “substitute” · one term at a time',
+    eyebrowFr: 'Le livre dit « substitute » · un terme à la fois',
+    eyebrowHe: 'בספר כתוב "substitute" · איבר אחד בכל פעם',
+    title: 'Put a Number in Place of n',
+    titleFr: 'Mets un nombre à la place de n',
+    titleHe: 'שמים מספר במקום n',
     widget: PutItIn,
   },
 
@@ -246,12 +250,12 @@ export const slides = [
     layout: 'showcase',
     accent: ORANGE,
     icon: 'Trophy',
-    eyebrow: 'The rule is add 13 · the nth term is 13n',
-    eyebrowFr: 'La règle est ajoute 13 · le n-ième terme est 13n',
-    eyebrowHe: 'הכלל הוא הוסיפו 13 · האיבר ה-n הוא \u206613n\u2069',
-    title: 'The Race to Term 100',
-    titleFr: 'La course au terme 100',
-    titleHe: 'המרוץ לאיבר 100',
+    eyebrow: 'Two ways to get there',
+    eyebrowFr: 'Deux façons d’y aller',
+    eyebrowHe: 'שתי דרכים להגיע',
+    title: 'The Race to the 100th Term',
+    titleFr: 'La course au 100e terme',
+    titleHe: 'המרוץ לאיבר ה-100',
     widget: Race,
   },
 
@@ -274,9 +278,9 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: '**Any term:** put its position number in place of *n*.\nnth term = n + 12\n100th term = 100 + 12 = 112',
-        textFr: '**N’importe quel terme :** mets son numéro à la place de *n*.\nnth term = n + 12\n100th term = 100 + 12 = 112',
-        textHe: '**כל איבר:** שמים את מספר המקום שלו במקום *n*.\n\u2066nth term = n + 12\u2069\n\u2066100th term = 100 + 12 = 112\u2069',
+        text: '**To find any term:** put its position number in place of *n*.\n*n*th term = *n* + 12\n100th term = 100 + 12 = 112',
+        textFr: '**Pour trouver n’importe quel terme :** mets son numéro à la place de *n*.\n*n*th term = *n* + 12\n100th term = 100 + 12 = 112',
+        textHe: '**כדי למצוא כל איבר:** שמים את מספר המקום שלו במקום *n*.\n\u2066*n*th term = *n* + 12\u2069\n\u2066100th term = 100 + 12 = 112\u2069',
       },
     ],
   },
@@ -299,7 +303,7 @@ export const slides = [
     widget: WhatHappened,
   },
 
-  // 14. Vote: n + 22 or 22n?
+  // 14. Vote: term to term + 22, so n + 22 or 22n?
   {
     layout: 'showcase',
     accent: PURPLE,
@@ -308,7 +312,7 @@ export const slides = [
     eyebrowFr: 'Vote · main gauche A, main droite B',
     eyebrowHe: 'הצבעה · יד שמאל A, יד ימין B',
     title: 'Plus or Times?',
-    titleFr: 'Plus ou fois ?',
+    titleFr: 'Plus ou fois ?',
     titleHe: 'ועוד או כפול?',
     widget: PlusOrTimes,
   },
@@ -321,45 +325,54 @@ export const slides = [
     eyebrow: 'Whiteboards · the last one is hard',
     eyebrowFr: 'Ardoises · la dernière est difficile',
     eyebrowHe: 'לוחות מחיקים · האחרונה קשה',
-    title: 'Find the Rule',
-    titleFr: 'Trouve la règle',
-    titleHe: 'מוצאים את הכלל',
+    title: 'Find the nth Term Rule',
+    titleFr: 'Trouve la règle du n-ième terme',
+    titleHe: 'מוצאים את כלל האיבר ה-n',
     widget: FindRule,
   },
 
-  // 16. A real rule: 343n metres
+  // 16. Mr Bowen's own dogs on the stairs: 18n, and back from 270 cm to step 15
+  {
+    layout: ['game'],
+    title: 'Bruno’s Stairs',
+    titleFr: 'L’escalier de Bruno',
+    titleHe: 'המדרגות של ברונו',
+    widget: Stairs,
+  },
+
+  // 17. A real rule: 343n metres. The slide to leave out when time is short
   {
     layout: ['game'],
     title: 'How Far Is the Storm?',
-    titleFr: 'À quelle distance est l’orage ?',
+    titleFr: 'À quelle distance est l’orage ?',
     titleHe: 'כמה רחוקה הסערה?',
     widget: Storm,
   },
 
-  // 17. "Is he correct? Explain your answer."
+  // 18. "Is he correct? Explain your answer."
   {
     layout: 'showcase',
     accent: BLUE,
     icon: 'MessageSquare',
     eyebrow: 'English check · “Explain your answer”',
-    eyebrowFr: 'Point d’anglais · « Explain your answer »',
+    eyebrowFr: 'Point d’anglais · « Explain your answer »',
     eyebrowHe: 'בודקים אנגלית · "Explain your answer"',
     title: 'Is He Correct?',
-    titleFr: 'A-t-il raison ?',
+    titleFr: 'A-t-il raison ?',
     titleHe: 'האם הוא צודק?',
     widget: IsHeCorrect,
   },
 
-  // 18. The standing game
+  // 19. The standing game
   {
     layout: 'showcase',
     accent: BLUE,
     icon: 'Trophy',
-    eyebrow: 'A game · what is done to the position? · wrong? Sit down',
-    eyebrowFr: 'Un jeu · que fait-on à la position ? · faux ? Assieds-toi',
-    eyebrowHe: 'משחק · מה עושים למספר המקום? · טעיתם? שבו',
+    eyebrow: 'A game · everyone stands · wrong? Sit down',
+    eyebrowFr: 'Un jeu · tout le monde debout · faux ? Assieds-toi',
+    eyebrowHe: 'משחק · כולם עומדים · טעיתם? שבו',
     title: 'Times, Plus or Minus?',
-    titleFr: 'Fois, plus ou moins ?',
+    titleFr: 'Fois, plus ou moins ?',
     titleHe: 'כפול, ועוד או פחות?',
     widget: TimesPlusMinus,
   },
@@ -368,7 +381,7 @@ export const slides = [
   // CLOSE
   // ════════════════════════════════════════════════════════════════════════
 
-  // 19. Back to the starter: 123, not 124
+  // 20. Back to the starter: 123, not 124
   {
     layout: ['game'],
     title: 'The Last Dog',
@@ -377,7 +390,7 @@ export const slides = [
     widget: LastDog,
   },
 
-  // 20. Checklist: slide 2's goals, ticked off
+  // 21. Checklist: slide 2's goals, ticked off
   {
     layout: 'stack',
     variant: 'checklist',
@@ -388,20 +401,20 @@ export const slides = [
     eyebrowFr: 'Avant de partir',
     eyebrowHe: 'לפני שיוצאים',
     title: 'Can You Do These?',
-    titleFr: 'Sais-tu faire ceci ?',
+    titleFr: 'Sais-tu faire ceci ?',
     titleHe: 'אתם יודעים לעשות את זה?',
     content: '> Check your notebook: **3 written panels**.',
-    contentFr: '> Vérifie ton cahier : **3 encadrés recopiés**.',
+    contentFr: '> Vérifie ton cahier : **3 encadrés recopiés**.',
     contentHe: '> בדקו את המחברת: **3 מסגרות מועתקות**.',
     items: [
       { text: 'Go from the **position number** to the **term**.', textFr: 'Aller du **numéro de position** au **terme**.', textHe: 'להגיע מ**מספר המקום** אל **האיבר**.' },
       { text: 'Write an **nth term** rule, like **6n** or **n + 9**.', textFr: 'Écrire une règle avec **n** (**nth term**), comme **6n** ou **n + 9**.', textHe: 'לכתוב כלל עם **\u2066n\u2069** (**\u2066nth term\u2069**), כמו **\u20666n\u2069** או **\u2066n + 9\u2069**.' },
-      { text: 'Find the **100th term** in one step.', textFr: 'Trouver le **100e terme** en une étape.', textHe: 'למצוא את **איבר 100** בצעד אחד.' },
-      { text: 'Find the rule of a sequence, and **check** it with 1, 2 and 3.', textFr: 'Trouver la règle d’une suite et la **vérifier** avec 1, 2 et 3.', textHe: 'למצוא את הכלל של סדרה, ו**לבדוק** אותו עם 1, 2 ו-3.' },
+      { text: 'Find the **100th term** in one step.', textFr: 'Trouver le **100e terme** en une étape.', textHe: 'למצוא את **האיבר ה-100** בצעד אחד.' },
+      { text: 'Find the **nth term rule** of a sequence, and **check** it with 1, 2 and 3.', textFr: 'Trouver la **règle du n-ième terme** d’une suite et la **vérifier** avec 1, 2 et 3.', textHe: 'למצוא את **כלל האיבר ה-\u2066n\u2069** של סדרה, ו**לבדוק** אותו עם 1, 2 ו-3.' },
     ],
   },
 
-  // 21. Exit: the 10th term is 60
+  // 22. Exit: the 10th term is 60
   {
     layout: ['game'],
     title: 'One Term, Two Rules',

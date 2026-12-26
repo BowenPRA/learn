@@ -81,28 +81,31 @@ export const DIAGRAMS = {
     <text x="625" y="242" font-family="${FONT}" font-size="50" font-weight="900" fill="#64748b" text-anchor="middle">…</text>
     <text x="701" y="248" font-family="${FONT}" font-size="58" font-weight="900" fill="#a8490a" text-anchor="middle">6</text>
     <text x="744" y="248" font-family="Georgia, serif" font-style="italic" font-size="66" font-weight="700" fill="#a8490a" text-anchor="middle">n</text>
-    <text x="60" y="428" font-family="${FONT}" font-size="78" font-weight="900" fill="${INK}">6</text>
-    <text x="116" y="428" font-family="Georgia, serif" font-style="italic" font-size="88" font-weight="700" fill="#a8490a">n</text>
-    <text x="226" y="426" font-family="${FONT}" font-size="50" font-weight="900" fill="${INK}">means 6 ×</text>
-    <text x="494" y="426" font-family="Georgia, serif" font-style="italic" font-size="56" font-weight="700" fill="#a8490a">n</text>
-    <text x="60" y="548" font-family="Georgia, serif" font-style="italic" font-size="88" font-weight="700" fill="#a8490a">n</text>
-    <text x="124" y="548" font-family="${FONT}" font-size="70" font-weight="900" fill="${INK}">th</text>
-    <text x="226" y="546" font-family="${FONT}" font-size="50" font-weight="900" fill="${INK}">like 4th, 5th, 6th</text>
+    <text x="60" y="404" font-family="${FONT}" font-size="78" font-weight="900" fill="${INK}">6</text>
+    <text x="116" y="404" font-family="Georgia, serif" font-style="italic" font-size="88" font-weight="700" fill="#a8490a">n</text>
+    <text x="226" y="402" font-family="${FONT}" font-size="50" font-weight="900" fill="${INK}">means 6 ×</text>
+    <text x="494" y="402" font-family="Georgia, serif" font-style="italic" font-size="56" font-weight="700" fill="#a8490a">n</text>
+    <text x="60" y="508" font-family="Georgia, serif" font-style="italic" font-size="88" font-weight="700" fill="#a8490a">n</text>
+    <text x="124" y="508" font-family="${FONT}" font-size="70" font-weight="900" fill="${INK}">th</text>
+    <text x="226" y="506" font-family="${FONT}" font-size="50" font-weight="900" fill="${INK}">like 4th, 5th, 6th</text>
+    <text x="226" y="576" font-family="${FONT}" font-size="39" font-weight="900" fill="${PURPLE}">say “enth”, like “tenth”</text>
   </svg>`,
 
   // ── slide 12 ─────────────────────────────────────────────────────────────
   ANY: `<svg viewBox="0 0 800 620" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
     <rect width="800" height="620" rx="16" fill="#ffffff"/>
-    <text x="50" y="136" font-family="${FONT}" font-size="58" font-weight="900" fill="#475569">nth term =</text>
-    <rect x="414" y="64" width="104" height="104" rx="16" fill="${LIT}" stroke="${ORANGE}" stroke-width="6"/>
-    <text x="466" y="139" font-family="Georgia, serif" font-style="italic" font-size="78" font-weight="700" fill="#a8490a" text-anchor="middle">n</text>
-    <text x="548" y="140" font-family="${FONT}" font-size="70" font-weight="900" fill="${INK}">+ 12</text>
-    <path d="M 466 186 V 262 M 448 243 L 466 264 L 484 243" fill="none" stroke="${ORANGE}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="50" y="362" font-family="${FONT}" font-size="52" font-weight="900" fill="#475569">100th term</text>
-    <rect x="390" y="286" width="152" height="112" rx="16" fill="${LIT}" stroke="${ORANGE}" stroke-width="6"/>
-    <text x="466" y="365" font-family="${FONT}" font-size="66" font-weight="900" fill="#a8490a" text-anchor="middle">100</text>
-    <text x="566" y="366" font-family="${FONT}" font-size="70" font-weight="900" fill="${INK}">+ 12</text>
-    <text x="566" y="500" font-family="${FONT}" font-size="80" font-weight="900" fill="${BLUE}">112</text>
-    <text x="466" y="500" font-family="${FONT}" font-size="80" font-weight="900" fill="${INK}" text-anchor="middle">=</text>
+    <text x="142" y="140" font-family="Georgia, serif" font-style="italic" font-size="66" font-weight="700" fill="#a8490a" text-anchor="end">n</text>
+    <text x="143" y="140" font-family="${FONT}" font-size="54" font-weight="900" fill="#475569">th term =</text>
+    <rect x="422" y="64" width="104" height="104" rx="16" fill="${LIT}" stroke="${ORANGE}" stroke-width="6"/>
+    <text x="474" y="139" font-family="Georgia, serif" font-style="italic" font-size="78" font-weight="700" fill="#a8490a" text-anchor="middle">n</text>
+    <text x="572" y="140" font-family="${FONT}" font-size="70" font-weight="900" fill="${INK}">+ 12</text>
+    <path d="M 108 180 V 288 M 90 269 L 108 290 L 126 269 M 474 186 V 262 M 456 243 L 474 264 L 492 243" fill="none" stroke="${ORANGE}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="142" y="366" font-family="${FONT}" font-size="54" font-weight="900" fill="#a8490a" text-anchor="end">100</text>
+    <text x="143" y="366" font-family="${FONT}" font-size="54" font-weight="900" fill="#475569">th term =</text>
+    <rect x="410" y="286" width="146" height="112" rx="16" fill="${LIT}" stroke="${ORANGE}" stroke-width="6"/>
+    <text x="483" y="365" font-family="${FONT}" font-size="66" font-weight="900" fill="#a8490a" text-anchor="middle">100</text>
+    <text x="572" y="366" font-family="${FONT}" font-size="70" font-weight="900" fill="${INK}">+ 12</text>
+    <text x="392" y="516" font-family="${FONT}" font-size="66" font-weight="900" fill="#475569" text-anchor="end">=</text>
+    <text x="483" y="520" font-family="${FONT}" font-size="84" font-weight="900" fill="${BLUE}" text-anchor="middle">112</text>
   </svg>`,
 }

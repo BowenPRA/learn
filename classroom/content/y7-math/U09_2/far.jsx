@@ -4,8 +4,9 @@
 //   JumpsVote  slide 9    from pattern 1 to pattern 10: 10 jumps or 9? Vote; then Mr Bowen jumps
 //                         and the class counts
 //   FarAway    slide 10   pattern 10 of the pens in three lines, one box a press: the jumps, the
-//                         new pens, all the pens. Then the pens are built to check, with a
-//                         counter. The same again for pattern 20
+//                         new pens, all the pens. Then the pens are built to check, the 4 of
+//                         pattern 1 in blue and all the new ones in orange, with a counter. The
+//                         same again for pattern 20
 import { useEffect, useRef, useState } from 'react'
 import { ChevronRight, Hammer } from 'lucide-react'
 import { Btn } from '../../y7-science/U03_models/ui.jsx'
@@ -18,7 +19,7 @@ import { size } from '../U09_1/size.js'
 import { FONT, INK, BLUE, PURPLE, ease } from '../U09_1/art.js'
 import { Pieces } from './pattern.jsx'
 import { count } from './patterns.js'
-import { t, say } from './words.js'
+import { t, say, thing } from './words.js'
 
 const sx = (i) => 96 + i * 145.4 // stone i, 0 to 9
 const STONE = 268
@@ -50,7 +51,7 @@ export function JumpsVote({ lang = 'en', isDisplayMode: big = false }) {
   return (
     <div className="flex h-full w-full select-none flex-col gap-[2.2%]">
       <div dir={lang === 'he' ? 'rtl' : undefined} className={`shrink-0 text-center font-black leading-tight text-slate-900 max-sm:px-8 dark:text-white ${big ? 'text-[clamp(1.4rem,min(3.1vw,5.6vh),3.9rem)]' : 'text-[clamp(1.2rem,2.5vw,2.2rem)]'} short:!text-xl`}>
-        {t(lang, 'How many jumps from pattern 1 to pattern 10?', 'Combien de sauts du motif 1 au motif 10 ?', 'כמה קפיצות יש מדגם 1 לדגם 10?')}
+        {t(lang, 'How many jumps from pattern 1 to pattern 10?', 'Combien de sauts du motif 1 au motif 10 ?', 'כמה קפיצות יש מדגם 1 לדגם 10?')}
       </div>
       <Stage flex={1.55}>
         <svg viewBox="0 0 1500 326" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen and ten stones in the water', 'M. Bowen et dix pierres dans l’eau', 'מר בואן ועשר אבנים במים')}>
@@ -81,7 +82,7 @@ export function JumpsVote({ lang = 'en', isDisplayMode: big = false }) {
         ))}
       </div>
       <Answer open={q.open} onToggle={toggle} lang={lang} big={big} why={t(lang, 'He starts on pattern 1. That is not a jump.', 'Il commence sur le motif 1. Ce n’est pas un saut.', 'הוא מתחיל בדגם 1. זאת לא קפיצה.')}>
-        {t(lang, 'B: 9 jumps', 'B : 9 sauts', 'תשובה B: 9 קפיצות')}
+        {t(lang, 'B: 9 jumps', 'B : 9 sauts', 'תשובה B: 9 קפיצות')}
       </Answer>
     </div>
   )
@@ -102,7 +103,7 @@ export function FarAway({ lang = 'en', isDisplayMode: big = false }) {
   const built = k === N
   const LINES = [
     [t(lang, `Jumps from pattern 1 to pattern ${N}`, `Sauts du motif 1 au motif ${N}`, `קפיצות מדגם 1 לדגם ${N}`), <>{N} − 1 =</>, N - 1],
-    [t(lang, 'New pens: 3 in every jump', 'Nouveaux stylos : 3 par saut', 'עטים חדשים: 3 בכל קפיצה'), <><span style={{ color: BLUE }}>{N - 1}</span> × <span style={{ color: PURPLE }}>3</span> =</>, (N - 1) * 3],
+    [t(lang, 'New pens: 3 in every jump', 'Nouveaux stylos : 3 par saut', 'עטים חדשים: 3 בכל קפיצה'), <><span style={{ color: BLUE }}>{N - 1}</span> × <span style={{ color: PURPLE }}>3</span> =</>, (N - 1) * 3],
     [t(lang, 'Pattern 1 and all the new pens', 'Le motif 1 et tous les nouveaux stylos', 'דגם 1 וכל העטים החדשים'), <>4 + {(N - 1) * 3} =</>, count('pens', N)],
   ]
   return (
@@ -123,11 +124,14 @@ export function FarAway({ lang = 'en', isDisplayMode: big = false }) {
         })}
       </div>
       <div className="relative flex min-h-0 flex-1 items-stretch gap-[1.5%] rounded-2xl dark:bg-white">
-        <div className="relative min-h-0 flex-1"><Pieces kind="pens" n={k} box={[N, 1]} pen pad={0.12} /></div>
-        <div className="flex w-[13%] shrink-0 items-center justify-center" style={{ containerType: 'size' }}><span className="flex items-center justify-center rounded-[0.2em] px-[0.25em] font-black leading-[1.3] tabular-nums" style={{ fontSize: 'min(46cqw, 62cqh)', color: built ? '#fff' : INK, background: built ? ANSWER : 'transparent' }}>{count('pens', k)}</span></div>
+        <div className="relative min-h-0 flex-1"><Pieces kind="pens" n={k} box={[N, 1]} pen pad={0.12} tone={k > 1 ? 'new' : 'plain'} since={2} /></div>
+        <div className="flex w-[13%] shrink-0 flex-col items-center justify-center" style={{ containerType: 'size' }}>
+          <span className="flex items-center justify-center rounded-[0.2em] px-[0.25em] font-black leading-[1.25] tabular-nums" style={{ fontSize: 'min(42cqw, 50cqh)', color: built ? '#fff' : INK, background: built ? ANSWER : 'transparent' }}>{count('pens', k)}</span>
+          <span className="font-black leading-[1.2] text-slate-600" style={{ fontSize: 'min(20cqw, 23cqh)' }}>{thing(lang, 'pens')}</span>
+        </div>
       </div>
       <Bar lang={lang} big={big} again={<Again lang={lang} onClick={() => start(10)} disabled={N === 10 && !has.length && k === 1} />}
-        prompt={built ? t(lang, `The pens say ${count('pens', N)} too.`, `Les stylos disent aussi ${count('pens', N)}.`, `גם העטים אומרים ${count('pens', N)}.`) : ready ? t(lang, 'Check: build it.', 'Vérifie : construis-le.', 'בודקים: בונים אותו.') : t(lang, 'Fill one box at a time.', 'Complète une case à la fois.', 'השלימו משבצת אחת בכל פעם.')}>
+        prompt={built ? t(lang, `The pens say ${count('pens', N)} too.`, `Les stylos disent aussi ${count('pens', N)}.`, `גם העטים אומרים ${count('pens', N)}.`) : ready ? t(lang, 'Check: build it.', 'Vérifie : construis-le.', 'בודקים: בונים אותו.') : t(lang, 'Fill one box at a time.', 'Complète une case à la fois.', 'השלימו משבצת אחת בכל פעם.')}>
         {built && N === 10
           ? <Btn big={big} tone="orange" icon={ChevronRight} onClick={() => start(20)}>{say(lang, t(lang, 'Now pattern 20', 'Maintenant le motif 20', 'עכשיו דגם 20'))}</Btn>
           : <Btn big={big} tone="orange" icon={Hammer} disabled={!ready || k > 1} onClick={build}>{say(lang, t(lang, 'Build it', 'Construis', 'בונים'))}</Btn>}

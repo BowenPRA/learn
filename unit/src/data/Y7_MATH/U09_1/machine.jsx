@@ -6,6 +6,7 @@
 //   vals     the numbers on the belt: [in, middle, out]; null shows nothing, 'ask' is typed (typing)
 //   states   the same for how each looks: given · right · wait (as NumberRow)
 //   on       which block is working now (0 or 1), for its light
+//   next     which empty place is filled next (0 or 1): it is orange, like the box for a number
 import { Slot } from '../../../components/scenes/NumberRow.jsx'
 import { sign } from '../../../utils/sequenceMarks.js'
 import { HUE, SIZE } from './words.js'
@@ -18,7 +19,7 @@ const LOOK = {
 }
 const X = { in: 0.15, a: 2.05, mid: 4.65, b: 6.55, out: 9.15 }
 
-export default function Machine({ u, ops, vals, states = [], typing, lang, on = -1, mid = true, moving = false }) {
+export default function Machine({ u, ops, vals, states = [], typing, lang, on = -1, next = -1, mid = true, moving = false }) {
   const at = (x, y, w, h) => ({ position: 'absolute', left: x * u, top: y * u, width: w * u, height: h * u })
   const tile = (key, v, x, state = 'given') => {
     if (v == null) return null
@@ -29,15 +30,16 @@ export default function Machine({ u, ops, vals, states = [], typing, lang, on = 
   const block = (i, x) => {
     const op = ops[i]
     const busy = on === i
+    const here = !op && next === i
     return (
       <span key={i} style={at(x, 0, 2.4, 2.62)}>
         <svg viewBox="0 0 240 262" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <path d="M70 34L52 4H188L170 34Z" fill={op ? '#64748b' : '#cbd5e1'} />
-          <rect x="6" y="32" width="228" height="226" rx="30" fill={op ? HUE[i] : '#e8eef4'} stroke={op ? '#0f172a' : '#94a3b8'} strokeWidth="6" strokeDasharray={op ? undefined : '16 13'} />
+          <rect x="6" y="32" width="228" height="226" rx="30" fill={op ? HUE[i] : here ? '#fdf1e3' : '#e8eef4'} stroke={op ? '#0f172a' : here ? '#c25e12' : '#94a3b8'} strokeWidth={here ? 9 : 6} strokeDasharray={op || here ? undefined : '16 13'} />
           {op && <><rect x="26" y="52" width="188" height="16" rx="8" fill="#ffffff" opacity="0.25" /><path d="M6 148h-14v74h14M234 148h14v74h-14" fill="#1f2937" /></>}
           {op && [0, 1, 2].map((k) => <circle key={k} cx={92 + k * 28} cy="232" r="8" fill={busy ? '#ffd966' : '#ffffff'} opacity={busy ? 1 : 0.35} className={busy ? 'animate-pulse' : ''} />)}
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center" style={{ paddingTop: u * 0.24, fontSize: u * 0.92, color: op ? '#ffffff' : '#64748b' }}>{op ? sign(op) : i + 1}</span>
+        <span className="absolute inset-0 flex items-center justify-center" style={{ paddingTop: u * 0.24, fontSize: u * 0.92, color: op ? '#ffffff' : here ? '#8a3f08' : '#64748b' }}>{op ? sign(op) : i + 1}</span>
       </span>
     )
   }

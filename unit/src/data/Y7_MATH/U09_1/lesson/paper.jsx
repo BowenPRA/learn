@@ -6,8 +6,9 @@ import { PAPER, PAPER_BACK, PAPER_EDGE, ease } from '../../../../../../classroom
 const turnOf = (p) => (p == null ? 0 : ease(Math.min(1, p / 0.72))) // the half turning over
 const settleOf = (p) => (p == null ? 0 : ease(Math.max(0, (p - 0.72) / 0.28))) // then the pile comes to the middle
 
-/** From above, its middle at (cx, cy); the open sheet is `w` by 0.68 `w`. */
-export function Above({ cx, cy, w: full, n, p }) {
+/** From above, its middle at (cx, cy); the open sheet is `w` by 0.68 `w`. `edge`: how thick one layer
+ *  is on its front edge, so the pile is seen to grow (screen 1); 0 draws none. */
+export function Above({ cx, cy, w: full, n, p, edge = 0 }) {
   const w = full / 2 ** Math.ceil(n / 2)
   const h = (full * 0.68) / 2 ** Math.floor(n / 2)
   const moving = p != null
@@ -19,8 +20,11 @@ export function Above({ cx, cy, w: full, n, p }) {
   const look = { rx: 3, stroke: PAPER_EDGE, strokeWidth: 3 }
   const x = cx - w / 2
   const y = cy - h / 2
+  const k = 2 ** n
+  const front = (x1, foot) => edge > 0 && <Pile x0={x} x1={x1} y={foot + k * edge} k={k} th={edge} />
   return (
     <g transform={sideways ? `translate(${(settle * w) / 4} 0)` : `translate(0 ${(settle * h) / 4})`}>
+      {front(moving && sideways ? cx : x + w, moving && !sideways ? cy : y + h)}
       {!moving && <rect x={x} y={y} width={w} height={h} fill={PAPER} {...look} />}
       {!moving && <path d={sideways ? `M${cx} ${y + 4}V${y + h - 4}` : `M${x + 4} ${cy}H${x + w - 4}`} stroke={PAPER_EDGE} strokeWidth="2.5" strokeDasharray="8 8" />}
       {moving && sideways && <rect x={x} y={y} width={w / 2} height={h} fill={PAPER} {...look} />}

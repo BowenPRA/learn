@@ -1,5 +1,5 @@
 // content/y7-math/U09_3/storm.jsx
-// HOW FAR IS THE STORM? (slide 16) — a real nth term rule. Sound goes 343 metres in a second, so
+// HOW FAR IS THE STORM? (slide 17) — a real nth term rule. Sound goes 343 metres in a second, so
 // n seconds after the flash the storm is 343n metres away. The class met this in Science 6.1, and
 // the photo and the real thunder are from there. Two storms: count to 2, then to 5; the count goes
 // in place of n. Then the rule itself.
@@ -11,7 +11,7 @@ import { SHADOW } from '../../y7-science/U06_2/look.js'
 import { Blank } from '../../../src/components/Answers.jsx'
 import { t, say, withN } from './words.js'
 import stormPic from './images/lightning.jpg'
-import thunderSound from './images/thunder.ogg'
+import thunderSound from './images/thunder.mp3'
 
 const STORMS = [2, 5]
 export function Storm({ lang = 'en' }) {
@@ -50,18 +50,18 @@ export function Storm({ lang = 'en' }) {
       <img key={`p${s}${boom}`} src={stormPic} alt={t(lang, 'Lightning over the sea at night', 'Des éclairs sur la mer, la nuit', 'ברקים מעל הים בלילה')} draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ animation: boom ? 'u093-shake 1.1s ease-out' : undefined, transform: 'scale(1.03)' }} />
       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/55" />
       {count === 0 && <div className="pointer-events-none absolute inset-0 bg-white" style={{ opacity: 0, animation: 'u093-flash 0.9s ease-out' }} />}
-      <Heading lang={lang} eyebrow={t(lang, 'A real rule · from Science 6.1', 'Une vraie règle · de Sciences 6.1', 'כלל אמיתי · ממדעים 6.1')} title={t(lang, 'How Far Is the Storm?', 'À quelle distance est l’orage ?', 'כמה רחוקה הסערה?')} />
+      <Heading lang={lang} eyebrow={t(lang, 'A real rule · from Science 6.1', 'Une vraie règle · de Sciences 6.1', 'כלל אמיתי · ממדעים 6.1')} title={t(lang, 'How Far Is the Storm?', 'À quelle distance est l’orage ?', 'כמה רחוקה הסערה?')} />
       {busy && (
         <div dir="ltr" className="absolute inset-x-0 top-[24%] flex items-baseline justify-center gap-[3.4vw]">
           {Array.from({ length: n }, (_, i) => i + 1).map((k) => <span key={k} className="font-black leading-none text-white text-[clamp(3.6rem,min(12vw,22vh),16rem)] short:!text-[4rem]" style={{ ...SHADOW, opacity: count >= k ? 1 : 0, animation: count === k ? 'u093-pop .35s ease-out' : undefined }}>{k}</span>)}
         </div>
       )}
-      {boom && <div className="absolute inset-x-0 top-[50%] text-center font-black italic tracking-tight text-[#ffd54a] text-[clamp(2.2rem,6vw,8rem)] short:!top-[52%] short:!text-[2.4rem]" style={{ ...SHADOW, animation: 'u093-pop .3s ease-out' }}><span dir={rtl}>{t(lang, 'BOOM!', 'BOUM !', 'בום!')}</span></div>}
+      {boom && <div className="absolute inset-x-0 top-[50%] text-center font-black italic tracking-tight text-[#ffd54a] text-[clamp(2.2rem,6vw,8rem)] short:!top-[52%] short:!text-[2.4rem]" style={{ ...SHADOW, animation: 'u093-pop .3s ease-out' }}><span dir={rtl}>{t(lang, 'BOOM!', 'BOUM !', 'בום!')}</span></div>}
       <div className="absolute inset-x-[3.4%] bottom-[3.6%] flex items-end justify-between gap-4 short:!bottom-2 max-sm:flex-col max-sm:items-stretch">
         <div className="min-w-0 rounded-3xl bg-white/95 px-[2.2vw] py-[1.7vh] font-black leading-[1.2] text-slate-900 shadow-2xl short:!rounded-xl short:!py-1.5 text-[clamp(1.15rem,min(2.5vw,4.5vh),3.2rem)] short:!text-base max-sm:px-4">
           <div dir={rtl} className="text-start">{s < 0 || (busy && !lines)
-            ? t(lang, 'Sound goes 343 metres every second. Count the seconds: that is n.', 'Le son parcourt 343 mètres chaque seconde. Compte les secondes : c’est n.', 'הקול עובר 343 מטר בכל שנייה. ספרו את השניות: זה n.').split(/(?<=\. )/).map((x, i) => <div key={i}>{withN(x)}</div>)
-            : <span>{withN(t(lang, 'n seconds. How many metres?', 'n secondes. Combien de mètres ?', 'n שניות. כמה מטרים?'))}</span>}</div>
+            ? t(lang, 'Sound goes 343 metres every second. Count the seconds to the thunder: that is n.', 'Le son parcourt 343 mètres chaque seconde. Compte les secondes jusqu’au tonnerre : c’est n.', 'הקול עובר 343 מטר בכל שנייה. ספרו את השניות עד הרעם: זה n.').split(/(?<=\. )/).map((x, i) => <div key={i}>{withN(x, 'text-[#a8490a]')}</div>)
+            : <span>{withN(t(lang, 'n seconds. How many metres?', 'n secondes. Combien de mètres ?', 'n שניות. כמה מטרים?'), 'text-[#a8490a]')}</span>}</div>
           {lines > 0 && (
             <div dir="ltr" className="mt-[0.25em] flex flex-col gap-[0.22em] text-[1.28em] leading-[1.2]">
               {STORMS.slice(0, lines).map((k, i) => (
@@ -72,7 +72,7 @@ export function Storm({ lang = 'en' }) {
           )}
         </div>
         <div className="flex shrink-0 items-center justify-end gap-3">
-          <Btn big tone="orange" icon={Zap} disabled={busy || s === 1 || (s === 0 && !open.includes(0))} onClick={() => strike(s + 1)}>{say(lang, s < 0 ? t(lang, 'Lightning!', 'Éclair !', 'ברק!') : t(lang, 'Another storm', 'Un autre orage', 'סערה נוספת'))}</Btn>
+          <Btn big tone="orange" icon={Zap} disabled={busy || s === 1 || (s === 0 && !open.includes(0))} onClick={() => strike(s + 1)}>{say(lang, s < 0 ? t(lang, 'Lightning!', 'Éclair !', 'ברק!') : t(lang, 'Another storm', 'Un autre orage', 'סערה נוספת'))}</Btn>
           <Again lang={lang} dark onClick={again} disabled={s < 0} />
         </div>
       </div>

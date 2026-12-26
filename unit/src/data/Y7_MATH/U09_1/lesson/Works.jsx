@@ -4,11 +4,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Play } from 'lucide-react'
 import { Frame, Go } from '../../../../components/scenes/kit.jsx'
-import { t, useLater } from '../../../../components/scenes/kit.js'
+import { pick3, t, useLater } from '../../../../components/scenes/kit.js'
 import NumberRow from '../../../../components/scenes/NumberRow.jsx'
 import { useTyped } from '../../../../components/scenes/typed.js'
 import { MACHINE, sign, works, worth } from '../../../../utils/sequenceMarks.js'
-import { HUE, SIZE, stepWords, termName } from '../words.js'
+import { HUE, PRESS_CHECK, SIZE, stepWords, termName } from '../words.js'
 import Machine from '../machine.jsx'
 
 const TURNS = works(MACHINE)
@@ -46,12 +46,13 @@ export function Works({ lang, done, onDone }) {
       ask={told ? t(lang, 'One number and one rule make the whole sequence.', 'Un nombre et une règle font toute la suite.', 'מספר אחד וכלל אחד יוצרים את כל הסדרה.')
         : <>{t(lang, 'The rule has two steps: ', 'La règle a deux étapes : ', 'בכלל יש שני צעדים: ')}<span className="whitespace-nowrap" style={{ color: HUE[0] }}><span className="dark:brightness-150">{stepWords(lang, MACHINE.ops[0])}</span></span>{t(lang, ', then ', ', puis ', ', ואז ')}<span className="whitespace-nowrap" style={{ color: HUE[1] }}><span className="dark:brightness-150">{stepWords(lang, MACHINE.ops[1])}</span></span>.</>}
       say={told ? { kind: 'good', text: t(lang, 'What comes out goes back in. That is the next term.', 'Ce qui sort rentre à nouveau. C’est le terme suivant.', 'מה שיוצא נכנס שוב. זה האיבר הבא.') }
+        : slot.waiting ? { kind: 'hint', text: pick3(lang, PRESS_CHECK) }
         : miss != null ? { kind: 'miss', text: t(lang, `Not ${miss}. What is ${at ? now[1] : now[0]} ${sign(MACHINE.ops[Math.max(0, at)])}?`, `Pas ${miss}. Combien font ${at ? now[1] : now[0]} ${sign(MACHINE.ops[Math.max(0, at)])} ?`, `לא ${miss}. כמה זה \u2066${at ? now[1] : now[0]} ${sign(MACHINE.ops[Math.max(0, at)])}\u2069?`) }
           : { kind: 'hint', text: at < 0 ? t(lang, 'The first term is 3. Press Start.', 'Le premier terme est 3. Appuie sur Démarrer.', 'האיבר הראשון הוא 3. לחצו על התחלה.')
             : busy && turn ? t(lang, `Yes! ${now[2]} is the next term. It goes back in.`, `Oui ! ${now[2]} est le terme suivant. Il rentre à nouveau.`, `כן! ${now[2]} הוא האיבר הבא. הוא נכנס שוב.`)
               : turn === 0 ? t(lang, 'Watch what the machine does to 3.', 'Regarde ce que la machine fait à 3.', 'הסתכלו מה המכונה עושה ל-3.')
               : at === 0 ? t(lang, `Now ${now[0]} goes in. What comes out of the first block?`, `Maintenant, ${now[0]} entre. Que sort-il du premier bloc ?`, `עכשיו ${now[0]} נכנס. מה יוצא מהחלק הראשון?`)
-                : t(lang, 'And out of the second block?', 'Et du deuxième bloc ?', 'ומהחלק השני?') }}
+                : t(lang, 'What comes out of the second block?', 'Que sort-il du deuxième bloc ?', 'מה יוצא מהחלק השני?') }}
       actions={told ? null : at < 0 ? <Go icon={Play} onClick={start}>{t(lang, 'Start', 'Démarrer', 'התחלה')}</Go> : <Go icon={Check} disabled={!asking || !slot.value} onClick={slot.check}>{t(lang, 'Check', 'Vérifier', 'בדיקה')}</Go>}>
       {(box) => {
         const low = box.h < 250
@@ -61,7 +62,7 @@ export function Works({ lang, done, onDone }) {
         return (
           <div className="flex h-full flex-col items-center justify-center" style={{ gap: u * (low ? 0.2 : 0.7) }}>
             <div ref={row}><NumberRow lang={lang} width={Math.min(box.w - 24, low ? 380 : 700)} most={Math.min(118, box.h * (low ? 0.24 : 0.19))} items={items} gap={0.34} /></div>
-            <Machine u={u} ops={MACHINE.ops} vals={vals} states={['given', turn && !told ? 'right' : 'given', turn ? 'right' : 'given']} typing={asking ? slot : null} lang={lang} on={told ? -1 : at < 0 ? -1 : at === 0 ? 0 : at === 1 ? 1 : -1} moving={busy} />
+            <Machine u={u} ops={MACHINE.ops} vals={vals} states={['given', turn ? 'right' : 'given', turn ? 'right' : 'given']} typing={asking ? slot : null} lang={lang} on={told ? -1 : at < 0 ? -1 : at === 0 ? 0 : at === 1 ? 1 : -1} moving={busy} />
           </div>
         )
       }}

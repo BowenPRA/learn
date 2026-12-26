@@ -8,9 +8,12 @@
 // really try hard to make this new exemplar math unit"). An answer lands where the question is,
 // in green, and green is used for nothing else:
 //   a missing term    a dashed slot in the row; the number lands in it (Terms, terms.jsx)
-//   the rule          on the arrows between the terms, and in the box beside the row
+//   the rule          on the arrows between the terms, and in words in a box. Always both: the
+//                     arrows show why, and the English words are what the class must learn to say
 //   several steps     one line for each term, one press for each box; the answer drops down and
-//                     starts the next line (Working, terms.jsx)
+//                     starts the next line. The terms are solid green in their own column; a number
+//                     on the way is pale (Working, terms.jsx)
+// A number the class was given stays black, also when it lands in a slot (slide 13).
 //
 // ONE QUESTION: what comes next, and how do you know? The answer, in order:
 //   a sequence is numbers in order, each one a term (3–4) · a rule takes you from one term to
@@ -109,9 +112,9 @@ export const slides = [
     layout: 'showcase',
     accent: ORANGE,
     icon: 'Layers',
-    eyebrow: 'Do it with your own paper · say it first',
-    eyebrowFr: 'Fais-le avec ta feuille · dis-le d’abord',
-    eyebrowHe: 'עשו את זה עם הדף שלכם · אמרו קודם',
+    eyebrow: 'Fold your own paper · say the number first',
+    eyebrowFr: 'Plie ta feuille · dis d’abord le nombre',
+    eyebrowHe: 'קפלו את הדף שלכם · קודם אמרו את המספר',
     title: 'Fold It',
     titleFr: 'Plie la feuille',
     titleHe: 'מקפלים',
@@ -258,9 +261,9 @@ export const slides = [
     layout: 'showcase',
     accent: PURPLE,
     icon: 'Scale',
-    eyebrow: 'English check · the word “then”',
-    eyebrowFr: 'Point d’anglais · le mot « then »',
-    eyebrowHe: 'בודקים אנגלית · המילה "then"',
+    eyebrow: 'Thumbs up: the same · thumbs down: different',
+    eyebrowFr: 'Pouce en haut : les mêmes · en bas : différentes',
+    eyebrowHe: 'אגודל למעלה: זהות · אגודל למטה: שונות',
     title: 'Which First?',
     titleFr: 'Quoi d’abord ?',
     titleHe: 'מה קודם?',
@@ -272,9 +275,9 @@ export const slides = [
     layout: 'showcase',
     accent: PURPLE,
     icon: 'HelpCircle',
-    eyebrow: 'Whiteboards · one at a time',
-    eyebrowFr: 'Ardoises · une à la fois',
-    eyebrowHe: 'לוחות מחיקים · אחת בכל פעם',
+    eyebrow: 'Whiteboards · one at a time · show your working',
+    eyebrowFr: 'Ardoises · une à la fois · montre ton calcul',
+    eyebrowHe: 'לוחות מחיקים · אחת בכל פעם · הראו את הדרך',
     title: 'Make the Sequence',
     titleFr: 'Construis la suite',
     titleHe: 'יוצרים את הסדרה',
@@ -295,14 +298,14 @@ export const slides = [
     widget: Dogs,
   },
 
-  // 15. 2, 4, …: 6 or 8? Two rules side by side
+  // 15. 2, 4, …: a vote, 6 or 8? Then two rules side by side
   {
     layout: 'showcase',
     accent: ORANGE,
     icon: 'Scale',
-    eyebrow: 'Two rules, side by side',
-    eyebrowFr: 'Deux règles, côte à côte',
-    eyebrowHe: 'שני כללים, זה ליד זה',
+    eyebrow: 'Vote · left hand A, right hand B',
+    eyebrowFr: 'Vote · main gauche A, main droite B',
+    eyebrowHe: 'הצבעה · יד שמאל A, יד ימין B',
     title: 'Is It 6 or 8?',
     titleFr: '6 ou 8 ?',
     titleHe: '6 או 8?',

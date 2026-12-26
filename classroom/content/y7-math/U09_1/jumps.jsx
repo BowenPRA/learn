@@ -1,6 +1,7 @@
 // content/y7-math/U09_1/jumps.jsx
 // JUMPS — Mr Bowen jumps along a number line. Three jumps, then two questions, each with its own
-// press: what is his rule (it appears on every jump, in green), and where does he land next?
+// press: what is his rule (it lands on every jump in signs, and over the jumps in words, and stays
+// there while he jumps on), and where does he land next?
 // Three rules: add 7 (the jumps are the same size), subtract 8 (he goes back), multiply by 2
 // (each jump is bigger than the one before). Every place and every jump is worked out from the
 // first number and the rule.
@@ -52,7 +53,7 @@ export function Jumps({ lang = 'en', isDisplayMode: big = false }) {
   }
 
   const words = ruleWords(lang, r.op, r.n)
-  const sign = `${r.op}${r.op === '×' ? '\u00a0' : ''}${r.n}`
+  const sign = `${r.op}\u00a0${r.n}`
   const [bx, by] = p == null ? [px(r.list[at]), FLOOR] : arc(r.list[at], r.list[at + 1], p)
   const up = p != null && p > 0.05 && p < 0.95
   const done = Math.min(at, 3) + (at === 4 ? 1 : 0)
@@ -64,16 +65,16 @@ export function Jumps({ lang = 'en', isDisplayMode: big = false }) {
   const prompt = at === 4 ? NOTE
     : at === 3 && rule ? t(lang, 'Say the next number. Then he jumps.', 'Dis le prochain nombre. Puis il saute.', 'אמרו את המספר הבא. אחר כך הוא קופץ.')
       : at === 3 ? t(lang, 'What is his rule?', 'Quelle est sa règle ?', 'מה הכלל שלו?')
-        : t(lang, 'Watch the numbers he lands on.', 'Regarde les nombres où il arrive.', 'הסתכלו על המספרים שהוא נוחת עליהם.')
+        : t(lang, 'Watch the numbers.', 'Regarde les nombres.', 'הסתכלו על המספרים.')
 
   return (
     <div className="flex h-full w-full select-none flex-col gap-[1.8%]">
       <Stage>
-        <svg viewBox="0 0 1500 444" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen on a number line from 0 to 50', 'M. Bowen sur une droite graduée de 0 à 50', 'מר בואן על ישר מספרים מ-0 עד 50')}>
+        <svg viewBox="0 0 1500 462" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Mr Bowen on a number line from 0 to 50', 'M. Bowen sur une droite graduée de 0 à 50', 'מר בואן על ישר מספרים מ-0 עד 50')}>
           {/* the number line */}
           <line x1="30" y1={FLOOR} x2="1470" y2={FLOOR} stroke={INK} strokeWidth="6" strokeLinecap="round" />
           {Array.from({ length: 51 }, (_, v) => <line key={v} x1={px(v)} y1={FLOOR} x2={px(v)} y2={FLOOR + (v % 10 ? 11 : 22)} stroke={v % 10 ? '#9aa7b3' : INK} strokeWidth={v % 10 ? 3 : 5} />)}
-          {[0, 10, 20, 30, 40, 50].map((v) => <text key={v} x={px(v)} y={FLOOR + 97} fontFamily={FONT} fontSize="27" fontWeight="700" fill="#5b6770" textAnchor="middle">{v}</text>)}
+          {[0, 10, 20, 30, 40, 50].map((v) => <text key={v} x={px(v)} y={FLOOR + 113} fontFamily={FONT} fontSize="27" fontWeight="700" fill="#5b6770" textAnchor="middle">{v}</text>)}
 
           {/* the jumps he has made */}
           {Array.from({ length: done }, (_, i) => {
@@ -101,14 +102,18 @@ export function Jumps({ lang = 'en', isDisplayMode: big = false }) {
 
           <MrBowen x={bx} y={by - 268 * S} scale={S} handLeft={up ? [-66, 52] : undefined} handRight={up ? [66, 52] : undefined} />
         </svg>
+        {/* the rule in words, on the side he jumps away from */}
+        {rule && (
+          <div className={`absolute top-[2%] z-10 w-[35%] max-sm:left-0 max-sm:right-auto max-sm:w-[80%] ${r.op === '−' ? 'right-[1%]' : 'left-[1%]'}`}>
+            <Answer open onToggle={() => { setRule(false); setAt(3) }} lang={lang} big={big} small className="!py-[0.15em]" why={english(lang, r.op, r.n)}>{t(lang, 'Rule:', 'Règle :', 'הכלל:')} {words.replace(/^./, (c) => c.toLowerCase())}</Answer>
+          </div>
+        )}
       </Stage>
       <Bar lang={lang} big={big} prompt={prompt} again={<Again lang={lang} onClick={() => start(0)} disabled={s === 0 && at === 0 && p == null} />}>
         {at === 3 && !rule
           ? <Answer open={false} onToggle={() => setRule(true)} lang={lang} big={big} small className="h-full min-h-0 !py-0">{words}</Answer>
           : at === 4
-            ? (last
-              ? <Answer open onToggle={() => { setRule(false); setAt(3) }} lang={lang} big={big} small className="h-full min-h-0 !py-0" why={english(lang, r.op, r.n)}>{words}</Answer>
-              : <Btn big={big} tone="orange" icon={ChevronRight} onClick={() => start(s + 1)}>{say(lang, t(lang, 'Next rule', 'Règle suivante', 'הכלל הבא'))}</Btn>)
+            ? <Btn big={big} tone="orange" icon={ChevronRight} disabled={last} onClick={() => start(s + 1)}>{say(lang, t(lang, 'Next rule', 'Règle suivante', 'הכלל הבא'))}</Btn>
             : <Btn big={big} tone="orange" icon={MoveUpRight} disabled={p != null} onClick={jump}>{say(lang, t(lang, 'Jump', 'Saute', 'קפיצה'))}</Btn>}
       </Bar>
     </div>

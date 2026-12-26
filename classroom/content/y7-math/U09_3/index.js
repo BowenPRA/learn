@@ -15,10 +15,10 @@ export default {
     unit: '9.3',
     id: 'U09_3',
     title: 'Using the nth Term',
-    subtitle: 'From the position number straight to the term: 6n, n + 9, and term 100 in one step',
+    subtitle: 'From the position number straight to the term: 6n, n + 9, and the 100th term in one step',
     objective:
       'Say what a position number is; read and write an nth term rule of one step (6n, n + 9, n − 4, 10 − n); put a position number in place of n to find any term; ' +
-      'find the nth term rule of a sequence by looking at what is done to every position number; and explain why add 22 can be 22n and not n + 22.',
+      'find the nth term rule of a sequence by looking at what is done to every position number; go back from a term to its position; and explain why add 22 can be 22n and not n + 22.',
     order: 34,
     french: true,
     vietnamese: false,

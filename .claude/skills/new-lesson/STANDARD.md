@@ -90,7 +90,13 @@ English check, act it out, whiteboards, game.
   pressed (slide 9, `Terms` in `terms.jsx`).
 - **A sum with several steps** goes line by line, one press a step, and each green answer drops into the next line
   (slide 11, `Working` in `terms.jsx`).
-- **A number the class was given** stays black. Green is only for what they worked out.
+- **A number the class was given** stays black, also when it lands in a slot. Green is only for what they worked out, and a
+  number on the way to the answer is pale green on white, so that nobody copies it as a term (slides 11 and 13).
+- **An answer shows why, not only what.** The rule opens twice, on the arrows and in words ("Rule: add 7"), because the
+  English words are what they must learn to say. The usual mistake is answered beside the right answer (slide 7, row 3).
+- **One name for one thing** in all the lessons of a unit: "term-to-term rule" and "nth term rule", never just "rule" when both
+  are about; "the 100th term", not "term 100". A definition is word for word the same wherever it comes back.
+- **At home on a phone** the instruction must still be on the slide: check that no row heading is hidden at 390 px.
 
 - The English of the question is the lesson. Teach the Workbook's question words ("Give a
   reason", "Explain why", "Is there evidence that…", "Suggest", "Critique") as English, with

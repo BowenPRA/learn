@@ -37,7 +37,7 @@ export function Both({ lang, done, onDone }) {
   return (
     <Frame lang={lang} done={done || told}
       ask={told ? t(lang, 'Both are right! Two terms are not enough.', 'Les deux sont justes ! Deux termes ne suffisent pas.', 'שניהם נכונים! שני איברים לא מספיקים.')
-        : now ? (solved ? t(lang, `But ${third} is right too! What is its rule?`, `Mais ${third} est juste aussi ! Quelle est sa règle ?`, `אבל גם ${third} נכון! מה הכלל שלו?`) : t(lang, `Yes, ${third} is right! What is the rule?`, `Oui, ${third} est juste ! Quelle est la règle ?`, `כן, ${third} נכון! מה הכלל?`))
+        : now ? (solved ? t(lang, `But ${third} is right too! What is its rule?`, `Mais ${third} est juste aussi ! Quelle est sa règle ?`, `אבל גם ${third} נכון! מה הכלל שלו?`) : t(lang, `Yes, ${third} is right! What is the term-to-term rule?`, `Oui, ${third} est juste ! Quelle est la règle terme à terme ?`, `כן, ${third} נכון! מה הכלל מאיבר לאיבר?`))
           : t(lang, 'What comes next: 12 or 16?', 'Et ensuite : 12 ou 16 ?', 'מה בא אחר כך: 12 או 16?')}
       say={told ? { kind: 'good', text: t(lang, 'To make a sequence you need the first term and the rule.', 'Pour faire une suite, il faut le premier terme et la règle.', 'כדי ליצור סדרה צריך את האיבר הראשון ואת הכלל.') }
         : bad ? { kind: 'miss', text: t(lang, `${bad.from} ${sign(miss)} = ${bad.makes}, not ${bad.want}. The rule must work on both arrows.`, `${bad.from} ${sign(miss)} = ${bad.makes}, pas ${bad.want}. La règle doit marcher sur les deux flèches.`, `\u2066${bad.from} ${sign(miss)} = ${bad.makes}\u2069, לא ${bad.want}. הכלל צריך להתאים לשני החצים.`) }

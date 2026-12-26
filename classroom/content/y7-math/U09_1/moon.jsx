@@ -1,8 +1,10 @@
 // content/y7-math/U09_1/moon.jsx
 // The two slides of the paper and the Moon.
 //
-//   Cover       the title: the full Moon, a sheet of paper, and the question of the lesson
-//   ToTheMoon   the answer. The first term is 0.1 mm (one sheet) and the rule is multiply by 2.
+//   Cover       the title: the full Moon, a sheet of paper, and the question of the lesson. Folded
+//               paper gets smaller, so the slide says the thing that matters here: it gets thicker
+//   ToTheMoon   the answer. The first term is 0.1 mm (one sheet) and the rule is multiply by 2;
+//               both stay under the title, because one number and one rule make all of it.
 //               The paper grows fold by fold beside Mr Bowen, Everest, the Earth, and at last on
 //               a true-scale picture of the Earth and the Moon. Before each run the class says
 //               how many folds it will take. After 41 folds it is only half way; how many more?
@@ -16,7 +18,7 @@ import { Page, Heading, Bar, Again } from '../../y7-science/U06_2/page.jsx'
 import { SHADOW } from '../../y7-science/U06_2/look.js'
 import { mrBowenSvg } from '../../../src/lib/mrBowen.js'
 import { Answer } from '../../../src/components/Answers.jsx'
-import { t, say, svgText } from './words.js'
+import { t, say, svgText, ltr } from './words.js'
 import { FONT, PAPER, PAPER_BACK, PAPER_EDGE } from './art.js'
 import { metres, thickness } from './thickness.js'
 import moonPic from './images/moon.jpg'
@@ -54,10 +56,12 @@ export function Cover({ lang = 'en' }) {
       <div className="absolute bottom-[3.6%] left-[3.4%] w-[63%] rounded-3xl bg-white px-[2.4vw] py-[1.8vh] text-start shadow-2xl short:!bottom-2 short:!rounded-xl short:!py-1.5 max-sm:w-[93%]">
         <div dir={rtl} className="flex items-center gap-2 font-black uppercase tracking-[0.14em] text-[#c25e12] text-[clamp(0.75rem,1.2vw,1.45rem)]">
           <Pencil className="h-[1.2em] w-[1.2em]" strokeWidth={3} />
-          {t(lang, 'Starter · fold it, then guess', 'Pour commencer · plie, puis devine', 'משימת פתיחה · קפלו ונחשו')}
+          {t(lang, 'Starter · fold it, then write your guess', 'Pour commencer · plie, puis écris ton idée', 'משימת פתיחה · קפלו וכתבו ניחוש')}
         </div>
         <div dir={rtl} className="mt-[0.4vh] text-balance font-black leading-tight text-slate-900 text-[clamp(1.2rem,2.6vw,3.3rem)] short:!text-lg">
-          {t(lang, 'Fold a piece of paper in half, again and again. How many folds would reach the Moon?', 'Plie une feuille en deux, encore et encore. Combien de plis pour atteindre la Lune ?', 'קפלו דף נייר לשניים, שוב ושוב. כמה קיפולים צריך כדי להגיע לירח?')}
+          <div>{t(lang, 'Fold a piece of paper in half, again and again.', 'Plie une feuille en deux, encore et encore.', 'קפלו דף נייר לשניים, שוב ושוב.')}</div>
+          <div>{t(lang, 'It gets thicker.', 'Elle devient plus épaisse.', 'הוא נעשה עבה יותר.')}</div>
+          <div>{t(lang, 'How many folds to reach the Moon?', 'Combien de plis pour atteindre la Lune ?', 'כמה קיפולים צריך כדי להגיע לירח?')}</div>
         </div>
       </div>
     </Page>
@@ -114,7 +118,7 @@ export function ToTheMoon({ lang = 'en' }) {
   const ask = (en, fr, he) => t(lang, en, fr, he)
   const prompt = n >= HALF_WAY && !busy ? (open ? ask('42 folds. What was your guess?', '42 plis. Et toi, qu’avais-tu deviné ?', '42 קיפולים. מה ניחשתם?') : ask('Only a little over half way! How many more folds?', 'À peine plus de la moitié ! Encore combien de plis ?', 'רק קצת יותר מחצי הדרך! עוד כמה קיפולים?'))
     : n < 14 ? ask('How many folds to reach Mr Bowen’s head?', 'Combien de plis pour arriver à la tête de M. Bowen ?', 'כמה קיפולים עד הראש של מר בואן?')
-      : n < 27 ? ask('How many folds to pass Everest?', 'Combien de plis pour dépasser l’Everest ?', 'כמה קיפולים כדי לעבור את האוורסט?')
+      : n < 27 ? ask('How many folds to be higher than Everest?', 'Combien de plis pour être plus haut que l’Everest ?', 'כמה קיפולים כדי להיות גבוה יותר מהאוורסט?')
         : n < 37 ? ask('How many folds to be as wide as the Earth?', 'Combien de plis pour la largeur de la Terre ?', 'כמה קיפולים עד הרוחב של כדור הארץ?')
           : ask('How many folds to reach the Moon?', 'Combien de plis pour atteindre la Lune ?', 'כמה קיפולים עד הירח?')
   const show = (k) => ({ opacity: scene === k ? 1 : 0, transition: 'opacity .45s' })
@@ -124,7 +128,7 @@ export function ToTheMoon({ lang = 'en' }) {
     <Page className="bg-[#05070d]">
       <div className="absolute inset-0 flex flex-col">
         <div className="relative min-h-0 flex-1">
-          <svg viewBox="0 0 1600 750" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'The folded paper gets as tall as Mr Bowen, then Everest, then the Earth, then reaches the Moon', 'Le papier plié devient aussi haut que M. Bowen, puis l’Everest, puis la Terre, puis atteint la Lune', 'הדף המקופל מגיע לגובה של מר בואן, אחר כך האוורסט, כדור הארץ והירח')}>
+          <svg viewBox="0 0 1600 750" className="absolute inset-0 h-full w-full max-sm:top-[14%]" role="img" aria-label={t(lang, 'The folded paper gets as tall as Mr Bowen, then Everest, then the Earth, then reaches the Moon', 'Le papier plié devient aussi haut que M. Bowen, puis l’Everest, puis la Terre, puis atteint la Lune', 'הדף המקופל מגיע לגובה של מר בואן, אחר כך האוורסט, כדור הארץ והירח')}>
             <defs>
               <clipPath id="m91-earth"><circle cx="980" cy="400" r="290" /></clipPath>
               <clipPath id="m91-e4"><circle cx="61" cy="570" r="23.2" /></clipPath>
@@ -159,22 +163,28 @@ export function ToTheMoon({ lang = 'en' }) {
               <image href={moonPic} x="1477.2" y="563.6" width="13.5" height="12.8" clipPath="url(#m91-m4)" />
               <Label x={36} y={656} anchor="start" lang={lang}>{t(lang, 'the Earth', 'la Terre', 'כדור הארץ')}</Label>
               <Label x={1484} y={656} lang={lang}>{t(lang, 'the Moon', 'la Lune', 'הירח')}</Label>
-              <Label x={784} y={656} lang={lang} size={30}>{t(lang, `384${NB}400${NB}km · true scale`, `384${NB}400${NB}km · à l’échelle`, `\u2066384${NB}400${NB}km\u2069 · קנה מידה אמיתי`)}</Label>
+              <Label x={784} y={656} lang={lang} size={30}>{t(lang, `384${NB}400${NB}km`, `384${NB}400${NB}km`, ltr(`384${NB}400${NB}km`))}</Label>
             </g>
           </svg>
-          <Heading lang={lang} eyebrow={t(lang, 'Back to the starter · multiply by 2', 'Retour au début · multiplie par 2', 'חזרה לשאלת הפתיחה · כפלו ב-2')} title={t(lang, 'To the Moon', 'Jusqu’à la Lune', 'עד הירח')} />
-          <div className={`pointer-events-none absolute left-[3.4%] top-[34%] max-sm:top-[17%] ${scene === 3 ? 'flex items-baseline gap-[4vw]' : ''} short:!top-[36%]`} style={SHADOW}>
+          <Heading lang={lang} eyebrow={t(lang, 'Back to the starter', 'Retour au début', 'חזרה לשאלת הפתיחה')} title={t(lang, 'To the Moon', 'Jusqu’à la Lune', 'עד הירח')} />
+          <div className="pointer-events-none absolute left-[3.4%] top-[25%] max-sm:top-[17%] short:!top-[32%]" style={SHADOW}>
+            <div dir={rtlOf(lang)} className="mb-[2.4vh] flex w-fit flex-col text-start font-black leading-[1.3] text-white text-[clamp(1rem,min(2vw,3.6vh),2.6rem)] max-sm:mb-1 short:!mb-0 short:!flex-row short:gap-4 short:!text-sm">
+              <span>{t(lang, `First term: 0.1${NB}mm`, `Premier terme${NB}: 0.1${NB}mm`, `איבר ראשון: \u20660.1${NB}mm\u2069`)}</span>
+              <span>{t(lang, 'Rule: multiply by 2', 'Règle : multiplie par 2', 'כלל: כפלו ב-2')}</span>
+            </div>
+            <div className={scene === 3 ? 'flex items-baseline gap-[4vw] max-sm:block' : ''}>
             <div className="flex items-baseline gap-[0.3em] font-black leading-none">
               <span className={`tabular-nums text-[clamp(3.4rem,min(10vw,18vh),12.5rem)] short:!text-6xl ${open ? 'rounded-[0.18em] bg-[#3d7a1c] px-[0.16em] py-[0.02em] text-white' : 'text-white'}`}>{n}</span>
               <span dir={rtlOf(lang)} className="text-white text-[clamp(1.2rem,min(3vw,5.4vh),3.8rem)] short:!text-xl">{n === 1 ? t(lang, 'fold', 'pli', 'קיפול') : t(lang, 'folds', 'plis', 'קיפולים')}</span>
             </div>
-            <div dir="ltr" className="mt-[0.12em] whitespace-nowrap font-black leading-none tabular-nums text-[#ffd966] text-[clamp(2rem,min(5.4vw,9.6vh),6.8rem)] short:!text-4xl">{thickness(n)}</div>
+            <div dir="ltr" className="mt-[0.12em] whitespace-nowrap font-black leading-none tabular-nums text-[#ffd966] text-[clamp(2rem,min(5.4vw,9.6vh),6.8rem)] short:!text-4xl">{thickness(n)}<span dir={rtlOf(lang)} className={`ml-[0.3em] text-white ${lang === 'fr' ? 'text-[0.36em]' : 'text-[0.52em]'}`}>{t(lang, 'thick', 'd’épaisseur', 'עובי')}</span></div>
+            </div>
           </div>
         </div>
         <div className="relative z-10 shrink-0 px-[3.4%] pb-[1.8%] pt-[0.8%] short:!py-1.5">
           <Bar lang={lang} big prompt={prompt} again={<Again lang={lang} dark onClick={again} disabled={n === 0} />}>
             {done
-              ? <Answer open={open} onToggle={answer} lang={lang} big small className="h-full min-h-0 !py-0 short:[&>span]:!text-sm" why={t(lang, `42 folds: ${thickness(42)}`, `42 plis : ${thickness(42)}`, `42 קיפולים: \u2066${thickness(42)}\u2069`)}>{t(lang, 'Just one more!', 'Un seul !', 'רק עוד אחד!')}</Answer>
+              ? <Answer open={open} onToggle={answer} lang={lang} big small className="h-full min-h-0 !py-0 short:[&>span]:!text-sm" why={t(lang, `The last fold doubles it: ${thickness(42)}`, `Le dernier pli double l’épaisseur${NB}: ${thickness(42)}`, `הקיפול האחרון מכפיל את העובי: \u2066${thickness(42)}\u2069`)}>{t(lang, 'Just one more!', 'Un seul !', 'רק עוד אחד!')}</Answer>
               : <Btn big tone="orange" icon={ChevronsUp} disabled={busy} onClick={next}>{say(lang, t(lang, 'Keep folding', 'Continue de plier', 'ממשיכים לקפל'))}</Btn>}
           </Bar>
         </div>

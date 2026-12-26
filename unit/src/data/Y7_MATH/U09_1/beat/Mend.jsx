@@ -1,5 +1,6 @@
 // MAKE THE BEAT 2. Somebody else's sequence, with one beat in the wrong place. Hear it, tap the wrong
-// beat, then tap where it should be. After a mistake the row shows how big each jump really is. A
+// beat, then tap where it should be. After a mistake the row shows how big each jump really is, the
+// two wrong ones in red. A
 // bell that adds 4, then a wood block that multiplies by 2.
 import { useEffect, useRef, useState } from 'react'
 import { ChevronRight, Play as PlayIcon } from 'lucide-react'
@@ -54,17 +55,18 @@ export function Mend({ lang, done, onDone }) {
   if (right) looks[job.list[job.at]] = 'right'
   if (miss && phase === 'place') looks[miss] = 'wrong'
   const before = job.list[job.at - 1]
+  const near = (i) => i === job.at - 1 || i === job.at // the jumps on both sides of the wrong beat
   const the = pick3(lang, voice.the)
   const rule = ruleWords(lang, job.ops)
   return (
     <Frame lang={lang} dark done={done || (right && n === 1)}
-      ask={right ? t(lang, `Mended! The rule: ${rule}.`, `Réparé ! La règle : ${rule}.`, `תוקן! הכלל: ${rule}.`)
+      ask={right ? t(lang, `Fixed! The rule: ${rule}.`, `Réparé ! La règle : ${rule}.`, `תוקן! הכלל: ${rule}.`)
         : phase === 'place' ? t(lang, `Yes, ${wrongAt} is wrong. Which beat should it be? Tap it.`, `Oui, ${wrongAt} est faux. Quel temps faut-il ? Touche-le.`, `כן, ${wrongAt} לא נכון. איזו פעימה צריכה להיות? לחצו עליה.`)
           : <><span style={{ color: voice.hue }}>{the}</span>{t(lang, ' has one beat in the wrong place.', ' a un temps au mauvais endroit.', ': פעימה אחת במקום הלא נכון.')}</>}
       say={right ? { kind: 'good', text: n ? t(lang, 'Each jump is twice as long as the one before: you can hear it.', 'Chaque saut est deux fois plus long que le précédent : cela s’entend.', 'כל קפיצה ארוכה פי 2 מהקודמת: אפשר לשמוע את זה.') : t(lang, 'Now every jump is the same, and it sounds right. Press Next one.', 'Maintenant, tous les sauts sont égaux et ça sonne bien. Appuie sur Suivant.', 'עכשיו כל הקפיצות שוות, וזה נשמע טוב. לחצו על לבא.') }
         : miss != null ? { kind: 'miss', text: phase === 'place' ? t(lang, `Not ${miss}. The rule is ${rule}. Start from ${before}.`, `Pas ${miss}. La règle est : ${rule}. Pars de ${before}.`, `לא ${miss}. הכלל הוא ${rule}. התחילו מ-${before}.`)
-          : t(lang, `Not ${miss}. Look at the jumps now. Which beat makes two of them strange?`, `Pas ${miss}. Regarde les sauts. Quel temps rend deux sauts bizarres ?`, `לא ${miss}. הסתכלו על הקפיצות. איזו פעימה הופכת שתיים מהן למוזרות?`) }
-          : { kind: 'hint', text: phase === 'hear' ? t(lang, 'Press Play and listen.', 'Appuie sur Lire et écoute.', 'לחצו על הפעלה והקשיבו.') : phase === 'find' ? t(lang, 'Tap the wrong beat.', 'Touche le mauvais temps.', 'לחצו על הפעימה הלא נכונה.') : t(lang, 'Tap a pad.', 'Touche une case.', 'לחצו על כפתור.') }}
+          : t(lang, `Not ${miss}. The two red jumps are wrong. Which beat is between them?`, `Pas ${miss}. Les deux sauts rouges sont faux. Quel temps est entre les deux ?`, `לא ${miss}. שתי הקפיצות האדומות לא נכונות. איזו פעימה ביניהן?`) }
+          : { kind: 'hint', text: phase === 'hear' ? t(lang, 'Press Play and listen.', 'Appuie sur Lire et écoute.', 'לחצו על הפעלה והקשיבו.') : phase === 'find' ? t(lang, 'Every jump must have the same rule. Tap the wrong beat.', 'Chaque saut doit suivre la même règle. Touche le mauvais temps.', 'לכל קפיצה צריך להיות אותו כלל. לחצו על הפעימה הלא נכונה.') : t(lang, 'Every jump must have the same rule. Tap a pad.', 'Chaque saut doit suivre la même règle. Touche une case.', 'לכל קפיצה צריך להיות אותו כלל. לחצו על כפתור.') }}
       actions={<>
         {phase !== 'place' && <Go tone={phase === 'hear' ? 'next' : 'plain'} icon={PlayIcon} disabled={beat.on} onClick={hear}>{t(lang, 'Play', 'Lire', 'הפעלה')}</Go>}
         {right && n === 0 && <Go icon={ChevronRight} onClick={next}>{t(lang, 'Next one', 'Suivant', 'לבא')}</Go>}
@@ -76,7 +78,7 @@ export function Mend({ lang, done, onDone }) {
         return (
           <div className="flex h-full flex-col items-center justify-center" style={{ gap: low ? 6 : 22 }}>
             <NumberRow lang={lang} width={Math.min(box.w - 30, 560)} most={most} items={items} dark gap={0.4}
-              arrows={list.slice(1).map((v, i) => (right ? { text: sign(job.ops[0]), state: 'right' } : help && phase === 'find' ? { text: jump(list[i], v, times), state: 'given' } : { state: 'ask' }))} />
+              arrows={list.slice(1).map((v, i) => (right ? { text: sign(job.ops[0]), state: 'right' } : help && phase === 'find' ? { text: jump(list[i], v, times), state: near(i) ? 'wrong' : 'given' } : phase === 'place' && !near(i) ? { text: sign(job.ops[0]), state: 'given' } : { state: 'ask' }))} />
             <Pads box={{ w: box.w - 12, h: box.h - most * 1.52 - (low ? 20 : 38) }} looks={looks} at={beat.at} onTap={beat.on || phase === 'hear' || right ? null : tap} lang={lang} />
           </div>
         )
