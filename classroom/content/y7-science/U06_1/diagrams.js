@@ -53,9 +53,17 @@ const graph = (x, y, w, h, color) => {
     ${[-150, -100, -50, 50, 100, 150].map((d) => `<line x1="${x + 12}" x2="${x + w - 12}" y1="${mid + d}" y2="${mid + d}" stroke="#e7edf3" stroke-width="2"/>`).join('')}
     <line x1="${x + 12}" x2="${x + w - 12}" y1="${mid}" y2="${mid}" stroke="${MUTED}" stroke-width="3" stroke-dasharray="10 8"/>`
 }
-/** The amplitude: from the middle line up to the first top. */
-const ampArrow = (x, mid, amp) => `<line x1="${x}" x2="${x}" y1="${mid}" y2="${mid - amp + 12}" stroke="${AMP}" stroke-width="6"/>
-    <path d="M ${x - 12} ${mid - amp + 20} L ${x} ${mid - amp} L ${x + 12} ${mid - amp + 20} Z" fill="${AMP}"/>`
+/** The amplitude, in the white gap after the first top: a dotted line across the tops, an arrow up to it. `x` where the wave starts, `one` the length of one wave. */
+const ampArrow = (x, mid, amp, one) => {
+  const a = x + one * 0.75
+  return `<line x1="${n1(x + one * 0.25 - 12)}" x2="${n1(x + one * 1.25 + 12)}" y1="${mid - amp}" y2="${mid - amp}" stroke="${AMP}" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>
+    <line x1="${n1(a)}" x2="${n1(a)}" y1="${mid}" y2="${mid - amp + 16}" stroke="${AMP}" stroke-width="8"/>
+    <path d="M ${n1(a - 14)} ${mid - amp + 23} L ${n1(a)} ${mid - amp + 2} L ${n1(a + 14)} ${mid - amp + 23} Z" fill="${AMP}"/>`
+}
+/** The arrows of a graph's two names: "push" up the side, "time" along the bottom. */
+const AXIS = '#475569'
+const upArrow = (x, y) => `<path d="M ${x} ${y + 28} V ${y - 12} m -10 12 l 10 -14 l 10 14" fill="none" stroke="${AXIS}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`
+const rightArrow = (x, y) => `<path d="M ${x} ${y} h 40 m -12 -10 l 14 10 l -14 10" fill="none" stroke="${AXIS}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`
 
 export const DIAGRAMS = {
   // ── Today ─────────────────────────────────────────────────────────────────
@@ -92,44 +100,59 @@ export const DIAGRAMS = {
     ${leader(190, 140, 352, 140)}
   </svg>`,
 
-  // ── Move it ───────────────────────────────────────────────────────────────
-  SOUND_WAVE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    ${airDots(206, 706, 146, 386, { cols: 46, rows: 11, turns: 3, size: 25, r: 4.6 })}
-    ${speaker(126, 266, 1.0)}
-    ${ear(764, 266, 0.96)}
-    ${arrow(270, 104, 650, 104, BLUE, 8, 28)}
-    <text x="460" y="80" font-family="${FONT}" font-size="30" font-weight="bold" fill="${BLUE}" text-anchor="middle">direction of the sound wave</text>
-    ${both(414, 506, 424, RED)}
-    <circle cx="460" cy="400" r="11" fill="${RED}" stroke="${INK}" stroke-width="3"/>
-    <text x="460" y="470" font-family="${FONT}" font-size="30" font-weight="bold" fill="${RED}" text-anchor="middle">each particle moves</text>
-    <text x="460" y="508" font-family="${FONT}" font-size="30" font-weight="bold" fill="${RED}" text-anchor="middle">backwards and forwards</text>
-    ${leader(96, 452, 150, 330)}
-    <text x="104" y="486" font-family="${FONT}" font-size="30" font-weight="bold" fill="${KEY}" text-anchor="middle">vibrating</text>
-    <text x="104" y="522" font-family="${FONT}" font-size="30" font-weight="bold" fill="${KEY}" text-anchor="middle">speaker</text>
+  // ── Sound wave ────────────────────────────────────────────────────────────
+  // The orange strips of slide 5 behind the three places where the dots are close together.
+  SOUND_WAVE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" class="w-full h-full">
+    ${plate(840, 580)}
+    ${[289, 456, 623].map((x) => `<rect x="${x - 34}" y="152" width="68" height="248" rx="14" fill="#f2a33a" fill-opacity="0.24"/><rect x="${x - 19}" y="152" width="38" height="248" rx="10" fill="#f2a33a" fill-opacity="0.36"/>`).join('')}
+    ${airDots(206, 706, 158, 394, { cols: 46, rows: 11, turns: 3, size: 25, k: -1, r: 4.6 })}
+    ${speaker(126, 276, 1.0)}
+    ${ear(764, 276, 0.96)}
+    <text x="456" y="46" font-family="${FONT}" font-size="30" font-weight="bold" fill="${BLUE}" text-anchor="middle">direction of the sound wave</text>
+    ${arrow(270, 70, 650, 70, BLUE, 8, 28)}
+    <text x="289" y="124" font-family="${FONT}" font-size="28" font-weight="bold" fill="${ORANGE}" text-anchor="middle">close together</text>
+    <text x="540" y="124" font-family="${FONT}" font-size="28" font-weight="bold" fill="${ORANGE}" text-anchor="middle">far apart</text>
+    <path d="M 289 132 V 148 M 540 132 V 166" stroke="${ORANGE}" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="540" cy="372" r="21" fill="#fff"/>
+    <circle cx="540" cy="372" r="12" fill="${RED}" stroke="${INK}" stroke-width="3"/>
+    ${both(488, 592, 432, RED)}
+    <text x="540" y="482" font-family="${FONT}" font-size="30" font-weight="bold" fill="${RED}" text-anchor="middle">each particle moves</text>
+    <text x="540" y="520" font-family="${FONT}" font-size="30" font-weight="bold" fill="${RED}" text-anchor="middle">backwards and forwards</text>
+    ${leader(104, 474, 150, 340)}
+    <text x="112" y="508" font-family="${FONT}" font-size="30" font-weight="bold" fill="${KEY}" text-anchor="middle">vibrating</text>
+    <text x="112" y="544" font-family="${FONT}" font-size="30" font-weight="bold" fill="${KEY}" text-anchor="middle">speaker</text>
   </svg>`,
-
 
   // ── Loudness and pitch ────────────────────────────────────────────────────
-  LOUD2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    <text x="215" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${BLUE}" text-anchor="middle">quiet</text>
-    <text x="625" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${ORANGE}" text-anchor="middle">loud</text>
-    ${graph(20, 76, 390, 380, BLUE)}${graph(430, 76, 390, 380, ORANGE)}
-    ${wave(40, 266, 350, 44, 3, BLUE)}${wave(450, 266, 350, 150, 3, ORANGE)}
-    ${ampArrow(40 + 350 / 12, 266, 44)}${ampArrow(450 + 350 / 12, 266, 150)}
-    <text x="215" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${AMP}" text-anchor="middle">small amplitude</text>
-    <text x="625" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${AMP}" text-anchor="middle">big amplitude</text>
+  LOUD2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" class="w-full h-full">
+    ${plate(840, 580)}
+    <text x="231" y="50" font-family="${FONT}" font-size="40" font-weight="bold" fill="${BLUE}" text-anchor="middle">quiet</text>
+    <text x="645" y="50" font-family="${FONT}" font-size="40" font-weight="bold" fill="${ORANGE}" text-anchor="middle">loud</text>
+    ${graph(42, 68, 378, 410, BLUE)}${graph(456, 68, 378, 410, ORANGE)}
+    ${wave(60, 273, 342, 44, 3, BLUE)}${wave(474, 273, 342, 150, 3, ORANGE)}
+    ${ampArrow(60, 273, 44, 342 / 3)}${ampArrow(474, 273, 150, 342 / 3)}
+    ${upArrow(24, 226)}${upArrow(438, 226)}${rightArrow(362, 459)}${rightArrow(776, 459)}
+    <text transform="translate(31 292) rotate(-90)" x="0" y="0" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="middle">push</text>
+    <text transform="translate(445 292) rotate(-90)" x="0" y="0" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="middle">push</text>
+    <text x="354" y="467" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="end">time</text>
+    <text x="768" y="467" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="end">time</text>
+    <text x="231" y="528" font-family="${FONT}" font-size="34" font-weight="bold" fill="${AMP}" text-anchor="middle">small amplitude</text>
+    <text x="645" y="528" font-family="${FONT}" font-size="34" font-weight="bold" fill="${AMP}" text-anchor="middle">big amplitude</text>
   </svg>`,
 
-  PITCH2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
-    ${plate(840, 560)}
-    <text x="215" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${BLUE}" text-anchor="middle">low pitch</text>
-    <text x="625" y="56" font-family="${FONT}" font-size="40" font-weight="bold" fill="${ORANGE}" text-anchor="middle">high pitch</text>
-    ${graph(20, 76, 390, 380, BLUE)}${graph(430, 76, 390, 380, ORANGE)}
-    ${wave(40, 266, 350, 120, 3, BLUE)}${wave(450, 266, 350, 120, 9, ORANGE, 6)}
-    <text x="215" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${BLUE}" text-anchor="middle">3 waves</text>
-    <text x="625" y="510" font-family="${FONT}" font-size="32" font-weight="bold" fill="${ORANGE}" text-anchor="middle">9 waves</text>
+  PITCH2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" class="w-full h-full">
+    ${plate(840, 580)}
+    <text x="231" y="50" font-family="${FONT}" font-size="40" font-weight="bold" fill="${BLUE}" text-anchor="middle">low pitch</text>
+    <text x="645" y="50" font-family="${FONT}" font-size="40" font-weight="bold" fill="${ORANGE}" text-anchor="middle">high pitch</text>
+    ${graph(42, 68, 378, 410, BLUE)}${graph(456, 68, 378, 410, ORANGE)}
+    ${wave(60, 273, 342, 120, 3, BLUE)}${wave(474, 273, 342, 120, 9, ORANGE, 6)}
+    ${upArrow(24, 226)}${upArrow(438, 226)}${rightArrow(362, 459)}${rightArrow(776, 459)}
+    <text transform="translate(31 292) rotate(-90)" x="0" y="0" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="middle">push</text>
+    <text transform="translate(445 292) rotate(-90)" x="0" y="0" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="middle">push</text>
+    <text x="354" y="467" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="end">time</text>
+    <text x="768" y="467" font-family="${FONT}" font-size="26" font-weight="bold" fill="${AXIS}" text-anchor="end">time</text>
+    <text x="231" y="528" font-family="${FONT}" font-size="34" font-weight="bold" fill="${BLUE}" text-anchor="middle">3 waves</text>
+    <text x="645" y="528" font-family="${FONT}" font-size="34" font-weight="bold" fill="${ORANGE}" text-anchor="middle">9 waves</text>
   </svg>`,
 
   MEDIUM: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
@@ -146,6 +169,6 @@ export const DIAGRAMS = {
   VACUUM: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" class="w-full h-full">
     ${photo('moon', moonPic, 0, 0, 840, 560, 'xMidYMid', 14)}
     <rect x="0" y="484" width="840" height="76" fill="#000" fill-opacity="0.55"/>
-    <text x="420" y="536" font-family="${FONT}" font-size="38" font-weight="bold" fill="#ffffff" text-anchor="middle">the Moon: no air, no sound</text>
+    <text x="420" y="536" font-family="${FONT}" font-size="38" font-weight="bold" fill="#ffffff" text-anchor="middle">the Moon: no air</text>
   </svg>`,
 }

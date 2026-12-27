@@ -12,11 +12,11 @@ import { Machine } from './Machine.jsx'
 const WHAT = {
   'earth-asia.jpg': 'The Earth over Asia, photo', 'earth.jpg': 'The land on every map, satellite pictures', '../world.js (movement)': 'How the land moved', '../world.js (plate edges)': 'The edges of the plates',
   'kola.jpg': 'The lid of the deepest hole, photo', 'ganh-da-dia.jpg': 'Gành Đá Đĩa, photo', 'mantle-rock.jpg': 'Rock from the mantle, photo', 'molten-iron.jpg': 'Molten iron, photo', 'iron-meteorite.jpg': 'Iron meteorite, photo',
-  'mesosaurus.jpg': 'Mesosaurus, photo', 'wegener-1912.jpg': 'Alfred Wegener in Greenland, photo', 'lava-lake.jpg': 'Lake of lava, photo', 'lava-river.jpg': 'River of lava, photo', 'iceland-crack.jpg': 'Crack in Iceland, photo',
+  'mesosaurus.jpg': 'Mesosaurus, photo', 'wegener-1912.jpg': 'Alfred Wegener in Greenland, photo', 'lava-lake.jpg': 'Lake of molten rock, photo', 'lava-river.jpg': 'River of molten rock, photo', 'iceland-crack.jpg': 'Crack in Iceland, photo',
 }
 const CREDITS = [
   ...deckCredits.filter((c) => WHAT[c.name]).map((c) => ({ what: WHAT[c.name], by: c.artist, licence: c.license, from: c.descUrl.includes('commons.wikimedia') ? undefined : new URL(c.descUrl).hostname })),
-  { what: 'Lake of lava, film', by: 'Chris Rowan', licence: 'shown from YouTube', from: 'youtube.com' },
+  { what: 'Lake of molten rock, film', by: 'Chris Rowan', licence: 'shown from YouTube', from: 'youtube.com' },
 ]
 
 export const move = {

@@ -29,7 +29,7 @@ export function BeTheDot({ lang, done, onDone }) {
   const NOTE = {
     across: t(lang, 'That is up and down. Look at the arrow: which way does the sound go?', 'Ça, c’est de haut en bas. Regarde la flèche : dans quel sens va le son ?', 'זה למעלה ולמטה. הסתכלו על החץ: לאן הקול הולך?'),
     round: t(lang, 'Air does not go round. It is pushed, and it comes back.', 'L’air ne tourne pas. Il est poussé, puis il revient.', 'האוויר לא מסתובב. דוחפים אותו, והוא חוזר.'),
-    away: t(lang, 'You went off to the ear! Remember the red dot.', 'Tu es parti jusqu’à l’oreille ! Souviens-toi du point rouge.', 'הלכתם עד האוזן! זכרו את הנקודה האדומה.'),
+    away: t(lang, 'You went all the way to the ear! Remember the red dot: it stayed in its place.', 'Tu es parti jusqu’à l’oreille ! Souviens-toi du point rouge : il est resté à sa place.', 'הלכתם עד האוזן! זכרו את הנקודה האדומה: היא נשארה במקום שלה.'),
   }
   const judge = (final) => {
     const g = gesture(path.current, 26)

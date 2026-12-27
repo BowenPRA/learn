@@ -77,7 +77,7 @@ export function Boat({ scene, lang, done, onDone }) {
       say={told ? { kind: 'good', text: wreck ? t(lang, 'Over the ship the echo came back sooner. This is a real picture made of echoes: a ship called the Ohio, in a lake in America.', 'Au-dessus du bateau, l’écho est revenu plus tôt. Voici une vraie image faite d’échos : l’Ohio, dans un lac d’Amérique.', 'מעל האונייה ההד חזר מוקדם יותר. זו תמונה אמיתית שעשויה מהדים: אונייה בשם אוהיו, באגם באמריקה.')
         : t(lang, 'In the middle the echoes took longer, so the bottom is further away.', 'Au milieu, les échos ont mis plus longtemps : le fond est plus loin.', 'באמצע ההדים לקחו יותר זמן, ולכן הקרקעית רחוקה יותר.') }
         : note ? { kind: 'miss', text: note }
-          : { kind: 'hint', text: pinging ? t(lang, 'Wait for the echo…', 'Attends l’écho…', 'חכו להד…')
+          : { kind: 'hint', text: pinging ? t(lang, 'Wait for the echo… (4 times slower than real)', 'Attends l’écho… (4 fois plus lent qu’en vrai)', 'חכו להד… (לאט פי 4 מהמציאות)')
             : !found.length ? t(lang, 'Sound on! Tap a yellow circle on the water.', 'Mets le son ! Touche un rond jaune sur l’eau.', 'הדליקו את הקול! לחצו על עיגול צהוב על המים.')
               : wreck ? t(lang, 'Tap the water to look somewhere else. Over the ship? Press The ship is here!', 'Touche l’eau pour chercher ailleurs. Au-dessus du bateau ? Appuie sur Il est ici !', 'לחצו על המים כדי לחפש במקום אחר. מעל האונייה? לחצו על האונייה כאן!')
                 : enough ? t(lang, 'Or tap the water for more dots.', 'Ou touche l’eau pour avoir plus de points.', 'או לחצו על המים כדי לקבל עוד נקודות.')

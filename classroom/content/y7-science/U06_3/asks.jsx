@@ -2,12 +2,17 @@
 // Questions that answer themselves in place, the way of 6.1 (U06_1/asks.jsx):
 //
 //   FixDrawing      slide 7, back to the starter: the cut Earth, true to scale, and its four names
-//   CrustQuestions  slide 8: the book's pie of the crust and its questions 1 to 4 (page 212)
+//   CrustQuestions  slide 8: the book's questions 1 to 4 (page 212) in two steps, one picture each:
+//                   the centre of the Earth (1, 2), then the pie of the crust (3, 4)
 //   BookQuestions   slide 22: the book's questions 5, 6 and 8 (page 214)
 import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Answer } from '../../../src/components/Answers.jsx'
+import { Btn } from '../U03_models/ui.jsx'
+import { Bar, Again } from '../U06_2/page.jsx'
 import { INK, FONT } from './art.js'
-import { t, pick3, svgText, fit } from './words.js'
+import { t, pick3, svgText, fit, say } from './words.js'
+import { Tag } from './bits.jsx'
 
 const size = (big) => (big ? 'text-[clamp(1.1rem,min(2.3vw,4.1vh),2.9rem)]' : 'text-[clamp(1rem,min(1.9vw,3.1vh),1.8rem)]')
 const words = (s) => s.split('**').map((p, i) => (i % 2 ? <span key={i} className="text-[#c25e12] dark:text-[#ffb46b]">{p}</span> : p))
@@ -62,8 +67,9 @@ export function FixDrawing({ lang = 'en', isDisplayMode: big = false }) {
 }
 
 /** Questions down the left, each answer beside its own. */
-function Slots({ list, lang, big, first = 0, cols = 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' }) {
-  const [open, flip] = useSlots()
+function Slots({ list, lang, big, first = 0, slots, cols = 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' }) {
+  const own = useSlots()
+  const [open, flip] = slots ?? own
   return (
     <div dir={lang === 'he' ? 'rtl' : undefined} className={`grid h-full w-full min-w-0 select-none gap-x-[2%] gap-y-[2.4%] ${cols}`} style={{ gridTemplateRows: `repeat(${list.length}, minmax(0, 1fr))` }}>
       {list.map((k, i) => (
@@ -72,7 +78,7 @@ function Slots({ list, lang, big, first = 0, cols = 'grid-cols-[minmax(0,1.15fr)
             <span className="flex aspect-square w-[1.7em] shrink-0 items-center justify-center rounded-full bg-[#5c2483] text-white">{k.n ?? first + i + 1}</span>
             <span>{words(pick3(lang, k.ask))}</span>
           </div>
-          <Answer open={open.includes(i)} onToggle={() => flip(i)} label="" phone={t(lang, `Answer ${k.n ?? first + i + 1}`, `Réponse ${k.n ?? first + i + 1}`, `תשובה ${k.n ?? first + i + 1}`)} lang={lang} big={big} small={k.small} className="h-full min-h-0 !py-0 short:[&>span]:!text-sm" why={k.why && pick3(lang, k.why)}>{pick3(lang, k.a)}</Answer>
+          <Answer open={open.includes(i)} onToggle={() => flip(i)} label="" phone={t(lang, `Answer ${k.n ?? first + i + 1}`, `Réponse ${k.n ?? first + i + 1}`, `תשובה ${k.n ?? first + i + 1}`)} lang={lang} big={big} small={k.small} className="h-full min-h-0 !py-0 short:[&>span]:!text-sm" why={k.why && <span className="block text-balance">{pick3(lang, k.why)}</span>}><span className="block text-balance">{pick3(lang, k.a)}</span></Answer>
         </div>
       ))}
     </div>
@@ -91,28 +97,72 @@ const PIE = [
 ]
 const spot = (r, v) => { const g = (v / 100) * 2 * Math.PI; return [300 + r * Math.sin(g), 300 - r * Math.cos(g)] }
 const PIECES = PIE.map((p, i) => { const a = PIE.slice(0, i).reduce((s, q) => s + q.p, 0); return { ...p, a, b: a + p.p } })
-const FOUR = [
-  { ask: ['What is the **centre** of the Earth?', 'Quel est le **centre** de la Terre ?', 'מהו **מרכז** כדור הארץ?'], a: ['The core', 'Le noyau', 'הליבה'], small: true },
-  { ask: ['Which **two metals** is it made of?', 'De quels **deux métaux** est-il fait ?', 'מאילו **שתי מתכות** הוא עשוי?'], a: ['Iron and nickel', 'Le fer et le nickel', 'ברזל וניקל'], small: true },
-  { ask: ['Most common **non‑metal** in the crust?', 'Le **non‑métal** principal de la croûte ?', '**האל-מתכת** הנפוצה ביותר בקרום?'], a: ['Oxygen', 'L’oxygène', 'חמצן'], why: ['almost half of the pie', 'presque la moitié', 'כמעט חצי מהעוגה'], small: true },
-  { ask: ['Most common **metal** in the crust?', 'Le **métal** principal de la croûte ?', '**המתכת** הנפוצה ביותר בקרום?'], a: ['Aluminium', 'L’aluminium', 'אלומיניום'], why: ['silicon is not a metal', 'le silicium n’est pas un métal', 'צורן הוא לא מתכת'], small: true },
+const CENTRE = [
+  { ask: ['What is the **centre** of the Earth called?', 'Comment s’appelle le **centre** de la Terre ?', 'איך קוראים ל**מרכז** כדור הארץ?'], a: ['The core', 'Le noyau', 'הליבה'] },
+  { ask: ['Which **two metals** is it made of?', 'De quels **deux métaux** est-il fait ?', 'מאילו **שתי מתכות** הוא עשוי?'], a: ['Iron and nickel', 'Le fer et le nickel', 'ברזל וניקל'] },
 ]
-export function CrustQuestions({ lang = 'en', isDisplayMode: big = false }) {
+const OUTSIDE = [
+  { ask: ['The most common **non‑metal** in the crust?', 'Le **non‑métal** le plus courant de la croûte ?', '**האל-מתכת** הנפוצה ביותר בקרום?'], a: ['Oxygen', 'L’oxygène', 'חמצן'], why: ['almost half of the crust', 'presque la moitié de la croûte', 'כמעט חצי מהקרום'], small: true },
+  { ask: ['The most common **metal** in the crust?', 'Le **métal** le plus courant de la croûte ?', '**המתכת** הנפוצה ביותר בקרום?'], a: ['Aluminium', 'L’aluminium', 'אלומיניום'], why: ['Silicon is not a metal.', 'Le silicium n’est pas un métal.', 'צורן הוא לא מתכת.'], small: true },
+]
+
+/** The cut Earth with a ring round its centre and one question mark: the name lands there. */
+function CentreAsk({ lang, told }) {
+  const name = t(lang, 'core', 'noyau', 'ליבה')
   return (
-    <div className="grid h-full w-full grid-cols-[minmax(0,0.64fr)_minmax(0,1fr)] gap-[2%] max-sm:grid-cols-1 max-sm:grid-rows-[minmax(0,0.7fr)_minmax(0,1fr)]">
-      <div className="relative min-h-0 rounded-2xl dark:bg-white">
-        <svg viewBox="-150 34 700 600" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'A pie chart: what the crust is made of', 'Un graphique : de quoi est faite la croûte', 'תרשים עוגה: ממה עשוי הקרום')}>
-          {PIECES.map((p) => { const [x, y] = spot(236, p.a), [u, v] = spot(236, p.b); return <path key={p.a} d={`M 300 300 L ${x} ${y} A 236 236 0 ${p.p > 50 ? 1 : 0} 1 ${u} ${v} Z`} fill={p.fill} stroke="#ffffff" strokeWidth="5" strokeLinejoin="round" /> })}
-          {PIECES.map((p, i) => {
-            const m = (p.a + p.b) / 2
-            if (i < 2) { const [x, y] = spot(124, m); return <text key={i} x={x} y={y + 15} fontFamily={FONT} fontSize={fit(pick3(lang, p.name), 180, 44)} fontWeight="900" fill="#ffffff" {...svgText(lang, 'middle')}>{pick3(lang, p.name)}</text> }
-            const [x, y] = spot(258, m)
-            return <text key={i} x={x} y={y + 8} fontFamily={FONT} fontSize="36" fontWeight="900" fill={INK} {...svgText(lang, 'end')}>{pick3(lang, p.name)}</text>
-          })}
-          <text x="300" y="610" fontFamily={FONT} fontSize="38" fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{t(lang, 'What the crust is made of', 'De quoi est faite la croûte', 'ממה עשוי הקרום')}</text>
-        </svg>
+    <svg viewBox="0 0 700 600" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'The Earth cut in half, with a question mark at its centre', 'La Terre coupée en deux, un point d’interrogation au centre', 'כדור הארץ חתוך לשניים, עם סימן שאלה במרכז')}>
+      {LAYERS.map((l, i) => <circle key={i} cx="290" cy="300" r={l.r} fill={i < 2 ? ['#d8d1c8', '#efe9e2'][i] : l.fill} stroke={INK} strokeWidth={i === 0 ? 5 : i === 1 ? 1.5 : 3.5} />)}
+      <circle cx="290" cy="300" r={R * 0.546} fill="none" stroke={INK} strokeWidth="9" />
+      <path d="M 370 254 L 560 150" stroke={INK} strokeWidth="6" strokeLinecap="round" /><circle cx="368" cy="255" r="11" fill={INK} />
+      {told ? <Tag x={590} y={134} size={48} lang={lang}>{name}</Tag>
+        : <g><circle cx="590" cy="134" r="44" fill="#eaf5e1" stroke="#3d7a1c" strokeWidth="6" strokeDasharray="12 9" /><text x="590" y="154" fontFamily={FONT} fontSize="56" fontWeight="900" fill="#2c5a13" textAnchor="middle">?</text></g>}
+    </svg>
+  )
+}
+
+/** The pie. A slice that is an answer slides out of it. */
+function Pie({ lang, open }) {
+  return (
+    <svg viewBox="-220 14 820 600" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'A pie chart: what the crust is made of', 'Un graphique : de quoi est faite la croûte', 'תרשים עוגה: ממה עשוי הקרום')}>
+      {PIECES.map((p, i) => {
+        const [x, y] = spot(236, p.a), [u, v] = spot(236, p.b), m = (p.a + p.b) / 2
+        const away = (i === 0 && open.includes(0)) || (i === 2 && open.includes(1))
+        const [dx, dy] = away ? spot(34, m).map((n) => n - 300) : [0, 0]
+        const word = pick3(lang, p.name), not = i === 1 && open.includes(1)
+        const [tx, ty] = spot(i < 2 ? 124 : 258, m)
+        return (
+          <g key={p.a} className="transition-transform duration-500" style={{ transform: `translate(${dx}px, ${dy}px)` }}>
+            <path d={`M 300 300 L ${x} ${y} A 236 236 0 ${p.p > 50 ? 1 : 0} 1 ${u} ${v} Z`} fill={p.fill} stroke={away ? INK : '#ffffff'} strokeWidth="5" strokeLinejoin="round" />
+            {i < 2
+              ? <text x={tx} y={ty + (not ? -4 : 15)} fontFamily={FONT} fontSize={fit(word, 180, 44)} fontWeight="900" fill="#ffffff" {...svgText(lang, 'middle')}>{word}</text>
+              : <text x={tx} y={ty + 8} fontFamily={FONT} fontSize="38" fontWeight="900" fill={INK} {...svgText(lang, 'end')}>{word}</text>}
+            {not && <text x={tx} y={ty + 34} fontFamily={FONT} fontSize={fit(t(lang, 'not a metal', 'pas un métal', 'לא מתכת'), 190, 32)} fontWeight="900" fill="#ffffff" {...svgText(lang, 'middle')}>{t(lang, 'not a metal', 'pas un métal', 'לא מתכת')}</text>}
+          </g>
+        )
+      })}
+      <text x="300" y="600" fontFamily={FONT} fontSize="40" fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{t(lang, 'What the crust is made of', 'De quoi est faite la croûte', 'ממה עשוי הקרום')}</text>
+    </svg>
+  )
+}
+
+// Two steps on one slide, one picture each: first the centre, then the crust.
+export function CrustQuestions({ lang = 'en', isDisplayMode: big = false }) {
+  const [crust, setCrust] = useState(false)
+  const [open, setOpen] = useState([])
+  const flip = (k) => setOpen((o) => (o.includes(k) ? o.filter((v) => v !== k) : [...o, k]))
+  const from = crust ? 2 : 0
+  const mine = open.filter((k) => (k > 1) === crust).map((k) => k - from)
+  return (
+    <div className="flex h-full w-full flex-col gap-[2%]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] gap-[2%] max-sm:grid-cols-1 max-sm:grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="relative min-h-0 rounded-2xl dark:bg-white">{crust ? <Pie lang={lang} open={mine} /> : <CentreAsk lang={lang} told={mine.includes(0)} />}</div>
+        <div className="min-h-0 py-[4%] max-sm:py-0"><Slots key={from} list={crust ? OUTSIDE : CENTRE} first={from} slots={[mine, (i) => flip(i + from)]} lang={lang} big={big} cols="grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" /></div>
       </div>
-      <Slots list={FOUR} lang={lang} big={big} cols="grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]" />
+      <Bar lang={lang} big={big}
+        prompt={crust ? t(lang, 'Most common = the biggest slice.', 'Le plus courant = la plus grande part.', 'הנפוץ ביותר = הפרוסה הגדולה ביותר.') : t(lang, 'First, the centre of the Earth.', 'D’abord, le centre de la Terre.', 'קודם, מרכז כדור הארץ.')}
+        again={<Again lang={lang} onClick={() => { setCrust(false); setOpen([]) }} disabled={!crust && !open.length} />}>
+        {!crust && <Btn big={big} tone="orange" icon={ChevronRight} onClick={() => setCrust(true)}>{say(lang, t(lang, 'Now the crust', 'Maintenant, la croûte', 'עכשיו הקרום'))}</Btn>}
+      </Bar>
     </div>
   )
 }
@@ -120,8 +170,8 @@ export function CrustQuestions({ lang = 'en', isDisplayMode: big = false }) {
 // ── 22. The book's questions 5, 6 and 8 ────────────────────────────────────
 const BOOK = [
   { n: 5, ask: ['Write Wegener’s three pieces of **evidence**.', 'Écris les trois **preuves** (evidence) de Wegener.', 'כתבו את שלוש **הראיות** (evidence) של וגנר.'], a: ['Shapes, rocks, fossils', 'Formes, roches, fossiles', 'צורות, סלעים, מאובנים'], why: ['The shapes fit. The rocks and the fossils match.', 'Les formes s’emboîtent. Les roches et les fossiles sont les mêmes.', 'הצורות מתאימות. הסלעים והמאובנים זהים.'] },
-  { n: 6, ask: ['Some people said **no** to his idea. Why?', 'Certains ont dit **non** à son idée. Pourquoi ?', 'היו אנשים שאמרו **לא** לרעיון שלו. למה?'], a: ['He could not say how', 'Il ne savait pas dire comment', 'הוא לא ידע להגיד איך'], why: ['He could not explain how the land moves.', 'Il ne pouvait pas expliquer comment la terre bouge.', 'הוא לא ידע להסביר איך היבשה זזה.'] },
-  { n: 8, ask: ['Why do the plates move? Use the words **heat** and **mantle**.', 'Pourquoi les plaques bougent-elles ? Utilise **chaleur** et **manteau**.', 'למה הלוחות זזים? השתמשו במילים **חום** ו**מעטפת**.'], a: ['Hot rock flows under them', 'La roche chaude coule dessous', 'סלע חם זורם מתחתם'], why: ['Heat from the core makes the mantle flow.', 'La chaleur du noyau fait couler le manteau.', 'החום מהליבה גורם למעטפת לזרום.'] },
+  { n: 6, ask: ['Some people said **no** to his idea. Why?', 'Certains ont dit **non** à son idée. Pourquoi ?', 'היו אנשים שאמרו **לא** לרעיון שלו. למה?'], a: ['He could not explain how the land moves', 'Il ne pouvait pas expliquer comment la terre bouge', 'הוא לא ידע להסביר איך היבשה זזה'] },
+  { n: 8, ask: ['Why do the plates move? Use the words **heat** and **mantle**.', 'Pourquoi les plaques bougent-elles ? Utilise **chaleur** et **manteau**.', 'למה הלוחות זזים? השתמשו במילים **חום** ו**מעטפת**.'], a: ['Heat makes the mantle flow', 'La chaleur fait couler le manteau', 'החום גורם למעטפת לזרום'], why: ['The plates move on it, very slowly.', 'Les plaques bougent dessus, très lentement.', 'הלוחות זזים עליה, לאט מאוד.'] },
 ]
 export function BookQuestions({ lang = 'en', isDisplayMode: big = false }) {
   return <Slots list={BOOK} lang={lang} big={big} cols="grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" />

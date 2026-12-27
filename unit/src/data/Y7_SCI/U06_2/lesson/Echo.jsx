@@ -61,7 +61,7 @@ export function Echo({ lang, done, onDone }) {
     <Frame lang={lang} photo done={done}
       ask={open ? t(lang, 'Somebody is standing in a huge cave. Tap them!', 'Quelqu’un est debout dans une grotte immense. Touche cette personne !', 'מישהו עומד במערה ענקית. לחצו עליו!')
         : phase === 'fill' ? t(lang, 'One note, and the cave answers. Finish the two sentences.', 'Une note, et la grotte répond. Complète les deux phrases.', 'צליל אחד, והמערה עונה. השלימו את שני המשפטים.')
-          : t(lang, 'That is why you hear yourself again in a cave.', 'Voilà pourquoi tu t’entends encore dans une grotte.', 'לכן שומעים את עצמנו שוב במערה.')}
+          : t(lang, 'That is why you hear your voice again in a cave.', 'Voilà pourquoi tu entends encore ta voix dans une grotte.', 'לכן אתם שומעים שוב את הקול שלכם במערה.')}
       say={phase === 'told'
         ? { kind: 'good', text: guess ? (guess.right
           ? t(lang, 'Your first guess was right: the cave sends the sound back.', 'Ta première idée était juste : la grotte renvoie le son.', 'הניחוש הראשון שלכם היה נכון: המערה מחזירה את הקול.')

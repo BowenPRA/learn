@@ -1,5 +1,5 @@
 // SCREEN 6. The third clue: Mesosaurus. Its fossils are in Brazil and in southern Africa. The student
-// picks an idea and sees it tried on the globe: the animal swims (6500 km of sea is too far), a ship
+// picks an idea and sees it tried on the globe: the animal swims (6000 km of sea is too far), a ship
 // carries it (nobody was there: a line of time), or the land was joined (the two fossils meet).
 import { useMemo, useRef, useState } from 'react'
 import fossil from '../../../../../../classroom/content/y7-science/U06_3/images/mesosaurus.jpg'
@@ -22,7 +22,7 @@ const IDEAS = [
   { id: 'land', words: ['The land was joined', 'Les terres étaient réunies', 'היבשה הייתה מחוברת'], right: true },
 ]
 const WHY = {
-  swim: ['It was 1 metre long and lived in lakes. 6500 km of sea is too far!', 'Il mesurait 1 mètre et vivait dans des lacs. 6500 km de mer, c’est trop !', 'הוא היה באורך מטר וחי באגמים. 6500 ק"מ של ים זה רחוק מדי!'],
+  swim: ['It was 1 metre long and lived in lakes. 6000 km of sea is too far!', 'Il mesurait 1 mètre et vivait dans des lacs. 6000 km de mer, c’est trop !', 'הוא היה באורך מטר וחי באגמים. 6000 ק"מ של ים זה רחוק מדי!'],
   ship: ['It lived 280 million years ago. There were no people and no ships.', 'Il vivait il y a 280 millions d’années. Pas de gens, pas de bateaux.', 'הוא חי לפני 280 מיליון שנה. לא היו אנשים ולא אוניות.'],
 }
 
@@ -86,7 +86,7 @@ function Globe({ box, near, swum, trying, told, lang }) {
       {trying === 'swim' && (
         <g className="pointer-events-none">
           <path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} stroke="#fff" strokeWidth="5" strokeDasharray="4 14" strokeLinecap="round" />
-          <Words x={(a[0] + b[0]) / 2 + 10} y={(a[1] + b[1]) / 2 + 58} size={30} lang={lang}>{t(lang, '6500 km', '6500 km', '6500 ק"מ')}</Words>
+          <Words x={(a[0] + b[0]) / 2 + 10} y={(a[1] + b[1]) / 2 + 58} size={30} lang={lang}>{t(lang, '6000 km', '6000 km', '6000 ק"מ')}</Words>
         </g>
       )}
       {[a, b].map(([x, y], i) => (

@@ -169,8 +169,9 @@ export function apart(a, b) {
 }
 export const pairKind = (a, b) => { const v = apart(a, b); return v > 0 ? 'apart' : v < 0 ? 'closer' : 'same' }
 
-// ── "The lake of lava" ─────────────────────────────────────────────────────
+// ── "A lake of molten rock" ─────────────────────────────────────────────────────
 /** Does this point of the photo glow (molten), or is it dark (solid)? [red, green, blue], 0–255. */
-export const glows = ([r, g, b]) => r > 150 && r > b + 45 && r + g > 230
+// the hottest rock is nearly white: there blue is as high as red, but nothing dark is that bright
+export const glows = ([r, g, b]) => (r > 150 && r > b + 45 && r + g > 230) || r + g > 400
 /** Is (x, y), parts of the photo, on the lake and not on the wall round it? */
 export const inLake = (x, y) => Math.hypot((x - 0.475) / 0.485, (y - 0.625) / 0.3) <= 1

@@ -34,27 +34,31 @@ export function EchoAgain({ lang = 'en', isDisplayMode: big = false }) {
   )
 }
 
-const LETTER = ['Write the letter.', 'Écris la lettre.', 'כתבו את האות.']
+// Each line says its page and what the question is about; the question itself is in the book.
+const PAGE = (n) => [`page ${n}`, `page ${n}`, `עמוד ${n}`]
 const BOOK = [
-  { ask: LETTER, a: ['C', 'C', 'C'] },
-  { ask: LETTER, a: ['B', 'B', 'B'] },
-  { ask: ['Write one sentence. Look at the **walls** in the two pictures.', 'Écris une phrase. Regarde les **murs** des deux images.', 'כתבו משפט אחד. הסתכלו על **הקירות** בשתי התמונות.'], a: ['Large, flat walls', 'De grands murs plats', 'קירות גדולים ושטוחים'], why: ['Theatre A has them, so it has echoes.', 'Le théâtre A en a : il y a donc des échos.', 'באולם A יש כאלה, ולכן יש בו הדים.'] },
-  { ask: LETTER, a: ['C', 'C', 'C'] },
-  { ask: ['Finished? Page 207.', 'Tu as fini ? Page 207.', 'סיימתם? עמוד 207.'], a: ['150 metres', '150 mètres', '150 מטר'] },
+  { page: PAGE(205), ask: ['What makes an echo? Write the letter.', 'Qu’est-ce qui fait un écho ? Écris la lettre.', 'מה יוצר הד? כתבו את האות.'], a: ['C', 'C', 'C'], why: ['The sound is reflected.', 'Le son est réfléchi.', 'הקול מוחזר.'] },
+  { page: PAGE(206), ask: ['The best echo. Write the letter.', 'Le meilleur écho. Écris la lettre.', 'ההד הכי טוב. כתבו את האות.'], a: ['B', 'B', 'B'], why: ['Glass is hard, smooth and flat.', 'Le verre est dur, lisse et plat.', 'הזכוכית קשה, חלקה ושטוחה.'] },
+  { page: PAGE(206), ask: ['Look at the **walls**. Write one sentence about theatre B.', 'Regarde les **murs**. Écris une phrase sur le théâtre B.', 'הסתכלו על **הקירות**. כתבו משפט אחד על אולם B.'], a: ['No large, flat walls', 'Pas de grands murs plats', 'אין קירות גדולים ושטוחים'], why: ['So no echoes: the music is clear.', 'Donc pas d’échos : la musique est nette.', 'לכן אין הדים: המוזיקה ברורה.'] },
+  { page: PAGE(206), ask: ['Stop the echoes. Write the letter.', 'Arrête les échos. Écris la lettre.', 'עוצרים את ההדים. כתבו את האות.'], a: ['C', 'C', 'C'], why: ['Soft and thick.', 'C’est mou et épais.', 'רך ועבה.'] },
+  { page: PAGE(207), ask: ['Finished? Remember: **there and back**.', 'Tu as fini ? N’oublie pas : **aller et retour**.', 'סיימתם? זכרו: **הלוך וחזור**.'], a: ['150 metres', '150 mètres', '150 מטר'], why: ['300 metres is there and back. Take half.', '300 mètres : aller et retour. Prends la moitié.', '300 מטר זה הלוך וחזור. קחו חצי.'] },
 ]
 export function BookQuestions({ lang = 'en', isDisplayMode: big = false }) {
   const [open, setOpen] = useState([])
   const flip = (k) => setOpen((o) => (o.includes(k) ? o.filter((v) => v !== k) : [...o, k]))
   const words = (s) => s.split('**').map((p, i) => (i % 2 ? <span key={i} className="text-[#c25e12] dark:text-[#ffb46b]">{p}</span> : p))
   return (
-    <div dir={lang === 'he' ? 'rtl' : undefined} className="grid h-full w-full select-none grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-[2%] gap-y-[1.6%]" style={{ gridTemplateRows: 'repeat(2, minmax(0, 1fr)) minmax(0, 1.35fr) repeat(2, minmax(0, 1fr))' }}>
+    <div dir={lang === 'he' ? 'rtl' : undefined} className="grid h-full w-full select-none grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-[2%] gap-y-[1.6%]" style={{ gridTemplateRows: 'repeat(5, minmax(0, 1fr))' }}>
       {BOOK.map((k, i) => (
         <div key={i} className="contents">
-          <div className={`flex min-h-0 items-center gap-[0.7em] text-balance font-black leading-tight text-slate-900 dark:text-white ${big ? 'text-[clamp(1.1rem,min(2.3vw,4.1vh),2.9rem)]' : 'text-[clamp(1rem,min(2vw,3.2vh),1.8rem)]'} short:!text-base`}>
-            <span className="flex aspect-square w-[1.7em] shrink-0 items-center justify-center rounded-full bg-[#5c2483] text-white">{i + 1}</span>
-            <span>{words(pick3(lang, k.ask))}</span>
+          <div className={`flex min-h-0 items-center gap-[0.7em] font-black leading-tight text-slate-900 dark:text-white ${big ? 'text-[clamp(1.1rem,min(2.1vw,3.7vh),2.6rem)]' : 'text-[clamp(1rem,min(1.8vw,2.9vh),1.6rem)]'} short:!text-base`}>
+            <span className="flex aspect-square w-[1.8em] shrink-0 items-center justify-center rounded-full bg-[#5c2483] text-white">{i + 1}</span>
+            <span className="min-w-0">
+              <span className="block text-[0.74em] leading-[1.2] text-[#5c2483] dark:text-[#cfa8f0]">{pick3(lang, k.page)}</span>
+              <span className="text-balance">{words(pick3(lang, k.ask))}</span>
+            </span>
           </div>
-          <Answer open={open.includes(i)} onToggle={() => flip(i)} label="" phone={t(lang, `Answer ${i + 1}`, `Réponse ${i + 1}`, `תשובה ${i + 1}`)} lang={lang} big={big} className="h-full min-h-0 !py-0" why={k.why && pick3(lang, k.why)}>
+          <Answer open={open.includes(i)} onToggle={() => flip(i)} label="" phone={t(lang, `Answer ${i + 1}`, `Réponse ${i + 1}`, `תשובה ${i + 1}`)} lang={lang} big={big} small className="h-full min-h-0 !py-0" why={pick3(lang, k.why)}>
             {pick3(lang, k.a)}
           </Answer>
         </div>

@@ -10,7 +10,7 @@ import { worth } from '../../../../utils/soundMarks.js'
 const TILES = [
   { id: 'medium', words: ['medium', 'milieu', 'תווך'], why: ['A medium is what sound goes through. Is there one in space?', 'Un milieu, c’est ce que le son traverse. Y en a-t-il un dans l’espace ?', 'תווך הוא מה שהקול עובר דרכו. יש כזה בחלל?'] },
   { id: 'vacuum', gap: 'a', words: ['vacuum', 'vide', 'ריק'] },
-  { id: 'far', words: ['wave', 'onde', 'גל'], why: ['Read the sentence with that word in it. Does it make sense?', 'Lis la phrase avec ce mot. A-t-elle un sens ?', 'קראו את המשפט עם המילה הזאת. יש לו משמעות?'] },
+  { id: 'far', words: ['wave', 'onde', 'גל'], why: ['A wave is a push that travels. What do we call a space with nothing in it?', 'Une onde est une poussée qui voyage. Comment appelle-t-on un espace où il n’y a rien ?', 'גל הוא דחיפה שנעה. איך קוראים למקום שאין בו כלום?'] },
   { id: 'part', gap: 'b', words: ['particles', 'particules', 'חלקיקים'] },
 ]
 const LINES = [[['Space is a ', 'L’espace est ', 'החלל הוא '], { gap: 'a', wide: 3.6 }, [': no ', ' : pas de ', ': אין בו '], { gap: 'b', wide: 4 }, [' to pass the push on.', ' pour passer la poussée.', ' שיעבירו את הדחיפה.']]]
@@ -47,7 +47,7 @@ export function Boom({ lang, done, data, onDone }) {
             {phase !== 'ask' && (
               <div className={`w-full rounded-3xl bg-white/95 px-4 py-6 text-slate-900 shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-500 sm:px-10 sm:py-8 short:!py-3 ${phase === 'told' ? '!w-auto' : ''}`}>
                 <Sentences lang={lang} lines={LINES} tiles={TILES} full={phase === 'told'} size={Math.max(20, Math.min(38, box.w * (upright ? 0.052 : 0.03)))} columns={upright ? 'grid-cols-2' : 'grid-cols-4'}
-                  onMiss={setMiss} onAll={(m) => { setPhase('told'); setMiss(''); onDone(first.current + worth(m), { first: first.current }) }} />
+                  onMiss={setMiss} onFill={() => setMiss('')} onAll={(m) => { setPhase('told'); setMiss(''); onDone(first.current + worth(m), { first: first.current }) }} />
               </div>
             )}
             {phase === 'told' && <Told size={Math.max(24, Math.min(46, box.w * 0.04))}>{t(lang, 'silence', 'le silence', 'שקט')}</Told>}

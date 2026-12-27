@@ -47,7 +47,7 @@ export function Cliff({ lang, done, data, onDone }) {
       misses.current += 1
       setTried((l) => [...l, m]); setPhase('place')
       setNote(m > AIR
-        ? t(lang, 'That took 4 seconds. The sound went there AND back. Tap another flag.', 'Il a mis 4 secondes : le son a fait l’aller ET le retour. Touche un autre drapeau.', 'זה לקח 4 שניות. הקול הלך וגם חזר. לחצו על דגל אחר.')
+        ? t(lang, 'Too long: 4 seconds. The sound goes there AND back. Tap a nearer flag.', 'Trop long : 4 secondes. Le son fait l’aller ET le retour. Touche un drapeau plus proche.', 'יותר מדי זמן: 4 שניות. הקול הולך וגם חוזר. לחצו על דגל קרוב יותר.')
         : t(lang, 'That was too quick. Tap a flag that is further away.', 'C’était trop rapide. Touche un drapeau plus loin.', 'זה היה מהר מדי. לחצו על דגל רחוק יותר.'))
     })
   }
@@ -63,16 +63,16 @@ export function Cliff({ lang, done, data, onDone }) {
     }
     misses.current += 1
     setNote(how === 'both' ? t(lang, '1372 m is there AND back. How far is one way?', '1372 m, c’est l’aller ET le retour. Et un seul trajet ?', '1372 m זה הלוך וגם חזור. כמה זה בכיוון אחד?')
-      : misses.current > 1 ? t(lang, 'There and back: 4 × 343 = 1372 m. The cliff is at half of that.', 'Aller et retour : 4 × 343 = 1372 m. La falaise est à la moitié.', 'הלוך וחזור: 4 × 343 = 1372 m. הצוק נמצא בחצי מזה.')
+      : misses.current > 1 ? t(lang, 'There and back: 4 × 343 = 1372 m. Now take half.', 'Aller et retour : 4 × 343 = 1372 m. Prends la moitié.', 'הלוך וחזור: 4 × 343 = 1372 m. עכשיו קחו חצי.')
         : t(lang, 'Not yet. An echo of 2 seconds was 343 m. And 4 seconds?', 'Pas encore. Un écho de 2 secondes : 343 m. Et 4 secondes ?', 'עוד לא. הד של 2 שניות היה 343 m. ו-4 שניות?'))
   }
   const told = phase === 'told'
   return (
     <Frame lang={lang} done={done || told}
-      ask={told ? t(lang, 'An echo goes there and back: twice the distance.', 'Un écho fait l’aller et le retour : deux fois la distance.', 'הד הולך וחוזר: פי שניים מהמרחק.')
+      ask={told ? t(lang, 'An echo goes there and back: double the distance. So divide by 2.', 'Un écho fait l’aller et le retour : le double de la distance. Donc divise par 2.', 'הד עושה הלוך וחזור: פי שניים מהמרחק. לכן מחלקים ב-2.')
         : phase === 'sum' ? t(lang, 'Now the echo takes 4 seconds. How far away is the cliff?', 'Maintenant, l’écho met 4 secondes. À quelle distance est la falaise ?', 'עכשיו ההד לוקח 4 שניות. כמה רחוק הצוק?')
           : t(lang, 'Put the cliff where the echo takes 2 seconds.', 'Place la falaise pour que l’écho mette 2 secondes.', 'שימו את הצוק במקום שבו ההד לוקח 2 שניות.')}
-      say={told ? { kind: 'good', text: t(lang, '4 × 343 = 1372 m there and back. Half of that is 686 m.', '4 × 343 = 1372 m aller et retour. La moitié : 686 m.', '4 × 343 = 1372 m הלוך וחזור. חצי מזה: 686 m.') }
+      say={told ? { kind: 'good', text: t(lang, '4 × 343 = 1372 m there and back. 1372 ÷ 2 = 686 m.', '4 × 343 = 1372 m aller et retour. 1372 ÷ 2 = 686 m.', '4 × 343 = 1372 m הלוך וחזור. חצי מזה: 686 m.') }
         : note ? { kind: 'miss', text: note }
           : phase === 'found' ? { kind: 'good', text: t(lang, '1 second there, 1 second back: 343 m away.', '1 seconde pour aller, 1 seconde pour revenir : 343 m.', 'שנייה אחת הלוך, שנייה אחת חזור: 343 m.') }
             : { kind: 'hint', text: phase === 'sum' ? t(lang, 'Type the number of metres, then press Check.', 'Écris le nombre de mètres, puis appuie sur Vérifier.', 'כתבו את מספר המטרים, ואז לחצו על בדיקה.')
@@ -87,7 +87,7 @@ export function Cliff({ lang, done, data, onDone }) {
         return (
           <div className="flex h-full flex-col justify-center" style={{ padding: `${pad * 0.6}px ${pad}px` }}>
             <div className="relative h-full overflow-hidden rounded-3xl border-2 border-slate-300 dark:border-slate-700" style={{ maxHeight: tall }}>
-              <Stage box={{ w: box.w - 2 * pad, h: Math.min(tall, box.h - pad * 1.2) }} cliff={cliff} tried={tried} t0={t0} lang={lang} onFlag={phase === 'place' ? place : null} flags={phase !== 'sum' && !told} right={phase === 'found' ? 343 : told ? 686 : null} />
+              <Stage box={{ w: box.w - 2 * pad, h: Math.min(tall, box.h - pad * 1.2) }} cliff={cliff} tried={tried} t0={t0} lang={lang} onFlag={phase === 'place' ? place : null} flags={phase !== 'sum' && !told} right={phase === 'found' ? 343 : told ? 686 : null} legs={!running && cliff > 100} />
               <span dir={lang === 'he' ? 'rtl' : undefined} className="absolute left-3 top-3 rounded-xl bg-white/90 px-3.5 py-1.5 text-sm font-black text-slate-900 shadow sm:text-xl short:!px-2 short:!py-0.5 short:!text-xs">{t(lang, 'Sound goes 343 m in 1 second.', 'Le son fait 343 m en 1 seconde.', 'הקול עובר 343 m בשנייה אחת.')}</span>
               {phase === 'sum' && (
                 <form onSubmit={check} className="absolute inset-x-0 top-[34%] mx-auto flex w-max max-w-[94%] items-center gap-3 rounded-3xl bg-white/95 px-5 py-3 text-slate-900 shadow-2xl animate-in fade-in zoom-in-90 duration-300 sm:px-8 sm:py-5 short:!top-[22%] short:!py-1.5" dir={lang === 'he' ? 'rtl' : undefined}>
@@ -107,7 +107,7 @@ export function Cliff({ lang, done, data, onDone }) {
   )
 }
 
-function Stage({ box, cliff, tried, t0, lang, onFlag, flags, right }) {
+function Stage({ box, cliff, tried, t0, lang, onFlag, flags, right, legs }) {
   const g = useMemo(() => {
     const { W, H, upright } = unitsFor(box, { tall: 480, wide: 760 })
     const floor = H - (upright ? 150 : 118)
@@ -157,6 +157,18 @@ function Stage({ box, cliff, tried, t0, lang, onFlag, flags, right }) {
           <text x={at(m)} y={g.floor + 22 + f * 0.92 + 4} textAnchor="middle" fontFamily={FONT} fontSize={f} fontWeight="800" fill={INK}>{m} m</text>
         </g>
       ))}
+      {legs && [1, -1].map((way) => { // the sound has gone there and back: both ways stay on the picture
+        const [a, b, y] = [g.x0 + (g.upright ? 8 : 44), at(cliff) - 10, g.floor - (way > 0 ? 182 : 126)]
+        const tip = way > 0 ? b : a
+        const [mid, ink] = [(a + b) / 2, way > 0 ? OUT_INK : BACK_INK]
+        return (
+          <g key={way} className="pointer-events-none animate-in fade-in duration-500">
+            <path d={`M${way > 0 ? a : a + 18} ${y}H${way > 0 ? b - 18 : b}`} stroke={ink} strokeWidth={way > 0 ? 8 : 14} /><path d={`M${tip} ${y}l${-way * 30} -20v40Z`} fill={ink} />
+            <rect x={mid - 104} y={y - 23} width="208" height="46" rx="14" fill="#fff" stroke={ink} strokeWidth="4" />
+            <text x={mid} y={y + 11} fontFamily={FONT} fontSize={lang === 'fr' ? 27 : 31} fontWeight="800" fill={INK} {...svgText(lang, 'middle')}>{way > 0 ? t(lang, `there: ${cliff} m`, `aller : ${cliff} m`, `הלוך: ${cliff} m`) : t(lang, `back: ${cliff} m`, `retour : ${cliff} m`, `חזור: ${cliff} m`)}</text>
+          </g>
+        )
+      })}
       <g transform={`translate(${g.W - cw - 14} ${g.upright ? 96 : 14})`}>
         <rect width={cw} height="82" rx="20" fill="#17324a" />
         <text ref={time} x="82" y="61" textAnchor="middle" fontFamily={FONT} fontSize="62" fontWeight="800" fill="#fff">0.0</text>

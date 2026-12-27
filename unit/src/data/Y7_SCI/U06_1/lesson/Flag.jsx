@@ -39,13 +39,13 @@ export function Flag({ lang, done, data, onDone }) {
   const ask = {
     push: t(lang, 'How does sound get to your ear? Push the speaker.', 'Comment le son arrive-t-il à ton oreille ? Pousse le haut-parleur.', 'איך הקול מגיע לאוזן? דחפו את הרמקול.'),
     going: t(lang, 'Watch the air…', 'Regarde l’air…', 'הסתכלו על האוויר…'),
-    flag: t(lang, 'Now a longer sound. Where will the red dot be when it stops?', 'Maintenant, un son plus long. Où sera le point rouge à la fin ?', 'עכשיו קול ארוך יותר. איפה תהיה הנקודה האדומה כשהוא ייגמר?'),
+    flag: t(lang, 'Now a longer sound. Where will the red dot be at the end?', 'Maintenant, un son plus long. Où sera le point rouge à la fin ?', 'עכשיו קול ארוך יותר. איפה תהיה הנקודה האדומה בסוף?'),
     run: t(lang, 'Keep your eyes on the red dot.', 'Ne quitte pas le point rouge des yeux.', 'אל תורידו את העיניים מהנקודה האדומה.'),
-    told: t(lang, 'The sound reached the ear. The dot stayed.', 'Le son est arrivé à l’oreille. Le point est resté.', 'הקול הגיע לאוזן. הנקודה נשארה.'),
+    told: t(lang, 'The push reached the ear. The dot stayed in its place.', 'La poussée est arrivée à l’oreille. Le point est resté à sa place.', 'הדחיפה הגיעה לאוזן. הנקודה נשארה במקום שלה.'),
   }[phase]
   const say = {
     push: { kind: 'hint', text: t(lang, 'Each dot is a particle of air. This is slow motion.', 'Chaque point est une particule d’air. C’est au ralenti.', 'כל נקודה היא חלקיק של אוויר. זה הילוך איטי.') },
-    going: { kind: 'hint', text: t(lang, 'Orange is squashed air.', 'L’orange, c’est l’air comprimé.', 'הכתום הוא אוויר דחוס.') },
+    going: { kind: 'hint', text: t(lang, 'The orange band is the push.', 'La bande orange, c’est la poussée.', 'הפס הכתום הוא הדחיפה.') },
     flag: { kind: 'hint', text: flag == null ? t(lang, 'Tap the air to put your flag there.', 'Touche l’air pour planter ton drapeau.', 'לחצו על האוויר כדי לשים שם את הדגל.') : t(lang, 'You can still move your flag. Then play the sound.', 'Tu peux encore bouger ton drapeau. Puis lance le son.', 'אפשר עוד להזיז את הדגל. אחר כך הפעילו את הקול.') },
     run: { kind: 'hint', text: '' },
     told: verdict.current === 'home' // eslint-disable-line react-hooks/refs -- set by the tap before the phase that reads it

@@ -3,7 +3,7 @@
 // from the pieces in src/components/Answers.jsx: green is the answer, where the question was.
 //
 //   BeTheAir        slide 6   "What got to the end of the row?" The push runs down the row
-//   WhyWave         slide 8   two sentences with a word missing in each
+//   WhyWave         slide 8   two sentences with a word missing in each, and the two words to choose from
 //   WhichArrow      slide 9   four arrows; the right one turns green, and the air really moves so
 //   EarOnDesk       slide 17  A in the air, B ear on the desk; the wood carries the sound
 //   QuickQuestions  slide 21  four questions, each answer beside its own
@@ -65,24 +65,30 @@ export function WhyWave({ lang = 'en', isDisplayMode: big = false }) {
   const [open, setOpen] = useState([false, false])
   const flip = (k) => setOpen((o) => o.map((v, n) => (n === k ? !v : v)))
   const both = open[0] && open[1]
+  const slot = 'inline-block min-w-[5.2em] text-center max-sm:min-w-[4.6em]' // both slots the same size: the width must not say which word fits
   const line = `font-black leading-[1.25] text-slate-900 dark:text-white ${lang === 'fr' ? (big ? 'text-[clamp(1.3rem,3.9vw,4.9rem)]' : 'text-[clamp(1.1rem,3.3vw,3rem)]') : big ? 'text-[clamp(1.5rem,4.9vw,6.2rem)]' : 'text-[clamp(1.25rem,4vw,3.8rem)]'} short:!text-2xl`
   return (
     <div dir={lang === 'he' ? 'rtl' : undefined} className="flex h-full w-full select-none flex-col items-center justify-center gap-[5%] text-center">
       <div className={`font-black leading-tight text-[#5c2483] dark:text-[#cfa8ea] ${big ? 'text-[clamp(1.3rem,2.9vw,3.6rem)]' : 'text-[clamp(1.15rem,2.6vw,2.4rem)]'} short:!text-xl`}>
         {t(lang, 'Why is sound called a “wave”?', 'Pourquoi appelle-t-on le son une « onde » ?', 'למה קוראים לקול "גל"?')}
       </div>
+      <div className={`flex flex-wrap justify-center gap-[1.2em] ${big ? 'text-[clamp(1.1rem,2.5vw,3.1rem)]' : 'text-[clamp(1rem,2.1vw,1.9rem)]'} short:!text-base`}>
+        {[t(lang, 'the air', 'l’air', 'האוויר'), t(lang, 'the push', 'la poussée', 'הדחיפה')].map((w, k) => (
+          <span key={w} className={`rounded-xl border-[3px] border-slate-300 bg-slate-50 px-[0.9em] py-[0.18em] font-black text-slate-700 transition-opacity duration-300 dark:border-slate-500 dark:bg-slate-700 dark:text-slate-100 ${open[1 - k] ? 'opacity-30' : ''}`}>{w}</span>
+        ))}
+      </div>
       <div className="flex flex-col items-center gap-[clamp(0.6rem,2.4vh,1.8rem)]">
         <div className={line}>
-          <Blank open={open[0]} onToggle={() => flip(0)} lang={lang} phone={t(lang, 'First answer', 'Première réponse', 'תשובה ראשונה')}>{t(lang, 'The push', 'La poussée', 'הדחיפה')}</Blank>{' '}
+          <Blank open={open[0]} onToggle={() => flip(0)} lang={lang} phone={t(lang, 'First answer', 'Première réponse', 'תשובה ראשונה')}><span className={slot}>{t(lang, 'The push', 'La poussée', 'הדחיפה')}</span></Blank>{' '}
           {t(lang, 'travels to your ear.', 'voyage jusqu’à ton oreille.', 'נעה עד האוזן.')}
         </div>
         <div className={line}>
-          <Blank open={open[1]} onToggle={() => flip(1)} lang={lang} phone={t(lang, 'Second answer', 'Deuxième réponse', 'תשובה שנייה')}>{t(lang, 'The air', 'L’air', 'האוויר')}</Blank>{' '}
-          {t(lang, 'stays at home.', 'reste à sa place.', 'נשאר במקום.')}
+          <Blank open={open[1]} onToggle={() => flip(1)} lang={lang} phone={t(lang, 'Second answer', 'Deuxième réponse', 'תשובה שנייה')}><span className={slot}>{t(lang, 'The air', 'L’air', 'האוויר')}</span></Blank>{' '}
+          {t(lang, 'stays in its place.', 'reste à sa place.', 'נשאר במקום שלו.')}
         </div>
       </div>
       <div className={`max-w-[88%] font-black leading-snug text-[#2c5a13] transition-opacity duration-500 dark:text-[#c4e8a8] ${both ? 'opacity-100' : 'opacity-0'} ${big ? 'text-[clamp(1.1rem,2.3vw,2.9rem)]' : 'text-[clamp(1rem,2vw,1.8rem)]'} short:!text-base`} aria-hidden={!both}>
-        {t(lang, 'A push that travels while the stuff stays: that is a wave.', 'Une poussée qui voyage pendant que la matière reste : c’est une onde.', 'דחיפה שנעה בזמן שהחומר נשאר במקום: זה גל.')}
+        {t(lang, 'Only the push travels. That is a wave.', 'Seule la poussée voyage. C’est ça, une onde.', 'רק הדחיפה נעה. זה גל.')}
       </div>
     </div>
   )
@@ -105,7 +111,7 @@ export function WhichArrow({ lang = 'en', isDisplayMode: big = false }) {
       <style>{'@keyframes u061-bf { from { transform: translateX(-17px) } to { transform: translateX(17px) } }'}</style>
       <div dir={lang === 'he' ? 'rtl' : undefined} className={`shrink-0 text-center ${ask(big)}`}>{t(lang, 'The radio is on. How do the air particles move?', 'La radio est allumée. Comment bougent les particules d’air ?', 'הרדיו דולק. איך זזים חלקיקי האוויר?')}</div>
       <div className="relative min-h-0 rounded-2xl dark:bg-white flex-[1.05]">
-        <svg viewBox="0 0 1500 250" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'A radio, the air, and Mr Bowen listening', 'Une radio, l’air, et M. Bowen qui écoute', 'רדיו, אוויר ומר בואן מקשיב')}>
+        <svg viewBox="0 -8 1500 258" className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'A radio, the air, and Mr Bowen listening', 'Une radio, l’air, et M. Bowen qui écoute', 'רדיו, אוויר ומר בואן מקשיב')}>
           <line x1="20" y1="244" x2="1480" y2="244" stroke="#c9d3dc" strokeWidth="4" />
           <Svg html={`<rect x="60" y="184" width="210" height="16" rx="4" fill="${WOOD}" stroke="${INK}" stroke-width="4"/><path d="M 84 200 V 242 M 246 200 V 242" stroke="${WOOD_DARK}" stroke-width="12"/>${radio(165, 126, 0.78)}${mrBowenSvg({ x: 1385, y: 6, scale: 0.88 })}`} />
           <Svg html={arrow(330, 42, 1240, 42, BLUE, 8, 28)} />
@@ -126,8 +132,8 @@ export function WhichArrow({ lang = 'en', isDisplayMode: big = false }) {
           </Choice>
         ))}
       </div>
-      <Answer open={q.open} onToggle={q.toggle} lang={lang} big={big} why={t(lang, 'The same way the sound goes.', 'Dans le sens du son.', 'באותו כיוון שהקול נע.')}>
-        {t(lang, 'D: backwards and forwards', 'D : d’avant en arrière', 'תשובה D: קדימה ואחורה')}
+      <Answer open={q.open} onToggle={q.toggle} lang={lang} big={big} why={t(lang, 'Along the blue arrow.', 'Le long de la flèche bleue.', 'לאורך החץ הכחול.')}>
+        {t(lang, 'D: backwards and forwards', 'D : d’avant en arrière', 'תשובה D: קדימה ואחורה')}
       </Answer>
     </div>
   )
@@ -163,7 +169,7 @@ export function EarOnDesk({ lang = 'en', isDisplayMode: big = false }) {
           </svg>
         </Choice>
       ))}
-      <Answer open={q.open} onToggle={q.toggle} lang={lang} big={big} why={t(lang, 'Sound goes through a solid too.', 'Le son traverse aussi un solide.', 'קול עובר גם דרך מוצק.')}>
+      <Answer open={q.open} onToggle={q.toggle} lang={lang} big={big} why={t(lang, 'Sound travels easily through a solid.', 'Le son voyage facilement dans un solide.', 'קול עובר בקלות דרך מוצק.')}>
         {t(lang, 'The ear on the desk', 'L’oreille sur la table', 'האוזן על השולחן')}
       </Answer>
     </div>
@@ -177,9 +183,9 @@ const TwoWaves = ({ big }) => (
   </svg>
 )
 const QUICK = [
-  { q: ['A bee buzzes. What is vibrating?', 'Une abeille bourdonne. Qu’est-ce qui vibre ?', 'דבורה מזמזמת. מה רוטט?'], a: ['Its wings', 'Ses ailes', 'הכנפיים שלה'] },
-  { q: ['How do you make a guitar string sound **louder**?', 'Comment rendre le son d’une corde de guitare **plus fort** ?', 'איך עושים שמיתר של גיטרה יישמע **חזק יותר**?'], a: ['Pull it harder', 'Pince-la plus fort', 'פורטים חזק יותר'], why: ['a bigger amplitude', 'une plus grande amplitude', 'משרעת גדולה יותר'] },
-  { q: ['Draw a wave. Under it, draw a **higher** sound.', 'Dessine une onde. En dessous, dessine un son plus **aigu**.', 'ציירו גל. מתחתיו, ציירו צליל **גבוה** יותר.'], draw: true, why: ['more waves, the same height', 'plus d’ondes, la même hauteur', 'יותר גלים, באותו גובה'] },
+  { q: ['Your phone plays music. What is vibrating?', 'Ton téléphone joue de la musique. Qu’est-ce qui vibre ?', 'הטלפון שלכם מנגן מוזיקה. מה רוטט?'], a: ['Its speaker', 'Son haut-parleur', 'הרמקול שלו'] },
+  { q: ['How do you make a drum sound **louder**?', 'Comment faire sonner un tambour **plus fort** ?', 'איך עושים שתוף יישמע **חזק יותר**?'], a: ['Hit it harder', 'Frappe-le plus fort', 'מכים בו חזק יותר'], why: ['a bigger amplitude', 'une plus grande amplitude', 'משרעת גדולה יותר'] },
+  { q: ['Draw a wave. Under it, draw one with a **higher pitch**.', 'Dessine une onde. En dessous, dessine-en une **plus aiguë**.', 'ציירו גל. מתחתיו, ציירו גל של צליל **גבוה יותר**.'], draw: true, why: ['more waves, the same amplitude', 'plus d’ondes, la même amplitude', 'יותר גלים, אותה משרעת'] },
   { q: ['Which can sound **not** go through: wood, water, air or space?', 'Qu’est-ce que le son **ne** traverse **pas** : le bois, l’eau, l’air ou l’espace ?', 'דרך מה הקול **לא** יכול לעבור: עץ, מים, אוויר או חלל?'], a: ['Space', 'L’espace', 'חלל'], why: ['it is a vacuum', 'c’est le vide', 'זה ריק'] },
 ]
 export function QuickQuestions({ lang = 'en', isDisplayMode: big = false }) {

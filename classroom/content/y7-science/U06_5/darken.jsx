@@ -1,10 +1,11 @@
 // content/y7-science/U06_5/darken.jsx
-// DARKEN THE MOON — a lunar eclipse, from space (left) and as we see it at night (right). One
-// number, the Moon's place on its orbit, runs both pictures.
-//   0  the full Moon comes to the Earth's shadow
-//   1  a round bite: a part of the Moon is in the shadow
-//   2  all of it is in the shadow, and it is not black but red
-//   3  why red: the Earth's air bends a little light into the shadow, and mostly red gets through
+// DARKEN THE MOON (slide 15), a full page: a lunar eclipse as we see it at night (left, a real photo
+// of the Moon) and from space (right). One number, `s`, runs both pictures.
+//   0  the Earth is in the middle: where does its shadow go? Everyone draws it
+//   1  the shadow. The full Moon comes to it
+//   2  a round bite: a part of the Moon is in the shadow
+//   3  all of it is in the shadow, and it is not black but red. Why red: the Earth's air bends a
+//      little light into the shadow, and mostly red light gets through
 //   4  the Moon comes out on the other side
 //
 // WHICH WAY ROUND. From above the North Pole the Moon goes up the picture on this side of the
@@ -13,89 +14,106 @@
 // as in the real sky, and its round edge is drawn at that size.
 // Only the DARK shadow is drawn: in the pale edge the Moon hardly changes, and the book's
 // word for it there is not the usual one (plan.js).
-import { INK, SPACE, DARK, SUN, KEY, MUTED, earthTop, moonBall, sunBall, stars } from './art.js'
-import { t } from './words.js'
+import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { Btn } from '../U03_models/ui.jsx'
+import { Again } from '../U06_2/page.jsx'
+import { Pic } from '../U06_3/parts.jsx'
+import { stars } from './art.js'
+import { t, say } from './words.js'
 import { covered, ease, shadowOf } from './sky.js'
-import { useSteps, along, part } from './glide.js'
-import { Stage, Say, Pic } from '../U06_3/parts.jsx'
-import { Word } from './parts.jsx'
+import { useSteps, useKey, along, part } from './glide.js'
+import { Question, TwoPanes, Word } from './parts.jsx'
+import { Earth, Moon, Sun, Sunbeam } from './space.jsx'
 import moonPic from './images/full-moon.jpg'
 
-const SUNB = { x: 64, y: 222, r: 92 }, EARTH = { x: 470, y: 222, r: 62 }, ORBIT = 290, MOON = 16
-const SH = shadowOf(SUNB, EARTH), CONE = SH.darkPath(430)
-const EARTH_PIC = earthTop(EARTH.x, EARTH.y, EARTH.r, { us: 'night' }), SUN_PIC = sunBall(SUNB.x, SUNB.y, SUNB.r), MOON_PIC = moonBall(0, 0, MOON)
-const STARS = stars(190, 30, 680, 380, 52), STARS2 = stars(906, 30, 560, 330, 34, 7)
-const VIEW = { x: 1186, y: 200, r: 146 }, BIG = VIEW.r / MOON
-const LAMPS = [[1092, 397, '#ff8a3c'], [1142, 406, '#ffd23f'], [1194, 409, '#ff5a4a'], [1246, 405, '#7fd069'], [1296, 393, '#ff8a3c']]
-const ARC = [-34, 34].map((d) => { const a = (d * Math.PI) / 180; return `${EARTH.x + ORBIT * Math.cos(a)} ${EARTH.y - ORBIT * Math.sin(a)}` })
+const SUNB = { x: 10, y: 250, r: 88 }, EARTH = { x: 350, y: 250, r: 66 }, ORBIT = 290, MOON = 18
+const US = { x: EARTH.x + EARTH.r, y: EARTH.y }
+const SH = shadowOf(SUNB, EARTH), CONE = SH.darkPath(4000)
+const STARS = stars(0, 0, 760, 500, 70), NIGHT = stars(-500, -400, 1000, 900, 60, 7)
+const R = 192, BIG = R / MOON // the Moon in the sky, in thousandths of the picture's height
+const arc = [-34, 34].map((d) => { const a = (d * Math.PI) / 180; return `${EARTH.x + ORBIT * Math.cos(a)} ${EARTH.y - ORBIT * Math.sin(a)}` })
 // Light that just passes the Earth goes through its air and bends in, to the Moon.
-const BENT = [-1, 1].map((d) => ({ before: `M 118 ${222 + d * 74} L 456 ${222 + d * 67}`, after: `M 456 ${222 + d * 67} Q 486 ${222 + d * 66} 506 ${222 + d * 60} L 752 ${222 + d * 5}` }))
+const BENT = [-1, 1].map((d) => ({ before: `M 98 ${250 + d * 78} L 336 ${250 + d * 71}`, bend: `Q 368 ${250 + d * 70} 392 ${250 + d * 62} L 622 ${250 + d * 6}` }))
 
-export function DarkenMoon({ lang = 'en', isDisplayMode: big = false }) {
-  const { k, s, still, go } = useSteps([0, 3.2, 3.2, 1.4, 4])
-  const a = (along([-24, -8, 0, 0, 24], s) * Math.PI) / 180
-  const mx = EARTH.x + ORBIT * Math.cos(a), my = EARTH.y - ORBIT * Math.sin(a)
-  const wide = SH.dark(ORBIT * Math.cos(a)), off = my - EARTH.y // how far the Moon is below the middle of the shadow
-  const inside = covered(off, MOON, wide)
-  const red = ease(Math.abs(off), 25, 13)
-  const air = part(s, 2, 2.6) * (1 - part(s, 3, 3.25))
-  const line = !still ? t(lang, 'Watch…', 'Regarde…', 'הסתכלו…') : [
-    t(lang, 'It is night. The full Moon comes to the Earth’s shadow. What will we see?', 'C’est la nuit. La pleine Lune arrive vers l’ombre de la Terre. Que va-t-on voir ?', 'לילה. הירח המלא מגיע אל הצל של כדור הארץ. מה נראה?'),
-    t(lang, 'A round bite! Soon it is all in the shadow. Black, red, or no change?', 'Une bouchée ronde ! Et tout dans l’ombre : noire, rouge, ou pareille ?', 'ביס עגול! עוד מעט כולו בצל. שחור, אדום או בלי שינוי?'),
-    t(lang, 'Red! But the Earth is in the way. How does red light get there?', 'Rouge ! Mais la Terre bloque la lumière. D’où vient cette lumière rouge ?', 'אדום! אבל כדור הארץ חוסם. איך אור אדום מגיע לשם?'),
-    t(lang, 'The Earth’s air bends a little light. Mostly red light gets through.', 'L’air de la Terre courbe un peu la lumière. Surtout le rouge passe.', 'האוויר של כדור הארץ מכופף מעט אור. בעיקר האור האדום עובר.'),
-    t(lang, 'The Moon comes out again. It can be red for more than an hour.', 'La Lune ressort. Elle peut rester rouge plus d’une heure.', 'הירח יוצא שוב. הוא יכול להיות אדום יותר משעה.'),
-  ][k]
-  const next = [t(lang, 'The Moon moves', 'La Lune avance', 'הירח זז'), t(lang, 'The Moon moves', 'La Lune avance', 'הירח זז'), t(lang, 'Why red?', 'Pourquoi rouge ?', 'למה אדום?'), t(lang, 'The Moon moves on', 'La Lune continue', 'הירח ממשיך')][Math.min(k, 3)]
-
+/** The Moon over Hội An: `off` how far the shadow's middle is from the Moon's, `wide` half the shadow, in the units of the space picture. */
+function Night({ off, wide, red }) {
+  const id = useKey()
   return (
-    <Stage lang={lang} big={big} k={k} last={4} next={next} go={go}>
-      <defs>
-        <clipPath id="d65-space"><rect x="24" y="20" width="856" height="404" rx="16" /></clipPath>
-        <clipPath id="d65-sky"><rect x="896" y="20" width="580" height="404" rx="16" /></clipPath>
-        <clipPath id="d65-moon"><circle cx={VIEW.x} cy={VIEW.y} r={VIEW.r} /></clipPath>
-        <radialGradient id="d65-soft"><stop offset="0.9" stopColor="#101018" /><stop offset="1" stopColor="#101018" stopOpacity="0" /></radialGradient>
-      </defs>
-      {/* from space */}
-      <g clipPath="url(#d65-space)">
-        <rect x="24" y="20" width="856" height="404" fill={SPACE} /><Pic svg={STARS} />
-        <path d={CONE} fill={DARK} />
-        <path d={`M ${ARC[0]} A ${ORBIT} ${ORBIT} 0 0 0 ${ARC[1]}`} fill="none" stroke="#8fa3d6" strokeWidth="3.5" strokeDasharray="4 11" strokeLinecap="round" />
-        <Pic svg={SUN_PIC} />
-        {air > 0 && <circle cx={EARTH.x} cy={EARTH.y} r={EARTH.r + 9} fill="none" stroke="#a9dcf5" strokeWidth="13" opacity={air * 0.85} />}
-        <Pic svg={EARTH_PIC} />
-        {air > 0 && BENT.map((b) => (
-          <g key={b.before} opacity={air} fill="none" strokeWidth="7" strokeLinecap="round">
-            <path d={b.before} stroke="#ffd65c" /><path d={b.after} stroke="#ff5a3c" />
-            <path d={`${b.before} ${b.after.slice(b.after.indexOf('Q'))}`} stroke="#ffffff" strokeWidth="5" strokeDasharray="6 74"><animate attributeName="stroke-dashoffset" from="80" to="0" dur="1.1s" repeatCount="indefinite" /></path>
-          </g>
-        ))}
-        <g transform={`translate(${mx} ${my})`}><Pic svg={MOON_PIC} /><circle r={MOON} fill={red > 0.5 ? '#d2492f' : '#0a0d18'} opacity={red > 0.5 ? 0.92 : 0.8 * inside} /></g>
-        <path d={`M 534 226 L 560 338`} stroke="#ffffff" strokeWidth="3" /><circle cx={EARTH.x + EARTH.r} cy={EARTH.y} r="7.5" fill="#e0352b" stroke="#ffffff" strokeWidth="3" />
-      </g>
-      <rect x="24" y="20" width="856" height="404" rx="16" fill="none" stroke={INK} strokeWidth="4" />
-      <Word lang={lang} x={864} y={62} anchor="end">{t(lang, 'from space', 'vu de l’espace', 'מהחלל')}</Word>
-      <Word lang={lang} x={86} y={356} fill={SUN}>{t(lang, 'Sun', 'Soleil', 'שמש')}</Word>
-      <Word lang={lang} x={462} y={140}>{t(lang, 'Earth', 'Terre', 'כדור הארץ')}</Word>
-      <Word lang={lang} x={mx} y={my + 50}>{t(lang, 'Moon', 'Lune', 'ירח')}</Word>
-      <Word lang={lang} x={562} y={368}>{t(lang, 'we are here', 'nous sommes ici', 'אנחנו כאן')}</Word>
-      {/* from the ground */}
-      <g clipPath="url(#d65-sky)">
-        <rect x="896" y="20" width="580" height="404" fill="#0c1430" /><Pic svg={STARS2} />
-        <g style={{ isolation: 'isolate' }} clipPath="url(#d65-moon)">
-          <image href={moonPic} x={VIEW.x - VIEW.r} y={VIEW.y - VIEW.r} width={VIEW.r * 2} height={VIEW.r * 2} style={{ filter: `brightness(${1.12 + 0.75 * red})` }} />
-          <circle cx={VIEW.x + off * -BIG} cy={VIEW.y} r={wide * BIG * 1.03} fill="url(#d65-soft)" opacity={0.96 * (1 - red)} />
-          {red > 0 && <circle cx={VIEW.x} cy={VIEW.y} r={VIEW.r} fill="#cf4a2c" opacity={red} style={{ mixBlendMode: 'multiply' }} />}
+    <div className="absolute inset-0 overflow-hidden bg-gradient-to-b from-[#03060f] via-[#070d20] to-[#16204a]" style={{ containerType: 'size' }}>
+      <svg viewBox="-500 -500 1000 1000" className="absolute left-1/2 top-[42%] h-[100cqh] w-[100cqh] max-w-none -translate-x-1/2 -translate-y-1/2 overflow-visible max-sm:top-1/2 max-sm:h-[185cqh] max-sm:w-[185cqh]" aria-hidden="true">
+        <defs>
+          <clipPath id={`${id}m`}><circle r={R} /></clipPath>
+          <radialGradient id={`${id}s`}><stop offset="0.9" stopColor="#0c0c12" /><stop offset="1" stopColor="#0c0c12" stopOpacity="0" /></radialGradient>
+        </defs>
+        <Pic svg={NIGHT} />
+        <circle r={R * 1.35} fill={red > 0.5 ? '#c2452a' : '#cfd9f0'} opacity="0.07" />
+        <g style={{ isolation: 'isolate' }} clipPath={`url(#${id}m)`}>
+          <image href={moonPic} x={-R} y={-R} width={R * 2} height={R * 2} style={{ filter: `brightness(${1.2 + 0.75 * red})` }} />
+          <circle cx={off * -BIG} r={wide * BIG * 1.03} fill={`url(#${id}s)`} opacity={0.96 * (1 - red)} />
+          {red > 0 && <circle r={R} fill="#cf4a2c" opacity={red} style={{ mixBlendMode: 'multiply' }} />}
         </g>
-        {/* two roofs of the old town, and a string of lanterns */}
-        <path d="M 896 424 V 384 L 912 384 L 934 352 H 1016 L 1040 384 H 1052 V 424 Z M 1476 424 V 372 L 1462 372 L 1440 342 H 1374 L 1352 372 H 1340 V 424 Z" fill="#1f2a52" />
-        <path d="M 906 384 L 932 350 H 1018 L 1044 384 M 1348 372 L 1372 340 H 1442 L 1468 372" fill="none" stroke="#3c4a80" strokeWidth="5" strokeLinejoin="round" />
-        <path d={`M ${LAMPS[0][0] - 48} 372 Q 1194 426 ${LAMPS[4][0] + 50} 362`} fill="none" stroke="#5a679c" strokeWidth="3" />
-        {LAMPS.map(([x, y, c]) => <g key={x}><circle cx={x} cy={y} r="22" fill={c} opacity="0.22" /><ellipse cx={x} cy={y} rx="12" ry="10" fill={c} /><path d={`M ${x - 5} ${y - 10} h 10 M ${x - 5} ${y + 10} h 10 M ${x} ${y + 10} v 7`} stroke="#2a1a10" strokeWidth="2.5" /></g>)}
-      </g>
-      <rect x="896" y="20" width="580" height="404" rx="16" fill="none" stroke={INK} strokeWidth="4" />
-      <Word lang={lang} x={914} y={62} anchor="start" edge="#0c1430">{t(lang, 'from Hội An', 'vu de Hội An', 'מהוי אן')}</Word>
-      <Say lang={lang} text={line} color={!still ? MUTED : k === 3 ? KEY : INK} />
-    </Stage>
+      </svg>
+    </div>
+  )
+}
+
+function Space({ lang, moon, shadow, air, red, dim }) {
+  const id = useKey()
+  return (
+    <svg viewBox="0 0 760 500" className="absolute inset-x-0 top-[13%] h-[71%] w-full overflow-visible max-sm:top-0 max-sm:h-full" preserveAspectRatio="xMinYMid meet" role="img" aria-label={t(lang, 'The Sun, the Earth and the Moon, seen from space', 'Le Soleil, la Terre et la Lune, vus de l’espace', 'השמש, כדור הארץ והירח מהחלל')}>
+      <Pic svg={STARS} />
+      <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={EARTH.x - 60} x2={EARTH.x + 70} y1="0" y2="0"><stop offset="0" stopOpacity="0" /><stop offset="1" /></linearGradient>
+      <Sunbeam sun={SUNB} wide={420}><path d={CONE} /><rect x={EARTH.x - 60} y="-400" width="1500" height="1300" fill={`url(#${id})`} opacity={1 - shadow} /></Sunbeam>
+      <path d={`M ${arc[0]} A ${ORBIT} ${ORBIT} 0 0 0 ${arc[1]}`} fill="none" stroke="#c9d6f5" strokeWidth="3" strokeDasharray="3 10" strokeLinecap="round" opacity="0.85" />
+      <Sun {...SUNB} tx={46} size={32} lang={lang} name={t(lang, 'Sun', 'Soleil', 'שמש')} />
+      {air > 0 && <circle cx={EARTH.x} cy={EARTH.y} r={EARTH.r + 8} fill="none" stroke="#a9dcf5" strokeWidth="13" opacity={air * 0.8} />}
+      <Earth {...EARTH} turn={180} />
+      {air > 0 && BENT.map((b) => (
+        <g key={b.bend} opacity={air} fill="none" strokeWidth="7" strokeLinecap="round">
+          <path d={b.before} stroke="#ffd65c" /><path d={`M ${b.before.split('L ')[1]} ${b.bend}`} stroke="#ff5a3c" />
+          <path d={`${b.before} ${b.bend}`} stroke="#ffffff" strokeWidth="5" strokeDasharray="6 74"><animate attributeName="stroke-dashoffset" from="80" to="0" dur="1.1s" repeatCount="indefinite" /></path>
+        </g>
+      ))}
+      <Moon {...moon} red={red} dim={dim} />
+      <path d={`M ${US.x + 2} ${US.y + 8} L ${US.x + 34} 352`} stroke="#ffffff" strokeWidth="3" /><circle cx={US.x} cy={US.y} r="7.5" fill="#e0352b" stroke="#ffffff" strokeWidth="3" />
+      <Word lang={lang} x={EARTH.x} y={EARTH.y - EARTH.r - 22} edge="#0a0a0a">{t(lang, 'Earth', 'Terre', 'כדור הארץ')}</Word>
+      <Word lang={lang} x={moon.x + 4} y={moon.y + 54} edge="#0a0a0a">{t(lang, 'Moon', 'Lune', 'ירח')}</Word>
+      <Word lang={lang} x={US.x + 30} y={384} fill="#ffd400" edge="#0a0a0a">{t(lang, 'we are here', 'nous sommes ici', 'אנחנו כאן')}</Word>
+    </svg>
+  )
+}
+
+export function DarkenMoon({ lang = 'en' }) {
+  const { k, s, still, go } = useSteps([0, 1.2, 3.2, 3.2, 4])
+  const [told, setTold] = useState(false)
+  const to = (n) => { setTold(false); go(n) }
+  const a = (along([-24, -24, -8, 0, 24], s) * Math.PI) / 180
+  const moon = { x: EARTH.x + ORBIT * Math.cos(a), y: EARTH.y - ORBIT * Math.sin(a), r: MOON }
+  const wide = SH.dark(ORBIT * Math.cos(a)), off = moon.y - EARTH.y // how far the Moon is below the middle of the shadow
+  const red = ease(Math.abs(off), 27, 13)
+  const move = t(lang, 'Move the Moon', 'Avancer la Lune', 'מזיזים את הירח')
+  const step = [
+    { q: t(lang, 'Now the Earth is in the middle. Where does its shadow go? Draw it.', 'Maintenant, la Terre est au milieu. Où va son ombre ? Dessine.', 'עכשיו כדור הארץ באמצע. לאן הולך הצל שלו? ציירו.'), next: t(lang, 'Show the shadow', 'Voir l’ombre', 'מראים את הצל') },
+    { q: t(lang, 'The full Moon comes to the shadow. What will we see?', 'La pleine Lune arrive vers l’ombre. Que va-t-on voir ?', 'הירח המלא מגיע אל הצל. מה נראה?'), next: move },
+    { q: t(lang, 'A round bite! Soon all of the Moon is in the shadow. Black, red or no change?', 'Une bouchée ronde ! Bientôt, toute la Lune est dans l’ombre. Noire, rouge ou pareille ?', 'ביס עגול! עוד מעט כל הירח בתוך הצל. שחור, אדום או בלי שינוי?'), next: move },
+    { q: t(lang, 'Red! The Earth is in the way. How does red light get there?', 'Rouge ! La Terre bloque la lumière. Par où passe la lumière rouge ?', 'אדום! כדור הארץ חוסם את האור. איך אור אדום מגיע לשם?'),
+      a: t(lang, 'Through the Earth’s air', 'Par l’air de la Terre', 'דרך האוויר של כדור הארץ'),
+      why: t(lang, 'It bends the light. Only red gets through well.', 'Il courbe la lumière. Seul le rouge passe bien.', 'הוא מכופף את האור. רק האדום עובר טוב.'),
+      next: move },
+    { q: t(lang, 'The Moon comes out again. It can be red for more than an hour.', 'La Lune ressort. Elle peut rester rouge plus d’une heure.', 'הירח יוצא שוב. הוא יכול להיות אדום יותר משעה.') },
+  ][k]
+  return (
+    <TwoPanes lang={lang}
+      eyebrow={t(lang, 'Say it first · page 225', 'Dis-le d’abord · page 225', 'אמרו קודם · עמוד 225')}
+      title={t(lang, 'Darken the Moon', 'Assombris la Lune', 'להחשיך את הירח')}
+      names={[t(lang, 'from Hội An', 'vu de Hội An', 'מהוי אן'), t(lang, 'from space', 'vu de l’espace', 'מהחלל')]}
+      only={still && step.a ? 'right' : undefined}
+      left={<Night off={off} wide={wide} red={red} />}
+      right={<Space lang={lang} moon={moon} shadow={part(s, 0, 1)} air={k === 3 && told ? 1 : 0} red={red > 0.5 ? 1 : 0} dim={red > 0.5 ? 0 : covered(off, MOON, wide)} />}
+      button={step.next && (told || !step.a) && <Btn big tone="orange" icon={ChevronRight} disabled={!still} onClick={() => to(k + 1)}>{say(lang, step.next)}</Btn>}
+      again={<Again lang={lang} dark onClick={() => to(0)} disabled={k === 0} />}>
+      <Question lang={lang} still={still} {...step} open={told} onToggle={() => setTold((v) => !v)} />
+    </TwoPanes>
   )
 }

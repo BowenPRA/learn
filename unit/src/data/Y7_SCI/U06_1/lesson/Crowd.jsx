@@ -105,7 +105,7 @@ export function Crowd({ lang, done, onDone }) {
         ? { kind: 'good', text: guess ? (guess.right
           ? t(lang, 'Your first guess was “A push”. You were right from the start!', 'Ta première idée était « Une poussée ». Tu avais raison dès le début !', 'הניחוש הראשון שלכם היה "דחיפה". צדקתם מההתחלה!')
           : t(lang, `Your first guess was “${pick3(lang, guess.words)}”. Now you know: it was a push.`, `Ta première idée : « ${pick3(lang, guess.words)} ». Maintenant tu sais : c’était une poussée.`, `הניחוש הראשון שלכם היה "${pick3(lang, guess.words)}". עכשיו אתם יודעים: זו הייתה דחיפה.`))
-          : t(lang, 'A push that travels while the stuff stays: that is a wave.', 'Une poussée qui voyage pendant que la matière reste : c’est une onde.', 'דחיפה שנעה בזמן שהחומר נשאר במקום: זה גל.') }
+          : t(lang, 'Only the push travels. That is a wave.', 'Seule la poussée voyage. C’est ça, une onde.', 'רק הדחיפה נעה. זה גל.') }
         : miss ? { kind: 'miss', text: miss } : { kind: 'hint', text: phase === 'fill' ? t(lang, 'Finish the two sentences.', 'Complète les deux phrases.', 'השלימו את שני המשפטים.') : t(lang, 'Watch one person. Do they go round the stadium?', 'Regarde une seule personne. Fait-elle le tour du stade ?', 'הסתכלו על אדם אחד. האם הוא מקיף את האצטדיון?') }}
       actions={phase === 'told' ? <Go tone="plain" icon={RotateCcw} onClick={() => start(0, 2000)}>{t(lang, 'Again', 'Encore', 'שוב')}</Go> : null}>
       {(box) => {
@@ -120,7 +120,7 @@ export function Crowd({ lang, done, onDone }) {
             {!open && (
               <div className="flex min-h-0 flex-1 items-center animate-in fade-in slide-in-from-bottom-6 duration-500">
                 <Sentences lang={lang} lines={LINES} tiles={TILES} full={phase === 'told'} size={size} columns="grid-cols-3"
-                  onMiss={setMiss} onAll={(m) => { setPhase('told'); onDone(2 * worth(m)) }} />
+                  onMiss={setMiss} onFill={() => setMiss('')} onAll={(m) => { setPhase('told'); onDone(2 * worth(m)) }} />
               </div>
             )}
           </div>

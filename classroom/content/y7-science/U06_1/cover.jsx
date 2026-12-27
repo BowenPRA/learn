@@ -1,6 +1,6 @@
 // content/y7-science/U06_1/cover.jsx
 // THE TITLE SLIDE: the drummer fills the slide, and across it runs the REAL sound
-// wave of one drum hit (drumwave.js, made from images/drumhit.ogg), drawn like
+// wave of one drum hit (drumwave.js, made from images/drumhit.mp3), drawn like
 // the trace on a scope screen. Tap it: the computer plays that hit and the trace
 // draws itself again. The starter is Mr Bowen's (24 December 2026): why is sound
 // called a "wave"? What exactly is a sound wave? Slide 9 answers it.
@@ -12,7 +12,7 @@ import { Pencil, Volume2 } from 'lucide-react'
 import { t } from './words.js'
 import { DRUM_HIT } from './drumwave.js'
 import drummer from './images/drummer.jpg'
-import drumHit from './images/drumhit.ogg'
+import drumHit from './images/drumhit.mp3'
 
 const SHADOW = { textShadow: '0 4px 24px rgba(0,0,0,.8), 0 1px 3px rgba(0,0,0,.9)' }
 const W = 1600

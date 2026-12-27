@@ -143,7 +143,8 @@ export function Films({ id, clips, on = null, run = 0, next = 0, boxes, title, l
     <div className="pointer-events-none absolute inset-0 isolate overflow-hidden">
       {[0, 1].map((k) => (k === 0 || both) && (
         // at 1% nobody sees the ones that get ready, and the browser goes on drawing them
-        <div key={k} className="absolute overflow-hidden bg-black transition-opacity duration-150" style={{ ...box(places[k]), opacity: front === k ? 1 : 0.01, zIndex: front === k ? 2 : 1 }}>
+        // it fades in, but goes at once: YouTube puts its title over a film that stops
+        <div key={k} className="absolute overflow-hidden bg-black" style={{ ...box(places[k]), transition: front === k ? 'opacity .15s' : 'none', opacity: front === k ? 1 : 0.01, zIndex: front === k ? 2 : 1 }}>
           <iframe
             ref={(el) => { frames.current[k] = el }}
             className="absolute left-1/2 aspect-video -translate-x-1/2 -translate-y-1/2"

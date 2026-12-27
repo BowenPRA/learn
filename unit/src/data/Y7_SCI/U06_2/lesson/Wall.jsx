@@ -1,5 +1,5 @@
 // SCREEN 3. A ball goes to a wall and comes back. What will a sound do? The student says first,
-// then the squashed air goes to the wall (the classroom deck's model, bounce.jsx: the air does
+// then the push goes to the wall (the classroom deck's model, bounce.jsx: the air does
 // what the speaker did a moment ago, plus the push that has been to the wall and back).
 // In slow motion, silent. The moving parts are written straight into the SVG.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -62,10 +62,10 @@ export function Wall({ lang, done, onDone }) {
         : phase === 'ball' || phase === 'roll' ? t(lang, 'First, a ball. Roll it at the wall.', 'D’abord, une balle. Lance-la vers le mur.', 'קודם, כדור. גלגלו אותו אל הקיר.')
           : t(lang, 'The ball came back. What will a sound do?', 'La balle est revenue. Et un son, que va-t-il faire ?', 'הכדור חזר. מה יעשה קול?')}
       say={told ? { kind: 'good', text: t(lang, 'Blue went out, orange came back. We say the sound is reflected.', 'Le bleu est parti, l’orange est revenu. On dit que le son est réfléchi.', 'הכחול יצא, הכתום חזר. אומרים שהקול מוחזר.') }
-        : phase === 'ask' && tried.length ? { kind: 'miss', text: t(lang, 'Did you see the orange air? Which way did it go? Tap another answer.', 'Tu as vu l’air orange ? Où est-il allé ? Touche une autre réponse.', 'ראיתם את האוויר הכתום? לאן הוא נע? לחצו על תשובה אחרת.') }
+        : phase === 'ask' && tried.length ? { kind: 'miss', text: t(lang, 'Did you see the orange push? Which way did it go? Tap another answer.', 'Tu as vu la poussée orange ? Où est-elle allée ? Touche une autre réponse.', 'ראיתם את הדחיפה הכתומה? לאן היא נעה? לחצו על תשובה אחרת.') }
           : { kind: 'hint', text: phase === 'ball' ? t(lang, 'Press Roll the ball.', 'Appuie sur Lancer la balle.', 'לחצו על גלגול הכדור.')
             : phase === 'roll' ? t(lang, 'Watch the ball.', 'Regarde la balle.', 'הסתכלו על הכדור.')
-              : phase === 'sound' ? t(lang, 'Watch the squashed air go to the wall.', 'Regarde l’air comprimé aller vers le mur.', 'הסתכלו על האוויר הדחוס נע אל הקיר.')
+              : phase === 'sound' ? t(lang, 'Watch the push go through the air to the wall.', 'Regarde la poussée aller dans l’air vers le mur.', 'הסתכלו על הדחיפה נעה באוויר אל הקיר.')
                 : t(lang, 'Tap what you think. Then watch.', 'Touche ton idée. Puis regarde.', 'לחצו על מה שאתם חושבים. ואז הסתכלו.') }}
       actions={phase === 'ball' || phase === 'roll' ? <Go icon={Hand} disabled={phase === 'roll'} onClick={roll}>{t(lang, 'Roll the ball', 'Lancer la balle', 'גלגול הכדור')}</Go>
         : told ? <Go tone="plain" icon={RotateCcw} onClick={() => send('both')}>{t(lang, 'Both together', 'Les deux ensemble', 'שניהם יחד')}</Go> : null}>

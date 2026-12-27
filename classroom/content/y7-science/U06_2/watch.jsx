@@ -66,7 +66,7 @@ export function WhoIsAnswering({ lang = 'en' }) {
               {t(lang, 'He stops!', 'Il s’arrête !', 'הוא מפסיק!')}
             </span>
             <span dir={rtl} className="absolute left-[0.5em] top-full mt-[0.3em] whitespace-nowrap rounded-full px-[0.9em] py-[0.1em] font-black text-slate-900 shadow-xl text-[clamp(1rem,1.9vw,2.4rem)]" style={open ? { background: ANSWER_PILL, color: '#fff' } : { background: BACK }}>
-              {open ? t(lang, 'the canyon', 'le canyon', 'הקניון') : '?'}
+              {open ? t(lang, 'coming back', 'il revient', 'חוזר') : '?'}
             </span>
           </div>
         )}
@@ -82,8 +82,8 @@ export function WhoIsAnswering({ lang = 'en' }) {
             : (
               <Ask lang={lang} open={open} onToggle={() => setOpen((o) => !o)}
                 question={t(lang, 'He stopped. Who was still playing?', 'Il s’est arrêté. Qui jouait encore ?', 'הוא הפסיק. מי המשיך לנגן?')}
-                why={t(lang, 'His sound hit the wall of rock and came back.', 'Son son a touché la paroi de roche et il est revenu.', 'הצליל שלו פגע בקיר הסלע וחזר.')}>
-                {t(lang, 'Nobody! The canyon.', 'Personne ! Le canyon.', 'אף אחד! הקניון.')}
+                why={t(lang, 'It hit the wall of rock and came back.', 'Il a touché la paroi de roche et il est revenu.', 'הוא פגע בקיר הסלע וחזר.')}>
+                {t(lang, 'Nobody! It was his own sound.', 'Personne ! C’était le son de sa trompette.', 'אף אחד! זה היה הצליל שלו.')}
               </Ask>
             )}
         </Foot>

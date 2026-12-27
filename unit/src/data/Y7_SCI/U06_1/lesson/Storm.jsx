@@ -77,15 +77,15 @@ export function Storm({ lang, done, data, onDone }) {
     ready: t(lang, 'How far away is the storm?', 'À quelle distance est l’orage ?', 'כמה רחוקה הסערה?'),
     wait: t(lang, 'Press the moment you hear the thunder!', 'Appuie dès que tu entends le tonnerre !', 'לחצו ברגע שאתם שומעים את הרעם!'),
     sum: t(lang, 'Sound goes 343 metres every second. How far away is the storm?', 'Le son parcourt 343 mètres chaque seconde. À quelle distance est l’orage ?', 'הקול עובר 343 מטר בכל שנייה. כמה רחוקה הסערה?'),
-    near: t(lang, 'Here comes another one. Count again!', 'En voilà un autre. Compte encore !', 'הנה עוד אחד. ספרו שוב!'),
+    near: t(lang, 'Here comes another one. Press Lightning! and count the seconds.', 'En voilà un autre. Appuie sur Éclair ! et compte les secondes.', 'הנה עוד אחד. לחצו על ברק! וספרו את השניות.'),
     wait2: t(lang, 'One… two…', 'Un… deux…', 'אחת… שתיים…'),
     which: t(lang, 'Only 2 seconds this time. The storm is…', 'Seulement 2 secondes cette fois. L’orage…', 'רק 2 שניות הפעם. הסערה…'),
     told: t(lang, 'A shorter wait means a nearer storm.', 'Une attente plus courte : l’orage est plus près.', 'המתנה קצרה יותר: הסערה קרובה יותר.'),
   }[phase]
   const say = note || {
-    ready: { kind: 'hint', text: t(lang, 'First the flash, then the thunder. Listen!', 'D’abord l’éclair, puis le tonnerre. Écoute !', 'קודם הברק, אחר כך הרעם. הקשיבו!') },
+    ready: { kind: 'hint', text: t(lang, 'Press Lightning! Press again when you hear the thunder.', 'Appuie sur Éclair ! Appuie encore quand tu entends le tonnerre.', 'לחצו על ברק! לחצו שוב כשתשמעו את הרעם.') },
     sum: { kind: 'hint', text: t(lang, 'You may use a calculator.', 'Tu peux utiliser une calculatrice.', 'מותר להשתמש במחשבון.') },
-    near: { kind: 'good', text: t(lang, '4 × 343 m = 1372 m: more than 1 kilometre. Light gets here almost at once; sound is slower.', '4 × 343 m = 1372 m : plus d’un kilomètre. La lumière arrive presque tout de suite ; le son est plus lent.', '4 × 343 m = 1372 m: יותר מקילומטר אחד. האור מגיע כמעט מיד; הקול איטי יותר.') },
+    near: { kind: 'good', text: t(lang, '4 × 343 m = 1372 m: more than 1 kilometre. Light is much faster than sound.', '4 × 343 m = 1372 m : plus d’un kilomètre. La lumière est bien plus rapide que le son.', '4 × 343 m = 1372 m: יותר מקילומטר אחד. האור מהיר הרבה יותר מהקול.') },
     told: { kind: 'good', text: t(lang, '2 × 343 m = 686 m. It is coming closer. Time to go indoors!', '2 × 343 m = 686 m. Il se rapproche. Vite, à l’intérieur !', '2 × 343 m = 686 m. היא מתקרבת. הגיע הזמן להיכנס הביתה!') },
   }[phase] || { kind: 'hint', text: '' }
 

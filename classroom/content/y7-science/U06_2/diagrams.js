@@ -24,7 +24,8 @@ export const DIAGRAMS = {
     ${arrow(704, 344, 232, 344, BACK, 22, 58)}
     <text x="468" y="150" font-family="${FONT}" font-size="46" font-weight="bold" fill="${OUT}" text-anchor="middle">there: 343 m</text>
     <text x="478" y="432" font-family="${FONT}" font-size="46" font-weight="bold" fill="#b85f0d" text-anchor="middle">back: 343 m</text>
-    <text x="420" y="630" font-family="${FONT}" font-size="54" font-weight="bold" fill="${INK}" text-anchor="middle">686 m in 2 seconds</text>
+    <text x="420" y="598" font-family="${FONT}" font-size="48" font-weight="bold" fill="${INK}" text-anchor="middle">686 m in 2 seconds</text>
+    <text x="420" y="664" font-family="${FONT}" font-size="48" font-weight="bold" fill="${INK}" text-anchor="middle">686 ÷ 2 = 343 m to the wall</text>
   </svg>`,
 
   BAT_DRAW: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 700" class="w-full h-full">

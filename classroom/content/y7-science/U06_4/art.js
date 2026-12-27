@@ -1,7 +1,8 @@
 // content/y7-science/U06_4/art.js
 // The pictures of 6.4 that do not move, as SVG strings with NO text (labels are written out
 // where a picture is used, so `npm run audit:svg` can measure them). The moving ones are in
-// cuts.js (the plates and the folds) and volc.js (the volcano); the colours are 6.3's.
+// cuts.js (the plates and the folds), slipland.js (the land from above) and volc.js (the
+// volcano); the colours are 6.3's.
 //
 //   hands(kind, x, y, s)   two flat hands on a desk, seen from above, each one a plate:
 //                          'together', 'apart' or 'past', with an arrow on each side.

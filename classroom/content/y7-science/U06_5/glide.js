@@ -3,7 +3,7 @@
 // the next (0 → 1 → 2 …). Everything in the picture is worked out from it, so Back plays the
 // same movement the other way, and nothing can get out of step.
 //   const { k, s, still, go } = useSteps([0, 3, 2])   seconds for the way to each step
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useGlide } from '../U06_3/glide.js'
 
 export { useGlide }
@@ -23,3 +23,6 @@ export function useSteps(seconds) {
 export const part = (s, a, b) => Math.max(0, Math.min(1, (s - a) / (b - a)))
 /** A value that has `stops[i]` at step i, straight between. */
 export const along = (stops, s) => { const i = Math.max(0, Math.min(stops.length - 2, Math.floor(s))); return stops[i] + (stops[i + 1] - stops[i]) * Math.max(0, Math.min(1, s - i)) }
+
+/** A name of its own for each picture's gradients and clips. */
+export const useKey = () => `z${useId().replace(/[^a-z0-9]/gi, '')}`

@@ -5,13 +5,15 @@
 //   2  It goes dark. He is looking in the bag for his eclipse glasses.
 //   3  He finds them. It is light again.
 //   4  A sign: the next one here is in 375 years (about how long one place waits, on average).
-//   then the question (why is a total eclipse so rare in one place?) and the clue: the dark
-//   shadow is small. He never looks at the Sun without his glasses: that is slide 12.
-import { useState } from 'react'
-import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
+//   then the question: why is a total eclipse so rare in one place? The film on the next slide
+//   answers it. He never looks at the Sun without his glasses: that is slide 14.
+import { useId, useState } from 'react'
+import { ChevronRight, Film } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { MrBowen } from '../U03_coffee/dating.jsx'
-import { INK, TEAL, BLUE, RULE, FONT, RED, SUN, SUN_LINE, plane, stars } from './art.js'
+import { Bar, Again } from '../U06_2/page.jsx'
+import { usePhone } from '../U06_3/phone.js'
+import { INK, BLUE, RULE, FONT, RED, SUN, SUN_LINE, plane, stars } from './art.js'
 import { t, pick3, svgText, say, fit } from './words.js'
 import { Pic } from '../U06_3/parts.jsx'
 import { Corona } from './parts.jsx'
@@ -101,44 +103,40 @@ const Sign = ({ x, lang }) => {
 export function EclipseStory({ lang = 'en', isDisplayMode: big = false }) {
   const [k, setK] = useState(0)
   const L = (three) => pick3(lang, three)
-  const question = t(lang, 'Why is a total eclipse so rare in one place?', 'Pourquoi une éclipse totale est-elle si rare à un endroit ?', 'למה ליקוי מלא נדיר כל כך במקום אחד?')
-  const clue = t(lang, 'A clue: how big is the dark shadow on the Earth?', 'Un indice : quelle taille fait l’ombre noire sur la Terre ?', 'רמז: כמה גדול הצל הכהה על כדור הארץ?')
+  const phone = usePhone(), done = k === LAST - 1
+  const id = useId().replace(/[^a-z0-9]/gi, '')
   return (
-    <div className="w-full h-full flex flex-col gap-3 select-none">
-      <div className="flex-1 min-h-0 w-full">
-        <svg viewBox="0 0 1640 610" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-          <rect x="0" y="0" width="1640" height="610" rx="16" fill="#ffffff" />
-          <defs>{[0, 1, 2, 3].map((i) => <clipPath key={i} id={`eclstory-p${i}`}><rect x={px(i)} y={TOP} width={W} height={H} rx="20" /></clipPath>)}</defs>
+    <div className="flex h-full w-full select-none flex-col gap-[2%]">
+      <div className="relative min-h-0 flex-1 rounded-2xl dark:bg-white">
+        <svg viewBox={phone ? '0 0 800 1010' : '0 0 1640 520'} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(lang, 'Four pictures: Mr Bowen travels to see an eclipse', 'Quatre images : M. Bowen part voir une éclipse', 'ארבע תמונות: מר בואן נוסע לראות ליקוי')}>
+          <defs>{[0, 1, 2, 3].map((i) => <clipPath key={i} id={`${id}p${i}`}><rect x={px(i)} y={TOP} width={W} height={H} rx="20" /></clipPath>)}</defs>
           {[...PANELS, Sign].map((Panel, i) => {
             const x = px(i), shown = i <= k
             return (
-              <g key={i}>
+              <g key={i} transform={phone ? `translate(${10 + (i % 2) * (W + 20) - x} ${Math.floor(i / 2) * 500 - 12})` : undefined}>
                 <rect x={x} y={TOP} width={W} height={H} rx="20" fill={shown ? '#fbfdff' : '#f4f6f8'} />
-                {shown ? <g clipPath={`url(#eclstory-p${i})`}><Panel x={x} lang={lang} /></g>
+                {shown ? <g clipPath={`url(#${id}p${i})`}><Panel x={x} lang={lang} /></g>
                   : <text x={x + W / 2} y={TOP + 250} fontFamily={FONT} fontSize="150" fontWeight="900" fill={RULE} textAnchor="middle">?</text>}
                 <rect x={x} y={TOP} width={W} height={H} rx="20" fill="none" stroke={shown ? '#c9d3dc' : RULE} strokeWidth="3" strokeDasharray={shown ? undefined : '10 8'} />
-                <circle cx={x + 32} cy={TOP + 32} r="24" fill={shown ? BLUE : RULE} />
-                <text x={x + 32} y={TOP + 42} fontFamily={FONT} fontSize="28" fontWeight="900" fill="#ffffff" textAnchor="middle">{i + 1}</text>
+                <circle cx={x + 32} cy={TOP + 32} r={phone ? 30 : 24} fill={shown ? BLUE : RULE} />
+                <text x={x + 32} y={TOP + (phone ? 46 : 42)} fontFamily={FONT} fontSize={phone ? 40 : 28} fontWeight="900" fill="#ffffff" textAnchor="middle">{i + 1}</text>
                 {shown && CAPTIONS[i].map(L).map((l, j) => (
-                  <text key={j} x={x + W / 2} y={TOP + H + 40 + j * 36} fontFamily={FONT} fontSize={fit(l, W - 10, 31)} fontWeight={j ? 700 : 900} fill={INK} {...svgText(lang, 'middle')}>{l}</text>
+                  <text key={j} x={x + W / 2} y={TOP + H + 40 + j * 40} fontFamily={FONT} fontSize={fit(l, W + (phone ? 14 : -10), phone ? 44 : 36, phone ? 0.53 : undefined)} fontWeight={j ? 700 : 900} fill={INK} {...svgText(lang, 'middle')}>{l}</text>
                 ))}
               </g>
             )
           })}
-          {k >= 3 && (
-            <g>
-              <rect x="30" y="512" width="1580" height="92" rx="16" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-              <text x="820" y={k >= LAST ? 552 : 570} fontFamily={FONT} fontSize={fit(question, 1540, 33)} fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{question}</text>
-              {k >= LAST && <text x="820" y="590" fontFamily={FONT} fontSize={fit(clue, 1540, 30)} fontWeight="900" fill="#00697f" {...svgText(lang, 'middle')}>{clue}</text>}
-            </g>
-          )}
         </svg>
       </div>
-      <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK(k - 1)}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={() => setK(k + 1)}>{say(lang, k >= LAST - 1 ? t(lang, 'A clue', 'Un indice', 'רמז') : t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}</Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{say(lang, t(lang, 'Start over', 'Recommencer', 'מהתחלה'))}</Btn>
-      </div>
+      <Bar lang={lang} big={big}
+        prompt={done
+          ? t(lang, '375 years! Why is it so rare in one place?', '375 ans ! Pourquoi est‑ce si rare à un endroit ?', '375 שנה! למה זה כל כך נדיר במקום אחד?')
+          : t(lang, 'Say what happens next.', 'Dis ce qui va se passer.', 'אמרו מה יקרה אחר כך.')}
+        again={<Again lang={lang} onClick={() => setK(0)} disabled={k === 0} />}>
+        {done
+          ? <div dir={lang === 'he' ? 'rtl' : undefined} className={`flex h-full w-full items-center justify-center gap-[0.5em] rounded-2xl border-[4px] border-dashed border-[#c25e12] px-3 text-center font-black leading-tight text-[#a34d0c] dark:text-[#ffb46b] ${big ? 'text-[clamp(1.05rem,min(2vw,3.6vh),2.5rem)]' : 'text-[clamp(1rem,min(1.8vw,2.9vh),1.6rem)]'} short:!text-base`}><Film className="h-[1.2em] w-[1.2em] shrink-0" strokeWidth={2.6} aria-hidden="true" />{t(lang, 'Guess. The next film shows it.', 'Devine. Le film suivant le montre.', 'נחשו. הסרט הבא מראה את זה.')}</div>
+          : <Btn big={big} tone="orange" icon={ChevronRight} onClick={() => setK(k + 1)}>{say(lang, t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}</Btn>}
+      </Bar>
     </div>
   )
 }

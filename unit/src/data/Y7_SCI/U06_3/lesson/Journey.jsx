@@ -32,7 +32,7 @@ const ASK = {
 }
 const TOLD = {
   crust: ['The crust is solid rock. You are standing on it.', 'La croûte est de la roche solide. Tu es debout dessus.', 'הקרום הוא סלע מוצק. אתם עומדים עליו.'],
-  mantle: ['The mantle is hot rock. It flows a few centimetres a year.', 'Le manteau est de la roche chaude. Il coule de quelques centimètres par an.', 'המעטפת היא סלע חם. היא זורמת כמה סנטימטרים בשנה.'],
+  mantle: ['The mantle is hot rock that flows: a few centimetres a year.', 'Le manteau est de la roche chaude qui coule : quelques centimètres par an.', 'המעטפת היא סלע חם שזורם: כמה סנטימטרים בשנה.'],
   outer: ['The outer core is molten metal. Molten means hot and liquid.', 'Le noyau externe est du métal en fusion : très chaud et liquide.', 'הליבה החיצונית היא מתכת מותכת. מותך פירושו חם ונוזלי.'],
 }
 const MISS = {
@@ -40,6 +40,8 @@ const MISS = {
   slow: ['Watch for longer: the rows slide slowly past each other.', 'Regarde plus longtemps : les rangées glissent lentement.', 'הסתכלו עוד קצת: השורות מחליקות לאט זו ליד זו.'],
   liquid: ['Look again: no particle stays in its place.', 'Regarde encore : aucune particule ne reste à sa place.', 'הסתכלו שוב: אף חלקיק לא נשאר במקום שלו.'],
 }
+// the student's book calls the mantle “molten rock”: said once, to whoever answers "liquid"
+const BOOK = ['Your book says “molten rock”, but it is not a liquid like water. Watch the rows slide.', 'Ton livre dit « molten rock » (en fusion), mais ce n’est pas un liquide comme l’eau. Regarde les rangées glisser.', 'בספר כתוב "molten rock" (סלע מותך), אבל היא לא נוזל כמו מים. הסתכלו איך השורות מחליקות.']
 
 export function Journey({ lang, done, onDone }) {
   const { notes } = useScene()
@@ -68,7 +70,7 @@ export function Journey({ lang, done, onDone }) {
         : guess.right ? t(lang, 'Your first guess was right! The whole Earth presses on it, so it stays solid.', 'Ta première idée était juste ! Toute la Terre appuie dessus, donc il reste solide.', 'הניחוש הראשון שלכם היה נכון! כל כדור הארץ לוחץ עליה, ולכן היא נשארת מוצקה.')
           : t(lang, `Your first guess was “${pick3(lang, guess.words)}”. It is solid: the whole Earth presses on it.`, `Ta première idée : « ${pick3(lang, guess.words)} ». C’est solide : toute la Terre appuie dessus.`, `הניחוש הראשון שלכם היה "${pick3(lang, guess.words)}". זה מוצק: כל כדור הארץ לוחץ על המרכז.`) }
         : right ? { kind: 'good', text: t(lang, 'Now press Go down.', 'Appuie maintenant sur Descendre.', 'עכשיו לחצו על לרדת.') }
-          : tried.length ? { kind: 'miss', text: pick3(lang, MISS[LOOKS[layer]]) }
+          : tried.length ? { kind: 'miss', text: pick3(lang, layer === 'mantle' && tried.at(-1) === 'liquid' ? BOOK : MISS[LOOKS[layer]]) }
             : { kind: 'hint', text: k < 0 ? t(lang, 'There are four layers. Press Go down.', 'Il y a quatre couches. Appuie sur Descendre.', 'יש ארבע שכבות. לחצו על לרדת.') : t(lang, 'The round window shows the particles. Tap one answer.', 'La fenêtre ronde montre les particules. Touche une réponse.', 'החלון העגול מראה את החלקיקים. לחצו על תשובה אחת.') }}
       actions={phase === 'go' || phase === 'right' ? <Go icon={ArrowDown} onClick={down}>{t(lang, 'Go down', 'Descendre', 'לרדת')}</Go> : null}>
       {(box) => {

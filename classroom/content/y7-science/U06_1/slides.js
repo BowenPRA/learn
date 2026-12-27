@@ -16,6 +16,9 @@
 // the biggest words on the slide, with the reason smaller under it. Green is used for nothing
 // else. The pieces are src/components/Answers.jsx; the question slides are asks.jsx.
 //
+// ONE SET OF WORDS, slides 5 to 22: the PUSH travels; each particle moves backwards and forwards
+// and stays in its PLACE. Do not write "the squashed air travels" or "stays at home".
+//
 // The look and density of 3.4 Tides: one hook line, the write note, a picture
 // that fills its space. Copy-down: 6 written panels (4, 7, 12, 14, 18, 20) and 1
 // drawing (7).
@@ -115,7 +118,7 @@ export const slides = [
     eyebrowFr: 'Écoute d’abord · puis regarde au ralenti',
     eyebrowHe: 'קודם מקשיבים · אחר כך צופים בהילוך איטי',
     title: 'What Is Moving?',
-    titleFr: 'Qu’est-ce qui bouge ?',
+    titleFr: 'Qu’est-ce qui bouge ?',
     titleHe: 'מה זז?',
     widget: WhatIsMoving,
   },
@@ -133,20 +136,20 @@ export const slides = [
     titleHe: 'לרטוט (vibrate)',
     ratio: 45,
     inlineSvg: DIAGRAMS.STRING,
-    content: 'Try it: hold a **ruler** on your desk and flick it.',
-    contentFr: 'Essaie : tiens une **règle** au bord de ta table et fais-la vibrer.',
-    contentHe: 'נסו: החזיקו **סרגל** על קצה השולחן והקישו עליו.',
+    content: 'Try it: hold a **ruler** over the edge of your desk. Push the end down. Let go.',
+    contentFr: 'Essaie : tiens une **règle** au bord de ta table. Appuie sur le bout, puis lâche.',
+    contentHe: 'נסו: החזיקו **סרגל** מעבר לקצה השולחן. לחצו על הקצה כלפי מטה. שחררו.',
     notes: [
       {
         tone: 'write',
         text: '**Vibrate:** move **backwards and forwards** very quickly. Every sound comes from something that vibrates.',
-        textFr: '**Vibrer (vibrate) :** bouger **d’avant en arrière** (backwards and forwards) très vite. Tout son vient d’une chose qui vibre.',
+        textFr: '**Vibrer (vibrate) :** bouger **d’avant en arrière** (backwards and forwards) très vite. Tout son vient d’une chose qui vibre.',
         textHe: '**לרטוט (vibrate):** לזוז **קדימה ואחורה** (backwards and forwards) מהר מאוד. כל קול מגיע ממשהו שרוטט.',
       },
     ],
   },
 
-  // 5. How does sound get to your ear? Speaker, air, ear; then one red dot
+  // 5. How does sound get to your ear? Speaker, air, ear; then one red dot. The widget says it all
   {
     layout: 'showcase',
     accent: BLUE,
@@ -155,12 +158,9 @@ export const slides = [
     eyebrowFr: 'Au ralenti · dis-le d’abord',
     eyebrowHe: 'הילוך איטי · אמרו קודם',
     title: 'How Does Sound Get to Your Ear?',
-    titleFr: 'Comment le son arrive-t-il à ton oreille ?',
+    titleFr: 'Comment le son arrive-t-il à ton oreille ?',
     titleHe: 'איך הקול מגיע לאוזן?',
     widget: SoundToYourEar,
-    caption: 'Each dot is a **particle** of air. Before each press, say what will happen.',
-    captionFr: 'Chaque point est une **particule** d’air. Avant chaque clic, dis ce qui va se passer.',
-    captionHe: 'כל נקודה היא **חלקיק** של אוויר. לפני כל לחיצה, אמרו מה יקרה.',
   },
 
   // 6. Be the air: the class passes a push along
@@ -186,7 +186,7 @@ export const slides = [
         badgeFr: 'Essaie',
         badgeHe: 'נסו',
         text: 'Stand in a row, hands on the shoulders in front. The first one **pushes**, gently. Pass the push along. **Nobody walks!**',
-        textFr: 'Mettez-vous en file, les mains sur les épaules de devant. Le premier **pousse**, doucement. Passez la poussée. **Personne ne marche !**',
+        textFr: 'Mettez-vous en file, les mains sur les épaules de devant. Le premier **pousse**, doucement. Passez la poussée. **Personne ne marche !**',
         textHe: 'עמדו בשורה, ידיים על הכתפיים של מי שלפניכם. הראשון **דוחף**, בעדינות. העבירו את הדחיפה הלאה. **אף אחד לא הולך!**',
       },
     ],
@@ -213,13 +213,13 @@ export const slides = [
       {
         tone: 'write',
         text: '**Sound wave:** a vibration passed on from **particle** to particle.',
-        textFr: '**Onde sonore (sound wave) :** une vibration qui passe de **particule** en particule.',
+        textFr: '**Onde sonore (sound wave) :** une vibration qui passe de **particule** en particule.',
         textHe: '**גל קול (sound wave):** רטט שעובר מ**חלקיק** לחלקיק.',
       },
     ],
   },
 
-  // 8. Back to the starter: two sentences, a missing word in each
+  // 8. Back to the starter: two sentences, two words, one goes in each
   {
     layout: 'showcase',
     accent: PURPLE,
@@ -228,7 +228,7 @@ export const slides = [
     eyebrowFr: 'Retour au début · complète les phrases',
     eyebrowHe: 'חזרה לשאלת הפתיחה · השלימו את המשפטים',
     title: 'Why “Wave”?',
-    titleFr: 'Pourquoi « onde » ?',
+    titleFr: 'Pourquoi « onde » ?',
     titleHe: 'למה "גל"?',
     widget: WhyWave,
   },
@@ -242,7 +242,7 @@ export const slides = [
     eyebrowFr: 'Ardoises · A, B, C ou D · page 196',
     eyebrowHe: 'לוחות מחיקים · A, B, C או D · עמוד 196',
     title: 'Which Arrow?',
-    titleFr: 'Quelle flèche ?',
+    titleFr: 'Quelle flèche ?',
     titleHe: 'איזה חץ?',
     widget: WhichArrow,
   },
@@ -251,7 +251,7 @@ export const slides = [
   {
     layout: ['game'],
     title: 'How Far Is the Storm?',
-    titleFr: 'À quelle distance est l’orage ?',
+    titleFr: 'À quelle distance est l’orage ?',
     titleHe: 'כמה רחוקה הסערה?',
     widget: StormCount,
   },
@@ -269,7 +269,7 @@ export const slides = [
     eyebrowFr: 'Vrais sons · haut-parleurs allumés',
     eyebrowHe: 'צלילים אמיתיים · רמקולים דולקים',
     title: 'Loud or Quiet?',
-    titleFr: 'Fort ou faible ?',
+    titleFr: 'Fort ou faible ?',
     titleHe: 'חזק או שקט?',
     widget: LoudOrQuiet,
   },
@@ -287,14 +287,14 @@ export const slides = [
     titleHe: 'עוצמה (loudness)',
     ratio: 45,
     inlineSvg: DIAGRAMS.LOUD2,
-    content: 'Measure from the **middle line** to the **top**.',
-    contentFr: 'On mesure de la **ligne du milieu** jusqu’au **sommet**.',
-    contentHe: 'מודדים מ**הקו האמצעי** עד **הפסגה**.',
+    content: '**Amplitude:** from the **middle line** to the **top**.',
+    contentFr: '**Amplitude :** de la **ligne du milieu** au **sommet**.',
+    contentHe: '**משרעת (amplitude):** מ**הקו האמצעי** עד **הפסגה**.',
     notes: [
       {
         tone: 'write',
         text: '**Loudness:** how loud or quiet a sound is. A louder sound has a bigger **amplitude**: a taller wave.',
-        textFr: '**Intensité (loudness) :** si un son est fort ou faible. Un son plus fort a une plus grande **amplitude** : une onde plus haute.',
+        textFr: '**Intensité (loudness) :** si un son est fort ou faible. Un son plus fort a une plus grande **amplitude** : une onde plus haute.',
         textHe: '**עוצמה (loudness):** כמה הקול חזק או שקט. לקול חזק יותר יש **משרעת** (amplitude) גדולה יותר: גל גבוה יותר.',
       },
     ],
@@ -309,7 +309,7 @@ export const slides = [
     eyebrowFr: 'Vrais sons · haut-parleurs allumés',
     eyebrowHe: 'צלילים אמיתיים · רמקולים דולקים',
     title: 'High or Low?',
-    titleFr: 'Aigu ou grave ?',
+    titleFr: 'Aigu ou grave ?',
     titleHe: 'גבוה או נמוך?',
     widget: HighOrLow,
   },
@@ -327,20 +327,20 @@ export const slides = [
     titleHe: 'גובה הצליל (pitch)',
     ratio: 45,
     inlineSvg: DIAGRAMS.PITCH2,
-    content: 'The same time, the same height. Count the waves.',
-    contentFr: 'Le même temps, la même hauteur. Compte les ondes.',
-    contentHe: 'אותו זמן, אותו גובה. ספרו את הגלים.',
+    content: 'The same time, the same **amplitude**. Count the waves.',
+    contentFr: 'Le même temps, la même **amplitude**. Compte les ondes.',
+    contentHe: 'אותו זמן, אותה **משרעת**. ספרו את הגלים.',
     notes: [
       {
         tone: 'write',
         text: '**Pitch:** how high or low a sound is. A higher sound has **more waves** in the same time: faster vibrations.',
-        textFr: '**Hauteur (pitch) :** si un son est aigu (high) ou grave (low). Un son plus aigu a **plus d’ondes** dans le même temps : des vibrations plus rapides.',
+        textFr: '**Hauteur (pitch) :** si un son est aigu (high) ou grave (low). Un son plus aigu a **plus d’ondes** dans le même temps : des vibrations plus rapides.',
         textHe: '**גובה (pitch):** כמה הצליל גבוה או נמוך. לצליל גבוה יותר יש **יותר גלים** באותו זמן: רטט מהיר יותר.',
       },
     ],
   },
 
-  // 15. Which wave? The computer plays one of four
+  // 15. Which wave? The computer plays one of four; the class reads the waves, no words on them
   {
     layout: 'showcase',
     accent: BLUE,
@@ -349,11 +349,11 @@ export const slides = [
     eyebrowFr: 'Un jeu · tout le monde debout',
     eyebrowHe: 'משחק · כולם עומדים',
     title: 'Which Wave?',
-    titleFr: 'Quelle onde ?',
+    titleFr: 'Quelle onde ?',
     titleHe: 'איזה גל?',
     widget: WhichWave,
     caption: 'Write the **letter** and hold it up. Wrong? Sit down. The last ones standing win a prize ticket!',
-    captionFr: 'Écris la **lettre** et lève-la. Faux ? Assieds-toi. Les derniers debout gagnent un ticket !',
+    captionFr: 'Écris la **lettre** et lève-la. Faux ? Assieds-toi. Les derniers debout gagnent un ticket !',
     captionHe: 'כתבו את **האות** והרימו אותה. טעיתם? שבו. מי שנשאר עומד אחרון זוכה בכרטיס פרס!',
   },
 
@@ -363,14 +363,14 @@ export const slides = [
     accent: BLUE,
     icon: 'MessageSquare',
     eyebrow: 'What happens next? · page 195',
-    eyebrowFr: 'Que se passe-t-il ensuite ? · page 195',
+    eyebrowFr: 'Que se passe-t-il ensuite ? · page 195',
     eyebrowHe: 'מה יקרה עכשיו? · עמוד 195',
     title: 'Mr Bowen’s Karaoke',
     titleFr: 'Le karaoké de M. Bowen',
     titleHe: 'הקריוקי של מר בואן',
     widget: KaraokeStory,
     caption: 'Before each press, say the next **wave**: taller, or more waves?',
-    captionFr: 'Avant chaque clic, dis la prochaine **onde** : plus haute, ou plus d’ondes ?',
+    captionFr: 'Avant chaque clic, dis la prochaine **onde** : plus haute, ou plus d’ondes ?',
     captionHe: 'לפני כל לחיצה, אמרו מה יהיה **הגל** הבא: גבוה יותר, או יותר גלים?',
   },
 
@@ -388,7 +388,7 @@ export const slides = [
     ratio: 40,
     widget: EarOnDesk,
     content: 'Which is **louder**?',
-    contentFr: 'Lequel est **plus fort** ?',
+    contentFr: 'Lequel est **plus fort** ?',
     contentHe: 'מה **חזק יותר**?',
     notes: [
       {
@@ -423,7 +423,7 @@ export const slides = [
       {
         tone: 'write',
         text: '**Medium:** the substance a sound wave moves through. It can be a **solid**, a **liquid** or a **gas**.',
-        textFr: '**Milieu (medium) :** la substance que l’onde sonore traverse. Un **solide**, un **liquide** ou un **gaz**.',
+        textFr: '**Milieu (medium) :** la substance que l’onde sonore traverse. Un **solide**, un **liquide** ou un **gaz**.',
         textHe: '**תווך (medium):** החומר שגל הקול עובר דרכו. הוא יכול להיות **מוצק**, **נוזל** או **גז**.',
       },
     ],
@@ -456,14 +456,14 @@ export const slides = [
     titleHe: 'אין קול בריק',
     ratio: 40,
     inlineSvg: DIAGRAMS.VACUUM,
-    content: 'This astronaut is digging. Nobody can **hear** it.',
-    contentFr: 'Cet astronaute creuse. Personne ne peut l’**entendre**.',
-    contentHe: 'האסטרונאוט הזה חופר. אף אחד לא יכול **לשמוע** את זה.',
+    content: 'On the Moon, astronauts talk by **radio**. Why?',
+    contentFr: 'Sur la Lune, les astronautes se parlent par **radio**. Pourquoi ?',
+    contentHe: 'על הירח, אסטרונאוטים מדברים זה עם זה ב**רדיו**. למה?',
     notes: [
       {
         tone: 'write',
         text: '**Vacuum:** a space with no particles. Sound cannot travel in a vacuum: there is nothing to vibrate.',
-        textFr: '**Vide (vacuum) :** un espace sans particules. Le son ne voyage pas dans le vide : il n’y a rien pour vibrer.',
+        textFr: '**Vide (vacuum) :** un espace sans particules. Le son ne voyage pas dans le vide : il n’y a rien pour vibrer.',
         textHe: '**ריק (vacuum):** מקום בלי חלקיקים. קול לא יכול לעבור בריק: אין מה שירטוט.',
       },
     ],
@@ -498,14 +498,14 @@ export const slides = [
     eyebrowFr: 'Avant de partir',
     eyebrowHe: 'לפני שיוצאים',
     title: 'Can You Do These?',
-    titleFr: 'Sais-tu faire ceci ?',
+    titleFr: 'Sais-tu faire ceci ?',
     titleHe: 'אתם יודעים לעשות את זה?',
     content: '> Check your notebook: **6 written panels** and **1 drawing**.',
-    contentFr: '> Vérifie ton cahier : **6 encadrés recopiés** et **1 dessin**.',
+    contentFr: '> Vérifie ton cahier : **6 encadrés recopiés** et **1 dessin**.',
     contentHe: '> בדקו את המחברת: **6 מסגרות מועתקות** ו**ציור אחד**.',
     items: [
       { text: 'Say what **vibrates** to make a sound.', textFr: 'Dire ce qui **vibre** pour faire un son.', textHe: 'להגיד מה **רוטט** כדי ליצור קול.' },
-      { text: 'Explain how a **sound wave** gets to your ear, and why the air stays.', textFr: 'Expliquer comment une **onde sonore** arrive à ton oreille, et pourquoi l’air reste.', textHe: 'להסביר איך **גל קול** מגיע לאוזן, ולמה האוויר נשאר.' },
+      { text: 'Explain how a **sound wave** gets to your ear, and what the air does.', textFr: 'Expliquer comment une **onde sonore** arrive à ton oreille, et ce que fait l’air.', textHe: 'להסביר איך **גל קול** מגיע לאוזן, ומה האוויר עושה.' },
       { text: 'Draw a **louder** wave and a **higher** wave.', textFr: 'Dessiner une onde plus **forte** et une onde plus **aiguë**.', textHe: 'לצייר גל **חזק** יותר וגל **גבוה** יותר.' },
       { text: 'Explain why sound needs a **medium**, and why a **vacuum** is silent.', textFr: 'Expliquer pourquoi le son a besoin d’un **milieu**, et pourquoi le **vide** est silencieux.', textHe: 'להסביר למה קול צריך **תווך**, ולמה ב**ריק** יש שקט.' },
     ],
@@ -515,7 +515,7 @@ export const slides = [
   {
     layout: ['game'],
     title: 'BOOM?',
-    titleFr: 'BOUM ?',
+    titleFr: 'BOUM ?',
     titleHe: 'בום?',
     widget: Boom,
   },

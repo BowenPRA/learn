@@ -207,7 +207,7 @@ export const UNITS = [
     // and a submarine that find things with echoes, then an echo studio) and a quiz. 100 XP.
     track: 'Y7_SCI', unit: 'U06_2', classKey: 'science:Year 7', label: '6.2', teacher: 'Mr. Bowen',
     title: 'Reflections of Sound', titleFr: 'Les réflexions du son', titleHe: 'החזרות של קול',
-    subtitle: 'Why you hear yourself again in a cave, and how to find things in the dark. Turn your sound on.',
+    subtitle: 'Why you hear your voice again in a cave, and how to find things in the dark. Turn your sound on.',
     subtitleFr: 'Pourquoi tu t’entends encore dans une grotte, et comment trouver des choses dans le noir. Mets le son.',
     subtitleHe: 'למה שומעים את עצמנו שוב במערה, ואיך מוצאים דברים בחושך. הדליקו את הקול.',
     classroom: { course: 'y7-science', slug: 'U06_2' },

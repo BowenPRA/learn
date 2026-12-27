@@ -92,7 +92,7 @@ const CLIPS = [
       { id: 'after', words: ['after the smoke', 'après la fumée', 'אחרי העשן'], fix: { start: 3 }, right: true },
     ],
     told: ['You see it first, and hear it later.', 'On le voit d’abord, on l’entend après.', 'קודם רואים, אחר כך שומעים.'],
-    why: ['Light gets to you almost at once. Sound is slower.', 'La lumière arrive presque tout de suite. Le son est plus lent.', 'האור מגיע אליכם כמעט מיד. הקול איטי יותר.'],
+    why: ['Light is much faster than sound.', 'La lumière est bien plus rapide que le son.', 'האור מהיר הרבה יותר מהקול.'],
   },
   {
     id: 'moon', film: FILMS.moon, sound: SOUNDS.drum,

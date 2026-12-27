@@ -11,7 +11,7 @@ import { Megaphone } from 'lucide-react'
 import { Answer } from '../../../src/components/Answers.jsx'
 import { Btn } from '../U03_models/ui.jsx'
 import { FONT, INK, arrow } from './art.js'
-import { t, say, svgText } from './words.js'
+import { t, say, svgText, dec, ltr } from './words.js'
 import { Again, Bar } from './page.jsx'
 import cliffPic from './images/cliff.jpg'
 
@@ -33,7 +33,7 @@ function arcs(cx, cy, r, dir) {
   for (const k of [0, 26, 52]) {
     const q = r - k
     if (q < 14) continue
-    const a = Math.min(0.62, 92 / q)
+    const a = Math.min(0.62, 76 / q)
     d += `M${n1(cx + dir * q * Math.cos(a))} ${n1(cy - q * Math.sin(a))}A${n1(q)} ${n1(q)} 0 0 ${dir > 0 ? 1 : 0} ${n1(cx + dir * q * Math.cos(a))} ${n1(cy + q * Math.sin(a))}`
   }
   return d
@@ -62,14 +62,14 @@ export function NearFar({ lang = 'en', isDisplayMode: big = false }) {
         const back = gone && run >= trip && s < 2 * trip
         e[`out${i}`].setAttribute('d', out ? arcs(X0 - 60, y, 60 + run * SPEED * PX, 1) : '')
         e[`back${i}`].setAttribute('d', back ? arcs(cliff + 60, y, 60 + (run - trip) * SPEED * PX, -1) : '')
-        e[`time${i}`].textContent = (gone ? run : 0).toFixed(1)
+        e[`time${i}`].textContent = dec(lang, (gone ? run : 0).toFixed(1))
         const home = gone && s >= 2 * trip
         e[`box${i}`].setAttribute('fill', home ? '#c25e12' : '#17324a')
       })
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [lang])
 
   useEffect(() => {
     if (step !== 1) return undefined
@@ -108,17 +108,16 @@ export function NearFar({ lang = 'en', isDisplayMode: big = false }) {
                   <path data-p={`back${i}`} d="" fill="none" stroke={BACK} strokeWidth="17" strokeLinecap="round" />
                 </g>
                 <g dangerouslySetInnerHTML={{ __html: megaphone(y) }} />
-                <text x={cliff + (i ? 0 : 200)} y={l.y + (i ? 0 : 76)} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={INK} opacity={i ? 0 : 1} {...svgText(lang)}>{i ? '' : names[0]}</text>
-                {i === 1 && <text x={cliff - 24} y={l.y + 56} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={INK} {...svgText(lang, 'end')}>{names[1]}</text>}
+                <text x="28" y={l.y + 46} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={INK} {...svgText(lang)}>{names[i]}</text>
                 {step === 3 && (
                   <g>
                     <g dangerouslySetInnerHTML={{ __html: arrow(X0 + 8, y - 30, cliff - 8, y - 30, OUT, 8, 28) + arrow(cliff - 8, y + 34, X0 + 8, y + 34, BACK, 16, 40) }} />
-                    <rect x={(X0 + cliff) / 2 - 104} y={y - 26} width="208" height="56" rx="12" fill={i ? '#fff' : '#3d7a1c'} stroke={i ? INK : '#2c5a13'} strokeWidth="3" />
-                    <text x={(X0 + cliff) / 2} y={y + 16} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={i ? INK : '#fff'} textAnchor="middle">{i ? '343 m' : '170 m'}</text>
+                    <text x={(X0 + cliff) / 2 + 20} y={y - 48} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={OUT} {...svgText(lang, 'middle')}>{t(lang, 'there:', 'aller :', 'הלוך:')} {ltr(i ? '343 m' : '170 m')}</text>
+                    <text x={(X0 + cliff) / 2 + 20} y={y + 86} fontFamily={FONT} fontSize="42" fontWeight="bold" fill="#b85f0d" {...svgText(lang, 'middle')}>{t(lang, 'back:', 'retour :', 'חזור:')} {ltr(i ? '343 m' : '170 m')}</text>
                   </g>
                 )}
                 <rect data-p={`box${i}`} x={CLOCK - 92} y={l.y + 34} width="250" height={LH - 68} rx="22" fill="#17324a" />
-                <text x={CLOCK + 34} y={l.y + 148} fontFamily={FONT} fontSize="104" fontWeight="bold" fill="#fff" textAnchor="middle" data-p={`time${i}`}>0.0</text>
+                <text x={CLOCK + 34} y={l.y + 148} fontFamily={FONT} fontSize="104" fontWeight="bold" fill="#fff" textAnchor="middle" data-p={`time${i}`}>{dec(lang, '0.0')}</text>
                 <text x={CLOCK + 34} y={l.y + 200} fontFamily={FONT} fontSize="36" fontWeight="bold" fill="#fff" {...svgText(lang, 'middle')}>{t(lang, 'seconds', 'secondes', 'שניות')}</text>
               </g>
             )
@@ -129,7 +128,7 @@ export function NearFar({ lang = 'en', isDisplayMode: big = false }) {
         {step < 2
           ? <Btn big={big} tone="orange" icon={Megaphone} disabled={step === 1} onClick={shout}>{say(lang, t(lang, 'Shout!', 'Crier !', 'צועקים!'))}</Btn>
           : (
-            <Answer open={step === 3} onToggle={() => setStep(step === 3 ? 2 : 3)} lang={lang} big={big} why={t(lang, 'Not 343! It went there and back.', 'Pas 343 ! Il a fait l’aller et le retour.', 'לא 343! הוא עשה הלוך וחזור.')}>
+            <Answer open={step === 3} onToggle={() => setStep(step === 3 ? 2 : 3)} lang={lang} big={big} why={t(lang, '343 m is there and back. Take half.', '343 m, aller et retour. La moitié !', '343 מטר זה הלוך וחזור. קחו חצי.')}>
               {t(lang, 'About 170 metres', 'Environ 170 mètres', 'בערך 170 מטר')}
             </Answer>
           )}

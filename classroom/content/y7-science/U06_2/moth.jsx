@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Radio, ChevronRight } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
 import { FONT } from './art.js'
-import { t, say } from './words.js'
+import { t, say, dec } from './words.js'
 import { Page, Heading, Card, Foot, Ask, Again } from './page.jsx'
 import { OUT, BACK } from './look.js'
 import batPic from './images/bat.jpg'
@@ -99,9 +99,11 @@ export function FindTheMoth({ lang = 'en' }) {
         )}
         {phase === 'light' && r.time && (
           <g>
-            <circle cx={mx} cy={my} r="128" fill="#ffe9a8" opacity="0.2" />
-            <circle cx={mx} cy={my} r="92" fill="#ffe9a8" opacity="0.28" />
+            <circle cx={mx} cy={my} r="106" fill="#ffe9a8" opacity="0.2" />
+            <circle cx={mx} cy={my} r="78" fill="#ffe9a8" opacity="0.28" />
             <image href={mothPic} x={mx - 105} y={my - 84} width="210" height="168" transform={`rotate(-70 ${mx} ${my})`} />
+            {/* how far away it is: 343 × time ÷ 2 */}
+            <text x={mx + (mx > 1200 ? -124 : 124)} y={my + 20} fontFamily={FONT} fontSize="58" fontWeight="bold" fill="#ffd54a" textAnchor={mx > 1200 ? 'end' : 'start'}>{dec(lang, `${((343 * r.time) / 2).toFixed(1)} m`)}</text>
           </g>
         )}
         {/* how long the echo took */}
@@ -110,13 +112,13 @@ export function FindTheMoth({ lang = 'en' }) {
         </text>
         <rect x={BAR_X} y={BAR_Y} width={BAR_W} height="34" rx="8" fill="#ffffff" opacity="0.16" />
         <rect data-p="bar" x={BAR_X} y={BAR_Y} width="0" height="34" rx="8" fill={heard && r.time ? BACK : OUT} />
-        <text x={BAR_X + BAR_W / 4} y={BAR_Y + 78} fontFamily={FONT} fontSize="32" fontWeight="bold" fill="#fff" textAnchor="middle">0.01 s</text>
-        <text x={BAR_X + BAR_W / 2} y={BAR_Y + 78} fontFamily={FONT} fontSize="32" fontWeight="bold" fill="#fff" textAnchor="middle">0.02 s</text>
-        <text x={BAR_X + (BAR_W * 3) / 4} y={BAR_Y + 78} fontFamily={FONT} fontSize="32" fontWeight="bold" fill="#fff" textAnchor="middle">0.03 s</text>
+        <text x={BAR_X + BAR_W / 4} y={BAR_Y + 78} fontFamily={FONT} fontSize="32" fontWeight="bold" fill="#fff" textAnchor="middle">{dec(lang, '0.01 s')}</text>
+        <text x={BAR_X + BAR_W / 2} y={BAR_Y + 78} fontFamily={FONT} fontSize="32" fontWeight="bold" fill="#fff" textAnchor="middle">{dec(lang, '0.02 s')}</text>
+        <text x={BAR_X + (BAR_W * 3) / 4} y={BAR_Y + 78} fontFamily={FONT} fontSize="32" fontWeight="bold" fill="#fff" textAnchor="middle">{dec(lang, '0.03 s')}</text>
         <path d={`M ${BAR_X + BAR_W / 4} ${BAR_Y} v 44 M ${BAR_X + BAR_W / 2} ${BAR_Y} v 44 M ${BAR_X + (BAR_W * 3) / 4} ${BAR_Y} v 44`} stroke="#fff" strokeWidth="4" />
       </svg>
 
-      <Heading lang={lang} eyebrow={t(lang, `Useful echoes · page 204 · round ${round + 1} of 4`, `Des échos utiles · page 204 · manche ${round + 1} sur 4`, `הדים שימושיים · עמוד 204 · סיבוב ${round + 1} מתוך 4`)} title={t(lang, 'Find the Moth', 'Trouve le papillon', 'מצאו את העש')} />
+      <Heading lang={lang} eyebrow={t(lang, `Page 204 · 100 times slower · round ${round + 1} of 4`, `Page 204 · 100 fois plus lent · manche ${round + 1} sur 4`, `עמוד 204 · פי 100 יותר לאט · סיבוב ${round + 1} מתוך 4`)} title={t(lang, 'Find the Moth', 'Trouve le papillon', 'מצאו את העש')} />
 
       <Foot
         button={(
@@ -129,7 +131,7 @@ export function FindTheMoth({ lang = 'en' }) {
       >
         {heard ? (
           <Ask narrow lang={lang} open={phase === 'light'} onToggle={() => setPhase(phase === 'light' ? 'heard' : 'light')} label={t(lang, 'Light on', 'Allumer', 'מדליקים אור')}
-            question={t(lang, 'Point to the moth! Is it near or far?', 'Montre-le ! Proche ou loin ?', 'הצביעו על העש! הוא קרוב או רחוק?')}>
+            question={t(lang, 'Where is the moth? Point!', 'Où est le papillon ? Montre-le !', 'איפה העש? הצביעו!')}>
             {t(lang, ...r.say)}
           </Ask>
         ) : (

@@ -1,4 +1,4 @@
-// SCREEN 9. A real lake of lava (Erta Ale, Ethiopia). The student taps some molten rock and then a
+// SCREEN 9. A real lake of molten rock (Erta Ale, Ethiopia). The student taps some molten rock and then a
 // solid piece, on the photo: the picture's own colour at that point decides. Then the real film,
 // silent and speeded up: the black pieces ride on the molten rock, as the plates do.
 // The film is the classroom deck's, shown from YouTube; without the internet the photo stays.
@@ -70,14 +70,14 @@ export function Lake({ lang, done, onDone }) {
   return (
     <Frame lang={lang} photo done={done || told}
       ask={told ? t(lang, 'The Earth’s crust is in pieces too. They ride on hot rock that flows.', 'La croûte terrestre est aussi en morceaux, portés par la roche chaude qui coule.', 'גם הקרום של כדור הארץ שבור לחתיכות. הן נעות על סלע חם שזורם.')
-        : phase === 'film' ? t(lang, 'Watch the black pieces.', 'Regarde les morceaux noirs.', 'הסתכלו על החתיכות השחורות.')
+        : phase === 'film' ? t(lang, 'Watch one black piece.', 'Suis un morceau noir.', 'עקבו אחרי חתיכה שחורה אחת.')
           : phase === 'ready' ? t(lang, 'What will the solid pieces do?', 'Que vont faire les morceaux solides ?', 'מה יעשו החתיכות המוצקות?')
             : phase === 'solid' ? t(lang, 'Now tap a piece of solid rock on the lake.', 'Touche maintenant un morceau de roche solide sur le lac.', 'עכשיו לחצו על חתיכה של סלע מוצק באגם.')
               : t(lang, 'This lake is not water. It is rock! Tap some molten rock.', 'Ce lac n’est pas de l’eau. C’est de la roche ! Touche de la roche en fusion.', 'האגם הזה הוא לא מים. הוא סלע! לחצו על סלע מותך.')}
       say={told ? { kind: 'good', text: t(lang, 'So that is how the land moves. Wegener never knew.', 'Voilà comment les terres bougent. Wegener ne l’a jamais su.', 'אז ככה היבשה זזה. וגנר אף פעם לא ידע.') }
         : miss ? { kind: 'miss', text: miss.how === 'wall' ? t(lang, 'That is the wall round the lake. Tap on the lake.', 'Ça, c’est la paroi autour du lac. Touche le lac.', 'זה הקיר שסביב האגם. לחצו על האגם.')
-          : miss.how === 'molten' ? t(lang, 'That rock is black and cold. Molten rock is so hot that it glows.', 'Cette roche est noire et froide. La roche en fusion est si chaude qu’elle brille.', 'הסלע הזה שחור וקר. סלע מותך כל כך חם שהוא זוהר.')
-            : t(lang, 'That is molten: it glows. Solid rock is dark.', 'Ça, c’est en fusion : ça brille. La roche solide est sombre.', 'זה מותך: הוא זוהר. סלע מוצק הוא כהה.') }
+          : miss.how === 'molten' ? t(lang, 'The black pieces are solid rock. Molten rock is so hot that it glows.', 'Les morceaux noirs sont de la roche solide. La roche en fusion est si chaude qu’elle brille.', 'החתיכות השחורות הן סלע מוצק. סלע מותך כל כך חם שהוא זוהר.')
+            : t(lang, 'That is molten rock: it glows. The black pieces are solid rock.', 'Ça, c’est de la roche en fusion : elle brille. Les morceaux noirs sont de la roche solide.', 'זה סלע מותך: הוא זוהר. החתיכות השחורות הן סלע מוצק.') }
           : { kind: 'hint', text: phase === 'film' ? (film === 'ready' ? t(lang, 'A real film from Ethiopia, speeded up. It has no sound.', 'Un vrai film d’Éthiopie, accéléré. Il n’a pas de son.', 'סרט אמיתי מאתיופיה, מואץ. אין בו קול.') : film === 'trouble' ? t(lang, 'The film needs the internet. In it, the black pieces move.', 'Le film a besoin d’internet. Dedans, les morceaux noirs bougent.', 'הסרט צריך אינטרנט. בסרט החתיכות השחורות זזות.') : t(lang, 'The film is coming…', 'Le film arrive…', 'הסרט מגיע…'))
             : phase === 'ready' ? t(lang, 'Think first. Then press Play the film.', 'Réfléchis d’abord. Puis appuie sur Voir le film.', 'קודם תחשבו. אחר כך לחצו על הפעלת הסרט.')
               : t(lang, 'Molten means so hot that it is liquid.', 'En fusion : si chaud que c’est liquide.', 'מותך פירושו כל כך חם שהוא נוזלי.') }}
@@ -88,8 +88,8 @@ export function Lake({ lang, done, onDone }) {
         const asking = phase === 'molten' || phase === 'solid'
         return (
           <>
-            <div ref={holder} className="absolute" style={{ left: f.x, top: f.y, width: f.w, height: f.h }}><FilmLoop film={FILM} title={t(lang, 'A lake of lava', 'Un lac de lave', 'אגם לבה')} onChange={setFilm} /></div>
-            <button type="button" tabIndex={asking ? 0 : -1} aria-label={t(lang, 'A lake of lava at night. Its black top is broken into pieces', 'Un lac de lave la nuit. Sa surface noire est cassée en morceaux', 'אגם לבה בלילה. פני האגם השחורים שבורים לחתיכות')}
+            <div ref={holder} className="absolute" style={{ left: f.x, top: f.y, width: f.w, height: f.h }}><FilmLoop film={FILM} title={t(lang, 'A lake of molten rock', 'Un lac de roche en fusion', 'אגם של סלע מותך')} onChange={setFilm} /></div>
+            <button type="button" tabIndex={asking ? 0 : -1} aria-label={t(lang, 'A lake of molten rock at night. Its black top is broken into pieces', 'Un lac de roche en fusion la nuit. Sa surface noire est cassée en morceaux', 'אגם של סלע מותך בלילה. פני האגם השחורים שבורים לחתיכות')}
               onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); tap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) }}
               className={`absolute max-w-none transition-opacity duration-700 ${asking ? 'cursor-crosshair' : 'pointer-events-none'}`} style={{ left: p.x, top: p.y, width: p.w, height: p.h, opacity: playing && film === 'ready' ? 0 : 1 }}>
               <img src={lake} alt="" draggable={false} className="absolute inset-0 h-full w-full" />

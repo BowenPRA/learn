@@ -19,11 +19,13 @@ import { RINGS, ortho, placed, relative, spot, turn, STILL } from './geo.js'
 import { useGlide } from './glide.js'
 import { LandMap } from './landmap.jsx'
 import { MapPage, Tag } from './bits.jsx'
+import { usePhone } from './phone.js'
 
 const FIT = 140
-const BOX = [1600, 720]
-const CX = 850, CY = 366, R = 488, BALL = [-14, -11]
-const MAP = ortho(CX, CY, R, ...BALL)
+const R = 488, BALL = [-14, -11]
+const view = (box, cx, cy, tx, ty) => ({ box, cx, cy, tx, ty, map: ortho(cx, cy, R, ...BALL) })
+// on a phone the two clues stand under the globe, so the globe can be bigger
+const WIDE = view([1600, 720], 850, 366, 350, 300), NARROW = view([1040, 1460], 520, 740, 520, 1290)
 // Patches in Africa's own places (where the join was): a middle, a size and a tilt.
 const ROCKS = [
   { lon: -3, lat: 6.5, w: 15, h: 7, tilt: -10, fill: '#b36bff' },
@@ -39,6 +41,7 @@ const OVALS = ROCKS.map(oval)
 
 export function DoTheyFit({ lang = 'en', isDisplayMode: big = false }) {
   const [k, setK] = useState(0)
+  const { box: BOX, cx: CX, cy: CY, tx, ty, map: MAP } = usePhone() ? NARROW : WIDE
   const [near, send] = useGlide(0) // 0 today, 1 pushed together
   const still = k === 0 ? near === 0 : near === 1
   const go = (n) => { setK(n); if (n < 2) send(n, n === 0 ? 0 : 3.4) }
@@ -46,12 +49,13 @@ export function DoTheyFit({ lang = 'en', isDisplayMode: big = false }) {
   const back = relative('SAM', 'AFR', FIT)
   const undo = [back[0], -back[1], -back[2], -back[3]]
   const land = (b, turned) => RINGS[b].map((r) => MAP.ring(placed(r, turned))).join('')
+  // the next question waits until the land has stopped
   const prompt = [
     t(lang, 'Look at the two coasts. What do you notice?', 'Regarde les deux côtes. Que remarques-tu ?', 'הסתכלו על שני החופים. מה אתם שמים לב?'),
-    t(lang, 'Very old rocks, in three colours. Do they go on in Africa?', 'Des roches très anciennes, en trois couleurs. Continuent-elles en Afrique ?', 'סלעים עתיקים מאוד, בשלושה צבעים. האם הם ממשיכים באפריקה?'),
+    t(lang, 'Three kinds of very old rock. Are the same rocks in Africa?', 'Trois sortes de roches très anciennes. Y a-t-il les mêmes en Afrique ?', 'שלושה סוגים של סלע עתיק מאוד. האם אותם סלעים נמצאים באפריקה?'),
     t(lang, 'Two clues: the shapes and the rocks.', 'Deux indices : les formes et les roches.', 'שני רמזים: הצורות והסלעים.'),
-  ][k]
-  const name = (lon, lat, words) => { const [x, y] = MAP.dot(spot(lon, lat)); return <text key={words} x={x} y={y} fontFamily={FONT} fontSize="40" fontWeight="900" fill="#ffffff" stroke="#07111c" strokeWidth="10" paintOrder="stroke" strokeLinejoin="round" {...svgText(lang, 'middle')}>{words}</text> }
+  ][k === 1 && !still ? 0 : k]
+  const name = (v, words) => { const [x, y] = MAP.dot(v); return <text key={words} x={x} y={y} fontFamily={FONT} fontSize="40" fontWeight="900" fill="#ffffff" stroke="#07111c" strokeWidth="10" paintOrder="stroke" strokeLinejoin="round" {...svgText(lang, 'middle')}>{words}</text> }
 
   return (
     <MapPage lang={lang} big={big} className="bg-[#0d3b63]"
@@ -73,10 +77,10 @@ export function DoTheyFit({ lang = 'en', isDisplayMode: big = false }) {
         </defs>
         {k >= 1 && still && <g clipPath="url(#m63-sam)" className="animate-in fade-in duration-700">{OVALS.map((o, i) => <path key={i} d={MAP.ring(o.map((v) => turn(q, turn(undo, v))))} fill={ROCKS[i].fill} opacity="0.9" />)}</g>}
         {k >= 2 && <g clipPath="url(#m63-afr)" className="animate-in fade-in duration-700">{OVALS.map((o, i) => <path key={i} d={MAP.ring(o)} fill={ROCKS[i].fill} opacity="0.9" />)}</g>}
-        {k === 0 && name(-58, -12, t(lang, 'South America', 'Amérique du Sud', 'דרום אמריקה'))}
-        {k === 0 && name(20, 5, t(lang, 'Africa', 'Afrique', 'אפריקה'))}
-        {k >= 1 && still && <Tag x={350} y={300} lang={lang} size={44} width={600}>{t(lang, '1 The shapes fit!', '1 Les formes s’emboîtent !', '1 הצורות מתאימות!')}</Tag>}
-        {k >= 2 && <Tag x={350} y={404} lang={lang} size={44} width={600}>{t(lang, '2 The rocks match!', '2 Les mêmes roches !', '2 הסלעים זהים!')}</Tag>}
+        {name(turn(q, spot(-65, -14)), t(lang, 'South America', 'Amérique du Sud', 'דרום אמריקה'))}
+        {name(spot(17, 19), t(lang, 'Africa', 'Afrique', 'אפריקה'))}
+        {k >= 1 && still && <Tag x={tx} y={ty} lang={lang} size={44} width={600}>{t(lang, '1 The shapes fit!', '1 Les formes s’emboîtent !', '1 הצורות מתאימות!')}</Tag>}
+        {k >= 2 && <Tag x={tx} y={ty + 104} lang={lang} size={44} width={600}>{t(lang, '2 The rocks match!', '2 Les mêmes roches !', '2 הסלעים זהים!')}</Tag>}
       </LandMap>
     </MapPage>
   )

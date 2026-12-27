@@ -66,7 +66,7 @@ function World({ box, good, wrong, star, onTap, lang }) {
     <svg viewBox={`-8 -8 ${g.W} ${g.H}`} onClick={press} className={`absolute inset-0 h-full w-full ${onTap ? 'cursor-crosshair' : ''}`} role="img" aria-label={t(lang, 'A satellite map of the world with the edges of the plates in red', 'Une carte satellite du monde avec les bords des plaques en rouge', 'מפת לוויין של העולם עם גבולות הלוחות באדום')}>
       <FlatMap m={m} id="u063-flat">
         {good && <g key={good} opacity="0.6" className="animate-in fade-in duration-500"><path d={plateShape(m, good)} fill={shade} stroke={shade} strokeWidth="3" strokeLinejoin="round" /></g>}
-        {wrong && wrong !== 'edge' && <g key={wrong} opacity="0.45" className="animate-in fade-in duration-200"><path d={plateShape(m, wrong)} fill="#ffb199" stroke="#ffb199" strokeWidth="3" strokeLinejoin="round" /></g>}
+        {wrong && wrong !== 'edge' && <g key={`${wrong}?`} opacity="0.45" className="animate-in fade-in duration-200"><path d={plateShape(m, wrong)} fill="#ffb199" stroke="#ffb199" strokeWidth="3" strokeLinejoin="round" /></g>}
         <RedEdges m={m} />
       </FlatMap>
       {star && <Star x={hx} y={hy} s={g.upright ? 0.8 : 0.9} name="Hội An" lang="en" />}

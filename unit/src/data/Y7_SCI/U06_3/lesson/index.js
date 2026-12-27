@@ -26,7 +26,7 @@ export const scenes = {
     { id: 'swimmer', C: Swimmer, of: 1, name: ['The swimmer', 'Le nageur', 'השחיין'] },
     { id: 'order', C: Order, of: 2, name: ['Four maps', 'Quatre cartes', 'ארבע מפות'] },
     { id: 'wegener', C: Wegener, of: 2, name: ['Alfred Wegener', 'Alfred Wegener', 'אלפרד וגנר'] },
-    { id: 'lake', C: Lake, of: 2, name: ['A lake of lava', 'Un lac de lave', 'אגם לבה'] },
+    { id: 'lake', C: Lake, of: 2, name: ['A lake of molten rock', 'Un lac de roche en fusion', 'אגם של סלע מותך'] },
     { id: 'foam', C: Foam, of: 2, name: ['Foam on hot water', 'De la mousse sur l’eau chaude', 'קלקר על מים חמים'] },
     { id: 'plates', C: Plates, of: 2, name: ['Which plate are we on?', 'Sur quelle plaque sommes-nous ?', 'על איזה לוח אנחנו?'] },
     { id: 'slow', C: Slow, of: 2, name: ['4 cm a year', '4 cm par an', '4 ס"מ בשנה'] },

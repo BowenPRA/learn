@@ -58,7 +58,7 @@ export function Bat({ scene, lang, done, onDone }) {
     misses.current += 1
     setTried((l) => [...l, id ?? 'none'])
     const p = list.find((x) => x.id === id)
-    setNote(!moth ? t(lang, 'Nothing there. Did an echo come back at all?', 'Rien ici. Un écho est-il revenu ?', 'אין שם כלום. האם בכלל חזר הד?')
+    setNote(!moth ? t(lang, 'Nothing there. The bar stayed blue: did an echo come back?', 'Rien ici. La barre est restée bleue : un écho est-il revenu ?', 'אין שם כלום. הפס נשאר כחול: האם חזר הד?')
       : !p ? t(lang, 'An echo did come back, so something is there. Look at the orange arrow.', 'Un écho est revenu : il y a quelque chose. Regarde la flèche orange.', 'הד כן חזר, אז יש שם משהו. הסתכלו על החץ הכתום.')
         : p.far !== moth.far ? (p.far < moth.far
           ? t(lang, 'Nothing there. The echo took longer: look further away.', 'Rien ici. L’écho a mis plus longtemps : cherche plus loin.', 'אין שם כלום. ההד לקח יותר זמן: חפשו רחוק יותר.')
@@ -79,8 +79,8 @@ export function Bat({ scene, lang, done, onDone }) {
             : t(lang, 'The time tells you how far. The arrow tells you where.', 'Le temps dit la distance. La flèche dit où.', 'הזמן אומר כמה רחוק. החץ אומר איפה.') }
         : note ? { kind: 'miss', text: note }
           : { kind: 'hint', text: phase === 'ready' ? t(lang, 'Sound on! Press Make a sound.', 'Mets le son ! Appuie sur Faire un son.', 'הדליקו את הקול! לחצו על השמעת קול.')
-            : phase === 'call' ? t(lang, 'Wait for the echo…', 'Attends l’écho…', 'חכו להד…')
-              : places === 'line' ? t(lang, 'Look at the bar. A short time means near.', 'Regarde la barre. Un temps court veut dire proche.', 'הסתכלו על הפס. זמן קצר אומר קרוב.')
+            : phase === 'call' ? t(lang, 'Watch the bar. It turns orange when the echo comes back.', 'Regarde la barre. Elle devient orange quand l’écho revient.', 'הסתכלו על הפס. הוא נעשה כתום כשההד חוזר.')
+              : places === 'line' ? t(lang, 'The bar is the time. Short bar: near. Long bar: far.', 'La barre, c’est le temps. Barre courte : proche. Barre longue : loin.', 'הפס הוא הזמן. פס קצר: קרוב. פס ארוך: רחוק.')
                 : t(lang, 'The bar says how far. The arrow says where.', 'La barre dit la distance. La flèche dit où.', 'הפס אומר כמה רחוק. החץ אומר איפה.') }}
       actions={light && !last ? <Go icon={ArrowRight} onClick={go}>{t(lang, 'Next moth', 'Un autre', 'העש הבא')}</Go>
         : <Go tone={phase === 'ready' || phase === 'call' ? 'next' : 'plain'} icon={phase === 'ready' || phase === 'call' ? Radio : RotateCcw} disabled={phase === 'call'} onClick={call}>{phase === 'ready' || phase === 'call' ? t(lang, 'Make a sound', 'Faire un son', 'השמעת קול') : t(lang, 'Again', 'Encore', 'שוב')}</Go>}>
@@ -88,7 +88,7 @@ export function Bat({ scene, lang, done, onDone }) {
         <>
           <Night box={box} list={list} moth={moth} wait={wait} phase={phase} tried={tried} t0={t0} lang={lang} onPick={heard ? answer : null} />
           {places === 'fan' && !light && (
-            <button type="button" onClick={() => answer(null)} disabled={!heard || tried.includes('none')} style={{ bottom: box.w < box.h * 1.05 ? (166 * box.w) / 900 : '9%' }} className={`absolute end-3 rounded-2xl border-[3px] border-b-[6px] px-4 py-2 text-base font-black transition-all active:translate-y-0.5 sm:end-6 sm:text-xl short:!py-1 short:!text-sm ${tried.includes('none') ? 'border-slate-600 bg-slate-700 text-slate-400 line-through' : heard ? 'border-slate-300 bg-white text-slate-900 hover:border-[#1cb0f6]' : 'border-slate-700 bg-slate-800 text-slate-500'}`}>
+            <button type="button" onClick={() => answer(null)} disabled={!heard || tried.includes('none')} style={{ bottom: box.w < box.h * 1.05 ? (214 * box.w) / 900 : '9%' }} className={`absolute end-3 rounded-2xl border-[3px] border-b-[6px] px-4 py-2 text-base font-black transition-all active:translate-y-0.5 sm:end-6 sm:text-xl short:!py-1 short:!text-sm ${tried.includes('none') ? 'border-slate-600 bg-slate-700 text-slate-400 line-through' : heard ? 'border-slate-300 bg-white text-slate-900 hover:border-[#1cb0f6]' : 'border-slate-700 bg-slate-800 text-slate-500'}`}>
               {t(lang, 'no moth here', 'pas de papillon ici', 'אין כאן עש')}
             </button>
           )}
@@ -172,10 +172,10 @@ function Night({ box, list, moth, wait, phase, tried, t0, lang, onPick }) {
           </g>
         )
       })}
-      <text x={g.barX} y={g.barY - 18} fontFamily={FONT} fontSize={f} fontWeight="800" fill="#fff" {...svgText(lang)}>{t(lang, 'time for the echo', 'temps de l’écho', 'הזמן של ההד')}</text>
+      <text x={g.barX} y={g.barY - 18} fontFamily={FONT} fontSize={f} fontWeight="800" fill="#fff" {...svgText(lang)}>{t(lang, 'time for the echo (100 times slower)', 'temps de l’écho (100 fois plus lent)', 'הזמן של ההד (לאט פי 100)')}</text>
       <rect x={g.barX} y={g.barY} width={g.barW} height="32" rx="9" fill="#fff" opacity="0.17" />
       <rect ref={bar} x={g.barX} y={g.barY} width="0" height="32" rx="9" fill={heard && moth ? BACK : OUT} />
-      {[1, 2, 3].map((k) => <g key={k}><path d={`M${g.barX + (g.barW * k) / 4} ${g.barY}v42`} stroke="#fff" strokeWidth="4" /><text x={g.barX + (g.barW * k) / 4} y={g.barY + 74} textAnchor="middle" fontFamily={FONT} fontSize={f} fontWeight="800" fill="#fff">{`0.0${k} s`}</text></g>)}
+      {[1, 2, 3].map((k) => <g key={k}><path d={`M${g.barX + (g.barW * k) / 4} ${g.barY}v42`} stroke="#fff" strokeWidth="4" /><text x={g.barX + (g.barW * k) / 4} y={g.barY + 74} textAnchor="middle" fontFamily={FONT} fontSize={f} fontWeight="800" fill="#fff">{`${lang === 'fr' ? '0,0' : '0.0'}${k} s`}</text></g>)}
     </svg>
   )
 }

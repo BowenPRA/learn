@@ -1,7 +1,7 @@
 // content/y7-science/U06_2/bounce.jsx
 // LIKE A BALL. One wall, two lanes. On top a ball rolls to the wall and comes back;
-// underneath, the speaker from 6.1 pushes the air once: a band of squashed air goes to
-// the wall and comes back. Together they reach the wall at the same moment. Out is
+// underneath, the speaker from 6.1 pushes the air once: the push goes to the wall and
+// comes back; each particle moves a little and stays in its place. Together they reach the wall at the same moment. Out is
 // blue, back is orange, as on every slide of this lesson.
 //
 // The model: the air at distance d does what the speaker did d / SPEED seconds ago,
@@ -85,8 +85,8 @@ export function LikeABall({ lang = 'en', isDisplayMode: big = false }) {
       e.spk.innerHTML = speaker(128, (TOP + BOTTOM) / 2, 0.92, Math.round(p * 2) / 2)
       const go = a != null && s - a < TRIP
       const come = a != null && s - a >= TRIP && s - a < 2 * TRIP + 0.4
-      e.goLabel.setAttribute('opacity', go ? 1 : 0)
-      e.comeLabel.setAttribute('opacity', come ? 1 : 0)
+      e.goLabel.setAttribute('visibility', go ? 'visible' : 'hidden')
+      e.comeLabel.setAttribute('visibility', come ? 'visible' : 'hidden')
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
@@ -112,7 +112,7 @@ export function LikeABall({ lang = 'en', isDisplayMode: big = false }) {
     ? t(lang, 'Roll the ball at the wall. What will it do?', 'Lance la balle vers le mur. Que va-t-elle faire ?', 'מגלגלים את הכדור אל הקיר. מה הוא יעשה?')
     : step === 1
       ? (back ? t(lang, 'It came back. What will a sound do?', 'Elle est revenue. Et un son, que va-t-il faire ?', 'הוא חזר. מה יעשה צליל?') : t(lang, 'Watch the ball…', 'Regarde la balle…', 'הסתכלו על הכדור…'))
-      : (back ? t(lang, 'The sound comes back too!', 'Le son revient aussi !', 'גם הצליל חוזר!') : t(lang, 'Watch the squashed air…', 'Regarde l’air comprimé…', 'הסתכלו על האוויר הדחוס…'))
+      : (back ? t(lang, 'The sound comes back too!', 'Le son revient aussi !', 'גם הצליל חוזר!') : t(lang, 'Watch the push…', 'Regarde la poussée…', 'הסתכלו על הדחיפה…'))
 
   return (
     <div className="flex h-full w-full select-none flex-col gap-3">
@@ -138,11 +138,11 @@ export function LikeABall({ lang = 'en', isDisplayMode: big = false }) {
           <path data-p="dots" d="" stroke="#5f7f96" strokeWidth="12" strokeLinecap="round" fill="none" />
           <g data-p="spk" />
           <text x="40" y={TOP + 6} fontFamily={FONT} fontSize="42" fontWeight="bold" fill={KEY} {...svgText(lang)}>{t(lang, 'a sound', 'un son', 'צליל')}</text>
-          <g data-p="goLabel" opacity="0">
+          <g data-p="goLabel" visibility="hidden">
             <rect x="620" y="196" width="280" height="58" rx="14" fill={OUT} />
             <text x="760" y="238" fontFamily={FONT} fontSize="38" fontWeight="bold" fill="#fff" {...svgText(lang, 'middle')}>{t(lang, 'going out', 'il part', 'יוצא')}</text>
           </g>
-          <g data-p="comeLabel" opacity="0">
+          <g data-p="comeLabel" visibility="hidden">
             <rect x="600" y="196" width="320" height="58" rx="14" fill="#b85f0d" />
             <text x="760" y="238" fontFamily={FONT} fontSize="38" fontWeight="bold" fill="#fff" {...svgText(lang, 'middle')}>{t(lang, 'coming back', 'il revient', 'חוזר')}</text>
           </g>

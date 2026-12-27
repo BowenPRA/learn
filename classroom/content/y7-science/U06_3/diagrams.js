@@ -1,6 +1,6 @@
 // content/y7-science/U06_3/diagrams.js
 // The one still diagram of Science 6.3: PLATES_CUT, slide 17. Two tectonic plates from the side,
-// moving apart on the hot rock of the mantle: an oceanic plate (thin, under the sea) and a
+// moving apart on the hot rock of the mantle, with magma coming up between them: an oceanic plate (thin, under the sea) and a
 // continental plate (thick, with land on it). Label <text> is written out literally so
 // `npm run audit:svg` can measure it. Not to scale.
 import { INK, FONT, plate, arrow } from './art.js'
@@ -31,7 +31,9 @@ export const DIAGRAMS = {
     <text x="150" y="222" font-family="${FONT}" font-size="34" font-weight="bold" fill="#ffffff" text-anchor="middle">ocean</text>
     <text x="198" y="296" font-family="${FONT}" font-size="38" font-weight="bold" fill="#ffffff" text-anchor="middle">oceanic plate</text>
     <text x="634" y="262" font-family="${FONT}" font-size="38" font-weight="bold" fill="#ffffff" stroke="#7a5230" stroke-width="7" paint-order="stroke" text-anchor="middle">continental plate</text>
-    <text x="420" y="522" font-family="${FONT}" font-size="36" font-weight="bold" fill="${INK}" text-anchor="middle">hot rock flows under them</text>
+    <path d="M 356 366 L 424 306" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="426" cy="304" r="7" fill="${INK}"/>
+    <text x="350" y="384" font-family="${FONT}" font-size="38" font-weight="bold" fill="${INK}" text-anchor="end">magma</text>
+    <text x="420" y="522" font-family="${FONT}" font-size="38" font-weight="bold" fill="${INK}" text-anchor="middle">mantle: hot rock that flows</text>
     ${arrow(330, 440, 130, 440, '#ffffff', 16, 46)}${arrow(510, 440, 710, 440, '#ffffff', 16, 46)}
     <rect x="12" y="12" width="816" height="536" rx="16" fill="none" stroke="#cbd5e1" stroke-width="3"/>
   </svg>`,

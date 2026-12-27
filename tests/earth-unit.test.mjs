@@ -50,7 +50,7 @@ test('only a flame in the middle moves the foam apart', () => {
 })
 
 test('a tap on the lake: glowing or dark, on the lake or on the wall', () => {
-  assert.ok(glows([255, 200, 60]) && glows([230, 110, 40]))
+  assert.ok(glows([255, 200, 60]) && glows([230, 110, 40]) && glows([243, 250, 239])) // the last: the white-hot middle
   assert.ok(!glows([60, 62, 75]) && !glows([140, 140, 150]))
   assert.ok(inLake(0.5, 0.6) && !inLake(0.5, 0.1) && !inLake(0.02, 0.95))
 })

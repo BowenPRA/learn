@@ -79,15 +79,16 @@ export function Desk({ lang, done, onDone }) {
   )
 }
 
-/** The particles of each, passing a push on: packed, loose, far apart. */
+/** The particles of each, passing a push on: packed, close but not in rows, far apart. */
 function Particles({ kind }) {
-  const gap = { solid: 27, liquid: 36, gas: 62 }[kind]
+  const gap = { solid: 27, liquid: 29, gas: 62 }[kind]
   const dots = []
-  for (let y = 14; y < 300; y += gap) for (let x = 14; x < 400; x += gap) dots.push([x + (kind === 'solid' ? 0 : (((x * 7 + y * 13) % 11) - 5) * (gap / 26)), y + (kind === 'solid' ? 0 : (((x * 3 + y * 5) % 9) - 4) * (gap / 26))])
+  const shift = kind === 'solid' ? 0 : kind === 'liquid' ? 0.55 : gap / 26
+  for (let y = 14; y < 300; y += gap) for (let x = 14; x < 400; x += gap) dots.push([x + (((x * 7 + y * 13) % 11) - 5) * shift, y + (((x * 3 + y * 5) % 9) - 4) * shift])
   return (
     <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
       <style>{'@keyframes u061-pass { 0%, 100% { transform: translateX(0) } 12% { transform: translateX(9px) } 24% { transform: translateX(-3px) } 34% { transform: translateX(0) } }'}</style>
-      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={kind === 'solid' ? 11 : 10} fill={kind === 'solid' ? '#8a5a2b' : '#fff'} fillOpacity={kind === 'liquid' ? 0.5 : kind === 'gas' ? 0.85 : 0.75} style={{ animation: `u061-pass 2.4s ${(x / 400) * (kind === 'solid' ? 0.35 : kind === 'liquid' ? 0.75 : 1.3)}s linear infinite` }} />)}
+      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={kind === 'solid' ? 11 : 10} fill={kind === 'solid' ? '#8a5a2b' : '#fff'} fillOpacity={kind === 'liquid' ? 0.42 : kind === 'gas' ? 0.85 : 0.75} style={{ animation: `u061-pass 2.4s ${(x / 400) * (kind === 'solid' ? 0.35 : kind === 'liquid' ? 0.75 : 1.3)}s linear infinite` }} />)}
     </svg>
   )
 }

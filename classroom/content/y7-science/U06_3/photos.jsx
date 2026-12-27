@@ -1,20 +1,23 @@
 // content/y7-science/U06_3/photos.jsx
 // Full-page slides with a photo or a map behind the question:
 //
-//   Swimmer      Mesosaurus: how did one animal get to Brazil and to South Africa?
+//   Swimmer      Mesosaurus: how did one animal get to Brazil and to South Africa? A small globe
+//                shows the two places and the sea between them; with the answer the sea closes
 //   BelieveHim   did most scientists believe Wegener? A vote, over a photo from his 1912 journey
 //   WhichPlate   the plate map (page 214): find Vietnam, name the plate; it lights up in green
 //   Evidence     slide 13's picture frame: the three clues, each a picture
 //   HowFar       4 cm a year: in 12 years, and in 100 million years
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, X, Hand } from 'lucide-react'
 import { Answer, Blank } from '../../../src/components/Answers.jsx'
 import { useChoice } from '../../../src/lib/answers.js'
 import { Page, Heading, Card, Foot, Ask, Again } from '../U06_2/page.jsx'
-import { t, pick3 } from './words.js'
+import { t, pick3, svgText } from './words.js'
 import { FONT, arrow } from './art.js'
 import { PLATES, HOI_AN } from './world.js'
 import { EURASIA } from './eurasia.js'
+import { ortho, relative, spot, turn } from './geo.js'
+import { useGlide } from './glide.js'
 import { LandMap } from './landmap.jsx'
 import { MapPage, Pic, Pin, Tag } from './bits.jsx'
 import { SHADOW } from '../U06_2/look.js'
@@ -40,6 +43,29 @@ function Pill({ state, letter, onClick, children, lang, icon: Icon, flip, small 
   )
 }
 
+// Two real places: São Mateus do Sul, Brazil, and the Northern Cape, South Africa. Between them
+// lie 6200 to 6400 km of sea. The push together is the one of slide 9.
+const FIT = 140
+const SEA = ortho(350, 262, 372, -14, -27)
+const BRAZIL = spot(-50.4, -25.9), CAPE = spot(20, -30.5)
+function TwoPlaces({ lang, joined }) {
+  const [near, send] = useGlide(joined ? 1 : 0)
+  useEffect(() => { send(joined ? 1 : 0, joined ? 2.6 : 0) }, [joined, send])
+  const b = turn(relative('SAM', 'AFR', near * FIT), BRAZIL)
+  const [bx, by] = SEA.dot(b), [cx, cy] = SEA.dot(CAPE)
+  const way = Array.from({ length: 25 }, (_, i) => { const u = i / 24, v = b.map((n, k) => n * (1 - u) + CAPE[k] * u), l = Math.hypot(...v); return SEA.dot(v.map((n) => n / l)) })
+  const dot = (x, y) => <circle cx={x} cy={y} r="17" fill="#ffd400" stroke="#07111c" strokeWidth="6" />
+  const name = (x, y, words) => <text x={x} y={y} fontFamily={FONT} fontSize="42" fontWeight="900" fill="#ffd400" stroke="#07111c" strokeWidth="11" paintOrder="stroke" strokeLinejoin="round" {...svgText(lang, 'middle')}>{words}</text>
+  return (
+    <LandMap box={[700, 524]} fill cx={350} cy={262} r={372} ball={[-14, -27]} time={near * FIT} from="AFR" only={['SAM', 'AFR', 'MAD']} sea="#1d6fa3" deep="#0d3b63" out="#0d3b63" label={t(lang, 'A globe: the same fossil is in Brazil and in South Africa', 'Un globe : le même fossile est au Brésil et en Afrique du Sud', 'גלובוס: אותו מאובן נמצא בברזיל ובדרום אפריקה')}>
+      {near > 0 && near < 1 ? null : <path d={`M ${way.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`} fill="none" stroke="#ffffff" strokeWidth="7" strokeDasharray={near ? undefined : '4 17'} strokeLinecap="round" />}
+      {dot(bx, by)}{dot(cx, cy)}
+      {near === 0 && <g>{name(bx + 4, by - 38, t(lang, 'Brazil', 'Brésil', 'ברזיל'))}{name(cx - 14, cy - 40, t(lang, 'South Africa', 'Afrique du Sud', 'דרום אפריקה'))}</g>}
+      {near === 0 && <Tag x={(bx + cx) / 2 - 8} y={(by + cy) / 2 + 74} size={42} lang={lang} tone="dark">{t(lang, '6000 km of sea', '6000 km de mer', '\u20666000 km\u2069 של ים')}</Tag>}
+    </LandMap>
+  )
+}
+
 export function Swimmer({ lang = 'en' }) {
   const q = useChoice(1)
   const both = [
@@ -48,14 +74,15 @@ export function Swimmer({ lang = 'en' }) {
   ]
   return (
     <Page photo={wholePic} at="50% 30%" shade="bg-gradient-to-b from-black/60 via-transparent to-black/50" alt={t(lang, 'The fossil of a small reptile with a long tail and long thin teeth', 'Le fossile d’un petit reptile à longue queue et aux dents fines', 'מאובן של זוחל קטן עם זנב ארוך ושיניים דקות')}>
-      <Heading lang={lang} eyebrow={t(lang, 'Clue 3 · a real fossil · vote with one hand', 'Indice 3 · un vrai fossile · vote avec une main', 'רמז 3 · מאובן אמיתי · הצביעו ביד אחת')} title={t(lang, 'The Swimmer', 'Le nageur', 'השחיין')} />
-      <div className="absolute right-[3.4%] top-[52%] flex w-[31%] flex-col items-stretch gap-[1.6vh] max-sm:left-[3.4%] max-sm:top-[20%] max-sm:w-auto">
+      <Heading lang={lang} eyebrow={t(lang, 'Clue 3 · vote with one hand', 'Indice 3 · vote avec une main', 'רמז 3 · הצביעו ביד אחת')} title={t(lang, 'The Swimmer', 'Le nageur', 'השחיין')} />
+      <div className="absolute right-[3.4%] top-[4%] aspect-[700/524] h-[45%] overflow-hidden rounded-3xl border-[5px] border-white shadow-2xl max-sm:right-[3.4%] max-sm:top-[15%] max-sm:h-auto max-sm:w-[62%]"><TwoPlaces lang={lang} joined={q.open} /></div>
+      <div className="absolute right-[3.4%] top-[52%] flex w-[31%] flex-col items-stretch gap-[1.6vh] max-sm:left-[3.4%] max-sm:top-[46%] max-sm:w-auto">
         {both.map((w, i) => <Pill small key={i} state={q.state(i)} letter={'AB'[i]} onClick={() => q.pick(i)} lang={lang} icon={Hand} flip={!i}>{pick3(lang, w)}</Pill>)}
       </div>
       <Foot again={<Again lang={lang} dark onClick={q.toggle} disabled={!q.open} />}>
         <div className="flex w-[74vw] max-w-full flex-col gap-[clamp(0.25rem,1vh,0.7rem)] max-sm:!w-full">
-          <Card lang={lang}>{t(lang, 'This animal was 1 metre long. Its fossils are in Brazil and in South Africa. How?', 'Cet animal mesurait 1 mètre. Ses fossiles sont au Brésil et en Afrique du Sud. Comment ?', 'החיה הזאת הייתה באורך מטר. המאובנים שלה נמצאים בברזיל ובדרום אפריקה. איך?')}</Card>
-          <Answer open={q.open} onToggle={q.toggle} lang={lang} big why={t(lang, 'Mesosaurus was too small to cross an ocean.', 'Mesosaurus était trop petit pour traverser un océan.', 'מזוזאורוס היה קטן מדי לחצות אוקיינוס.')}>
+          <Card lang={lang}>{t(lang, 'These bones in very old rock are a fossil. The animal was 1 metre long. How did it get to both places?', 'Ces os dans une roche très ancienne sont un fossile. L’animal mesurait 1 mètre. Comment est-il arrivé aux deux endroits ?', 'העצמות האלה בסלע עתיק מאוד הן מאובן (fossil). החיה הייתה באורך מטר. איך היא הגיעה לשני המקומות?')}</Card>
+          <Answer open={q.open} onToggle={q.toggle} lang={lang} big why={t(lang, 'It was too small to cross an ocean.', 'Il était trop petit pour traverser un océan.', 'היא הייתה קטנה מדי לחצות אוקיינוס.')}>
             {t(lang, 'B: the land was joined', 'B : les terres étaient réunies', 'תשובה B: היבשה הייתה מחוברת')}
           </Answer>
         </div>
@@ -75,7 +102,7 @@ export function BelieveHim({ lang = 'en' }) {
       </div>
       <Foot again={<Again lang={lang} dark onClick={q.toggle} disabled={!q.open} />}>
         <Ask lang={lang} open={q.open} onToggle={q.toggle}
-          question={t(lang, 'He had three good clues. Did most scientists believe him?', 'Il avait trois bons indices. La plupart des scientifiques l’ont-ils cru ?', 'היו לו שלושה רמזים טובים. האם רוב המדענים האמינו לו?')}
+          question={t(lang, 'He had three pieces of evidence. Did most scientists believe him?', 'Il avait trois preuves (evidence). La plupart des scientifiques l’ont-ils cru ?', 'היו לו שלוש ראיות (evidence). האם רוב המדענים האמינו לו?')}
           why={t(lang, 'He could not explain how the land moves. Can you?', 'Il ne pouvait pas expliquer comment la terre bouge. Et toi ?', 'הוא לא ידע להסביר איך היבשה זזה. ואתם?')}>
           {t(lang, 'No!', 'Non !', 'לא!')}
         </Ask>
@@ -135,10 +162,11 @@ export function HowFar({ lang = 'en' }) {
       <Foot again={<Again lang={lang} dark onClick={() => setOpen([false, false])} disabled={!open[0] && !open[1]} />}>
         <Card lang={lang} className="!text-[clamp(1rem,min(2.1vw,3.7vh),2.6rem)] !leading-[1.25]">
           <div className="text-[#c25e12]">{t(lang, 'The plates move about 4 cm every year.', 'Les plaques bougent d’environ 4 cm chaque année.', 'הלוחות זזים בערך 4 ס"מ בכל שנה.')}</div>
-          <div className="mt-[0.3em]">{t(lang, 'You are 12:', 'Tu as 12 ans :', 'אתם בני 12:')}</div>
+          <div className="mt-[0.3em]">{open[0] ? t(lang, 'You are 12: show it with your hands!', 'Tu as 12 ans : montre-le avec tes mains !', 'אתם בני 12: הראו את זה עם הידיים!') : t(lang, 'You are 12:', 'Tu as 12 ans :', 'אתם בני 12:')}</div>
           <div dir="ltr" className={row}>12 × 4 cm = <Blank open={open[0]} onToggle={() => flip(0)} lang={lang} phone={t(lang, 'First answer', 'Première réponse', 'תשובה ראשונה')}>48 cm</Blank></div>
-          <div className="mt-[0.3em]">{t(lang, 'After 100 million years:', 'Après 100 millions d’années :', 'אחרי 100 מיליון שנה:')}</div>
-          <div dir="ltr" className={row}>100 000 000 × 4 cm = <Blank open={open[1]} onToggle={() => flip(1)} lang={lang} phone={t(lang, 'Second answer', 'Deuxième réponse', 'תשובה שנייה')}>4000 km</Blank></div>
+          <div className="mt-[0.3em]">{t(lang, 'In 1 million years: 40 km.', 'En 1 million d’années : 40 km.', 'במיליון שנה: 40 ק"מ.')}</div>
+          <div className="mt-[0.3em]">{t(lang, 'In 100 million years:', 'En 100 millions d’années :', 'ב-100 מיליון שנה:')}</div>
+          <div dir="ltr" className={row}>100 × 40 km = <Blank open={open[1]} onToggle={() => flip(1)} lang={lang} phone={t(lang, 'Second answer', 'Deuxième réponse', 'תשובה שנייה')}>4000 km</Blank></div>
         </Card>
       </Foot>
     </Page>

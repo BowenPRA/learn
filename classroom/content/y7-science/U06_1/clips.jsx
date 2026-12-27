@@ -10,7 +10,8 @@
 //                        slow-motion film can never carry its own. Listen goes back to
 //                        the photo, so a sound never plays over a film
 //   What moved?          a green line round the part, its name, and the list on the right
-//   Next                 the next sound; after the fourth, "What is the same in all four?"
+//   Next                 the next sound; after the fourth, "What is the same in all four?",
+//                        with its answer under it, in the words slide 4 then names: vibrate
 //
 // Orange marks the button to press next. Green is the answer, and the button that gives it.
 //
@@ -25,6 +26,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Volume2, Eye, Check, ChevronRight, RotateCcw, Snail, Play, LoaderCircle, WifiOff } from 'lucide-react'
 import { useSlideButton } from '../../../src/lib/deckControls.js'
+import { Answer } from '../../../src/components/Answers.jsx'
 import { FilmLoop } from './filmloop.jsx'
 import { t, pick3, fit } from './words.js'
 import drumPhoto from './images/drum.jpg'
@@ -216,6 +218,7 @@ export function WhatIsMoving({ lang = 'en' }) {
   const [did, setDid] = useState({ listen: [], look: [], tell: [] })
   const [films, setFilms] = useState({}) // what each film last said: 'loading', 'ready' or 'trouble'
   const [tries, setTries] = useState(0)
+  const [same, setSame] = useState(false) // the answer to "What is the same in all four?"
   const rtl = lang === 'he' ? 'rtl' : undefined
   const n = SOUNDS.length
   const end = i === n
@@ -230,7 +233,7 @@ export function WhatIsMoving({ lang = 'en' }) {
   const look = () => { sound.stop(); setView('film'); mark('look'); if (word === 'trouble') { setFilms({}); setTries((k) => k + 1) } }
   const tell = () => { sound.stop(); setView('film'); mark('look'); mark('tell') }
   const go = (k) => { sound.stop(); setView('photo'); setI(k) }
-  const restart = () => { setDid({ listen: [], look: [], tell: [] }); go(0) }
+  const restart = () => { setDid({ listen: [], look: [], tell: [] }); setSame(false); go(0) }
   const next = end || told ? 'next' : !did.listen.includes(i) ? 'listen' : !did.look.includes(i) ? 'look' : 'tell'
 
   // ── sizes, all from the measured box ──
@@ -279,8 +282,11 @@ export function WhatIsMoving({ lang = 'en' }) {
                     {SOUNDS.map((g) => <img key={g.name[0]} src={g.photo} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: g.at }} />)}
                   </div>
                   <div className="absolute inset-0 bg-black/60" />
-                  <div dir={rtl} className="absolute inset-0 flex items-center justify-center px-[7%] text-center font-black leading-[1.12] text-white" style={{ textWrap: 'balance', fontSize: stage * 0.074, textShadow: '0 3px 18px rgba(0,0,0,.8)' }}>
+                  <div dir={rtl} className="absolute inset-0 flex flex-col items-center justify-center px-[6%] text-center font-black leading-[1.12] text-white" style={{ textWrap: 'balance', gap: stage * 0.045, fontSize: stage * 0.074, textShadow: '0 3px 18px rgba(0,0,0,.8)' }}>
                     {t(lang, 'What is the same in all four?', 'Qu’est-ce qui est pareil dans les quatre ?', 'מה אותו הדבר בכל הארבעה?')}
+                    <Answer open={same} onToggle={() => setSame((v) => !v)} lang={lang} big small className="[text-shadow:none]">
+                      {t(lang, 'They all move backwards and forwards, very fast.', 'Tout bouge d’avant en arrière, très vite.', 'הכול זז קדימה ואחורה, מהר מאוד.')}
+                    </Answer>
                   </div>
                 </>
               ) : (
@@ -302,7 +308,7 @@ export function WhatIsMoving({ lang = 'en' }) {
 
                   <span dir={rtl} className={chip} style={chipSize}>
                     {view === 'film'
-                      ? <><Snail className="text-[#ffc800]" style={{ width: '1.2em', height: '1.2em' }} strokeWidth={2.5} />{t(lang, 'Slow motion · too slow to hear', 'Au ralenti · trop lent pour l’entendre', 'הילוך איטי · איטי מדי כדי לשמוע')}</>
+                      ? <><Snail className="text-[#ffc800]" style={{ width: '1.2em', height: '1.2em' }} strokeWidth={2.5} />{t(lang, 'Slow motion · no sound', 'Au ralenti · sans son', 'הילוך איטי · בלי קול')}</>
                       : <><Volume2 className="text-[#9be15d]" style={{ width: '1.2em', height: '1.2em' }} strokeWidth={2.75} />{t(lang, 'Real sound · normal speed', 'Vrai son · vitesse normale', 'קול אמיתי · מהירות רגילה')}</>}
                   </span>
 
@@ -364,7 +370,7 @@ export function WhatIsMoving({ lang = 'en' }) {
             <Step icon={Volume2} label={labels.listen} next={next === 'listen'} disabled={end} onClick={listen} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
             <Step icon={Snail} label={labels.look} next={next === 'look'} disabled={end} onClick={look} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
             <Step icon={Eye} label={labels.tell} answer next={next === 'tell'} disabled={end} onClick={tell} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
-            <Step icon={end ? RotateCcw : ChevronRight} label={labels.next} next={next === 'next'} onClick={end ? restart : () => go(i + 1)} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
+            <Step icon={end ? RotateCcw : ChevronRight} label={labels.next} next={next === 'next' && !end} onClick={end ? restart : () => go(i + 1)} font={wrap ? 10.5 : stepFont} tall={upright} wrap={wrap} rtl={rtl} />
           </div>
         </>
       )}

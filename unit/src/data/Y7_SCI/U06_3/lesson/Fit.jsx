@@ -48,7 +48,7 @@ export function Fit({ lang, done, onDone }) {
   return (
     <Frame lang={lang} photo done={done || told}
       ask={told ? t(lang, 'Two clues: the shapes fit, and the rocks match.', 'Deux indices : les formes s’emboîtent et les roches sont les mêmes.', 'שני רמזים: הצורות מתאימות, והסלעים זהים.')
-        : phase === 'rocks' ? t(lang, `The ${NAME[n][0]} rock is very old. Tap where it goes on in Africa.`, `La roche ${NAME[n][1]} est très ancienne. Touche où elle continue en Afrique.`, `הסלע ${NAME[n][2]} עתיק מאוד. לחצו איפה הוא ממשיך באפריקה.`)
+        : phase === 'rocks' ? t(lang, `The ${NAME[n][0]} rock is very old. Tap the same rock in Africa.`, `La roche ${NAME[n][1]} est très ancienne. Touche la même roche en Afrique.`, `הסלע ${NAME[n][2]} עתיק מאוד. לחצו על אותו סלע באפריקה.`)
           : phase === 'push' ? t(lang, 'Look at the two coasts.', 'Regarde les deux côtes.', 'הסתכלו על שני החופים.')
             : t(lang, 'Could these two lands be one piece?', 'Ces deux terres pourraient-elles être une seule ?', 'האם שתי היבשות האלה יכולות להיות חתיכה אחת?')}
       say={told ? { kind: 'good', text: t(lang, 'The same rocks are on both sides of the ocean. Real scientists found them.', 'Les mêmes roches sont des deux côtés de l’océan. De vrais scientifiques les ont trouvées.', 'אותם סלעים נמצאים בשני צידי האוקיינוס. מדענים אמיתיים מצאו אותם.') }

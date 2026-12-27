@@ -5,15 +5,16 @@
 //   2  He sings louder.                    the same waves, taller
 //   3  He sings higher. The glass shakes.  more waves, still tall
 //   4  The glass breaks. He bows.
-//   then the question (what broke the glass?) and the clue: the sound made the
-//   glass vibrate. This is the book's broken glass (page 195).
+//   then the question (what broke the glass?), a clue, and the answer in green beside it: the
+//   sound made the glass vibrate. This is the book's broken glass (page 195).
 // Each press plays the note through the speakers; the waves in the panels are the
 // Sound Lab's, so the class can read them.
 import { useEffect, useState } from 'react'
 import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
+import { Answer } from '../../../src/components/Answers.jsx'
 import { MrBowen } from '../U03_coffee/dating.jsx'
-import { INK, TEAL, BLUE, PURPLE, RULE, FONT, WOOD, WOOD_DARK, micro, glass, wave, shakes } from './art.js'
+import { INK, BLUE, RULE, FONT, WOOD, WOOD_DARK, micro, glass, wave, shakes } from './art.js'
 import { t, pick3, svgText, say, fit } from './words.js'
 import { beep, smash, silence } from './sound.js'
 
@@ -58,7 +59,7 @@ function Panel({ i, x }) {
           </g>
         )}
       {singing && <Pic svg={micro(bx + 31, BY + 66 * S, 0.62, 18)} />}
-      {SUNG[i] && <Pic svg={wave(x + 146, BY + 50, 84, SUNG[i][0], SUNG[i][1], i === 2 ? PURPLE : BLUE, 6)} />}
+      {SUNG[i] && <Pic svg={wave(x + 146, BY + 50, 84, SUNG[i][0], SUNG[i][1], BLUE, 6)} />}
     </g>
   )
 }
@@ -67,6 +68,8 @@ const NOTES = [() => beep({ hz: 330, amp: 0.3, ms: 800 }), () => beep({ hz: 330,
 
 export function KaraokeStory({ lang = 'en', isDisplayMode: big = false }) {
   const [k, setK] = useState(0)
+  const [told, setTold] = useState(false)
+  const rtl = lang === 'he' ? 'rtl' : undefined
   useEffect(() => silence, [])
   const L = (three) => pick3(lang, three)
   const go = () => { const n = Math.min(LAST, k + 1); if (n < 4) NOTES[n](); setK(n) }
@@ -75,8 +78,8 @@ export function KaraokeStory({ lang = 'en', isDisplayMode: big = false }) {
   return (
     <div className="w-full h-full flex flex-col gap-3 select-none">
       <div className="flex-1 min-h-0 w-full">
-        <svg viewBox="0 0 1640 610" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-          <rect x="0" y="0" width="1640" height="610" rx="16" fill="#ffffff" />
+        <svg viewBox="0 0 1640 508" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
+          <rect x="0" y="0" width="1640" height="508" rx="16" fill="#ffffff" />
           <defs>{CAPTIONS.map((_, i) => <clipPath key={i} id={`karaoke-p${i}`}><rect x={px(i)} y={TOP} width={W} height={H} rx="20" /></clipPath>)}</defs>
           {CAPTIONS.map((c, i) => {
             const x = px(i)
@@ -96,19 +99,22 @@ export function KaraokeStory({ lang = 'en', isDisplayMode: big = false }) {
               </g>
             )
           })}
-          {k >= 3 && (
-            <g>
-              <rect x="30" y="512" width="1580" height="92" rx="16" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-              <text x="820" y={k >= LAST ? 552 : 570} fontFamily={FONT} fontSize={fit(question, 1540, 33)} fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{question}</text>
-              {k >= LAST && <text x="820" y="591" fontFamily={FONT} fontSize={fit(clue, 1540, 30)} fontWeight="900" fill={TEAL} {...svgText(lang, 'middle')}>{clue}</text>}
-            </g>
-          )}
         </svg>
       </div>
+      {/* the question, and its answer beside it: the room is there from the start, so nothing moves */}
+      <div dir={rtl} className={`mx-auto grid w-[96%] shrink-0 grid-cols-1 items-center gap-x-[2%] gap-y-2 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] ${k >= 3 ? 'animate-in fade-in duration-500' : 'invisible'}`}>
+        <div className={`font-black leading-tight text-slate-900 dark:text-white ${big ? 'text-[clamp(1.1rem,min(2.1vw,3.8vh),2.7rem)]' : 'text-[clamp(1rem,1.8vw,1.5rem)]'}`}>
+          <div className="text-balance">{question}</div>
+          <div className={`mt-[0.2em] text-[0.78em] text-[#00697f] dark:text-[#7fd4e8] ${k >= LAST ? '' : 'invisible'}`}>{clue}</div>
+        </div>
+        <Answer open={told} onToggle={() => setTold((v) => !v)} lang={lang} big={big} small why={t(lang, 'It made the glass vibrate.', 'Il a fait vibrer le verre.', 'הוא גרם לכוס לרטוט.')}>
+          {t(lang, 'The sound', 'Le son', 'הקול')}
+        </Answer>
+      </div>
       <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK(k - 1)}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
+        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => { setTold(false); setK(k - 1) }}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
         <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={go}>{say(lang, k >= LAST - 1 ? t(lang, 'A clue', 'Un indice', 'רמז') : t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}</Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
+        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => { setTold(false); setK(0) }}>{say(lang, t(lang, 'Start again', 'Recommencer', 'מההתחלה'))}</Btn>
       </div>
     </div>
   )

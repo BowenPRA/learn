@@ -80,7 +80,7 @@
     "usage": "No Sound in a Vacuum: Harrison Schmitt digging with a rake on the Moon, Apollo 17 (slide 20)"
   },
   {
-    "name": "drumhit.ogg",
+    "name": "drumhit.mp3",
     "title": "File:Floor tom.ogg",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Floor_tom.ogg",
     "license": "CC BY-SA 3.0",
@@ -88,12 +88,28 @@
     "usage": "Title slide: one hit, 0.17 s, played on a tap; its wave (drumwave.js) is drawn from the recording"
   },
   {
-    "name": "thunder.ogg",
+    "name": "drumhit.ogg",
+    "title": "File:Floor tom.ogg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Floor_tom.ogg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Clngre (Wikimedia Commons)",
+    "usage": "The source of drumhit.mp3, kept for the Maths 9.1 unit (Make the Beat)"
+  },
+  {
+    "name": "thunder.mp3",
     "title": "File:Thunder crack 2B.ogg",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Thunder_crack_2B.ogg",
     "license": "CC BY-SA 4.0",
     "artist": "Jud McCranie",
     "usage": "How Far Is the Storm? (slide 10): seconds 3.4 to 11.4, made mono, faded out"
+  },
+  {
+    "name": "thunder.ogg",
+    "title": "File:Thunder crack 2B.ogg",
+    "descUrl": "https://commons.wikimedia.org/wiki/File:Thunder_crack_2B.ogg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Jud McCranie",
+    "usage": "The source of thunder.mp3 (older iPads cannot play ogg); not used by a slide"
   },
   {
     "name": "crab.jpg",

@@ -30,9 +30,10 @@ export function Machine({ scene, lang, done, onDone }) {
   const [place, setPlace] = useState('hoian')
   const [playing, setPlaying] = useState(false)
   const [found, setFound] = useState([])
+  const [begun, setBegun] = useState(false) // nothing pressed yet: say what to do
   const rtl = lang === 'he' ? 'rtl' : undefined
   useEffect(() => { if (!done) onDone(0) }, []) // eslint-disable-line react-hooks/exhaustive-deps -- free play: open from the start
-  const see = (v) => { setTime(v); setFound((l) => { const more = FIND.filter((f) => f.ok(v) && !l.includes(f.id)).map((f) => f.id); return more.length ? [...l, ...more] : l }) }
+  const see = (v) => { setBegun(true); setTime(v); setFound((l) => { const more = FIND.filter((f) => f.ok(v) && !l.includes(f.id)).map((f) => f.id); return more.length ? [...l, ...more] : l }) }
   const now = useRef({})
   useEffect(() => { now.current = { time, see } })
   useEffect(() => {
@@ -59,7 +60,7 @@ export function Machine({ scene, lang, done, onDone }) {
   return (
     <Frame lang={lang} dark done
       ask={t(lang, 'Time machine: turn the Earth, and go to any time.', 'Machine à remonter le temps : tourne la Terre et va où tu veux.', 'מכונת זמן: סובבו את כדור הארץ, ולכו לכל זמן.')}
-      say={{ kind: 'hint', text: years === 0 ? t(lang, 'Pull the round button, or press Play.', 'Tire le bouton rond, ou appuie sur Lecture.', 'משכו את הכפתור העגול, או לחצו על הפעלה.')
+      say={{ kind: 'hint', text: !begun || years === 0 ? t(lang, 'Pull the round button, or press Play.', 'Tire le bouton rond, ou appuie sur Lecture.', 'משכו את הכפתור העגול, או לחצו על הפעלה.')
         : years < 0 ? t(lang, 'The future is a guess: the plates go on as they go today.', 'Le futur est une supposition : les plaques continuent comme aujourd’hui.', 'העתיד הוא ניחוש: הלוחות ממשיכים כמו היום.')
           : t(lang, `${name} was ${way} km from where it is today.`, `${name} était à ${way} km de sa place d’aujourd’hui.`, `${name}: ${way} ק"מ מהמקום שלה היום.`) }}
       actions={<Go icon={playing ? Pause : Play} onClick={() => { if (!playing && time <= FUTURE + 0.5) see(OLDEST); setPlaying((v) => !v) }}>{playing ? t(lang, 'Stop', 'Arrêter', 'עצירה') : t(lang, 'Play', 'Lecture', 'הפעלה')}</Go>}>
@@ -78,7 +79,7 @@ export function Machine({ scene, lang, done, onDone }) {
                 <input type="range" min={-OLDEST} max={-FUTURE} step="1" value={-time} onChange={(e) => { setPlaying(false); see(-Number(e.target.value)) }} aria-label={t(lang, 'Time', 'Le temps', 'זמן')} aria-valuetext={when} className="h-8 w-full cursor-pointer accent-[#ff8f2b] short:!h-5" />
                 <div className="flex justify-between text-xs font-black text-white/80 sm:text-sm">{[t(lang, '225 million years ago', 'il y a 225 millions d’années', 'לפני 225 מיליון שנה'), t(lang, 'the future', 'le futur', 'העתיד')].map((w) => <span key={w} dir={rtl}>{w}</span>)}</div>
               </div>
-              <div className="flex flex-wrap justify-center gap-1 sm:gap-2 short:!gap-1">{PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => { setPlace(p.id); const c = CITIES.find((q) => q.id === p.id); const [lo, la] = lonLat(rode(c.on, c.lon, c.lat, time)); setBall([lo, clamp(la, -40, 40)]) }} className={chip(place === p.id)}>{pick3(lang, p.words)}</button>)}</div>
+              <div className="flex flex-wrap justify-center gap-1 sm:gap-2 short:!gap-1">{PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => { setBegun(true); setPlace(p.id); const c = CITIES.find((q) => q.id === p.id); const [lo, la] = lonLat(rode(c.on, c.lon, c.lat, time)); setBall([lo, clamp(la, -40, 40)]) }} className={chip(place === p.id)}>{pick3(lang, p.words)}</button>)}</div>
               <ul className="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-2xl bg-white/10 p-2.5 text-xs font-bold leading-tight text-white sm:grid-cols-1 sm:p-3 sm:text-base short:!grid-cols-2 short:!gap-0.5 short:!p-1 short:!text-[11px]">
                 <li className="col-span-full font-black text-white/70 max-sm:hidden short:!hidden">{t(lang, 'Can you find…', 'Peux-tu trouver…', 'אתם מוצאים…')}</li>
                 {FIND.map((f) => { const on = found.includes(f.id); return <li key={f.id} className={`flex items-center gap-2 ${on ? 'text-[#b9e59a]' : ''}`}><span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-[#3d7a1c] bg-[#3d7a1c] text-white' : 'border-white/50'}`}>{on && <Check className="h-3.5 w-3.5" strokeWidth={4} />}</span>{pick3(lang, f.words)}</li> })}

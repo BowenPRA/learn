@@ -52,9 +52,9 @@ export const assessment = {
       titleHe: 'במים הקול עובר 1500 מטר בשנייה אחת. אונייה שולחת פינג לקרקעית הים. ההד חוזר אחרי 2 שניות. מה עומק הים?',
       textParts: ['', ' metres'], textPartsFr: ['', ' mètres'], textPartsHe: ['', ' מטרים'],
       blanks: { 1: { correct: '1500', accept: ['1,500', '1 500', '1.500', '1500 m', '1500m'] } },
-      expEn: '1 second down and 1 second back. In 1 second the sound goes 1500 metres, so the sea is 1500 metres deep.',
-      expFr: '1 seconde pour descendre et 1 seconde pour revenir. En 1 seconde le son fait 1500 mètres : la mer a 1500 mètres de profondeur.',
-      expHe: 'שנייה אחת למטה ושנייה אחת חזרה. בשנייה אחת הקול עובר 1500 מטר, ולכן עומק הים 1500 מטר.',
+      expEn: 'In 2 seconds the sound goes 3000 metres, but that is there and back. Take half: the sea is 1500 metres deep.',
+      expFr: 'En 2 secondes, le son fait 3000 mètres, mais c’est l’aller et le retour. Prends la moitié : la mer a 1500 mètres de profondeur.',
+      expHe: 'ב-2 שניות הקול עובר 3000 מטר, אבל זה הלוך וחזור. קחו חצי: עומק הים 1500 מטר.',
     },
     {
       id: 'q5_fish', type: 'own', View: NearerFish, right: (a) => a === 'B',
@@ -67,8 +67,8 @@ export const assessment = {
     },
     {
       id: 'q6_sort', type: 'dnd',
-      title: 'Is the echo useful here, or unwanted? Sort them.',
-      titleFr: 'Ici, l’écho est-il utile ou indésirable ? Trie.',
+      title: 'Is the echo useful here, or unwanted (we do not want it)? Sort them.',
+      titleFr: 'Ici, l’écho est-il utile ou indésirable (on n’en veut pas) ? Trie.',
       titleHe: 'כאן ההד שימושי, או לא רצוי? מיינו.',
       bank: [
         { id: 'theatre', val: 'theatre', text: 'people listen to a play in a theatre', textFr: 'des gens écoutent une pièce au théâtre', textHe: 'אנשים מקשיבים להצגה בתיאטרון' },
@@ -108,7 +108,7 @@ export const assessment = {
       titleFr: 'Sur la Lune, un astronaute se tient devant un énorme rocher lisse et plat, et tape dans ses mains. Y a-t-il un écho ?',
       titleHe: 'אסטרונאוט עומד על הירח מול סלע ענק, חלק ושטוח, ומוחא כף. האם יש הד?',
       options: [
-        { val: 'A', text: 'A. Yes: the rock is large, smooth and flat.', textFr: 'A. Oui : le rocher est grand, lisse et plat.', textHe: 'A. כן: הסלע גדול, חלק ושטוח.' },
+        { val: 'A', text: 'A. Yes: the rock is large, hard, smooth and flat.', textFr: 'A. Oui : le rocher est grand, dur, lisse et plat.', textHe: 'A. כן: הסלע גדול, קשה, חלק ושטוח.' },
         { val: 'B', text: 'B. Yes, but it comes back very slowly.', textFr: 'B. Oui, mais il revient très lentement.', textHe: 'B. כן, אבל הוא חוזר לאט מאוד.' },
         { val: 'C', text: 'C. No: there is no air, so there is no sound to reflect.', textFr: 'C. Non : il n’y a pas d’air, donc pas de son à réfléchir.', textHe: 'C. לא: אין אוויר, ולכן אין קול שיוחזר.' },
         { val: 'D', text: 'D. No: rock never reflects sound.', textFr: 'D. Non : la roche ne réfléchit jamais le son.', textHe: 'D. לא: סלע אף פעם לא מחזיר קול.' },

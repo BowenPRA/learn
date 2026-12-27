@@ -4,7 +4,8 @@
     "title": "File:Close Up View of Mount Everest from Kala Patthar (5644 m) in 2023-IMG-3485.jpg",
     "descUrl": "https://commons.wikimedia.org/wiki/File:Close_Up_View_of_Mount_Everest_from_Kala_Patthar_(5644_m)_in_2023-IMG-3485.jpg",
     "license": "CC BY-SA 4.0",
-    "artist": "Bijay Chaurasia"
+    "artist": "Bijay Chaurasia",
+    "usage": "The bottom cut off; slides 1, 8 and 19"
   },
   {
     "name": "folds.jpg",
@@ -12,7 +13,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Chevron_Folding_at_Millook_Haven_in_Cornwall_England_-_Geograph_4586240.jpg",
     "license": "CC BY-SA 2.0",
     "artist": "Edmund Shaw, https://www.geograph.org.uk/profile/96629",
-    "usage": "Cropped to the folded rock"
+    "usage": "Cropped to the folded rock; slides 2, 9 and 11"
   },
   {
     "name": "krakatau.jpg",
@@ -20,7 +21,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Anak_krakatau_sebelum_tsunami.jpg",
     "license": "CC BY-SA 4.0",
     "artist": "Adhari Arief",
-    "usage": "Cropped"
+    "usage": "The whole photo; slides 1, 13, 18, 19 and 26"
   },
   {
     "name": "kilimanjaro.jpg",
@@ -28,7 +29,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
     "license": "CC BY-SA 4.0",
     "artist": "Sergey Pesterev",
-    "usage": "Cropped"
+    "usage": "Cropped; slide 18"
   },
   {
     "name": "bien-ho.jpg",
@@ -36,7 +37,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:Ho_T%27Nung_(2).jpg",
     "license": "CC BY-SA 3.0",
     "artist": "Phó Nháy",
-    "usage": "Cropped"
+    "usage": "Cropped; slide 18"
   },
   {
     "name": "lava.jpg",
@@ -44,7 +45,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:001_Volcano_eruption_of_Litli-Hr%C3%BAtur_in_Iceland_in_2023_Photo_by_Giles_Laurent.jpg",
     "license": "CC BY-SA 4.0",
     "artist": "Giles Laurent",
-    "usage": "Cropped"
+    "usage": "Cropped; slides 2 and 16"
   },
   {
     "name": "road.jpg",
@@ -52,7 +53,7 @@
     "descUrl": "https://commons.wikimedia.org/wiki/File:July_5,_2019,_Ridgecrest_earthquake_road_offset.jpg",
     "license": "Public domain",
     "artist": "Ken Hudnut, U.S. Geological Survey",
-    "usage": "Cropped to the road"
+    "usage": "Cropped to the road; slides 2 and 22"
   },
   {
     "name": "../quakes.js (earthquakes)",
@@ -76,5 +77,29 @@
     "descUrl": "https://github.com/fraxen/tectonicplates",
     "license": "See ../../U06_3/images/CREDITS.json",
     "artist": "Natural Earth; Peter Bird; R. D. Müller et al."
+  },
+  {
+    "name": "../../U06_3/images/earth.jpg",
+    "title": "Blue Marble, the whole Earth",
+    "descUrl": "See ../../U06_3/images/CREDITS.json",
+    "license": "See ../../U06_3/images/CREDITS.json",
+    "artist": "NASA",
+    "usage": "The satellite land on slides 3, 4, 12 and 23"
+  },
+  {
+    "name": "(embedded film, slide 13)",
+    "title": "Krakatau volcano - spectacular explosions at day and night",
+    "descUrl": "https://www.youtube.com/watch?v=-5U1p1pOzeA",
+    "license": "Copyrighted; embedded from YouTube, never copied",
+    "artist": "VolcanoDiscovery (Martin Rietze)",
+    "usage": "Seconds 35.7 to 51.6, without sound"
+  },
+  {
+    "name": "(embedded film, slide 21)",
+    "title": "First fault rupture ever filmed: M7.9 surface rupture filmed near Thazi, Myanmar",
+    "descUrl": "https://www.youtube.com/watch?v=77ubC4bcgRM",
+    "license": "Copyrighted; embedded from YouTube, never copied",
+    "artist": "2025 Sagaing Earthquake Archive",
+    "usage": "Seconds 10.5 to 20, without sound, enlarged"
   }
 ]

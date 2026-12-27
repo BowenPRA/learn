@@ -50,8 +50,8 @@ export function Build({ lang, done, onDone }) {
   const quieter = heard.length > 1 && heard[heard.length - 1] < heard[heard.length - 2]
   return (
     <Frame lang={lang} done={done || told}
-      ask={told ? t(lang, 'The best echo comes from a large, smooth, flat wall.', 'Le meilleur écho vient d’un grand mur lisse et plat.', 'ההד הכי טוב בא מקיר גדול, חלק ושטוח.') : t(lang, 'Build a wall that gives a loud echo.', 'Construis un mur qui donne un écho fort.', 'בנו קיר שנותן הד חזק.')}
-      say={told ? { kind: 'good', text: t(lang, 'All of the sound comes back together. The other walls send it everywhere.', 'Tout le son revient ensemble. Les autres murs l’envoient partout.', 'כל הקול חוזר יחד. הקירות האחרים שולחים אותו לכל הכיוונים.') }
+      ask={told ? t(lang, 'The best echo comes from a large, hard, smooth and flat wall.', 'Le meilleur écho vient d’un mur grand, dur, lisse et plat.', 'ההד הכי טוב בא מקיר גדול, קשה, חלק ושטוח.') : t(lang, 'Build a wall that gives a loud echo.', 'Construis un mur qui donne un écho fort.', 'בנו קיר שנותן הד חזק.')}
+      say={told ? { kind: 'good', text: t(lang, 'All these walls are hard. But only this one sends all of the sound back together.', 'Tous ces murs sont durs. Mais seul celui-ci renvoie tout le son ensemble.', 'כל הקירות כאן קשים. אבל רק הקיר הזה מחזיר את כל הקול יחד.') }
         : { kind: 'hint', text: phase === 'fly' ? t(lang, 'Listen for the second, quieter hit.', 'Écoute le deuxième coup, plus faible.', 'הקשיבו למכה השנייה, השקטה יותר.')
           : phase === 'change' ? (louder ? t(lang, 'Louder! Now change one more thing.', 'Plus fort ! Change encore une chose.', 'חזק יותר! עכשיו שנו עוד דבר אחד.')
             : quieter ? t(lang, 'Quieter. Change it back.', 'Plus faible. Remets-le comme avant.', 'שקט יותר. החזירו אותו.')
@@ -67,7 +67,7 @@ export function Build({ lang, done, onDone }) {
           <div className="flex h-full flex-col" style={{ padding: `${pad * 0.5}px ${pad}px`, gap: 10 }}>
             <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border-2 border-slate-300 bg-[#eaf4fb] dark:border-slate-700">
               <Stage box={{ w: box.w - 2 * pad, h: box.h - pad - tools - 14 }} wall={wall} t0={t0} lang={lang} />
-              {told && <Told className="!absolute left-3 top-3" size={Math.max(18, Math.min(34, box.w * 0.028))}>{t(lang, 'large, smooth, flat', 'grand, lisse, plat', 'גדול, חלק, שטוח')}</Told>}
+              {told && <Told className="!absolute left-3 top-3" size={Math.max(18, Math.min(34, box.w * 0.028))}>{t(lang, 'large, hard, smooth, flat', 'grand, dur, lisse, plat', 'גדול, קשה, חלק, שטוח')}</Told>}
               {!told && heard.length > 0 && <Meter loud={phase === 'fly' ? null : heard[heard.length - 1]} lang={lang} />}
             </div>
             <div dir={lang === 'he' ? 'rtl' : undefined} className={`mx-auto grid w-full max-w-4xl shrink-0 gap-2 sm:gap-4 ${upright ? '' : 'grid-cols-3'}`}>

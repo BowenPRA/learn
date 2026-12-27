@@ -49,9 +49,10 @@ export function EchoOrNot({ lang = 'en' }) {
   const last = i === PLACES.length - 1
   const next = () => { setI(i + 1); setTold(false) }
   const restart = () => { setI(0); setTold(false) }
+  // orange is the echo in this lesson
   const choices = [
-    { up: true, bg: '#1a6fc4', words: t(lang, 'Echo', 'Écho', 'הד') },
-    { up: false, bg: '#b85f0d', words: t(lang, 'No echo', 'Pas d’écho', 'אין הד') },
+    { up: true, bg: '#b85f0d', words: t(lang, 'Echo', 'Écho', 'הד') },
+    { up: false, bg: '#4a6378', words: t(lang, 'No echo', 'Pas d’écho', 'אין הד') },
   ]
 
   return (

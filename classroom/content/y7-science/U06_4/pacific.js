@@ -3,6 +3,7 @@
 //
 //   mapOf({ x, y, w, h, west, east, north, south })
 //     put(lon, lat)      a place on the map, [x, y]
+//     raw(lon, lat)      the same, but a longitude outside the map stays outside it
 //     land()             all the land (not Antarctica) as one path
 //     softLand()         the same with the corners of the coast rounded, for maps close up
 //     edges()            the plate edges as one path
@@ -43,6 +44,7 @@ export function mapOf({ x, y, w, h, west, east, north, south }) {
   const all = (one) => Object.entries(LAND).filter(([k]) => k !== 'ANT').flatMap(([, rings]) => rings.map(one)).join(' ')
   return {
     put,
+    raw,
     land: () => all((r) => draw(r, true)),
     softLand: () => all(soft),
     edges: () => PLATES.map((r) => draw(r, false)).join(' '),

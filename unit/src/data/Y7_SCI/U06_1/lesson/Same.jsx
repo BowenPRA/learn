@@ -51,7 +51,7 @@ export function Same({ lang, done, onDone }) {
               ))}
             </div>
             <Sentences lang={lang} lines={LINES} tiles={TILES} full={told} size={size} columns={upright ? 'grid-cols-2' : 'grid-cols-4'}
-              onMiss={setMiss} onAll={(m) => { setTold(true); onDone(worth(m)) }} />
+              onMiss={setMiss} onFill={() => setMiss('')} onAll={(m) => { setTold(true); onDone(worth(m)) }} />
             {told && <Told size={size * 1.35} small={t(lang, 'to move backwards and forwards very quickly', 'bouger d’avant en arrière très vite', 'לזוז קדימה ואחורה מהר מאוד')}>{t(lang, 'to vibrate', 'vibrer (vibrate)', 'לרטוט (vibrate)')}</Told>}
           </div>
         )

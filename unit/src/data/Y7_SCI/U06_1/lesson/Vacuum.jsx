@@ -65,7 +65,7 @@ export function Vacuum({ lang, done, onDone }) {
             : empty ? t(lang, 'Silence… but look at the hammer!', 'Le silence… mais regarde le marteau !', 'שקט… אבל הסתכלו על הפטיש!') : t(lang, 'Now pump the air out. Keep listening.', 'Pompe l’air pour le faire sortir. Écoute bien.', 'עכשיו שאבו את האוויר החוצה. המשיכו להקשיב.')}
       say={told ? { kind: 'good', text: t(lang, 'A space with no particles is called a vacuum. Sound cannot travel in a vacuum.', 'Un espace sans particules s’appelle le vide (vacuum). Le son ne voyage pas dans le vide.', 'מקום בלי חלקיקים נקרא ריק (vacuum). קול לא יכול לעבור בריק.') }
         : miss ? { kind: 'miss', text: miss }
-          : { kind: 'hint', text: ask ? t(lang, 'Finish the sentence.', 'Complète la phrase.', 'השלימו את המשפט.') : !on ? t(lang, 'The dots are the air inside the jar.', 'Les points, c’est l’air dans le bocal.', 'הנקודות הן האוויר שבתוך הצנצנת.') : empty ? '' : t(lang, `Pull the pump ${PULLS - out} more times.`, `Encore ${PULLS - out} coups de pompe.`, `עוד ${PULLS - out} משיכות של המשאבה.`) }}
+          : { kind: 'hint', text: ask ? t(lang, 'Finish the sentence.', 'Complète la phrase.', 'השלימו את המשפט.') : !on ? t(lang, 'The dots are the air inside the jar.', 'Les points, c’est l’air dans le bocal.', 'הנקודות הן האוויר שבתוך הצנצנת.') : empty ? '' : t(lang, `Press Pump ${PULLS - out} more ${PULLS - out === 1 ? 'time' : 'times'}.`, `Appuie encore ${PULLS - out} fois sur Pomper.`, PULLS - out === 1 ? 'לחצו על "לשאוב" עוד פעם אחת.' : `לחצו על "לשאוב" עוד ${PULLS - out} פעמים.`) }}
       actions={told ? <><Go tone="plain" icon={Film} className="whitespace-nowrap max-sm:!px-3 max-sm:!text-sm" onClick={() => { setOn(false); setFilm(true) }}>{t(lang, 'See it for real', 'Voir en vrai', 'לראות באמת')}</Go>{empty ? <Go tone="plain" icon={Wind} className="max-sm:hidden short:!inline-flex" onClick={letIn} label={t(lang, 'Let the air in', 'Remettre l’air', 'להכניס אוויר')}><span className="hidden lg:inline">{t(lang, 'Let the air in', 'Remettre l’air', 'להכניס אוויר')}</span></Go> : null}</>
         : !on ? <Go onClick={start}>{t(lang, 'Switch it on', 'Allumer', 'להפעיל')}</Go>
           : ask ? null : empty ? <Go onClick={() => setAsk(true)}>{t(lang, 'Why?', 'Pourquoi ?', 'למה?')}</Go>
@@ -112,7 +112,7 @@ export function Vacuum({ lang, done, onDone }) {
             </div>
             {ask && (
               <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 px-4 animate-in fade-in slide-in-from-bottom-6 duration-500 sm:px-8">
-                <Sentences lang={lang} lines={LINES} tiles={TILES} full={told} size={size} columns="grid-cols-2" onMiss={setMiss} onAll={(m) => { setTold(true); setMiss(''); onDone(worth(m)) }} />
+                <Sentences lang={lang} lines={LINES} tiles={TILES} full={told} size={size} columns="grid-cols-2" onMiss={setMiss} onFill={() => setMiss('')} onAll={(m) => { setTold(true); setMiss(''); onDone(worth(m)) }} />
                 {told && <Told size={size * 1.15} small={t(lang, 'a space with no particles', 'un espace sans particules', 'מקום בלי חלקיקים')}>{t(lang, 'a vacuum', 'le vide (vacuum)', 'ריק (vacuum)')}</Told>}
               </div>
             )}

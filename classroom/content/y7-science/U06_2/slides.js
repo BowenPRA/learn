@@ -6,11 +6,11 @@
 // twin. Hebrew runs right to left; the widgets carry theirs through words.js.
 // The two drawings stay in English.
 //
-// ONE QUESTION: why do you hear yourself again in a cave? The answer, in order, one
+// ONE QUESTION: why do you hear your voice again in a cave? The answer, in order, one
 // idea a slide:
 //   sound bounces off a surface, like a ball (3–5) · the bounce is an echo (6) ·
-//   large, smooth, flat surfaces bounce it best (7–9) · an echo goes there and back,
-//   so its time tells you how far: canyons, bats, boats, babies (10–17) · echoes can
+//   large, hard, smooth, flat surfaces bounce it best (7–9) · an echo goes there and back,
+//   so divide by 2, and its time tells you how far: canyons, bats, boats, babies (10–17) · echoes can
 //   be unwanted, and soft surfaces stop them (18–20). No story holds it together.
 //
 // Built 24 December 2026 on the look of 3.4 Tides and the new 6.1: a photo or a film
@@ -74,9 +74,9 @@ export const slides = [
     title: 'Today You Will…',
     titleFr: 'Aujourd’hui, tu vas…',
     titleHe: 'היום תלמדו…',
-    text: 'Find out why you hear yourself again in a cave.',
-    textFr: 'Découvrir pourquoi tu t’entends encore dans une grotte.',
-    textHe: 'לגלות למה שומעים את עצמנו שוב במערה.',
+    text: 'Find out why you hear your voice again in a cave.',
+    textFr: 'Découvrir pourquoi tu entends encore ta voix dans une grotte.',
+    textHe: 'לגלות למה אתם שומעים שוב את הקול שלכם במערה.',
     columns: [
       {
         heading: 'Hear it',
@@ -208,7 +208,7 @@ export const slides = [
     widget: OnePop,
   },
 
-  // 8. Which gives the best echo? (like question 2, page 206)
+  // 8. Which gives the best echo? (gets them ready for question 2, page 206, with other things)
   {
     layout: ['game'],
     title: 'Which Gives the Best Echo?',
@@ -241,9 +241,9 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: 'Sound is reflected best from surfaces that are **large**, **smooth** and **flat**.',
-        textFr: 'Le son est mieux réfléchi par les surfaces **grandes** (large), **lisses** (smooth) et **plates** (flat).',
-        textHe: 'קול מוחזר הכי טוב ממשטחים **גדולים** (large), **חלקים** (smooth) ו**שטוחים** (flat).',
+        text: 'Sound is reflected best from surfaces that are **large**, **hard**, **smooth** and **flat**.',
+        textFr: 'Le son est mieux réfléchi par les surfaces **grandes** (large), **dures** (hard), **lisses** (smooth) et **plates** (flat).',
+        textHe: 'קול מוחזר הכי טוב ממשטחים **גדולים** (large), **קשים** (hard), **חלקים** (smooth) ו**שטוחים** (flat).',
       },
     ],
   },
@@ -278,9 +278,9 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: 'An echo goes **there and back**: **double** the distance. A longer time means the surface is further away.',
-        textFr: 'Un écho fait **l’aller et le retour** (there and back) : **deux fois** la distance. Un temps plus long veut dire que la surface est plus loin.',
-        textHe: 'הד עושה **הלוך וחזור** (there and back): **פי שניים** מהמרחק. זמן ארוך יותר אומר שהמשטח רחוק יותר.',
+        text: 'An echo goes **there and back**: **double** the distance. So **divide by 2**. A longer time means the surface is further away.',
+        textFr: 'Un écho fait **l’aller et le retour** (there and back) : **deux fois** la distance. Alors, **divise par 2**. Un temps plus long veut dire que la surface est plus loin.',
+        textHe: 'הד עושה **הלוך וחזור** (there and back): **פי שניים** מהמרחק. לכן **מחלקים ב-2**. זמן ארוך יותר אומר שהמשטח רחוק יותר.',
       },
     ],
   },
@@ -385,8 +385,8 @@ export const slides = [
     titleHe: 'הדים לא רצויים (unwanted)',
     ratio: 40,
     widget: photos([
-      { src: foamPic, label: ['foam on a studio wall', 'la mousse d’un studio', 'ספוג על קיר של אולפן'] },
-      { src: operaPic, at: '50% 35%', label: ['the Hanoi Opera House', 'l’Opéra de Hanoï', 'בית האופרה של האנוי'] },
+      { src: foamPic, label: ['a studio wall: soft foam', 'un mur de studio : de la mousse', 'קיר של אולפן: ספוג רך'] },
+      { src: operaPic, at: '50% 96%', label: ['the Hanoi Opera House: curtains, balconies', 'l’Opéra de Hanoï : rideaux et balcons', 'בית האופרה של האנוי: וילונות ויציעים'] },
     ], { columns: 1 }),
     content: 'Can you see a large, flat wall in these two places?',
     contentFr: 'Vois-tu un grand mur plat dans ces deux endroits ?',
@@ -394,9 +394,9 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: '**Unwanted:** we do not want it. Echoes are unwanted when we record music or sit in a theatre. **Soft** or **uneven** surfaces stop them.',
-        textFr: '**Indésirable (unwanted) :** on n’en veut pas. Les échos sont indésirables quand on enregistre de la musique ou au théâtre. Les surfaces **molles** ou **irrégulières** les arrêtent.',
-        textHe: '**לא רצוי (unwanted):** אנחנו לא רוצים את זה. הדים לא רצויים כשמקליטים מוזיקה או בתיאטרון. משטחים **רכים** או **לא ישרים** עוצרים אותם.',
+        text: '**Unwanted:** we do not want it. Echoes are unwanted when we record music, or in a theatre. **Soft** or **uneven** (not flat) surfaces stop them.',
+        textFr: '**Indésirable (unwanted) :** on n’en veut pas. Les échos sont indésirables quand on enregistre de la musique ou au théâtre. Les surfaces **molles** ou **irrégulières** (pas plates) les arrêtent.',
+        textHe: '**לא רצוי (unwanted):** אנחנו לא רוצים את זה. הדים לא רצויים כשמקליטים מוזיקה או בתיאטרון. משטחים **רכים** או **לא ישרים** (לא שטוחים) עוצרים אותם.',
       },
     ],
   },

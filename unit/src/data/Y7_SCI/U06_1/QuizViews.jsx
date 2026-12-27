@@ -38,7 +38,7 @@ export function WhichMove({ value, onChange, isReviewing, lang }) {
     <div className="space-y-4">
       <style>{'@keyframes uq-round { to { transform: rotate(360deg) } } @keyframes uq-across { from { transform: translateY(-34px) } to { transform: translateY(34px) } } @keyframes uq-away { from { transform: translateX(-78px) } to { transform: translateX(120px) } } @keyframes uq-along { from { transform: translateX(-34px) } to { transform: translateX(34px) } }'}</style>
       <div className="rounded-2xl border-2 border-slate-200 bg-[#eef6fb] p-2">
-        <svg viewBox="0 0 900 190" className="w-full" role="img" aria-label={t(lang, 'A bell, the air, and an ear', 'Une cloche, l’air et une oreille', 'פעמון, אוויר ואוזן')}>
+        <svg viewBox="0 0 900 190" className="w-full [@media(max-height:800px)]:max-h-32" role="img" aria-label={t(lang, 'A bell, the air, and an ear', 'Une cloche, l’air et une oreille', 'פעמון, אוויר ואוזן')}>
           <g dangerouslySetInnerHTML={{ __html: electricBell(80, 106, 0.95) + ear(836, 98, 0.72) }} />
           <path d="M 170 28 H 720" stroke="#1a5fa8" strokeWidth="6" /><path d="M 744 28 l -28 -15 v 30 z" fill="#1a5fa8" />
           {Array.from({ length: 24 }, (_, c) => [0, 1, 2, 3].map((r) => <circle key={`${c}${r}`} cx={172 + c * 25 + ((r * 11 + c * 7) % 11)} cy={64 + r * 32 + ((c * 5) % 7)} r="7" fill="#5f7f96" />))}
@@ -47,7 +47,7 @@ export function WhichMove({ value, onChange, isReviewing, lang }) {
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {MOVE_IDS.map((id, i) => (
-          <Card key={id} letter={'ABCD'[i]} label={t(lang, ...MOVES[id][1])} on={value === id} right={id === 'along'} reviewing={isReviewing} onClick={() => onChange(id)} className="h-36 sm:h-40 short:!h-28">
+          <Card key={id} letter={'ABCD'[i]} label={t(lang, ...MOVES[id][1])} on={value === id} right={id === 'along'} reviewing={isReviewing} onClick={() => onChange(id)} className="h-36 sm:h-40 [@media(max-height:800px)]:sm:h-28 short:!h-28">
             <svg viewBox="-110 -80 220 160" className="absolute inset-0 h-full w-full"><g style={{ animation: MOVES[id][0] }}><circle cx={id === 'round' ? 38 : 0} r="17" fill="#c25e12" stroke="#1f2937" strokeWidth="4" /></g></svg>
           </Card>
         ))}
@@ -77,7 +77,7 @@ export function WhichPair({ value, onChange, isReviewing, lang }) {
       </button>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {PAIR_IDS.map((id, i) => (
-          <Card key={id} letter={'ABCD'[i]} label={t(lang, `Picture ${'ABCD'[i]}`, `Image ${'ABCD'[i]}`, `תמונה ${'ABCD'[i]}`)} on={value === id} right={id === 'lower'} reviewing={isReviewing} onClick={() => onChange(id)} className="h-28 sm:h-36 short:!h-24">
+          <Card key={id} letter={'ABCD'[i]} label={t(lang, `Picture ${'ABCD'[i]}`, `Image ${'ABCD'[i]}`, `תמונה ${'ABCD'[i]}`)} on={value === id} right={id === 'lower'} reviewing={isReviewing} onClick={() => onChange(id)} className="h-24 sm:h-36 [@media(max-height:800px)]:sm:h-24 short:!h-24">
             <svg viewBox="0 0 640 170" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
               <path d="M 30 85 H 610" stroke="#9db0c0" strokeWidth="2" strokeDasharray="9 7" />
               <path d="M 330 12 V 158" stroke="#cbd5e1" strokeWidth="3" />

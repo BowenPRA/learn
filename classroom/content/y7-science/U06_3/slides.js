@@ -142,6 +142,13 @@ export const slides = [
         textFr: '**Croûte (crust) :** la fine couche du dehors. C’est de la roche solide.\n\n**Manteau (mantle) :** la couche épaisse en dessous. C’est de la roche très chaude qui peut couler.',
         textHe: '**קרום (crust):** השכבה הדקה החיצונית. סלע מוצק.\n\n**מעטפת (mantle):** השכבה העבה שמתחת. סלע חם מאוד שיכול לזרום.',
       },
+      {
+        tone: 'info',
+        badge: false,
+        text: 'Your book says **molten rock**. The mantle flows, but it is not a liquid like water.',
+        textFr: 'Ton livre dit **molten rock** (roche en fusion). Le manteau coule, mais ce n’est pas un liquide comme l’eau.',
+        textHe: 'בספר כתוב **molten rock** (סלע מותך). המעטפת זורמת, אבל היא לא נוזל כמו מים.',
+      },
     ],
   },
 
@@ -198,7 +205,7 @@ export const slides = [
     captionHe: 'קודם אמרו כל שם. אחר כך ציירו: הקרום **דק** כמו הקו של העיפרון!',
   },
 
-  // 8. The pie of the crust; the book's questions 1 to 4
+  // 8. The book's questions 1 to 4, in two steps: the centre of the Earth, then the pie of the crust
   {
     layout: 'showcase',
     accent: PURPLE,
@@ -221,7 +228,7 @@ export const slides = [
     widget: DoTheyFit,
   },
 
-  // 10. The swimmer: Mesosaurus, a vote
+  // 10. The swimmer: Mesosaurus, a vote, with a small globe whose sea closes
   {
     layout: ['game'],
     title: 'The Swimmer',
@@ -286,9 +293,9 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: '**Evidence** for continental drift:\n\n**1** The shapes of the continents fit together.\n\n**2** The rocks match.\n\n**3** The fossils match.',
-        textFr: '**Preuves (evidence)** de la dérive des continents :\n\n**1** Les formes des continents s’emboîtent (fit).\n\n**2** Les roches sont les mêmes (match).\n\n**3** Les fossiles sont les mêmes.',
-        textHe: '**ראיות (evidence)** לנדידת היבשות:\n\n**1** צורות היבשות מתאימות (fit).\n\n**2** הסלעים זהים (match).\n\n**3** המאובנים זהים.',
+        text: '**Evidence** (clues) for continental drift:\n\n**1** The shapes of the continents fit together.\n\n**2** The rocks match.\n\n**3** The fossils match.',
+        textFr: '**Preuves (evidence)**, ou indices, de la dérive des continents :\n\n**1** Les formes des continents s’emboîtent (fit).\n\n**2** Les roches sont les mêmes (match).\n\n**3** Les fossiles sont les mêmes.',
+        textHe: '**ראיות (evidence)**, או רמזים, לנדידת היבשות:\n\n**1** צורות היבשות מתאימות (fit).\n\n**2** הסלעים זהים (match).\n\n**3** המאובנים זהים.',
       },
     ],
   },
@@ -311,7 +318,7 @@ export const slides = [
     widget: LavaLake,
   },
 
-  // 16. Foam on hot water: the book's Activity 6.3.1, and what each part stands for
+  // 16. Foam on hot water: the book's Activity 6.3.1, what each part stands for, and what is different
   {
     layout: 'showcase',
     accent: ORANGE,
@@ -325,7 +332,7 @@ export const slides = [
     widget: DriftingPlates,
   },
 
-  // 17. Tectonic plates (write)
+  // 17. Tectonic plates and magma (write). 6.4 uses the same words: magma, molten rock under the ground
   {
     layout: 'split',
     accent: TEAL,
@@ -341,9 +348,9 @@ export const slides = [
     notes: [
       {
         tone: 'write',
-        text: '**Tectonic plates:** very large pieces of the crust. They move slowly on the hot rock under them.\n\n**Magma:** molten rock under the crust.',
-        textFr: '**Plaques tectoniques (tectonic plates) :** de très grands morceaux de croûte. Elles bougent lentement sur la roche chaude.\n\n**Magma :** de la roche en fusion sous la croûte.',
-        textHe: '**לוחות טקטוניים (tectonic plates):** חתיכות גדולות מאוד של הקרום. הם זזים לאט על הסלע החם שמתחתם.\n\n**מגמה (magma):** סלע מותך מתחת לקרום.',
+        text: '**Tectonic plates:** very large pieces of the crust. They move slowly on the hot rock of the mantle.\n\n**Magma:** molten rock under the ground.',
+        textFr: '**Plaques tectoniques (tectonic plates) :** de très grands morceaux de croûte. Elles bougent lentement sur la roche chaude du manteau.\n\n**Magma :** de la roche en fusion sous le sol.',
+        textHe: '**לוחות טקטוניים (tectonic plates):** חתיכות גדולות מאוד של הקרום. הם זזים לאט על הסלע החם של המעטפת.\n\n**מגמה (magma):** סלע מותך מתחת לאדמה.',
       },
     ],
   },
@@ -357,7 +364,7 @@ export const slides = [
     widget: WhichPlate,
   },
 
-  // 19. What happens next? Mr Bowen watches Vietnam move
+  // 19. What happens next? Mr Bowen watches Vietnam move, and the class reads his ruler
   {
     layout: 'showcase',
     accent: BLUE,

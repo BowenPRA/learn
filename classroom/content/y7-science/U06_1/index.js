@@ -22,7 +22,7 @@ export default {
     subtitle: 'Something vibrates, the push travels, the air stays: what a sound wave is, loud and quiet, high and low, and why space is silent',
     objective:
       'Say that every sound comes from something that vibrates; explain that a sound wave is a push passed on from particle to particle, ' +
-      'so the push travels to the ear while each particle goes backwards and forwards and stays at home; ' +
+      'so the push travels to the ear while each particle moves backwards and forwards and stays in its place; ' +
       'say that a louder sound has a bigger amplitude and a higher sound has more waves in the same time; ' +
       'and explain why sound needs a medium and cannot travel in a vacuum.',
     order: 33,

@@ -9,7 +9,7 @@ import { worth } from '../../../../utils/earthMarks.js'
 
 const LINES = [
   [['The land moved apart. He called it continental ', 'Les terres se sont écartées. C’est la ', 'היבשות התרחקו. זה נקרא '], { gap: 'drift', wide: 4 }, ['.', ' des continents.', ' היבשות.']],
-  [['The shapes, the rocks and the fossils are his ', 'Les formes, les roches et les fossiles sont ses ', 'הצורות, הסלעים והמאובנים הם ה'], { gap: 'evidence', wide: 6 }, ['.', '.', ' שלו.']],
+  [['The shapes, the rocks and the fossils are his ', 'Les formes, les roches et les fossiles sont ses ', 'הצורות, הסלעים והמאובנים הם '], { gap: 'evidence', wide: 6 }, [' (clues).', ' (indices).', ' (רמזים).']],
   [['Most scientists said no: he could not say ', 'La plupart ont dit non : il ne savait pas dire ', 'רוב המדענים אמרו לא: הוא לא ידע להגיד '], { gap: 'how', wide: 4 }, [' the land moves.', ' les terres bougent.', ' היבשה זזה.']],
 ]
 const TILES = [

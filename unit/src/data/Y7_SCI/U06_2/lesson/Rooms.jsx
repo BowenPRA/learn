@@ -12,10 +12,11 @@ import { t } from '../../../../components/scenes/kit.js'
 import { BACK, OUT } from './guesses.js'
 
 const ROOMS = [
-  { id: 'hard', pic: hardPic, clip: { from: 6.5, to: 12.4 }, levels: POP_HARD, name: ['hard, bare walls', 'des murs durs et nus', 'קירות קשים וחשופים'], long: ['more than 4 seconds', 'plus de 4 secondes', 'יותר מ-4 שניות'], right: true },
+  { id: 'hard', pic: hardPic, clip: { from: 6.5, to: 12.4 }, levels: POP_HARD, name: ['hard walls', 'des murs durs', 'קירות קשים'], long: ['more than 4 seconds', 'plus de 4 secondes', 'יותר מ-4 שניות'], right: true },
   { id: 'soft', pic: softPic, clip: { from: 14.54, to: 16.05 }, levels: POP_SOFT, name: ['soft foam on the walls', 'de la mousse sur les murs', 'ספוג רך על הקירות'], long: ['0.1 second', '0,1 seconde', '0.1 שנייה'] },
 ]
 const SPAN = 6 // seconds the strips show
+const POP = 0.72 // seconds into a strip: the pop itself is over, the rest is echoes
 
 export function Rooms({ lang, done, onDone }) {
   const [pick, setPick] = useState(done ? 0 : null)
@@ -71,7 +72,8 @@ export function Rooms({ lang, done, onDone }) {
                   <img src={r.pic} alt="" draggable={false} className="absolute w-full object-cover" style={{ top: head - 4, height: pic, left: 0 }} />
                   {told && <span dir={rtl} className="absolute end-2 rounded-xl bg-black/75 px-3 py-1 font-black text-[#ffd54a]" style={{ top: head + pic - 56, fontSize: Math.max(17, Math.min(30, cw * 0.05)) }}>{t(lang, ...r.long)}</span>}
                   <span className="absolute inset-x-0 bottom-0 block border-t-2 border-white/25 bg-[#07111c]" style={{ height: strip - 4 }}>
-                    <Trace id={`unit-pop-${k}`} levels={r.levels} time={times[k]} span={SPAN} zones={[[r.levels[0], k ? BACK : OUT]]} />
+                    <Trace id={`unit-pop-${k}`} levels={r.levels} time={times[k]} span={SPAN} zones={told && r.right ? [[r.levels[0], OUT], [r.levels[0] + POP, BACK]] : [[r.levels[0], OUT]]} />
+                    {told && r.right && <span dir={rtl} className="absolute right-5 top-1 text-sm font-black leading-none animate-in fade-in duration-500 sm:text-xl short:!text-xs" style={{ color: BACK }}>{t(lang, 'echoes', 'les échos', 'הדים')}</span>}
                     {[1, 2, 3, 4, 5].map((s) => <span key={s} className="absolute bottom-0 -translate-x-1/2 text-[11px] font-black text-white/80 sm:text-sm" style={{ left: `${((s + 0.6) / SPAN) * 100}%` }}>{s} s</span>)}
                   </span>
                 </button>

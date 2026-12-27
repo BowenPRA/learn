@@ -15,7 +15,7 @@ import { Answer } from '../../../src/components/Answers.jsx'
 import { Btn } from '../U03_models/ui.jsx'
 import { t, say, pick3 } from './words.js'
 import { POP_HARD, POP_SOFT, SAX_HARD, SAX_SOFT } from './levels.js'
-import { SHADOW } from './look.js'
+import { SHADOW, OUT, BACK } from './look.js'
 import { Again, Bar } from './page.jsx'
 import { Films, Trace } from './film.jsx'
 import balloonPic from './images/balloon.jpg'
@@ -23,26 +23,26 @@ import saxPic from './images/sax.jpg'
 import hardPic from './images/hard-room.jpg'
 import softPic from './images/soft-room.jpg'
 
-const BLUE = '#1a5fa8'
-const ORANGE = '#c25e12'
+const FRAME = '#1f4e79' // the same for both rooms: blue is the sound, orange its echoes, green the answer
 
 const POP = {
   id: 'zq07ZFMvo-c', span: 6, tall: true, ticks: [1, 2, 3, 4, 5], zero: 0.6, cover: balloonPic,
+  pop: 7.32, // the bang itself is over; what is heard after it is echoes
   title: ['A balloon pops', 'Un ballon éclate', 'בלון מתפוצץ'],
   rooms: [
-    { film: [6.5, 12.4], levels: POP_HARD, name: ['hard, bare walls', 'des murs durs et nus', 'קירות קשים וחשופים'], done: ['more than 4 seconds', 'plus de 4 secondes', 'יותר מ-4 שניות'] },
+    { film: [6.5, 12.4], levels: POP_HARD, name: ['hard walls', 'des murs durs', 'קירות קשים'], done: ['more than 4 seconds', 'plus de 4 secondes', 'יותר מ-4 שניות'] },
     { film: [14.54, 16.05], levels: POP_SOFT, name: ['soft foam on the walls', 'de la mousse sur les murs', 'ספוג רך על הקירות'], done: ['0.1 second', '0,1 seconde', '0.1 שנייה'] },
   ],
   ask: ['Listen to both. What is different?', 'Écoute les deux. Qu’est-ce qui change ?', 'הקשיבו לשניהם. מה שונה?'],
   then: ['Why does the sound last longer in room A?', 'Pourquoi le son dure-t-il plus longtemps dans la salle A ?', 'למה הצליל נמשך יותר זמן בחדר A?'],
   answer: ['Hard walls reflect the sound again and again', 'Les murs durs réfléchissent le son encore et encore', 'קירות קשים מחזירים את הצליל שוב ושוב'],
-  why: ['An effect on the sound.', 'Un effet sur le son.', 'השפעה על הצליל.'],
+  why: ['An effect on the sound: it is changed.', 'Un effet sur le son : il est changé.', 'השפעה על הצליל: הוא משתנה.'],
 }
 const SAX = {
   id: '6ssGj65U2F8', span: 6.4, tall: false, ticks: [], zero: 0, cover: saxPic,
   title: ['A saxophone', 'Un saxophone', 'סקסופון'],
   rooms: [
-    { film: [6.1, 12.35], levels: SAX_HARD, name: ['hard, bare walls', 'des murs durs et nus', 'קירות קשים וחשופים'], done: ['the notes mix', 'les notes se mélangent', 'הצלילים מתערבבים'] },
+    { film: [6.1, 12.35], levels: SAX_HARD, name: ['hard walls', 'des murs durs', 'קירות קשים'], done: ['the notes mix', 'les notes se mélangent', 'הצלילים מתערבבים'] },
     { film: [24.95, 29.1], levels: SAX_SOFT, name: ['soft foam on the walls', 'de la mousse sur les murs', 'ספוג רך על הקירות'], done: ['clear, then silence', 'net, puis le silence', 'ברור, ואז שקט'] },
   ],
   ask: ['You want to record a song. Which room: A or B?', 'Tu veux enregistrer une chanson. Quelle salle : A ou B ?', 'אתם רוצים להקליט שיר. איזה חדר: A או B?'],
@@ -109,12 +109,12 @@ function TwoRooms({ set, lang, big }) {
     <div className="flex h-full w-full select-none flex-col gap-3">
       <div ref={wrap} className="relative grid min-h-0 flex-1 grid-cols-2 gap-[2%]">
         {set.rooms.map((r, k) => {
-          const color = k ? ORANGE : BLUE
           const good = open && set.right === k
+          const tail = open && set.pop && k === 0 // the answer: in room A the sound after the pop is echoes
           const faded = open && set.right != null && set.right !== k
           return (
-            <div key={k} className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border-[5px] bg-[#07111c] transition-opacity duration-300 ${faded ? 'opacity-30' : ''}`} style={{ borderColor: good ? '#3d7a1c' : color }}>
-              <div dir="ltr" className="flex shrink-0 items-center gap-3 px-[2.5%] py-[0.6%] font-black text-white transition-colors" style={{ background: good ? '#3d7a1c' : color }}>
+            <div key={k} className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border-[5px] bg-[#07111c] transition-opacity duration-300 ${faded ? 'opacity-60' : ''}`} style={{ borderColor: good ? '#3d7a1c' : FRAME }}>
+              <div dir="ltr" className="flex shrink-0 items-center gap-3 px-[2.5%] py-[0.6%] font-black text-white transition-colors" style={{ background: good ? '#3d7a1c' : FRAME }}>
                 <span className={`leading-none ${big ? 'text-[clamp(1.4rem,min(3vw,5vh),3.6rem)]' : 'text-[clamp(1.2rem,4vh,1.9rem)]'} short:!text-xl`}>{k ? 'B' : 'A'}</span>
                 <span dir={rtl} className={`min-w-0 flex-1 leading-tight ${big ? 'text-[clamp(1rem,min(1.9vw,3.3vh),2.4rem)]' : 'text-[clamp(0.9rem,2.4vh,1.15rem)]'} short:!text-sm`}>{pick3(lang, r.name)}</span>
                 {good && <Check className="h-[2em] w-[2em]" strokeWidth={4} aria-hidden="true" />}
@@ -139,8 +139,11 @@ function TwoRooms({ set, lang, big }) {
               </div>
 
               <div className={`relative min-h-0 flex-[1.4] border-t-2 border-white/25 ${set.ticks.length ? 'mb-[1.9em]' : ''} ${big ? 'text-[clamp(0.8rem,1.4vw,1.8rem)]' : 'text-sm'}`}>
-                <Trace id={`u062-${set.id}-${k}`} levels={r.levels} time={times[k]} span={set.span} zones={[[r.levels[0], k ? '#ffab3d' : '#5cc3ff']]} />
-                {!set.tall && done[k] && (
+                <Trace id={`u062-${set.id}-${k}`} levels={r.levels} time={times[k]} span={set.span} zones={tail ? [[r.levels[0], OUT], [set.pop, BACK]] : [[r.levels[0], OUT]]} />
+                {tail && (
+                  <span dir={rtl} className={`absolute left-[62%] top-[6%] animate-in fade-in rounded-full px-[0.8em] font-black text-slate-900 duration-300 ${big ? 'text-[clamp(1rem,min(2vw,3.4vh),2.5rem)]' : 'text-[clamp(0.9rem,2.4vh,1.15rem)]'} short:!text-sm`} style={{ background: BACK }}>{t(lang, 'echoes', 'des échos', 'הדים')}</span>
+                )}
+                {!set.tall && open && (
                   <span dir={rtl} className={`absolute right-[2%] top-[6%] rounded-full bg-black/60 px-[0.7em] font-black text-[#ffd54a] ${big ? 'text-[clamp(1rem,min(2vw,3.4vh),2.5rem)]' : 'text-[clamp(0.9rem,2.4vh,1.15rem)]'} short:!text-sm`}>{pick3(lang, r.done)}</span>
                 )}
                 {set.ticks.map((s) => (

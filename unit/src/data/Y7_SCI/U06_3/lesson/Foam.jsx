@@ -13,7 +13,7 @@ import { Tag } from '../earth/bits.jsx'
 const PARTS = [
   { id: 'water', ask: ['Now think of the Earth. Tap the part that is like the mantle.', 'Pense à la Terre. Touche la partie qui est comme le manteau.', 'עכשיו חשבו על כדור הארץ. לחצו על החלק שדומה למעטפת.'], is: ['the mantle', 'le manteau', 'המעטפת'], miss: ['The mantle flows, and it carries things.', 'Le manteau coule, et il porte des choses.', 'המעטפת זורמת, ונושאת דברים.'] },
   { id: 'foam', ask: ['Tap the part that is like the pieces of crust.', 'Touche la partie qui est comme les morceaux de croûte.', 'לחצו על החלק שדומה לחתיכות של הקרום.'], is: ['the crust', 'la croûte', 'הקרום'], miss: ['The crust is solid and it is on top.', 'La croûte est solide et elle est au-dessus.', 'הקרום מוצק והוא למעלה.'] },
-  { id: 'heat', ask: ['Tap the part that is like the hot core.', 'Touche la partie qui est comme le noyau chaud.', 'לחצו על החלק שדומה לליבה החמה.'], is: ['the core', 'le noyau', 'הליבה'], miss: ['The core is at the bottom and it is the hottest part.', 'Le noyau est tout en bas et c’est la partie la plus chaude.', 'הליבה נמצאת למטה והיא החלק הכי חם.'] },
+  { id: 'heat', ask: ['Tap the part that is like the heat inside the Earth.', 'Touche la partie qui est comme la chaleur de la Terre.', 'לחצו על החלק שדומה לחום בתוך כדור הארץ.'], is: ['heat inside the Earth', 'la chaleur de la Terre', 'חום בתוך כדור הארץ'], miss: ['The hottest part of the Earth is deep down. Look under the water.', 'La partie la plus chaude de la Terre est tout en bas. Regarde sous l’eau.', 'החלק הכי חם של כדור הארץ נמצא עמוק למטה. הסתכלו מתחת למים.'] },
 ]
 
 export function Foam({ lang, done, onDone }) {
@@ -54,7 +54,7 @@ export function Foam({ lang, done, onDone }) {
       say={told ? { kind: 'good', text: t(lang, 'Look at a bowl of hot soup tonight: the green bits move by themselves!', 'Regarde un bol de soupe chaude ce soir : les herbes bougent toutes seules !', 'הסתכלו הערב על קערת מרק חם: העלים הירוקים זזים לבד!') }
         : miss === 'place' ? { kind: 'miss', text: t(lang, 'Both pieces went the same way, away from the flame. Tap another place.', 'Les deux sont partis du même côté, loin de la flamme. Touche un autre endroit.', 'שתי החתיכות זזו לאותו צד, הרחק מהלהבה. לחצו על מקום אחר.') }
           : miss ? { kind: 'miss', text: pick3(lang, PARTS[n].miss) }
-            : phase === 'parts' ? { kind: 'good', text: n ? t(lang, `Yes: ${PARTS[n - 1].is[0]}. One more.`, `Oui : ${PARTS[n - 1].is[1]}. Encore une.`, `כן: ${PARTS[n - 1].is[2]}. עוד אחד.`) : t(lang, 'They moved apart! Hot water rises, then spreads out.', 'Ils se sont écartés ! L’eau chaude monte, puis s’étale.', 'הן התרחקו! מים חמים עולים, ואז מתפשטים לצדדים.') }
+            : phase === 'parts' ? { kind: 'good', text: n ? t(lang, `Yes: ${PARTS[n - 1].is[0]}. ${n === 1 ? 'Two' : 'One'} more.`, `Oui : ${PARTS[n - 1].is[1]}. Encore ${n === 1 ? 'deux' : 'une'}.`, `כן: ${PARTS[n - 1].is[2]}. ${n === 1 ? 'עוד שניים' : 'עוד אחד'}.`) : t(lang, 'They moved apart! Hot water rises, then spreads out.', 'Ils se sont écartés ! L’eau chaude monte, puis s’étale.', 'הן התרחקו! מים חמים עולים, ואז מתפשטים לצדדים.') }
               : { kind: 'hint', text: phase === 'heat' ? t(lang, 'Hot water goes up. Red is hot.', 'L’eau chaude monte. Le rouge est chaud.', 'מים חמים עולים. אדום הוא חם.') : t(lang, 'Tap one of the three orange places under the dish.', 'Touche un des trois endroits orange sous le plat.', 'לחצו על אחד משלושת המקומות הכתומים מתחת לכלי.') }}
       actions={told ? <Go tone="plain" icon={RotateCcw} onClick={() => setGo((k) => k + 1)}>{t(lang, 'Again', 'Encore', 'שוב')}</Go> : null}>
       {(box) => {
@@ -111,7 +111,8 @@ function Dish({ box, go, apart, spot, phase, tried, n, onPut, onTap, lang }) {
   const part = phase === 'parts'
   const press = (id) => (part ? { role: 'button', tabIndex: 0, 'data-part': id, onClick: () => onTap(id), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(id) } }, className: 'cursor-pointer outline-none' } : {})
   const known = (id) => n > PARTS.findIndex((p) => p.id === id)
-  const named = (id, x, y) => known(id) && <Tag x={x} y={y} lang={lang} size={31} width={260}>{pick3(lang, PARTS.find((p) => p.id === id).is)}</Tag>
+  const beside = Math.min(440, g.W / 2 - 100)
+  const named = (id, x, y, width = 260) => known(id) && <Tag x={x} y={y} lang={lang} size={31} width={width}>{pick3(lang, PARTS.find((p) => p.id === id).is)}</Tag>
   return (
     <svg viewBox={`0 0 ${g.W} ${g.H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={t(lang, 'Two pieces of foam on water in a glass dish', 'Deux morceaux de mousse sur l’eau, dans un plat en verre', 'שתי חתיכות קלקר על מים בכלי זכוכית')}>
       <defs>
@@ -148,7 +149,8 @@ function Dish({ box, go, apart, spot, phase, tried, n, onPut, onTap, lang }) {
       {known('foam') && <path d={`M${g.W / 2 - 70} ${g.top - 62}L${at(-0.72)} ${g.top - 46}M${g.W / 2 + 70} ${g.top - 62}L${at(0.72)} ${g.top - 46}`} stroke="#3d7a1c" strokeWidth="6" strokeLinecap="round" className="animate-in fade-in duration-300" />}
       {named('water', g.W / 2, (g.top + g.low) / 2 + 24)}
       {named('foam', g.W / 2, g.top - 62)}
-      {named('heat', at(c) + 190, g.foot - 22)}
+      {/* long words: beside the flames, or on their feet on a phone held upright */}
+      {g.W < 900 ? named('heat', g.W / 2, g.foot + 6, 440) : named('heat', at(c) + 84 + beside / 2, g.foot - 22, beside)}
     </svg>
   )
 }

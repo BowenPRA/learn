@@ -4,7 +4,7 @@
 //
 //   StormCount   How Far Is the Storm? The lightning photo fills the slide. Press:
 //                a flash, the count 1, 2, 3 in big numbers, then REAL thunder
-//                (images/thunder.ogg, a recording from Commons). Then the sum, with a
+//                (images/thunder.mp3, a recording from Commons). Then the sum, with a
 //                box where the answer goes: 3 × 343 m = [1029 m], about 1 kilometre.
 //   Boom         the exit question: the Crab Nebula, a star that really exploded
 //                (seen from China in 1054). Would you hear it?
@@ -14,7 +14,7 @@ import { Btn } from '../U03_models/ui.jsx'
 import { Answer, Blank } from '../../../src/components/Answers.jsx'
 import { t, say } from './words.js'
 import stormPic from './images/lightning.jpg'
-import thunderSound from './images/thunder.ogg'
+import thunderSound from './images/thunder.mp3'
 import crabPic from './images/crab.jpg'
 
 const SHADOW = { textShadow: '0 4px 24px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9)' }
@@ -29,10 +29,10 @@ function Heading({ lang, eyebrow, title }) {
   )
 }
 
-function Card({ lang, children, big }) {
+function Card({ lang, children, big, balance }) {
   const rtl = lang === 'he' ? 'rtl' : undefined
   return (
-    <div dir={rtl} className={`rounded-3xl bg-white/95 px-[2.2vw] py-[1.6vh] text-start font-black leading-snug text-slate-900 shadow-2xl short:!rounded-xl short:!py-1.5 ${big ? 'text-[clamp(1.2rem,2.7vw,3.3rem)]' : 'text-[clamp(1.05rem,2.2vw,2.7rem)]'} short:!text-lg`}>
+    <div dir={rtl} className={`rounded-3xl bg-white/95 px-[2.2vw] py-[1.6vh] text-start font-black leading-snug text-slate-900 shadow-2xl short:!rounded-xl short:!py-1.5 ${balance ? 'text-balance' : ''} ${big ? 'text-[clamp(1.2rem,2.7vw,3.3rem)]' : 'text-[clamp(1.05rem,2.2vw,2.7rem)]'} short:!text-lg`}>
       {children}
     </div>
   )
@@ -87,21 +87,21 @@ export function StormCount({ lang = 'en' }) {
       )}
       {(phase === 'count' || phase === 'heard') && count === 3 && (
         <div key={`b${boom}`} className="absolute inset-x-0 top-[57%] text-center font-black italic tracking-tight text-[#ffd54a] text-[clamp(2.5rem,7vw,9rem)] short:!text-[3rem]" style={{ ...SHADOW, animation: 'u061-pop .3s ease-out' }}>
-          {t(lang, 'BOOM!', 'BOUM !', 'בום!')}
+          {t(lang, 'BOOM!', 'BOUM !', 'בום!')}
         </div>
       )}
 
       <div className="absolute inset-x-[3.4%] bottom-[3.6%] flex flex-wrap items-end justify-between gap-3 short:!bottom-2">
         <div className="min-w-0 max-w-[68%]">
-          {phase === 'ready' && <Card lang={lang} big>{t(lang, 'See the flash. Count the seconds to the thunder.', 'Regarde l’éclair. Compte les secondes jusqu’au tonnerre.', 'ראו את הברק. ספרו את השניות עד הרעם.')}</Card>}
+          {phase === 'ready' && <Card lang={lang} big balance>{t(lang, 'See the flash. Count the seconds to the thunder.', 'Regarde l’éclair. Compte les secondes jusqu’au tonnerre.', 'ראו את הברק. ספרו את השניות עד הרעם.')}</Card>}
           {phase === 'heard' && <Card lang={lang} big>{t(lang, '3 seconds. How far away is the storm?', '3 secondes. À quelle distance est l’orage ?', '3 שניות. כמה רחוקה הסערה?')}</Card>}
           {(phase === 'sum' || phase === 'told') && (
             <Card lang={lang}>
-              <div>{t(lang, 'Sound goes 343 metres every second.', 'Le son parcourt 343 mètres chaque seconde.', 'הקול עובר 343 מטר בכל שנייה.')}</div>
+              <div>{t(lang, 'Sound goes about 343 metres every second.', 'Le son parcourt environ 343 mètres par seconde.', 'הקול עובר בערך 343 מטר בכל שנייה.')}</div>
               <div dir="ltr" className={`my-[0.25em] whitespace-nowrap text-[1.45em] leading-[1.2] ${lang === 'he' ? 'text-end' : ''}`}>
                 3 × 343 m = <Blank open={phase === 'told'} onToggle={() => setPhase((p) => (p === 'told' ? 'sum' : 'told'))} lang={lang}>1029 m</Blank>
               </div>
-              <div className={phase === 'told' ? 'animate-in fade-in duration-500' : 'invisible'}><span className="text-[1.15em] text-[#3d7a1c]">{t(lang, 'About 1 kilometre.', 'Environ 1 kilomètre.', 'בערך קילומטר אחד.')}</span> {t(lang, 'The light gets here almost at once.', 'La lumière arrive presque tout de suite.', 'האור מגיע כמעט מיד.')}</div>
+              <div className={phase === 'told' ? 'animate-in fade-in duration-500' : 'invisible'}><span className="text-[1.15em] text-[#3d7a1c]">{t(lang, 'About 1 kilometre.', 'Environ 1 kilomètre.', 'בערך קילומטר אחד.')}</span> {t(lang, 'Light is much faster.', 'La lumière est bien plus rapide.', 'האור מהיר הרבה יותר.')}</div>
             </Card>
           )}
         </div>
@@ -122,11 +122,14 @@ export function Boom({ lang = 'en' }) {
       <img src={crabPic} alt={t(lang, 'The Crab Nebula: the cloud left by a star that exploded', 'La nébuleuse du Crabe : le nuage laissé par une étoile qui a explosé', 'ערפילית הסרטן: הענן שנשאר מכוכב שהתפוצץ')} draggable={false}
         className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 50%' }} />
       <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent" />
-      <Heading lang={lang} eyebrow={t(lang, 'Exit question · use the word particles', 'Question de sortie · utilise le mot particules', 'שאלת יציאה · השתמשו במילה חלקיקים')} title={t(lang, 'BOOM?', 'BOUM ?', 'בום?')} />
+      <Heading lang={lang} eyebrow={t(lang, 'Exit question · use the word particles', 'Question de sortie · utilise le mot particules', 'שאלת יציאה · השתמשו במילה חלקיקים')} title={t(lang, 'BOOM?', 'BOUM ?', 'בום?')} />
+      <span dir={lang === 'he' ? 'rtl' : undefined} className={`absolute bottom-[3.6%] ${lang === 'he' ? 'left-[2.4%]' : 'right-[2.4%]'} rounded-full bg-black/65 px-[1.1em] py-[0.35em] font-black text-white text-[clamp(0.85rem,1.7vw,2.1rem)] max-sm:bottom-auto max-sm:top-[26%] short:!bottom-2 short:!text-sm`}>
+        {t(lang, 'what is left of the star', 'ce qui reste de l’étoile', 'מה שנשאר מהכוכב')}
+      </span>
       <div className="absolute inset-x-[3.4%] bottom-[3.6%] flex flex-col items-start gap-3 short:!bottom-2">
         <div className="max-w-[62%]">
           <Card lang={lang} big>
-            {t(lang, 'This star really exploded. People in China saw it in the year 1054. Did they hear the BOOM?', 'Cette étoile a vraiment explosé. En Chine, on l’a vue en 1054. A-t-on entendu le BOUM ?', 'הכוכב הזה באמת התפוצץ. אנשים בסין ראו אותו בשנת 1054. האם הם שמעו את הבום?')}
+            {t(lang, 'This star really exploded. People in China saw it in the year 1054. Did they hear the BOOM?', 'Cette étoile a vraiment explosé. En Chine, on l’a vue en 1054. A-t-on entendu le BOUM ?', 'הכוכב הזה באמת התפוצץ. אנשים בסין ראו אותו בשנת 1054. האם הם שמעו את הבום?')}
           </Card>
         </div>
         <div className="w-full max-w-[62%] shadow-2xl">

@@ -79,10 +79,10 @@ export function LavaLake({ lang = 'en' }) {
   return (
     <FilmPage lang={lang} photo={lakePic} at="50% 60%" film={{ yt: 'PZjPGdXMMso', from: 12, to: 24.5, zoom: 1.42, x: 0.5, y: 0.56 }}
       alt={t(lang, 'A lake of lava at night. Its black top is broken into pieces', 'Un lac de lave la nuit. Sa surface noire est cassée en morceaux', 'אגם לבה בלילה. פני האגם השחורים שבורים לחתיכות')}
-      eyebrow={t(lang, 'Real film · a lava lake in Ethiopia', 'Vrai film · un lac de lave en Éthiopie', 'סרט אמיתי · אגם לבה באתיופיה')}
+      eyebrow={t(lang, 'Real film · a lake of molten rock in Ethiopia', 'Vrai film · un lac de roche en fusion en Éthiopie', 'סרט אמיתי · אגם של סלע מותך באתיופיה')}
       title={t(lang, 'What Moves the Land?', 'Qu’est-ce qui fait bouger la terre ?', 'מה מזיז את היבשה?')}
       badge={t(lang, 'Speeded up · no sound', 'Accéléré · sans son', 'מואץ · בלי קול')}
-      before={t(lang, 'The black pieces are cold, solid rock. The red lines are hot. Watch the black pieces.', 'Les morceaux noirs sont de la roche froide et solide. Les lignes rouges sont chaudes. Regarde les morceaux noirs.', 'החתיכות השחורות הן סלע קר ומוצק. הקווים האדומים חמים. הסתכלו על החתיכות השחורות.')}
+      before={t(lang, 'The black pieces are solid rock. The bright lines are molten rock. Watch one black piece.', 'Les morceaux noirs sont de la roche solide. Les lignes brillantes sont de la roche en fusion. Suis un morceau noir.', 'החתיכות השחורות הן סלע מוצק. הקווים הבהירים הם סלע מותך. עקבו אחרי חתיכה שחורה אחת.')}
       question={t(lang, 'Why do the black pieces move?', 'Pourquoi les morceaux noirs bougent-ils ?', 'למה החתיכות השחורות זזות?')}
       why={t(lang, 'The Earth’s crust is broken into pieces too, on hot rock that flows.', 'La croûte terrestre est aussi cassée en morceaux, sur de la roche chaude qui coule.', 'גם הקרום של כדור הארץ שבור לחתיכות, על סלע חם שזורם.')}
       answer={t(lang, 'Hot rock moves under them', 'La roche chaude bouge dessous', 'סלע חם זז מתחתן')} />
@@ -93,12 +93,12 @@ export function IcelandCrack({ lang = 'en' }) {
   return (
     <FilmPage lang={lang} photo={crackPic} at="50% 45%" film={{ yt: 'tliU5A8m7Lg', from: 27.4, to: 33.7 }}
       alt={t(lang, 'Deep blue water in a crack between two walls of rock', 'De l’eau très bleue dans une fissure entre deux parois de roche', 'מים כחולים עמוקים בסדק בין שני קירות סלע')}
-      eyebrow={t(lang, 'Exit question · use the words tectonic plates', 'Question de sortie · utilise les mots plaques tectoniques', 'שאלת יציאה · השתמשו במילים לוחות טקטוניים')}
+      eyebrow={t(lang, 'Exit question · page 213', 'Question de sortie · page 213', 'שאלת יציאה · עמוד 213')}
       title={t(lang, 'The Crack That Grows', 'La fissure qui grandit', 'הסדק שגדל')}
       badge={t(lang, 'Silfra, Iceland · no sound', 'Silfra, Islande · sans son', 'סילפרה, איסלנד · בלי קול')}
       before={t(lang, 'People dive in this crack in Iceland. Watch the two walls of rock.', 'On plonge dans cette fissure en Islande. Regarde les deux parois de roche.', 'אנשים צוללים בסדק הזה באיסלנד. הסתכלו על שני קירות הסלע.')}
-      question={t(lang, 'This valley gets a little wider every year. Why?', 'Cette vallée s’élargit un peu chaque année. Pourquoi ?', 'העמק הזה נעשה קצת יותר רחב בכל שנה. למה?')}
-      why={t(lang, 'The hot rock under them is moving.', 'La roche chaude bouge en dessous.', 'הסלע החם שמתחתם זז.')}
+      question={t(lang, 'Iceland gets about 2 cm wider every year. Why? Use the words tectonic plates.', 'L’Islande s’élargit d’environ 2 cm chaque année. Pourquoi ? Utilise les mots plaques tectoniques.', 'איסלנד מתרחבת בערך 2 ס"מ בכל שנה. למה? השתמשו במילים לוחות טקטוניים.')}
+      why={t(lang, 'The hot rock of the mantle flows under them.', 'La roche chaude du manteau coule en dessous.', 'הסלע החם של המעטפת זורם מתחתם.')}
       answer={t(lang, 'Two tectonic plates move apart', 'Deux plaques tectoniques s’écartent', 'שני לוחות טקטוניים מתרחקים')} />
   )
 }

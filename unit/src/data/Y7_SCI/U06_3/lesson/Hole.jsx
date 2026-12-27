@@ -37,7 +37,7 @@ export function Hole({ lang, done, onDone }) {
       sub={phase === 'lid' ? t(lang, 'People drilled for about 20 years, down to 12 km.', 'On a creusé pendant 20 ans environ, jusqu’à 12 km.', 'קדחו בערך 20 שנה, עד עומק של 12 ק"מ.') : null}
       say={told ? { kind: 'good', text: t(lang, 'Nobody has ever gone deeper. So what is down there?', 'Personne n’est jamais allé plus bas. Alors, qu’y a-t-il là-dessous ?', 'אף אחד לא ירד עמוק יותר. אז מה יש שם למטה?') }
         : tap != null ? { kind: 'miss', text: t(lang, `You tapped ${n} km down. The hole is only 12 km. Tap nearer the top.`, `Tu as touché à ${n} km. Le trou n’a que 12 km. Touche plus près du haut.`, `לחצתם בעומק ${n} ק"מ. הבור הוא רק 12 ק"מ. לחצו קרוב יותר למעלה.`) }
-          : { kind: 'hint', text: phase === 'lid' ? t(lang, 'It is as wide as a plate. Press See it from the side.', 'Il est large comme une assiette. Appuie sur Le voir de côté.', 'הוא רחב כמו צלחת. לחצו על מבט מהצד.')
+          : { kind: 'hint', text: phase === 'lid' ? t(lang, 'The hole is only as wide as a football. Press See it from the side.', 'Le trou est large comme un ballon de football. Appuie sur Le voir de côté.', 'הבור רחב רק כמו כדורגל. לחצו על מבט מהצד.')
             : t(lang, 'This is a slice of the Earth. Tap inside it.', 'Voici une tranche de la Terre. Touche l’intérieur.', 'זאת פרוסה של כדור הארץ. לחצו בתוכה.') }}
       actions={phase === 'lid' ? <Go icon={ZoomIn} onClick={() => setPhase('tap')}>{t(lang, 'See it from the side', 'Le voir de côté', 'מבט מהצד')}</Go> : null}
       under={(box) => {

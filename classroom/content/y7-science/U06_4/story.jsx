@@ -5,18 +5,20 @@
 //   2  He drinks his coffee and enjoys the view.
 //   3  The coffee shakes. A little smoke comes out of the mountain.
 //   4  The house is for sale again. It is even cheaper.
-//   then the question (the sign is wrong: which word does it need?) and the clue: page 219.
-// The next slide teaches the three words. The answer is dormant (plan.js).
-import { useEffect, useState } from 'react'
-import { ChevronRight, Undo2, RotateCcw } from 'lucide-react'
+//   then: the green sign is wrong, find the right word on page 219. The next slide teaches the three
+//   words and has the slot for the sign: dormant.
+import { useEffect, useId, useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
+import { Bar, Again } from '../U06_2/page.jsx'
+import { usePhone } from '../U06_3/phone.js'
 import { MrBowen } from '../U03_coffee/dating.jsx'
-import { INK, TEAL, BLUE, RULE, FONT, RED } from './art.js'
+import { INK, BLUE, RULE, FONT, RED } from './art.js'
 import { t, pick3, svgText, say, fit } from './words.js'
 import { cloud } from './volc.js'
 import { useRun, ramp } from './run.js'
 
-const W = 380, H = 400, TOP = 20, LAST = 4
+const W = 380, H = 400, TOP = 20, LAST = 3
 const px = (i) => 30 + i * (W + 20)
 const FLOOR = TOP + H - 30
 const S = 0.78, BY = FLOOR - 268 * S
@@ -73,8 +75,11 @@ const Mug = ({ x, y, spill = 0 }) => (
 export function CheapHouse({ lang = 'en', isDisplayMode: big = false }) {
   const [k, setK] = useState(0)
   const [s, run, jump] = useRun()
+  const phone = usePhone()
+  const id = useId().replace(/[^a-z0-9]/gi, '')
   useEffect(() => { if (k === 2) run(5); else jump(0) }, [k, run, jump])
   const L = (three) => pick3(lang, three)
+  const done = k === LAST
   const quake = k === 2 ? 1 - ramp(s, 3.6, 5) : 0, jx = quake * 3.2 * Math.sin(s * 47), jy = quake * 2 * Math.sin(s * 61)
   // the same view in every panel: Mr Bowen on the left, the house and the green sign on the right
   const view = (x, more = null) => <g><Mountain x={x} />{more}<Board x={x + 298} y={FLOOR - 134} /></g>
@@ -100,44 +105,36 @@ export function CheapHouse({ lang = 'en', isDisplayMode: big = false }) {
       </g>
     ),
   ]
-  const question = t(lang, 'The green sign is wrong. Which word does it need?', 'Le panneau vert est faux. Quel mot faut-il ?', 'השלט הירוק טועה. איזו מילה צריך לכתוב?')
-  const clue = t(lang, 'A clue: page 219 has three words. Find them.', 'Un indice : il y a trois mots à la page 219. Trouve-les.', 'רמז: בעמוד 219 יש שלוש מילים. מצאו אותן.')
   return (
-    <div className="w-full h-full flex flex-col gap-3 select-none">
-      <div className="flex-1 min-h-0 w-full">
-        <svg viewBox="0 0 1640 610" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-          <rect x="0" y="0" width="1640" height="610" rx="16" fill="#ffffff" />
-          <defs>{PANELS.map((_, i) => <clipPath key={i} id={`cheaphouse-p${i}`}><rect x={px(i)} y={TOP} width={W} height={H} rx="20" /></clipPath>)}</defs>
+    <div className="flex h-full w-full select-none flex-col gap-[2%]">
+      <div className="relative min-h-0 flex-1 rounded-2xl dark:bg-white">
+        <svg viewBox={phone ? '0 0 800 1010' : '0 0 1640 520'} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(lang, 'Four pictures: Mr Bowen buys a cheap house on a mountain', 'Quatre images : M. Bowen achète une maison pas chère sur une montagne', 'ארבע תמונות: מר בואן קונה בית זול על הר')}>
+          <defs>{PANELS.map((_, i) => <clipPath key={i} id={`${id}p${i}`}><rect x={px(i)} y={TOP} width={W} height={H} rx="20" /></clipPath>)}</defs>
           {PANELS.map((panel, i) => {
             const x = px(i), shown = i <= k
             return (
-              <g key={i}>
+              <g key={i} transform={phone ? `translate(${10 + (i % 2) * (W + 20) - x} ${Math.floor(i / 2) * 500 - 12})` : undefined}>
                 <rect x={x} y={TOP} width={W} height={H} rx="20" fill={shown ? '#fbfdff' : '#f4f6f8'} />
-                {shown ? <g clipPath={`url(#cheaphouse-p${i})`}>{panel({ x })}</g>
+                {shown ? <g clipPath={`url(#${id}p${i})`}>{panel({ x })}</g>
                   : <text x={x + W / 2} y={TOP + 250} fontFamily={FONT} fontSize="150" fontWeight="900" fill={RULE} textAnchor="middle">?</text>}
                 <rect x={x} y={TOP} width={W} height={H} rx="20" fill="none" stroke={shown ? '#c9d3dc' : RULE} strokeWidth="3" strokeDasharray={shown ? undefined : '10 8'} />
-                <circle cx={x + 32} cy={TOP + 32} r="24" fill={shown ? BLUE : RULE} />
-                <text x={x + 32} y={TOP + 42} fontFamily={FONT} fontSize="28" fontWeight="900" fill="#ffffff" textAnchor="middle">{i + 1}</text>
+                <circle cx={x + 32} cy={TOP + 32} r={phone ? 30 : 24} fill={shown ? BLUE : RULE} />
+                <text x={x + 32} y={TOP + (phone ? 46 : 42)} fontFamily={FONT} fontSize={phone ? 40 : 28} fontWeight="900" fill="#ffffff" textAnchor="middle">{i + 1}</text>
                 {shown && CAPTIONS[i].map(L).map((l, j) => (
-                  <text key={j} x={x + W / 2} y={TOP + H + 40 + j * 36} fontFamily={FONT} fontSize={fit(l, W - 10, 31)} fontWeight={j ? 700 : 900} fill={INK} {...svgText(lang, 'middle')}>{l}</text>
+                  <text key={j} x={x + W / 2} y={TOP + H + 40 + j * 40} fontFamily={FONT} fontSize={fit(l, W + (phone ? 14 : -10), phone ? 44 : 36, phone ? 0.53 : undefined)} fontWeight={j ? 700 : 900} fill={INK} {...svgText(lang, 'middle')}>{l}</text>
                 ))}
               </g>
             )
           })}
-          {k >= 3 && (
-            <g>
-              <rect x="30" y="512" width="1580" height="92" rx="16" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-              <text x="820" y={k >= LAST ? 552 : 570} fontFamily={FONT} fontSize={fit(question, 1540, 34)} fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{question}</text>
-              {k >= LAST && <text x="820" y="590" fontFamily={FONT} fontSize={fit(clue, 1540, 30)} fontWeight="900" fill="#00697f" {...svgText(lang, 'middle')}>{clue}</text>}
-            </g>
-          )}
         </svg>
       </div>
-      <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="slate" icon={Undo2} disabled={k === 0} onClick={() => setK(k - 1)}>{say(lang, t(lang, 'Back', 'Retour', 'אחורה'))}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} disabled={k === LAST} onClick={() => setK(k + 1)}>{say(lang, k >= LAST - 1 ? t(lang, 'A clue', 'Un indice', 'רמז') : t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}</Btn>
-        <Btn big={big} tone="teal" icon={RotateCcw} disabled={k === 0} onClick={() => setK(0)}>{say(lang, t(lang, 'Start over', 'Recommencer', 'מהתחלה'))}</Btn>
-      </div>
+      <Bar lang={lang} big={big}
+        prompt={done
+          ? t(lang, 'The green sign is wrong. Find the right word on page 219.', 'Le panneau vert est faux. Trouve le bon mot à la page 219.', 'השלט הירוק טועה. מצאו את המילה הנכונה בעמוד 219.')
+          : t(lang, 'Say what happens next.', 'Dis ce qui va se passer.', 'אמרו מה יקרה אחר כך.')}
+        again={<Again lang={lang} onClick={() => setK(0)} disabled={k === 0} />}>
+        <Btn big={big} tone="orange" icon={ChevronRight} disabled={done} onClick={() => setK(k + 1)}>{say(lang, t(lang, 'What happens next?', 'Et ensuite ?', 'מה יקרה אחר כך?'))}</Btn>
+      </Bar>
     </div>
   )
 }

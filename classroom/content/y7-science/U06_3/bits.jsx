@@ -7,6 +7,7 @@
 //   MapPage  a full page: the title, a picture that nothing covers, and one row at the foot
 //            (Bar, from 6.2): the question, the place for the button and the answer, Again
 //   Pic      a drawing given as a string
+//   Named    a place on a map with its name beside it and a line to it: white, not an answer
 import { FONT } from './art.js'
 import { svgText } from './words.js'
 import { Page, Heading, Bar } from '../U06_2/page.jsx'
@@ -29,6 +30,15 @@ export function Tag({ x, y, children, lang, size: most = 44, width = Infinity, t
     </g>
   )
 }
+
+/** The place `at`, its name dx, dy away. */
+export const Named = ({ at: [x, y], dx, dy, size = 40, lang, tone = 'plain', children }) => (
+  <g>
+    <path d={`M ${x + dx} ${y + dy} L ${x} ${y}`} stroke="#ffffff" strokeWidth="6" strokeLinecap="round" />
+    <circle cx={x} cy={y} r="13" fill={tone === 'answer' ? '#3d7a1c' : '#07111c'} stroke="#ffffff" strokeWidth="5" />
+    <Tag x={x + dx} y={y + dy} lang={lang} size={size} tone={tone}>{children}</Tag>
+  </g>
+)
 
 export const Pin = ({ x, y, s = 1, name, lang }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>

@@ -1,19 +1,23 @@
 // content/y7-science/U06_5/game.jsx
-// SOLAR OR LUNAR? — the whole class standing. Arms UP = solar eclipse, arms OUT = lunar
-// eclipse, arms DOWN = no eclipse. A sentence; everyone answers at once. Wrong? Sit down.
+// SOLAR OR LUNAR? (slide 18), a full page: the whole class standing, the game of 6.2 and 6.3. Arms
+// UP = solar eclipse, arms OUT = lunar eclipse, arms DOWN = no eclipse. A sentence; everyone answers
+// at once. Wrong? Sit down. With the answer come the Sun, the Moon and the Earth in their places.
 //   1 the Moon is in the middle        solar     2 it happens at night                lunar
 //   3 the Moon's shadow misses us      NONE      4 the Moon goes red                  lunar
 //   5 you need special glasses         solar     6 not in a straight line             NONE
 //   7 the Earth's shadow is on the Moon LUNAR    8 the Moon's shadow is on the Earth  SOLAR
 // Round 3 is a trap ("shadow" does not mean an eclipse); 7 and 8 differ by two words.
 import { useState } from 'react'
-import { ChevronRight, Eye, RotateCcw } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { Btn } from '../U03_models/ui.jsx'
-import { INK, MUTED, FONT, RULE, TEAL, lineUp } from './art.js'
-import { t, pick3, svgText, say, fit } from './words.js'
+import { Page, Heading, Foot, Ask, Again } from '../U06_2/page.jsx'
 import { Pic } from '../U06_3/parts.jsx'
+import { stars } from './art.js'
+import { t, pick3, say } from './words.js'
+import { shadowOf } from './sky.js'
+import { NotToScale, Word } from './parts.jsx'
+import { Earth, Moon, Sun, Sunbeam } from './space.jsx'
 
-const GREEN_DARK = '#3d731c'
 const ROUNDS = [
   { a: 'solar', name: ['The Moon is in the middle.', 'La Lune est au milieu.', 'הירח באמצע.'], why: ['Sun, Moon, Earth: the Moon hides the Sun.', 'Soleil, Lune, Terre : la Lune cache le Soleil.', 'שמש, ירח, כדור הארץ: הירח מסתיר את השמש.'] },
   { a: 'lunar', name: ['It happens at night.', 'Elle a lieu la nuit.', 'הוא קורה בלילה.'], why: ['We see the full Moon at night.', 'On voit la pleine Lune la nuit.', 'רואים את הירח המלא בלילה.'] },
@@ -24,50 +28,59 @@ const ROUNDS = [
   { a: 'lunar', name: ['The Earth’s shadow is on the Moon.', 'L’ombre de la Terre est sur la Lune.', 'הצל של כדור הארץ על הירח.'], why: ['The Earth is in the middle.', 'La Terre est au milieu.', 'כדור הארץ באמצע.'] },
   { a: 'solar', name: ['The Moon’s shadow is on the Earth.', 'L’ombre de la Lune est sur la Terre.', 'הצל של הירח על כדור הארץ.'], why: ['The Moon is in the middle.', 'La Lune est au milieu.', 'הירח באמצע.'] },
 ]
-const LAST = ROUNDS.length - 1
 const POSES = [
-  { id: 'solar', color: '#b0600a', name: ['SOLAR', 'SOLAIRE', 'ליקוי חמה'], how: ['arms up', 'bras en l’air', 'ידיים למעלה'], arms: 'M 0 -36 L -24 -66 L -34 -98 M 0 -36 L 24 -66 L 34 -98' },
-  { id: 'lunar', color: '#b8351f', name: ['LUNAR', 'LUNAIRE', 'ליקוי ירח'], how: ['arms out', 'bras écartés', 'ידיים לצדדים'], arms: 'M 0 -36 L -34 -36 L -64 -36 M 0 -36 L 34 -36 L 64 -36' },
-  { id: 'none', color: '#1a5fa8', name: ['NONE', 'AUCUNE', 'אין ליקוי'], how: ['arms down', 'bras en bas', 'ידיים למטה'], arms: 'M 0 -36 L -20 -12 L -22 16 M 0 -36 L 20 -12 L 22 16' },
+  { id: 'solar', bg: '#a65a08', name: ['Solar', 'Solaire', 'ליקוי חמה'], how: ['arms up', 'bras en l’air', 'ידיים למעלה'], body: 'M30 32V52M30 34L14 20L8 4M30 34L46 20L52 4M30 52L20 76M30 52L40 76' },
+  { id: 'lunar', bg: '#b8351f', name: ['Lunar', 'Lunaire', 'ליקוי ירח'], how: ['arms out', 'bras écartés', 'ידיים לצדדים'], body: 'M30 32V52M2 35H58M30 52L20 76M30 52L40 76' },
+  { id: 'none', bg: '#1a5fa8', name: ['None', 'Aucune', 'אין ליקוי'], how: ['arms down', 'bras en bas', 'ידיים למטה'], body: 'M30 32V52M30 34L20 46L18 60M30 34L40 46L42 60M30 52L20 76M30 52L40 76' },
 ]
+const ANSWERS = { solar: ['A solar eclipse', 'Une éclipse de Soleil', 'ליקוי חמה'], lunar: ['A lunar eclipse', 'Une éclipse de Lune', 'ליקוי ירח'], none: ['No eclipse', 'Pas d’éclipse', 'אין ליקוי'] }
+const SUNB = { x: 20, y: 170, r: 120 }, STARS = stars(0, 0, 1366, 768, 120)
+const PLACE = { solar: [{ x: 700, y: 170, r: 84 }, { x: 478, y: 170, r: 23 }], lunar: [{ x: 440, y: 170, r: 84 }, { x: 740, y: 170, r: 23 }], none: [{ x: 700, y: 170, r: 84 }, { x: 490, y: 50, r: 23 }] }
 
-export function EclipseGame({ lang = 'en', isDisplayMode: big = false }) {
-  const [n, setN] = useState(0)
-  const [shown, setShown] = useState(false)
-  const L = (three) => pick3(lang, three)
-  const r = ROUNDS[n], name = L(r.name), why = L(r.why)
-  const rules = t(lang, 'Everyone at once. Wrong? Sit down.', 'Tous ensemble. Tu t’es trompé ? Assieds-toi.', 'כולם ביחד. טעיתם? שבו.')
+function LineUp({ kind, lang }) {
+  const [earth, moon] = PLACE[kind]
   return (
-    <div className="w-full h-full flex flex-col gap-3 select-none">
-      <div className="flex-1 min-h-0 w-full">
-        <svg viewBox="0 0 1500 520" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-          <rect x="0" y="0" width="1500" height="520" rx="16" fill="#ffffff" />
-          <rect x="24" y="18" width="1452" height="176" rx="18" fill="#e2f2f6" stroke={TEAL} strokeWidth="3" />
-          {shown ? <Pic svg={lineUp(r.a, 186, 118, 1.35)} /> : <text x="150" y="152" fontFamily={FONT} fontSize="130" fontWeight="900" fill="#a9cfda" textAnchor="middle">?</text>}
-          <text x="1456" y="52" fontFamily={FONT} fontSize="27" fontWeight="800" fill={MUTED} {...svgText(lang, 'end')}>{t(lang, `Round ${n + 1} of ${ROUNDS.length}`, `Manche ${n + 1} sur ${ROUNDS.length}`, `סיבוב ${n + 1} מתוך ${ROUNDS.length}`)}</text>
-          <text x="890" y="132" fontFamily={FONT} fontSize={fit(name, 1130, 58)} fontWeight="900" fill={INK} {...svgText(lang, 'middle')}>{name}</text>
-          {POSES.map((p, i) => {
-            const right = shown && r.a === p.id, x = 40 + i * 486
-            return (
-              <g key={p.id} opacity={shown && !right ? 0.28 : 1}>
-                <rect x={x} y="214" width="448" height="226" rx="20" fill={right ? '#eef6e6' : '#f7fafc'} stroke={right ? GREEN_DARK : RULE} strokeWidth={right ? 6 : 3} />
-                <g transform={`translate(${x + 104} 356) scale(1.12)`} stroke={p.color} strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
-                  <circle cx="0" cy="-68" r="16" fill={p.color} /><path d="M 0 -52 V 6 M 0 6 L -15 58 M 0 6 L 15 58" /><path d={p.arms} strokeWidth="7.5" />
-                </g>
-                <text x={x + 314} y="326" fontFamily={FONT} fontSize={fit(L(p.name), 236, 52)} fontWeight="900" fill={p.color} {...svgText(lang, 'middle')}>{L(p.name)}</text>
-                <text x={x + 314} y="376" fontFamily={FONT} fontSize={fit(L(p.how), 236, 31)} fontWeight="800" fill={MUTED} {...svgText(lang, 'middle')}>{L(p.how)}</text>
-                {right && <g><circle cx={x + 412} cy="250" r="22" fill={GREEN_DARK} /><path d={`M ${x + 400} 250 l 9 9 l 14 -18`} stroke="#ffffff" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>}
-              </g>
-            )
-          })}
-          <text x="750" y="492" fontFamily={FONT} fontSize={fit(shown ? why : rules, 1420, 36)} fontWeight="900" fill={shown ? GREEN_DARK : INK} {...svgText(lang, 'middle')}>{shown ? why : rules}</text>
-        </svg>
+    <svg viewBox="0 0 860 340" className="absolute inset-0 h-full w-full animate-in overflow-visible fade-in duration-500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <Sunbeam sun={SUNB} wide={260} far={860}><path d={shadowOf(SUNB, moon).darkPath(4000)} /><path d={shadowOf(SUNB, earth).darkPath(4000)} /></Sunbeam>
+      <Sun {...SUNB} glow={1.4} tx={54} lang={lang} name={t(lang, 'Sun', 'Soleil', 'שמש')} />
+      <Earth {...earth} turn={kind === 'lunar' ? 180 : 0}>{kind === 'solar' && <ellipse cx={earth.x - earth.r + 5} cy={earth.y} rx="10" ry="15" />}</Earth>
+      <Moon {...moon} red={kind === 'lunar' ? 1 : 0} />
+      <Word lang={lang} x={earth.x} y={earth.y + 124} edge="#0a0a0a">{t(lang, 'Earth', 'Terre', 'כדור הארץ')}</Word>
+      <Word lang={lang} x={moon.x} y={moon.y + 62} edge="#0a0a0a">{t(lang, 'Moon', 'Lune', 'ירח')}</Word>
+    </svg>
+  )
+}
+
+export function EclipseGame({ lang = 'en' }) {
+  const rtl = lang === 'he' ? 'rtl' : undefined
+  const [n, setN] = useState(0)
+  const [told, setTold] = useState(false)
+  const r = ROUNDS[n], last = n === ROUNDS.length - 1
+  return (
+    <Page className="bg-black">
+      <svg viewBox="0 0 1366 768" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><Pic svg={STARS} /></svg>
+      <div className="absolute left-[3.4%] top-[19%] h-[43%] w-[59%] overflow-hidden rounded-3xl max-sm:hidden">
+        {told ? <><LineUp kind={r.a} lang={lang} /><NotToScale lang={lang} className="absolute bottom-1 right-3" /></>
+          : <div className="flex h-full items-center justify-center font-black text-white/25 text-[clamp(8rem,20vw,26rem)]">?</div>}
       </div>
-      <div className="shrink-0 flex items-center justify-center gap-3 flex-wrap">
-        <Btn big={big} tone="teal" icon={Eye} disabled={shown} onClick={() => setShown(true)}>{say(lang, t(lang, 'Show the answer', 'Voir la réponse', 'הצגת התשובה'))}</Btn>
-        <Btn big={big} tone="orange" icon={ChevronRight} disabled={!shown || n === LAST} onClick={() => { setN(n + 1); setShown(false) }}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'לסיבוב הבא'))}</Btn>
-        <Btn big={big} tone="slate" icon={RotateCcw} disabled={n === 0 && !shown} onClick={() => { setN(0); setShown(false) }}>{say(lang, t(lang, 'Start over', 'Recommencer', 'מהתחלה'))}</Btn>
+      <Heading lang={lang} eyebrow={t(lang, `A game · everyone stands · ${n + 1} of ${ROUNDS.length}`, `Un jeu · tout le monde debout · ${n + 1} sur ${ROUNDS.length}`, `משחק · כולם עומדים · ${n + 1} מתוך ${ROUNDS.length}`)} title={t(lang, 'Solar or Lunar?', 'Solaire ou lunaire ?', 'חמה או ירח?')} />
+      <div dir="ltr" className="absolute right-[3.4%] top-[21%] flex w-[29%] flex-col gap-[1.6vh] max-sm:top-[20%] max-sm:w-[62%]">
+        {POSES.map((p) => {
+          const right = told && p.id === r.a
+          return (
+            <div key={p.id} className={`flex items-center gap-[0.6em] rounded-2xl px-[0.8em] py-[0.25em] font-black text-white shadow-2xl transition-all text-[clamp(1.1rem,min(2.4vw,4.2vh),3rem)] short:!text-base ${told && !right ? 'opacity-25' : ''} ${right ? 'scale-105 ring-[5px] ring-white' : ''}`} style={{ background: right ? '#3d7a1c' : p.bg }}>
+              <svg viewBox="0 0 60 80" className="h-[2.2em] w-auto shrink-0" aria-hidden="true"><g fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><circle cx="30" cy="17" r="8" fill="#fff" stroke="none" /><path d={p.body} /></g></svg>
+              <span dir={rtl} className="min-w-0 flex-1 leading-[1.05]"><span className="block">{pick3(lang, p.name)}</span><span className="block text-[0.56em] font-bold leading-[1.15]">{pick3(lang, p.how)}</span></span>
+              {right && <Check className="h-[1.1em] w-[1.1em] shrink-0" strokeWidth={4} aria-hidden="true" />}
+            </div>
+          )
+        })}
       </div>
-    </div>
+      <Foot
+        button={told && !last && <Btn big tone="orange" icon={ChevronRight} onClick={() => { setN(n + 1); setTold(false) }}>{say(lang, t(lang, 'Next round', 'Manche suivante', 'לסיבוב הבא'))}</Btn>}
+        again={<Again lang={lang} dark onClick={() => { setN(0); setTold(false) }} disabled={n === 0 && !told} />}>
+        <Ask lang={lang} open={told} onToggle={() => setTold((v) => !v)} question={<span className="text-[1.25em]">{pick3(lang, r.name)}</span>} why={pick3(lang, r.why)}>{pick3(lang, ANSWERS[r.a])}</Ask>
+      </Foot>
+    </Page>
   )
 }

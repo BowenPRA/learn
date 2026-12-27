@@ -1,74 +1,65 @@
 // content/y7-science/U06_5/slides.js
-// Year 7 Science · 6.5 Solar and Lunar Eclipses. One 50-minute period, the fifth and last
-// topic of Unit 6 (Earth physics). Source: Learner's Book pages 222–227.
+// Year 7 Science · 6.5 Solar and Lunar Eclipses. One 50-minute period, 22 slides, the fifth and
+// last topic of Unit 6 (Earth physics). Source: Learner's Book pages 222–227. Rebuilt in the look
+// of 6.1 to 6.3 on 27 December 2026; the science and the computed models are those of 23 December.
 //
-// ENGLISH, FRENCH AND HEBREW, like 5.4–6.4: every string has an …Fr and an …He
-// twin and no …Vn twin. The diagrams stay in English.
+// ENGLISH, FRENCH AND HEBREW: every string has an …Fr and an …He twin and no …Vn twin.
+// The one drawing to copy (slide 8) stays in English.
 //
-// THE ARC (plan.js has the timings). Three goals in everyday words, the same three
-// on the checklist:
-//   Make a shadow    The starter: Phan Thiết goes dark in the morning. A hand and a phone light.
-//                    Make a Shadow. Opaque, ray, shadow. Vote: can the small Moon hide the Sun?
-//   Hide the Sun     Hide the Sun (the answer, and back to the starter). Solar eclipse, and the
-//                    drawing. Where Are You Standing? Total and partial. Mr Bowen's glasses. Safety.
-//   Darken the Moon  The Earth in the middle. Darken the Moon. Lunar eclipse. Why Not Every
-//                    Month? Solar or Lunar? Questions 1–4. Solar beside lunar. Exit.
+// THE ARC (plan.js has the timings). Three goals in everyday words, the same three on the
+// checklist, and one question that runs through the first half: what is the black circle?
+//   Make a shadow    1 the black circle over Phan Thiết. 2 goals. 3 a hand and a phone light.
+//                    4 Make a Shadow. 5 opaque, ray, shadow. 6 vote: can the Moon hide the Sun?
+//   Hide the Sun     7 Hide the Sun answers 1 and 6. 8 solar eclipse, and its drawing. 9 film: the
+//                    light comes back (time: the Moon moves on). 10 Where Are You Standing?
+//                    11 total and partial. 12 Mr Bowen's glasses. 13 film: the black spot (size: the
+//                    dark shadow is small). 14 safe glasses.
+//   Darken the Moon  15 Darken the Moon. 16 lunar eclipse. 17 Why Not Every Month? 18 Solar or
+//                    Lunar? 19 the book. 20 solar beside lunar. 21 checklist. 22 exit, with a film.
 //
-// COPY-DOWN: 4 written panels — shadow (5), solar eclipse (8), total and partial (10), lunar
-// eclipse (15) — and 1 drawing (8).
+// COPY-DOWN: 4 written panels: shadow (5), solar eclipse (8), total and partial (11), lunar
+// eclipse (16); and 1 drawing (8).
 //
-// NO GIVEAWAYS. Slide 2 shows no eclipse, or it would answer the vote (6) and the question
-// about the colour of the Moon (14).
+// ANSWERS open in green where the question is (components/Answers.jsx); there is no `reveal`.
+// NO GIVEAWAYS. Slide 2 shows only the photo of slide 1 and an ordinary full Moon.
 
 import { DIAGRAMS } from './diagrams.js'
-import { MakeShadow } from './shadow.jsx'
+import { photo } from '../U06_2/look.js'
+import { Cover } from './cover.jsx'
+import { TwoHands, MakeShadow, RayPicture } from './shadow.jsx'
+import { CanItHide } from './vote.jsx'
 import { HideSun } from './hide.jsx'
+import { LightComesBack, BlackSpot, RedMoon } from './films.jsx'
 import { WhereStanding } from './stand.jsx'
-import { DarkenMoon } from './darken.jsx'
-import { EveryMonth } from './months.jsx'
 import { EclipseStory } from './story.jsx'
+import { NeverLook, BookQuestions, SolarLunar } from './asks.jsx'
+import { DarkenMoon } from './darken.jsx'
+import { TwoSuns, LunarPicture } from './pictures.jsx'
+import { EveryMonth } from './months.jsx'
 import { EclipseGame } from './game.jsx'
-import { SolarLunarTable } from './table.jsx'
+import planePic from './images/plane-shadow.jpg'
+import sunPic from './images/total-solar.jpg'
+import moonPic from './images/full-moon.jpg'
 
 const TEAL = '#0087a8'
 const PURPLE = '#5c2483'
 const ORANGE = '#c25e12'
-const GREEN = '#4a8b23'
 const BLUE = '#1a5fa8'
-const RED = '#b3261e'
-const NIGHT = '#22315f'
 
 export const slides = [
-  // ════════════════════════════════════════════════════════════════════════
-  // MAKE A SHADOW
-  // ════════════════════════════════════════════════════════════════════════
+  // ════════ MAKE A SHADOW ════════
 
-  // 1. Hero + starter: a real morning in Phan Thiết
+  // 1. Title and starter: a real total eclipse, and one true morning in Phan Thiết
   {
-    layout: 'hero',
-    color: NIGHT,
-    icon: 'Sun',
-    brand: 'Year 7 Science',
-    brandFr: 'Sciences 7e année',
-    brandHe: 'מדעים · Year 7',
-    eyebrow: '6.5 · Earth physics',
-    eyebrowFr: '6.5 · Physique de la Terre',
-    eyebrowHe: '6.5 · פיזיקה של כדור הארץ',
+    // ['game'], not 'game': the full-page layout, with the clicker still working.
+    layout: ['game'],
     title: 'Solar and Lunar Eclipses',
     titleFr: 'Éclipses de Soleil et de Lune',
     titleHe: 'ליקוי חמה וליקוי ירח',
-    card: {
-      icon: 'Pencil',
-      badge: 'Starter · draw it',
-      badgeFr: 'Pour commencer · dessine',
-      badgeHe: 'משימת פתיחה · ציירו',
-      text: 'Phan Thiết, 1995. It is a **quarter past 11 in the morning**. The sky goes **dark** for almost 2 minutes. What happened? Draw it.',
-      textFr: 'Phan Thiết, 1995. Il est **11 heures et quart du matin**. Il fait **noir** pendant presque 2 minutes. Que s’est-il passé ? Dessine.',
-      textHe: 'העיר פאן תייט, 1995. השעה **אחת-עשרה ורבע בבוקר**. השמיים **מחשיכים** לכמעט 2 דקות. מה קרה? ציירו.',
-    },
+    widget: Cover,
   },
 
-  // 2. The goals (the checklist on slide 20 ticks off the same three)
+  // 2. The goals (the checklist on slide 21 ticks off the same three)
   {
     layout: 'compare',
     accent: TEAL,
@@ -83,15 +74,15 @@ export const slides = [
     textFr: 'Découvrir comment le **jour** peut devenir **noir**.',
     textHe: 'לגלות איך **יום** יכול להיות **חשוך**.',
     columns: [
-      { heading: 'Make a shadow', headingFr: 'Faire une ombre', headingHe: 'ליצור צל', accent: ORANGE, icon: 'Hand', inlineSvg: DIAGRAMS.PIC_SHADOW, caption: 'Say how a shadow is made.', captionFr: 'Dire comment se fait une ombre.', captionHe: 'להגיד איך נוצר צל.' },
-      { heading: 'Hide the Sun', headingFr: 'Cacher le Soleil', headingHe: 'להסתיר את השמש', accent: BLUE, icon: 'Sun', inlineSvg: DIAGRAMS.PIC_SUN, caption: 'Say what can hide the Sun.', captionFr: 'Dire ce qui peut cacher le Soleil.', captionHe: 'להגיד מה יכול להסתיר את השמש.' },
-      { heading: 'Darken the Moon', headingFr: 'Assombrir la Lune', headingHe: 'להחשיך את הירח', accent: PURPLE, icon: 'Moon', inlineSvg: DIAGRAMS.PIC_MOON, caption: 'Say what can darken the Moon.', captionFr: 'Dire ce qui peut assombrir la Lune.', captionHe: 'להגיד מה יכול להחשיך את הירח.' },
+      { heading: 'Make a shadow', headingFr: 'Faire une ombre', headingHe: 'ליצור צל', accent: ORANGE, icon: 'Hand', widget: photo({ src: planePic, at: '45% 62%', alt: ['A dark shape on green grass', 'Une forme sombre sur l’herbe verte', 'צורה כהה על דשא ירוק'] }), caption: 'Say how a shadow is made.', captionFr: 'Dire comment se fait une ombre.', captionHe: 'להגיד איך נוצר צל.' },
+      { heading: 'Hide the Sun', headingFr: 'Cacher le Soleil', headingHe: 'להסתיר את השמש', accent: BLUE, icon: 'Sun', widget: photo({ src: sunPic, alt: ['The black circle of slide 1', 'Le rond noir de la diapositive 1', 'העיגול השחור משקופית 1'] }), caption: 'Say what can hide the Sun.', captionFr: 'Dire ce qui peut cacher le Soleil.', captionHe: 'להגיד מה יכול להסתיר את השמש.' },
+      { heading: 'Darken the Moon', headingFr: 'Assombrir la Lune', headingHe: 'להחשיך את הירח', accent: PURPLE, icon: 'Moon', widget: photo({ src: moonPic, alt: ['The full Moon', 'La pleine Lune', 'הירח המלא'] }), caption: 'Say what can darken the Moon.', captionFr: 'Dire ce qui peut assombrir la Lune.', captionHe: 'להגיד מה יכול להחשיך את הירח.' },
     ],
   },
 
   // 3. Everyone: one hand, one phone light
   {
-    layout: 'split',
+    layout: 'showcase',
     accent: ORANGE,
     icon: 'Hand',
     eyebrow: 'Everyone · lights off',
@@ -100,28 +91,19 @@ export const slides = [
     title: 'Big Shadow, Small Shadow',
     titleFr: 'Grande ombre, petite ombre',
     titleHe: 'צל גדול, צל קטן',
-    ratio: 40,
-    inlineSvg: DIAGRAMS.TWO_HANDS,
-    content: 'One phone light, one hand, one wall.\n\nWhen is the shadow **bigger**: **A** or **B**?\n\n**Say it** first. Then **try it**.',
-    contentFr: 'La lumière d’un téléphone, une main, un mur.\n\nQuand l’ombre est-elle **plus grande** : **A** ou **B** ?\n\n**Dis-le** d’abord. Puis **essaie**.',
-    contentHe: 'פנס של טלפון, יד אחת, קיר אחד.\n\nמתי הצל **גדול יותר**: **A** או **B**?\n\nקודם **אמרו**. אחר כך **נסו**.',
+    widget: TwoHands,
+    caption: '**Say it** first. Then **try it**.',
+    captionFr: '**Dis-le** d’abord. Puis **essaie**.',
+    captionHe: 'קודם **אמרו**. אחר כך **נסו**.',
   },
 
-  // 4. Make a Shadow: the model
+  // 4. Make a Shadow: the model, in a dark room
   {
-    layout: 'showcase',
-    accent: ORANGE,
-    icon: 'Lightbulb',
-    eyebrow: 'Predict · page 223',
-    eyebrowFr: 'Prédis · page 223',
-    eyebrowHe: 'נחשו · עמוד 223',
+    layout: ['game'],
     title: 'Make a Shadow',
     titleFr: 'Fais une ombre',
     titleHe: 'ליצור צל',
     widget: MakeShadow,
-    caption: 'Before each press, **draw the shadow** in the air with your finger.',
-    captionFr: 'Avant chaque clic, **dessine l’ombre** en l’air avec ton doigt.',
-    captionHe: 'לפני כל לחיצה, **ציירו את הצל** באוויר עם האצבע.',
   },
 
   // 5. Opaque, ray, shadow (write)
@@ -136,7 +118,7 @@ export const slides = [
     titleFr: 'Opaque, rayon, ombre',
     titleHe: 'אטום, קרן, צל',
     ratio: 42,
-    inlineSvg: DIAGRAMS.PLANE,
+    widget: RayPicture,
     notes: [
       {
         tone: 'write',
@@ -147,46 +129,24 @@ export const slides = [
     ],
   },
 
-  // 6. Vote: can the small Moon hide the big Sun?
+  // 6. Vote: can the small Moon hide the big Sun? True sizes, side by side
   {
-    layout: 'compare',
-    accent: PURPLE,
-    icon: 'Hand',
-    vote: true,
-    eyebrow: 'Vote with one hand',
-    eyebrowFr: 'Vote avec une main',
-    eyebrowHe: 'הצביעו ביד אחת',
+    layout: ['game'],
     title: 'Can It Hide the Sun?',
     titleFr: 'Peut-elle cacher le Soleil ?',
     titleHe: 'הוא יכול להסתיר את השמש?',
-    text: 'The Sun is about **400 times wider** than the Moon. Can the Moon hide **all** of it?',
-    textFr: 'Le Soleil est environ **400 fois plus large** que la Lune. Peut-elle le cacher **tout entier** ?',
-    textHe: 'השמש **רחבה בערך פי 400** מהירח. האם הירח יכול להסתיר את **כולה**?',
-    columns: [
-      { heading: 'A · left hand up', headingFr: 'A · main gauche levée', headingHe: 'A · יד שמאל למעלה', accent: BLUE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_YES },
-      { heading: 'B · right hand up', headingFr: 'B · main droite levée', headingHe: 'B · יד ימין למעלה', accent: ORANGE, icon: 'Hand', inlineSvg: DIAGRAMS.ANS_NO },
-    ],
+    widget: CanItHide,
   },
 
-  // ════════════════════════════════════════════════════════════════════════
-  // HIDE THE SUN
-  // ════════════════════════════════════════════════════════════════════════
+  // ════════ HIDE THE SUN ════════
 
   // 7. Hide the Sun: from the beach and from space at the same moment
   {
-    layout: 'showcase',
-    accent: BLUE,
-    icon: 'Sun',
-    eyebrow: 'Phan Thiết, 24 October 1995',
-    eyebrowFr: 'Phan Thiết, 24 octobre 1995',
-    eyebrowHe: 'פאן תייט, 24 באוקטובר 1995',
+    layout: ['game'],
     title: 'Hide the Sun',
     titleFr: 'Cache le Soleil',
     titleHe: 'להסתיר את השמש',
     widget: HideSun,
-    caption: 'Before each press, say what happens to **the Sun** and to **the day**.',
-    captionFr: 'Avant chaque clic, dis ce qui arrive **au Soleil** et **au jour**.',
-    captionHe: 'לפני כל לחיצה, אמרו מה יקרה ל**שמש** ומה יקרה ל**יום**.',
   },
 
   // 8. Solar eclipse (write + draw this)
@@ -213,24 +173,25 @@ export const slides = [
     ],
   },
 
-  // 9. Where Are You Standing?
+  // 9. A real film: the light comes back, because the Moon moves on
   {
-    layout: 'showcase',
-    accent: BLUE,
-    icon: 'MapPin',
-    eyebrow: 'All, a part, or none?',
-    eyebrowFr: 'Tout, une partie ou rien ?',
-    eyebrowHe: 'הכול, חלק או כלום?',
+    layout: ['game'],
+    title: '3:26 in the Afternoon',
+    titleFr: '15 h 26, l’après-midi',
+    titleHe: '3:26 אחר הצהריים',
+    widget: LightComesBack,
+  },
+
+  // 10. Where Are You Standing? A, B and C
+  {
+    layout: ['game'],
     title: 'Where Are You Standing?',
     titleFr: 'Où es-tu ?',
     titleHe: 'איפה אתם עומדים?',
     widget: WhereStanding,
-    caption: 'Before each press, say how much of the Sun is **hidden**.',
-    captionFr: 'Avant chaque clic, dis quelle part du Soleil est **cachée**.',
-    captionHe: 'לפני כל לחיצה, אמרו כמה מהשמש **מוסתר**.',
   },
 
-  // 10. Total and partial (write)
+  // 11. Total and partial (write)
   {
     layout: 'split',
     accent: TEAL,
@@ -242,7 +203,7 @@ export const slides = [
     titleFr: 'Totale et partielle (total, partial)',
     titleHe: 'מלא וחלקי (total, partial)',
     ratio: 40,
-    inlineSvg: DIAGRAMS.TOTAL_PARTIAL,
+    widget: TwoSuns,
     notes: [
       {
         tone: 'write',
@@ -253,7 +214,7 @@ export const slides = [
     ],
   },
 
-  // 11. What happens next? Mr Bowen looks for his glasses
+  // 12. What happens next? Mr Bowen looks for his glasses
   {
     layout: 'showcase',
     accent: ORANGE,
@@ -265,68 +226,38 @@ export const slides = [
     titleFr: 'M. Bowen regarde l’éclipse',
     titleHe: 'מר בואן צופה בליקוי',
     widget: EclipseStory,
-    caption: 'Before each press, **predict** what happens.',
-    captionFr: 'Avant chaque clic, **prédis** la suite.',
-    captionHe: 'לפני כל לחיצה, **נחשו** מה יקרה.',
   },
 
-  // 12. Eye safety
+  // 13. A real film from space: the dark shadow is small, so one place waits long
   {
-    layout: 'split',
-    accent: RED,
-    icon: 'AlertTriangle',
-    eyebrow: 'Safety · page 225',
-    eyebrowFr: 'Sécurité · page 225',
-    eyebrowHe: 'בטיחות · עמוד 225',
+    layout: ['game'],
+    title: 'The Black Spot',
+    titleFr: 'La tache noire',
+    titleHe: 'הכתם השחור',
+    widget: BlackSpot,
+  },
+
+  // 14. Eye safety: which glasses are safe?
+  {
+    layout: ['game'],
     title: 'Never Look at the Sun',
     titleFr: 'Ne regarde jamais le Soleil',
     titleHe: 'לעולם אל תסתכלו על השמש',
-    ratio: 40,
-    inlineSvg: DIAGRAMS.GLASSES,
-    content: '**Not even in an eclipse.** The light can damage your eyes **for ever**.\n\nUse special **eclipse glasses**.\n\nSunglasses are **not** safe.',
-    contentFr: '**Même pendant une éclipse.** La lumière peut abîmer tes yeux **pour toujours**.\n\nMets des **lunettes d’éclipse** spéciales.\n\nDes lunettes de soleil **ne suffisent pas**.',
-    contentHe: '**גם לא בזמן ליקוי.** האור יכול לפגוע בעיניים **לתמיד**.\n\nהשתמשו ב**משקפי ליקוי** מיוחדים.\n\nמשקפי שמש רגילים **לא** בטוחים.',
+    widget: NeverLook,
   },
 
-  // ════════════════════════════════════════════════════════════════════════
-  // DARKEN THE MOON
-  // ════════════════════════════════════════════════════════════════════════
+  // ════════ DARKEN THE MOON ════════
 
-  // 13. The question: the Earth in the middle
+  // 15. Darken the Moon: the Earth in the middle, its shadow, and why the Moon goes red
   {
-    layout: 'showcase',
-    accent: PURPLE,
-    icon: 'HelpCircle',
-    eyebrow: 'Whiteboards · draw the shadow',
-    eyebrowFr: 'Ardoises · dessine l’ombre',
-    eyebrowHe: 'לוחות מחיקים · ציירו את הצל',
-    title: 'Now the Earth Is in the Middle',
-    titleFr: 'Maintenant, la Terre est au milieu',
-    titleHe: 'עכשיו כדור הארץ באמצע',
-    inlineSvg: DIAGRAMS.SWAP,
-    caption: 'Where does the Earth’s **shadow** go? What happens to the **Moon**?',
-    captionFr: 'Où va l’**ombre** de la Terre ? Qu’arrive-t-il à la **Lune** ?',
-    captionHe: 'לאן הולך ה**צל** של כדור הארץ? מה קורה ל**ירח**?',
-  },
-
-  // 14. Darken the Moon
-  {
-    layout: 'showcase',
-    accent: PURPLE,
-    icon: 'Moon',
-    eyebrow: 'Predict · page 225',
-    eyebrowFr: 'Prédis · page 225',
-    eyebrowHe: 'נחשו · עמוד 225',
+    layout: ['game'],
     title: 'Darken the Moon',
     titleFr: 'Assombris la Lune',
     titleHe: 'להחשיך את הירח',
     widget: DarkenMoon,
-    caption: 'Before each press, say what **the Moon** will look like.',
-    captionFr: 'Avant chaque clic, dis à quoi **la Lune** va ressembler.',
-    captionHe: 'לפני כל לחיצה, אמרו איך **הירח** ייראה.',
   },
 
-  // 15. Lunar eclipse (write)
+  // 16. Lunar eclipse (write)
   {
     layout: 'split',
     accent: TEAL,
@@ -338,7 +269,7 @@ export const slides = [
     titleFr: 'L’éclipse de Lune (lunar eclipse)',
     titleHe: 'ליקוי ירח (lunar eclipse)',
     ratio: 40,
-    inlineSvg: DIAGRAMS.LUNAR_LINE,
+    widget: LunarPicture,
     notes: [
       {
         tone: 'write',
@@ -349,47 +280,29 @@ export const slides = [
     ],
   },
 
-  // 16. Why Not Every Month?
+  // 17. Why Not Every Month?
   {
-    layout: 'showcase',
-    accent: BLUE,
-    icon: 'Repeat',
-    eyebrow: 'Hit or miss? · page 225',
-    eyebrowFr: 'Touché ou raté ? · page 225',
-    eyebrowHe: 'פגיעה או פספוס? · עמוד 225',
+    layout: ['game'],
     title: 'Why Not Every Month?',
     titleFr: 'Pourquoi pas chaque mois ?',
     titleHe: 'למה לא בכל חודש?',
     widget: EveryMonth,
-    caption: 'The Moon goes round us every month. Before each press, call **hit** or **miss**!',
-    captionFr: 'La Lune tourne autour de nous chaque mois. Avant chaque clic, crie **touché** ou **raté** !',
-    captionHe: 'הירח מקיף אותנו בכל חודש. לפני כל לחיצה, קראו **פגיעה** או **פספוס**!',
   },
 
-  // 17. Solar or Lunar? the whole class standing
+  // 18. Solar or Lunar? the whole class standing
   {
-    layout: 'showcase',
-    accent: GREEN,
-    icon: 'Trophy',
-    eyebrow: 'A game · everyone stands',
-    eyebrowFr: 'Un jeu · tout le monde debout',
-    eyebrowHe: 'משחק · כולם עומדים',
+    layout: ['game'],
     title: 'Solar or Lunar?',
     titleFr: 'Solaire ou lunaire ?',
     titleHe: 'חמה או ירח?',
     widget: EclipseGame,
-    caption: 'The last ones standing win a **prize ticket**!',
-    captionFr: 'Les derniers debout gagnent un **ticket** !',
-    captionHe: 'מי שנשאר עומד אחרון זוכה ב**כרטיס פרס**!',
   },
 
-  // ════════════════════════════════════════════════════════════════════════
-  // CLOSE
-  // ════════════════════════════════════════════════════════════════════════
+  // ════════ CLOSE ════════
 
-  // 18. The book's Questions 1–4
+  // 19. The book's Questions 1–4
   {
-    layout: 'callout',
+    layout: 'showcase',
     accent: PURPLE,
     icon: 'BookOpen',
     eyebrow: 'Your book · page 226',
@@ -398,20 +311,10 @@ export const slides = [
     title: 'Questions 1 to 4',
     titleFr: 'Questions 1 à 4',
     titleHe: 'שאלות 1 עד 4',
-    content: '**1** and **2** Write the letter: which one is **in the middle**?\n**3** Start with: “Because the Moon must be between…”\n**4** Where is the **Moon** when we see it go red?',
-    contentFr: '**1** et **2** Écris la lettre : qui est **au milieu** ?\n**3** Commence par : Because the Moon must be between…\n**4** Où est la **Lune** quand on la voit rouge ?',
-    contentHe: 'שאלות **1** ו-**2**: כתבו את האות. מי **באמצע**?\nשאלה **3**: התחילו כך: Because the Moon must be between…\nשאלה **4**: איפה **הירח** כשרואים אותו אדום?',
-    reveal: {
-      label: 'Answers',
-      labelFr: 'Réponses',
-      labelHe: 'תשובות',
-      answer: '**1** C. **2** B. **3** The Moon must be between us and the Sun, and we see the Sun only in the **day**. **4** False: the Moon is behind the Earth, on the **night** side.',
-      answerFr: '**1** C. **2** B. **3** La Lune doit être entre nous et le Soleil, et on ne voit le Soleil que le **jour**. **4** Faux : la Lune est derrière la Terre, du côté de la **nuit**.',
-      answerHe: 'שאלה **1**: C. שאלה **2**: B. שאלה **3**: הירח צריך להיות בינינו לבין השמש, ואת השמש רואים רק ב**יום**. שאלה **4**: לא נכון. הירח מאחורי כדור הארץ, בצד של ה**לילה**.',
-    },
+    widget: BookQuestions,
   },
 
-  // 19. Put it together: solar beside lunar
+  // 20. Put it together: solar beside lunar
   {
     layout: 'showcase',
     accent: TEAL,
@@ -422,13 +325,13 @@ export const slides = [
     title: 'Solar Beside Lunar',
     titleFr: 'Solaire et lunaire',
     titleHe: 'ליקוי חמה מול ליקוי ירח',
-    widget: SolarLunarTable,
-    caption: '**Write** both answers. Then we show the row.',
-    captionFr: '**Écris** les deux réponses. Puis on montre la ligne.',
-    captionHe: '**כתבו** את שתי התשובות. אחר כך נראה את השורה.',
+    widget: SolarLunar,
+    caption: '**Write** both answers of a row. Then press it.',
+    captionFr: '**Écris** les deux réponses d’une ligne. Puis clique.',
+    captionHe: '**כתבו** את שתי התשובות של השורה. אחר כך לחצו.',
   },
 
-  // 20. Checklist: slide 2's goals, ticked off
+  // 21. Checklist: slide 2's goals, ticked off
   {
     layout: 'stack',
     variant: 'checklist',
@@ -451,27 +354,12 @@ export const slides = [
     ],
   },
 
-  // 21. Exit: New Year's Eve 2028
+  // 22. Exit: New Year’s Eve 2028. A real film of a lunar eclipse
   {
-    layout: 'hero',
-    color: NIGHT,
-    icon: 'Moon',
-    eyebrow: 'Exit question',
-    eyebrowFr: 'Question de sortie',
-    eyebrowHe: 'שאלת יציאה',
+    layout: ['game'],
     title: 'New Year’s Eve, 2028',
     titleFr: 'Le 31 décembre 2028',
     titleHe: 'ליל השנה החדשה, 2028',
-    subtitle: 'Just before **midnight**, the Moon over Hội An will go **red**. Draw the **Sun**, the **Earth** and the **Moon** in the right order.',
-    subtitleFr: 'Juste avant **minuit**, la Lune sera **rouge** à Hội An. Dessine le **Soleil**, la **Terre** et la **Lune** dans le bon ordre.',
-    subtitleHe: 'רגע לפני **חצות**, הירח מעל הוי אן יהיה **אדום**. ציירו את **השמש**, את **כדור הארץ** ואת **הירח** בסדר הנכון.',
-    reveal: {
-      label: 'Answer',
-      labelFr: 'Réponse',
-      labelHe: 'תשובה',
-      answer: 'Sun, **Earth**, Moon, in a line: a total **lunar eclipse**.',
-      answerFr: 'Soleil, **Terre**, Lune, en ligne : une **éclipse de Lune** totale.',
-      answerHe: 'שמש, **כדור הארץ**, ירח, בקו ישר: **ליקוי ירח** מלא.',
-    },
+    widget: RedMoon,
   },
 ]

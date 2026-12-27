@@ -1,76 +1,101 @@
 // content/y7-science/U06_5/hide.jsx
-// HIDE THE SUN — a solar eclipse, seen from the beach at Phan Thiết (left) and from space
-// (right) at the same moment. One number, the Moon's place on its orbit, runs both pictures.
-//   0  the Moon is near the Sun in the sky
+// HIDE THE SUN, a full page: one solar eclipse, seen from Vietnam (left)
+// and from space (right) at the same moment. One number, the Moon's place on its orbit, runs both.
+//   0  the Moon is near the Sun in the sky. What will we see?
 //   1  it hides a part of the Sun: the day is still bright
-//   2  it hides all of the Sun: the day goes dark, and the white ring shows (a photograph)
-//   3  how a small Moon can do it: the lines from our eyes to the edges of the Moon go on
-//      to the edges of the Sun. 400 times wider, 400 times further away
+//   2  it hides all of the Sun and the day goes dark: the vote of slide 6 and the question of slide 1
+//   3  how a small Moon can do it: the lines from our eyes to the edges of the Moon go on to the
+//      edges of the Sun. 400 times wider, 400 times further away. First with a thumb and a clock
 //   4  the Moon moves on and the light comes back
 //
-// WHICH WAY ROUND. Space is seen from above the North Pole with the Sun on the left, so the
-// Moon goes down the picture (anticlockwise). Somebody at the Earth's left edge, looking at
-// the Sun, has the top of the picture on their right: the Moon comes in from the right.
-// SHAPES. The dark and pale shadows, the bite and its size come from sky.js. Distances are
-// not to scale: at true scale the Moon would be 30 Earths away.
-import { INK, SPACE, PALE, DARK, SUN, KEY, MUTED, earthTop, moonBall, sunBall, stars } from './art.js'
-import { t } from './words.js'
-import { dimness, mix, shadowOf, shadowOn, seen } from './sky.js'
-import { useSteps, along, part } from './glide.js'
-import { Stage, Say, Pic } from '../U06_3/parts.jsx'
-import { Sight, SunSky, Word } from './parts.jsx'
+// WHICH WAY ROUND. Space is seen from above the North Pole with the Sun on the left, so the Moon
+// goes down the picture (anticlockwise). Somebody at the Earth's left edge, looking at the Sun,
+// has the top of the picture on their right: the Moon comes in from the right.
+// SHAPES. The shadow, the bite and its size come from sky.js. Moon and Earth have their true
+// sizes beside each other; the distances and the Sun are not to scale (the Moon would be 30 Earths
+// away). Space is black, so the sunlight that goes to the Earth is drawn as a pale beam: the shadow is
+// where it is missing.
+import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { Btn } from '../U03_models/ui.jsx'
+import { Again } from '../U06_2/page.jsx'
+import { Pic } from '../U06_3/parts.jsx'
+import { stars } from './art.js'
+import { t, say } from './words.js'
+import { shadowOf, shadowOn, seen } from './sky.js'
+import { useSteps, useKey, along, part } from './glide.js'
+import { FromVietnam, Question, Sight, TwoPanes, Word } from './parts.jsx'
+import { Earth, Moon, Sun, Sunbeam } from './space.jsx'
 
-const SUNB = { x: 746, y: 222, r: 80 }, EARTH = { x: 1376, y: 222, r: 70 }, ORBIT = 180
+const SUNB = { x: 24, y: 250, r: 104 }, EARTH = { x: 640, y: 250, r: 92 }, ORBIT = 214, MOON = 25.5
 const US = { x: EARTH.x - EARTH.r, y: EARTH.y }
-const EARTH_PIC = earthTop(EARTH.x, EARTH.y, EARTH.r), SUN_PIC = sunBall(SUNB.x, SUNB.y, SUNB.r), STARS = stars(850, 30, 610, 380, 46), MOON_PIC = moonBall(0, 0, 18)
+const TURN = [17, 5.5, 0, 0, -9] // where the Moon is on its orbit at each step, in degrees
+const EARTH_SHADOW = shadowOf(SUNB, EARTH).darkPath(4000)
+const STARS = stars(0, 0, 760, 500, 70)
+const at = (a) => ({ x: EARTH.x - ORBIT * Math.cos(a), y: EARTH.y - ORBIT * Math.sin(a), r: MOON })
+const arc = (d) => { const p = at(d); return `${p.x} ${p.y}` }
 
-export function HideSun({ lang = 'en', isDisplayMode: big = false }) {
-  const { k, s, still, go } = useSteps([0, 3.4, 3.4, 1.2, 3.8])
-  const a = (along([13, 5, 0, 0, -6], s) * Math.PI) / 180
-  const moon = { x: EARTH.x - ORBIT * Math.cos(a), y: EARTH.y - ORBIT * Math.sin(a), r: 18 }
-  const v = seen(US, SUNB, moon), sh = shadowOf(SUNB, moon), on = shadowOn(EARTH, SUNB, moon)
-  const show = part(s, 2, 2.6) * (1 - part(s, 3, 3.3))
-  const line = !still ? t(lang, 'Watch…', 'Regarde…', 'הסתכלו…') : [
-    t(lang, 'The Moon comes nearer to the Sun in the sky. What will we see?', 'Dans le ciel, la Lune s’approche du Soleil. Que va-t-on voir ?', 'הירח מתקרב לשמש בשמיים. מה נראה?'),
-    t(lang, 'It hides a part of the Sun. The day is still bright. What next?', 'Elle cache une partie du Soleil. Il fait encore jour. Et ensuite ?', 'הוא מסתיר חלק מהשמש. היום עדיין בהיר. מה עכשיו?'),
-    t(lang, 'All of it! Day goes dark. How can a small Moon hide the big Sun?', 'Tout ! Le jour devient noir. Comment la petite Lune cache-t-elle le Soleil ?', 'את כולה! היום מחשיך. איך ירח קטן מסתיר שמש גדולה?'),
-    t(lang, 'The Sun is about 400 times wider, but also about 400 times further away.', 'Le Soleil est environ 400 fois plus large, mais aussi environ 400 fois plus loin.', 'השמש רחבה בערך פי 400, אבל היא גם רחוקה בערך פי 400.'),
-    t(lang, 'The Moon moves on. The light comes back after about 2 minutes.', 'La Lune avance. La lumière revient après environ 2 minutes.', 'הירח ממשיך לזוז. האור חוזר אחרי בערך 2 דקות.'),
-  ][k]
-  const next = [t(lang, 'The Moon moves', 'La Lune avance', 'הירח זז'), t(lang, 'The Moon moves', 'La Lune avance', 'הירח זז'), t(lang, 'Show me how', 'Montre comment', 'הראו לי איך'), t(lang, 'The Moon moves on', 'La Lune continue', 'הירח ממשיך')][Math.min(k, 3)]
-  const dim = dimness(v.cover)
-  const dune = mix([227, 189, 122], [44, 38, 60], dim), dune2 = mix([207, 164, 96], [30, 27, 45], dim), body = mix([43, 43, 43], [8, 9, 18], dim)
-
+/** The same moment from space. `lines`: the straight lines from our eyes past the Moon. `far`: the two distances. */
+function Space({ lang, moon, lines, far }) {
+  const id = useKey()
+  const sh = shadowOf(SUNB, moon), on = shadowOn(EARTH, SUNB, moon)
   return (
-    <Stage lang={lang} big={big} k={k} last={4} next={next} go={go}>
-      <SunSky id="hide" x={24} y={20} w={676} h={404} cx={362} cy={186} v={v}>
-        <path d="M 24 372 Q 190 306 372 364 T 700 338 V 424 H 24 Z" fill={dune} /><path d="M 24 408 Q 240 352 452 398 T 700 380 V 424 H 24 Z" fill={dune2} />
-        <g fill={body} stroke={body} strokeLinecap="round">
-          {[[112, 372, 0.9], [150, 368, 0.7]].map(([x, y, z]) => <g key={x} transform={`translate(${x} ${y}) scale(${z})`}><circle cy="-58" r="11" /><path d="M 0 -44 V -16 M 0 -16 L -9 16 M 0 -16 L 9 16 M 0 -38 L -15 -20 M 0 -38 L 15 -20" strokeWidth="8" fill="none" /></g>)}
+    <svg viewBox="0 0 760 500" className="absolute inset-x-0 top-[13%] h-[71%] w-full overflow-visible max-sm:top-0 max-sm:h-full" preserveAspectRatio="xMinYMid meet" role="img" aria-label={t(lang, 'The Sun, the Moon and the Earth, seen from space', 'Le Soleil, la Lune et la Terre, vus de l’espace', 'השמש, הירח וכדור הארץ מהחלל')}>
+      <filter id={id} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+      <Pic svg={STARS} />
+      <Sunbeam sun={SUNB}><path d={sh.palePath(4000)} opacity="0.5" /><path d={sh.darkPath(ORBIT)} /><path d={EARTH_SHADOW} /></Sunbeam>
+      <path d={`M ${arc(0.72)} A ${ORBIT} ${ORBIT} 0 0 0 ${arc(-0.72)}`} fill="none" stroke="#c9d6f5" strokeWidth="3" strokeDasharray="3 10" strokeLinecap="round" opacity="0.85" />
+      <Sun {...SUNB} tx={52} lang={lang} name={t(lang, 'Sun', 'Soleil', 'שמש')} />
+      <Earth {...EARTH}>
+        <g filter={`url(#${id})`} fill="none" stroke="#000000"><path d={on.pale} strokeWidth="26" opacity="0.5" /><path d={on.dark} strokeWidth="34" strokeLinecap="round" /></g>
+      </Earth>
+      {lines > 0 && <Sight from={US} lamp={SUNB} ball={{ x: -999, y: 0, r: 1 }} color="#ffffff" opacity={lines} />}
+      <Moon {...moon} />
+      <path d={`M ${US.x - 1} ${US.y + 8} L ${US.x - 22} 356`} stroke="#ffffff" strokeWidth="3" /><circle cx={US.x} cy={US.y} r="7.5" fill="#e0352b" stroke="#ffffff" strokeWidth="3" />
+      <Word lang={lang} x={moon.x - 4} y={moon.y - 40} edge="#0a0a0a">{t(lang, 'Moon', 'Lune', 'ירח')}</Word>
+      <Word lang={lang} x={EARTH.x + 6} y={EARTH.y - EARTH.r - 18} edge="#0a0a0a">{t(lang, 'Earth', 'Terre', 'כדור הארץ')}</Word>
+      <Word lang={lang} x={US.x - 26} y={386} fill="#ffd400" edge="#0a0a0a">{t(lang, 'we are here', 'nous sommes ici', 'אנחנו כאן')}</Word>
+      {far && (
+        <g className="animate-in fade-in duration-500">
+          <path d={[[moon.x, 418], [SUNB.x, 456]].map(([x, y]) => `M ${US.x} ${y} H ${x} M ${US.x} ${y - 9} V ${y + 9} M ${x} ${y - 9} V ${y + 9}`).join(' ')} stroke="#ffffff" strokeWidth="4" strokeLinecap="round" fill="none" />
+          <Word lang={lang} x={US.x + 16} y={428} size={26} anchor="start" edge="#0a0a0a">{t(lang, 'near', 'près', 'קרוב')}</Word>
+          <Word lang={lang} x={(US.x + SUNB.x) / 2} y={490} size={28} edge="#0a0a0a">{t(lang, 'about 400 times further', 'environ 400 fois plus loin', 'רחוק פי 400 בערך')}</Word>
         </g>
-      </SunSky>
-      <Word lang={lang} x={44} y={62} anchor="start" size={30} edge="#1d3a57">{t(lang, 'from the beach', 'vu de la plage', 'מהחוף')}</Word>
-      {/* the same moment from space */}
-      <linearGradient id="h65-pale" gradientUnits="userSpaceOnUse" x1={EARTH.x - 10} x2={EARTH.x + 66} y1="0" y2="0"><stop offset="0" stopColor={PALE} /><stop offset="1" stopColor={PALE} stopOpacity="0" /></linearGradient>
-      <clipPath id="h65-space"><rect x="716" y="20" width="760" height="404" rx="16" /></clipPath>
-      <g clipPath="url(#h65-space)">
-        <rect x="716" y="20" width="760" height="404" fill={SPACE} /><Pic svg={STARS} />
-        <path d={`M ${EARTH.x - ORBIT * Math.cos(0.62)} ${EARTH.y - ORBIT * Math.sin(0.62)} A ${ORBIT} ${ORBIT} 0 0 0 ${EARTH.x - ORBIT * Math.cos(0.62)} ${EARTH.y + ORBIT * Math.sin(0.62)}`} fill="none" stroke="#8fa3d6" strokeWidth="3.5" strokeDasharray="4 11" strokeLinecap="round" />
-        <path d={sh.palePath(420)} fill="url(#h65-pale)" /><path d={sh.darkPath(ORBIT)} fill={DARK} />
-        <Pic svg={SUN_PIC} />
-        <Pic svg={EARTH_PIC} />
-        <path d={on.pale} fill="none" stroke="#1b2a55" strokeWidth="10" opacity="0.75" /><path d={on.dark} fill="none" stroke="#000000" strokeWidth="14" strokeLinecap="round" />
-        {show > 0 && <Sight from={US} lamp={SUNB} ball={{ x: -999, y: 0, r: 1 }} color="#ffffff" opacity={show} />}
-        <g transform={`translate(${moon.x} ${moon.y})`}><Pic svg={MOON_PIC} /></g>
-        <path d={`M ${US.x - 4} ${US.y + 5} L ${US.x - 74} 344`} stroke="#ffffff" strokeWidth="3" /><circle cx={US.x} cy={US.y} r="7.5" fill="#e0352b" stroke="#ffffff" strokeWidth="3" />
-      </g>
-      <rect x="716" y="20" width="760" height="404" rx="16" fill="none" stroke={INK} strokeWidth="4" />
-      <Word lang={lang} x={1456} y={62} anchor="end">{t(lang, 'from space', 'vu de l’espace', 'מהחלל')}</Word>
-      <Word lang={lang} x={US.x - 92} y={376}>{t(lang, 'we are here', 'nous sommes ici', 'אנחנו כאן')}</Word>
-      <Word lang={lang} x={778} y={350} fill={SUN}>{t(lang, 'Sun', 'Soleil', 'שמש')}</Word>
-      <Word lang={lang} x={moon.x - 34} y={moon.y - 42}>{t(lang, 'Moon', 'Lune', 'ירח')}</Word>
-      <Word lang={lang} x={1386} y={334}>{t(lang, 'Earth', 'Terre', 'כדור הארץ')}</Word>
-      <Say lang={lang} text={line} color={!still ? MUTED : k === 3 ? KEY : INK} />
-    </Stage>
+      )}
+    </svg>
+  )
+}
+
+export function HideSun({ lang = 'en' }) {
+  const { k, s, still, go } = useSteps([0, 3.4, 3.4, 1, 3.8])
+  const [told, setTold] = useState(false)
+  const to = (n) => { setTold(false); go(n) }
+  const moon = at((along(TURN, s) * Math.PI) / 180)
+  const move = t(lang, 'Move the Moon', 'Avancer la Lune', 'מזיזים את הירח')
+  const step = [
+    { q: t(lang, 'The Moon comes in front of the Sun. What will we see?', 'La Lune passe devant le Soleil. Que va-t-on voir ?', 'הירח עובר לפני השמש. מה נראה?'), next: move },
+    { q: t(lang, 'It hides a part of the Sun. It is still day. What next?', 'Elle cache une partie du Soleil. Il fait encore jour. Et ensuite ?', 'הוא מסתיר חלק מהשמש. עדיין יום. מה עכשיו?'), next: move },
+    { q: t(lang, '11:14 in the morning! Can the Moon hide all of the Sun?', '11 h 14 du matin ! La Lune peut-elle cacher tout le Soleil ?', 'השעה 11:14 בבוקר! האם הירח יכול להסתיר את כל השמש?'),
+      a: t(lang, 'Yes, all of it!', 'Oui, tout entier !', 'כן, את כולה!'),
+      why: t(lang, 'The black circle is the Moon.', 'Le rond noir, c’est la Lune.', 'העיגול השחור הוא הירח.'),
+      next: t(lang, 'How can it?', 'Mais comment ?', 'אבל איך?') },
+    { q: t(lang, 'Close one eye. Hide the clock with your thumb. How can a small thing hide a big thing?', 'Ferme un œil. Cache l’horloge avec ton pouce. Comment un petit objet cache-t-il un grand ?', 'עצמו עין אחת. הסתירו את השעון עם האגודל. איך דבר קטן מסתיר דבר גדול?'),
+      a: t(lang, 'It is much nearer', 'Il est bien plus près', 'הוא הרבה יותר קרוב'),
+      why: t(lang, 'The Sun is about 400 times wider, but also about 400 times further away.', 'Le Soleil est environ 400 fois plus large, mais aussi environ 400 fois plus loin.', 'השמש רחבה בערך פי 400, אבל היא גם רחוקה בערך פי 400.'),
+      next: move },
+    { q: t(lang, 'The Moon moves on. The light comes back after almost 2 minutes.', 'La Lune continue. La lumière revient après presque 2 minutes.', 'הירח ממשיך לזוז. האור חוזר אחרי כמעט 2 דקות.') },
+  ][k]
+  return (
+    <TwoPanes lang={lang}
+      eyebrow={t(lang, 'Phan Thiết, 24 October 1995 · page 224', 'Phan Thiết, 24 octobre 1995 · page 224', 'פאן תייט, 24 באוקטובר 1995 · עמוד 224')}
+      title={t(lang, 'Hide the Sun', 'Cache le Soleil', 'להסתיר את השמש')}
+      names={[t(lang, 'from Vietnam', 'vu du Vietnam', 'מווייטנאם'), t(lang, 'from space', 'vu de l’espace', 'מהחלל')]}
+      only={still && step.a ? (k === 2 ? 'left' : 'right') : undefined}
+      left={<FromVietnam lang={lang} v={seen(US, SUNB, moon)} />}
+      right={<Space lang={lang} moon={moon} lines={part(s, 2, 2.8) * (1 - part(s, 3, 3.3))} far={k === 3 && told} />}
+      button={step.next && (told || !step.a) && <Btn big tone="orange" icon={ChevronRight} disabled={!still} onClick={() => to(k + 1)}>{say(lang, step.next)}</Btn>}
+      again={<Again lang={lang} dark onClick={() => to(0)} disabled={k === 0} />}>
+      <Question lang={lang} still={still} {...step} open={told} onToggle={() => setTold((v) => !v)} />
+    </TwoPanes>
   )
 }

@@ -100,7 +100,7 @@ export function volcano({ n = 1, t = null, level = 0.25, side = 0, swell = 0, ti
   const [sx, sy] = sideAt(on ? n + (lava > 0.3 ? 1 : 0.42 * ash) : n)
   return `<rect width="${VW}" height="${VH}" fill="${sky}"/><g transform="translate(${f1(shift)} 0)">
     ${on ? cloud(CX, mouth, t) : ''}
-    <path d="M -20 ${GROUND} H ${VW + 20} V ${VH + 10} H -20 Z" fill="${LANDROCK}"/><path d="M -20 ${GROUND + 34} H ${VW + 20} V ${VH + 10} H -20 Z" fill="#9b7350"/>
+    <path d="M -20 ${GROUND} H ${VW + 20} V ${VH + 130} H -20 Z" fill="${LANDROCK}"/><path d="M -20 ${GROUND + 34} H ${VW + 20} V ${VH + 130} H -20 Z" fill="#9b7350"/>
     <path d="M -20 ${GROUND} H ${VW + 20} V ${GROUND + 13} H -20 Z" fill="${LANDC}" stroke="${INK}" stroke-width="3"/>
     ${tree(58, GROUND + 2, 0.86)}${tree(94, GROUND + 2, 0.66)}${tree(1034, GROUND + 2, 0.86)}
     ${on && dust ? FALL.map(({ at, x, c }) => { const age = t - at; if (age <= 0) return ''; const X = CX + x * width(n + 1), y0 = 70 + 40 * c, y = y0 + 190 * age; return y > GROUND - tall(now, X - CX) - 2 ? '' : `<circle cx="${f1(X)}" cy="${f1(y)}" r="${f1(3 + 2 * c)}" fill="#7f868d"/>` }).join('') : ''}

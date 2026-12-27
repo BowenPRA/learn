@@ -52,12 +52,12 @@ export function Strum({ lang, done, onDone }) {
       setGoal(want); setStep(1); setNote(null)
     } else if (step === 1) {
       const ok = goal === 'louder' ? pull > before.pull * 1.3 || pull > MAX * 0.95 : pull < before.pull * 0.72
-      if (ok) { setStep(2); setNote(null) } else setNote({ kind: 'miss', text: goal === 'louder' ? t(lang, 'Not louder yet. Change how you pull.', 'Pas encore plus fort. Change ta façon de tirer.', 'עוד לא חזק יותר. שנו את הדרך שבה אתם מושכים.') : t(lang, 'Not quieter yet. Change how you pull.', 'Pas encore plus faible. Change ta façon de tirer.', 'עוד לא שקט יותר. שנו את הדרך שבה אתם מושכים.') })
+      if (ok) { setStep(2); setNote(null) } else setNote({ kind: 'miss', text: goal === 'louder' ? t(lang, 'Not louder yet. Pull the string further down.', 'Pas encore plus fort. Tire la corde plus bas.', 'עוד לא חזק יותר. משכו את המיתר יותר למטה.') : t(lang, 'Not quieter yet. Pull the string only a little.', 'Pas encore plus faible. Tire la corde juste un peu.', 'עוד לא שקט יותר. משכו את המיתר רק קצת.') })
     } else if (step === 2) {
-      if (fret > 0) { setStep(3); setNote(null); if (!done) onDone(0, null) } else setNote({ kind: 'miss', text: t(lang, 'A harder pull is louder, not higher. Tap the neck: a finger makes the string shorter.', 'Tirer plus fort, c’est plus fort, pas plus aigu. Touche le manche : un doigt raccourcit la corde.', 'משיכה חזקה יותר היא קול חזק יותר, לא גבוה יותר. לחצו על הצוואר: אצבע מקצרת את המיתר.') })
+      if (fret > 0) { setStep(3); setNote(null); if (!done) onDone(0, null) } else setNote({ kind: 'miss', text: t(lang, 'A harder pull is louder, not higher. Tap the yellow part: a finger makes the string shorter.', 'Tirer plus fort, c’est plus fort, pas plus aigu. Touche la partie jaune : un doigt raccourcit la corde.', 'משיכה חזקה יותר עושה קול חזק יותר, לא גבוה יותר. לחצו על החלק הצהוב: אצבע מקצרת את המיתר.') })
     }
   }
-  const setFinger = (k) => { setFret(k); ring.current = null }
+  const setFinger = (k) => { setFret(k); setNote(null); ring.current = null }
 
   useFrames(() => {
     const p = g.current
@@ -87,10 +87,10 @@ export function Strum({ lang, done, onDone }) {
   ][step]
   const say = note || [
     { kind: 'hint', text: t(lang, 'Sound on. This is a guitar string.', 'Mets le son. C’est une corde de guitare.', 'הדליקו את הקול. זה מיתר של גיטרה.') },
-    { kind: 'hint', text: t(lang, 'The grey wave is your last sound.', 'L’onde grise est ton dernier son.', 'הגל האפור הוא הקול הקודם שלכם.') },
-    { kind: 'good', text: goal === 'louder'
-      ? t(lang, 'Louder: a taller wave. Its height is the amplitude. Now tap the neck to put a finger on the string.', 'Plus fort : une onde plus haute. Sa hauteur est l’amplitude. Touche le manche pour poser un doigt sur la corde.', 'חזק יותר: גל גבוה יותר. הגובה שלו הוא המשרעת. עכשיו לחצו על הצוואר כדי לשים אצבע על המיתר.')
-      : t(lang, 'Quieter: a smaller wave. Its height is the amplitude. Now tap the neck to put a finger on the string.', 'Plus faible : une onde plus petite. Sa hauteur est l’amplitude. Touche le manche pour poser un doigt sur la corde.', 'שקט יותר: גל קטן יותר. הגובה שלו הוא המשרעת. עכשיו לחצו על הצוואר כדי לשים אצבע על המיתר.') },
+    { kind: 'hint', text: t(lang, 'Pull the string again. Your last wave turns grey.', 'Tire encore la corde. Ta dernière onde devient grise.', 'משכו שוב את המיתר. הגל הקודם שלכם יהפוך לאפור.') },
+    fret > 0 ? { kind: 'hint', text: t(lang, 'Your finger makes the string shorter. Now pull it again.', 'Ton doigt raccourcit la corde. Tire-la encore.', 'האצבע מקצרת את המיתר. עכשיו משכו אותו שוב.') } : { kind: 'good', text: goal === 'louder'
+      ? t(lang, 'Louder: a taller wave, a bigger amplitude. Now tap the yellow part to put a finger on the string.', 'Plus fort : une onde plus haute, une plus grande amplitude. Touche la partie jaune pour poser un doigt sur la corde.', 'חזק יותר: גל גבוה יותר, משרעת גדולה יותר. עכשיו לחצו על החלק הצהוב כדי לשים אצבע על המיתר.')
+      : t(lang, 'Quieter: a smaller wave, a smaller amplitude. Now tap the yellow part to put a finger on the string.', 'Plus faible : une onde plus petite, une plus petite amplitude. Touche la partie jaune pour poser un doigt sur la corde.', 'שקט יותר: גל קטן יותר, משרעת קטנה יותר. עכשיו לחצו על החלק הצהוב כדי לשים אצבע על המיתר.') },
     { kind: 'good', text: t(lang, 'Louder is a taller wave (amplitude). Higher is more waves in the same time (pitch).', 'Plus fort : une onde plus haute (amplitude). Plus aigu : plus d’ondes dans le même temps (hauteur du son).', 'חזק יותר: גל גבוה יותר (משרעת). גבוה יותר: יותר גלים באותו זמן (גובה הצליל).') },
   ][step]
 

@@ -402,7 +402,7 @@ export const CLASSROOM_LESSONS = [
   {
     course: 'y7-science', slug: 'U06_4', classKey: 'science:Year 7', unit: '6.4', teacher: 'Mr. Bowen',
     title: 'Changes in the Earth',
-    subtitle: 'Push, burst and shake: real earthquakes on a map, a shell on top of a mountain, a volcano that grows, and plates that stick, then slip',
+    subtitle: 'Push, erupt and shake: real earthquakes on a map, a shell on top of a mountain, a volcano that grows, and plates that stick, then slip',
   },
   {
     course: 'y7-science', slug: 'U06_5', classKey: 'science:Year 7', unit: '6.5', teacher: 'Mr. Bowen',

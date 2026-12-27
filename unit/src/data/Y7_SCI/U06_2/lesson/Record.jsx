@@ -64,7 +64,7 @@ export function Record({ lang, done, onDone }) {
     <Frame lang={lang} dark done={done || told}
       ask={told ? t(lang, 'Now you hear only the singer.', 'Maintenant, on n’entend que la chanteuse.', 'עכשיו שומעים רק את הזמרת.')
         : !heard ? t(lang, 'She wants to record a song in this empty room. Listen first.', 'Elle veut enregistrer une chanson dans cette salle vide. Écoute d’abord.', 'היא רוצה להקליט שיר בחדר הריק הזה. קודם הקשיבו.')
-          : t(lang, 'Too much echo! Put three things in the room to stop it.', 'Trop d’écho ! Mets trois choses dans la salle pour l’arrêter.', 'יותר מדי הד! שימו בחדר שלושה דברים שיעצרו אותו.')}
+          : t(lang, 'This echo is unwanted: we do not want it. Put three things in the room to stop it.', 'Cet écho est indésirable : on n’en veut pas. Mets trois choses dans la salle pour l’arrêter.', 'ההד הזה לא רצוי: אנחנו לא רוצים אותו. שימו בחדר שלושה דברים שיעצרו אותו.')}
       say={told ? { kind: 'good', text: t(lang, 'Soft things stop echoes. That is why recording rooms and cinemas are full of them.', 'Les choses molles arrêtent les échos. C’est pourquoi les studios et les cinémas en sont pleins.', 'דברים רכים עוצרים הדים. לכן אולפנים ובתי קולנוע מלאים בהם.') }
         : miss ? { kind: 'miss', text: pick3(lang, miss) }
           : { kind: 'hint', text: !heard ? t(lang, 'Sound on! Press Sing.', 'Mets le son ! Appuie sur Chanter.', 'הדליקו את הקול! לחצו על שירה.')
