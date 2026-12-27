@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{Tu as t}from"./vendor-dSXiRASj.js";import"./words-gfmP3kzk.js";var n=e(t(),1),r=`(max-width: 639px)`,i=e=>{let t=window.matchMedia(r);return t.addEventListener(`change`,e),()=>t.removeEventListener(`change`,e)},a=()=>(0,n.useSyncExternalStore)(i,()=>window.matchMedia(r).matches);export{a as t};

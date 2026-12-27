@@ -1,1 +1,0 @@
-var e=`/assets/earth-ADSvkg3K.jpg`,t=`/assets/blocks-DCA5EhDV.png`;export{e as n,t};

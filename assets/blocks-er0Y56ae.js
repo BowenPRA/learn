@@ -1,0 +1,1 @@
+var e=`/assets/blocks-DCA5EhDV.png`;export{e as t};

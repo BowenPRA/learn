@@ -1,0 +1,1 @@
+var e=`/assets/earth-ADSvkg3K.jpg`;export{e as t};

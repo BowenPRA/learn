@@ -1,1 +1,0 @@
-import"./words-DaGhd-wC.js";var e=(e,t)=>e===`fr`?String(t).replace(/(\d)\.(\d)/g,`$1,$2`):String(t);export{e as t};

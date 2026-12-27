@@ -1,0 +1,1 @@
+var e=`Inter, 'Segoe UI', system-ui, sans-serif`,t=`#2b2b2b`,n=`#c9d3dc`,r=`#c25e12`,i=`#1a5fa8`,a=`#5c2483`,o=`#ffd966`,s=`#f0bf3c`,c=`#a97a12`,l=e=>e<.5?2*e*e:1-(-2*e+2)**2/2;export{o as a,a as c,r as i,n as l,e as n,s as o,t as r,c as s,i as t,l as u};

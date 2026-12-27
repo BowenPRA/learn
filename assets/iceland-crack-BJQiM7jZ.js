@@ -1,0 +1,1 @@
+var e=`/assets/iceland-crack-CRHlwnNr.jpg`;export{e as t};
