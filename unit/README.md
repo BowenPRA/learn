@@ -159,6 +159,54 @@ under your feet, and why does it move?
 - The one film (the lava lake, silent) comes from YouTube; without the internet the photo stays and the
   screen can still be finished. No sound anywhere in this unit.
 
+### 6.4 Changes in the Earth, the fourth one
+
+Mr. Bowen, 27 December 2026: "Build both" (6.4 and 6.5). Question of the lesson: the rock at the top of
+Everest has fossils of sea animals, so how did they get up there? The deck goes Push, Erupt, Shake; this
+lesson goes **Erupt, Shake, Push**, so that the answer comes last.
+
+- **Lesson, 11 screens** (`src/data/Y7_SCI/U06_4/lesson/`): Everest, a lens on its top, a first guess · three
+  rings on a map, then 332 real earthquakes and 97 volcanoes · three photos cut along their break, which move
+  the way the student says · which plate goes down, and over which flag the volcano grows · press Lava! when
+  the dot comes out · three real volcanoes, three signs, Mr Bowen's coffee · what only the volcano has · how far
+  a stuck road jumps (years × 4 cm) · the small earthquake near Hội An · a towel and a coin, at home (0 marks) ·
+  four sentences that move the rock from the sea floor to the top of Everest.
+- **Build a Planet** (engine `BuildAPlanet`, the unit's `planet`): a block of land and three buttons, Together,
+  Apart, Past; one press is 10 million years. Make what a card shows · choose the plates · put a sea shell on a
+  mountain · a map of five plates, and Bruno's house · a planet of one's own, up to 12 presses, played as a film.
+- **The block** is `planet/planet.js` (numbers only: every state, the way between two states, the height of the
+  land) and `planet/paint.js`, which paints it on a canvas: a field of heights with light on it, column by
+  column, then the cut front, water, trees and riders. No simulation and no WebGL; it stands still between
+  presses. `Block.jsx` plays one change (`shot`); the lesson uses it on screens 4 and 11, and `Small` for cards.
+  True to the science, not to scale. `planet/ground.js` paints the map of the five plates.
+- **Marking** is in `src/utils/changeMarks.js` (`tests/change-unit.test.mjs` also plays every order of up to six
+  presses). Kilimanjaro says "nobody has ever seen it erupt", not a number of years: the sources disagree.
+- The only sound is the deck's low rumble. No film: everything works offline.
+
+### 6.5 Solar and Lunar Eclipses
+
+Mr. Bowen, 27 December 2026: "Build both" (6.4 and 6.5). Question of the lesson: the day went dark in
+Phan Thiết on 24 October 1995; what is the black circle? No film and no sound: it all works offline.
+
+- **Lesson, 11 screens** (`src/data/Y7_SCI/U06_5/lesson/`): the photo and a first guess · which parts of a
+  wall will be dark, said before the lamp is on · a hand and a light, at home · where the Moon hides all of
+  the Sun · how much must be hidden before it goes dark · from three photos to three places on the Earth ·
+  what is safe for Mr Bowen's eyes · the Earth's shadow, then the colour of the Moon in it · which of four
+  Moons is in a shadow · Hit!, at the right month (real dates, 2027 and 2028) · four sentences that move
+  the picture.
+- **Who Goes Dark?** (engine `WhoGoesDark`, the unit's `dark65`, folder and task `eclipse`): a toy Earth
+  with people and animals on its edge. **The Sun is off**: the student moves the Moon, looks along a
+  straight line, presses Sun on, and the light shows whose day goes dark. The hens, twice, then three
+  wishes at once · a red Moon for Bruno, and who can see it · a half and a thin Moon in Bruno's evening ·
+  an eclipse every month: change the tilt of the path · a studio, with posters.
+- **Nothing is placed by eye.** `src/utils/eclipseMarks.js` has the shadow, what an eye sees from a place,
+  every rule for marking and the Moon's real heights (`tests/eclipse-unit.test.mjs`). The Moon has 46
+  stops, and each of the five day places has one right stop. `eclipse/Toy.jsx` draws the toy, `Side.jsx`
+  the path from the side (its tilt drawn 5 times too big, and it says so).
+- **Kept true**: only an eclipse is "between"; the day is still day when a thin piece of the Sun is left;
+  hens go quiet in the dark, and the rooster crows when the light comes back; everybody who looks up at a
+  partly hidden Sun wears eclipse glasses.
+
 ### Maths 9.1 Generating Sequences, the first maths one
 
 Mr. Bowen, 26 December 2026: "a very high quality three task online module for math 9.1 like we did
@@ -252,6 +300,8 @@ one step only (6n, n + 9, n − 4, 10 − n), as in the Workbook.
 | Science 6.1 Sound Waves | Lesson 35, Fix the Film 40, Quiz 25 (100 on offer): the pattern above |
 | Science 6.2 Reflections of Sound | Lesson 35, Find It in the Dark 40, Quiz 25 (100 on offer) |
 | Science 6.3 Structure of the Earth | Lesson 35, Move the World 40, Quiz 25 (100 on offer) |
+| Science 6.4 Changes in the Earth | Lesson 35, Build a Planet 40, Quiz 25 (100 on offer) |
+| Science 6.5 Solar and Lunar Eclipses | Lesson 35, Who Goes Dark? 40, Quiz 25 (100 on offer) |
 | Maths 9.1 Generating Sequences | Lesson 35, Make the Beat 40, Quiz 25 (100 on offer) |
 | Maths 9.2 Sequences of Patterns | Lesson 35, Light the River 40, Quiz 25 (100 on offer) |
 | Maths 9.3 Using the nth Term | Lesson 35, Drone Show 40, Quiz 25 (100 on offer) |

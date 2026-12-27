@@ -80,6 +80,28 @@ export const ENGINES = {
     props: usual,
     toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.move?.list || []).length : 0),
   },
+  // Who Goes Dark? (Science 6.5): a toy Earth with hens, Bruno and Mr Bowen on its edge. Move the Moon,
+  // press Sun on, and its shadow falls on somebody; then a red Moon, Bruno's evening, a year of
+  // eclipses and a studio. The unit's `dark65`, like `scenes`.
+  WhoGoesDark: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.dark65,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.dark65?.list || []).length : 0),
+  },
+  // Build a Planet (Science 6.4): a block of land between two plates and three buttons, Together,
+  // Apart and Past. Make what a card shows, choose the plates, put a shell on a mountain, read a map
+  // of five plates, then a planet of one's own. The unit's `planet`, like `scenes`.
+  BuildAPlanet: {
+    nativeMax: 100,
+    finishes: true,
+    component: task('Scenes'),
+    pool: (u) => u.planet,
+    props: usual,
+    toFix: (u, saved) => (saved?.finished ? scenesLeft(saved, u.planet?.list || []).length : 0),
+  },
   // The Drone Show (Maths 9.3): every drone does the rule to its own number and flies to that height.
   // Tap the drone for a ring, the rule for a line of light, the drones that go under the water, the
   // number where two rules meet, then a studio. The unit's `show`, like `scenes`.

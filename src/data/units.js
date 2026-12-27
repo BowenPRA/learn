@@ -234,6 +234,40 @@ export const UNITS = [
     ],
   },
   {
+    // Science 6.4 (Bowen, 27 December 2026: "Build both", 6.4 and 6.5). The pattern of 6.1: a lesson of
+    // scenes (the deck's question: how did sea animals get to the top of Everest?), Build a Planet (a
+    // block of land and three buttons: Together, Apart, Past) and a quiz. 100 XP. English, French,
+    // Hebrew. No film: it all works offline.
+    track: 'Y7_SCI', unit: 'U06_4', classKey: 'science:Year 7', label: '6.4', teacher: 'Mr. Bowen',
+    title: 'Changes in the Earth', titleFr: 'Les changements de la Terre', titleHe: 'שינויים בכדור הארץ',
+    subtitle: 'Volcanoes, earthquakes, and sea animals on top of Everest. Then build a planet of your own.',
+    subtitleFr: 'Des volcans, des tremblements de terre et des animaux marins au sommet de l’Everest. Puis construis ta planète.',
+    subtitleHe: 'הרי געש, רעידות אדמה, ובעלי חיים מהים על פסגת האוורסט. ואז תבנו כוכב לכת משלכם.',
+    classroom: { course: 'y7-science', slug: 'U06_4' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Layers', tone: 'navy', note: '11 screens', noteFr: '11 écrans', noteHe: '11 מסכים' },
+      { id: 'planet', kind: 'engine', engine: 'BuildAPlanet', xp: 40, title: 'Build a Planet', titleFr: 'Construis une planète', titleHe: 'בונים כוכב לכת', icon: 'Mountain', tone: 'violet', note: '10 million years a tap', noteFr: '10 millions d’années par touche', noteHe: '10 מיליון שנה בכל לחיצה' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
+    // Science 6.5 (Bowen, 27 December 2026: "Build both", 6.4 and 6.5). The pattern of 6.1: a lesson of
+    // scenes (the deck's question: what is the black circle?), Who Goes Dark? (a toy Earth: move the
+    // Moon, switch the Sun on, and somebody's day goes dark) and a quiz. 100 XP. English, French,
+    // Hebrew. No film and no sound: it all works offline.
+    track: 'Y7_SCI', unit: 'U06_5', classKey: 'science:Year 7', label: '6.5', teacher: 'Mr. Bowen',
+    title: 'Solar and Lunar Eclipses', titleFr: 'Éclipses de Soleil et de Lune', titleHe: 'ליקויי חמה וליקויי ירח',
+    subtitle: 'Why the day went dark in Phan Thiết, and why the Moon can turn red. Then make an eclipse for the hens.',
+    subtitleFr: 'Pourquoi il a fait nuit en plein jour à Phan Thiết, et pourquoi la Lune devient rouge. Puis fais une éclipse pour les poules.',
+    subtitleHe: 'למה היום החשיך בפאן תייט, ולמה הירח יכול להיות אדום. ואז תעשו ליקוי לתרנגולות.',
+    classroom: { course: 'y7-science', slug: 'U06_5' },
+    tasks: [
+      { id: 'lesson', kind: 'engine', engine: 'Scenes', step: 'learn', xp: 35, title: 'Lesson', titleFr: 'Leçon', titleHe: 'שיעור', icon: 'Layers', tone: 'navy', note: '11 screens', noteFr: '11 écrans', noteHe: '11 מסכים' },
+      { id: 'eclipse', kind: 'engine', engine: 'WhoGoesDark', xp: 40, title: 'Who Goes Dark?', titleFr: 'Qui sera dans le noir ?', titleHe: 'למי יהיה חושך?', icon: 'Moon', tone: 'violet', note: 'Move the Moon', noteFr: 'Bouge la Lune', noteHe: 'מזיזים את הירח' },
+      { id: 'quiz', kind: 'quiz', xp: 25 },
+    ],
+  },
+  {
     // Maths 9.1 (Bowen, 26 December 2026: "a very high quality three task online module for math
     // 9.1 like we did with the science units"). The first maths unit in the pattern of Science
     // 6.1: a lesson of scenes (the deck's question, how many folds of paper reach the Moon),
