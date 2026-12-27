@@ -1,0 +1,1 @@
+var e=`/assets/earth-asia-CxIAK93Q.jpg`,t=`/assets/ganh-da-dia-ZTfVxhVb.jpg`;export{e as n,t};
